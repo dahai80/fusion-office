@@ -75,16 +75,19 @@ def test_docx_write_default_still_raw_bytes(client: TestClient) -> None:
 def test_docx_fill_envelope_mode_describes_the_filled_document(
     client: TestClient,
 ) -> None:
+    # One build only: python-docx stamps save timestamps, so a second build
+    # would differ from the uploaded one by more than the fill itself.
+    original = docx_bytes()
     response = client.post(
         "/v1/docx/fill",
-        files={"file": ("template.docx", docx_bytes())},
+        files={"file": ("template.docx", original)},
         data={"values": json.dumps({"site": "Plant B"}), **MODE},
     )
 
     assert response.status_code == 200
     body = response.json()
     assert_envelope(body, "docx", "template.docx", "Plant A")
-    assert body["artifact"]["sha256"] != hashlib.sha256(docx_bytes()).hexdigest()
+    assert body["artifact"]["sha256"] != hashlib.sha256(original).hexdigest()
 
 
 def test_pptx_write_envelope_mode_returns_artifact_json(client: TestClient) -> None:
@@ -103,9 +106,12 @@ def test_pptx_write_envelope_mode_returns_artifact_json(client: TestClient) -> N
 
 
 def test_xlsx_parse_envelope_mode_describes_the_source(client: TestClient) -> None:
+    # One build only: openpyxl stamps save timestamps, so two builds differ
+    # and the hash assertion would race the second boundary in CI.
+    content = xlsx_bytes()
     response = client.post(
         "/v1/xlsx/parse",
-        files={"file": ("monitoring.xlsx", xlsx_bytes())},
+        files={"file": ("monitoring.xlsx", content)},
         data=MODE,
     )
 
@@ -115,7 +121,7 @@ def test_xlsx_parse_envelope_mode_describes_the_source(client: TestClient) -> No
     assert body["sheets"][0]["name"] == "Monitoring"
     assert body["artifact"]["kind"] == "xlsx"
     assert body["artifact"]["name"] == "monitoring.xlsx"
-    assert body["artifact"]["sha256"] == hashlib.sha256(xlsx_bytes()).hexdigest()
+    assert body["artifact"]["sha256"] == hashlib.sha256(content).hexdigest()
     assert "pollutant" in body["artifact"]["preview"]["content"]
 
 
