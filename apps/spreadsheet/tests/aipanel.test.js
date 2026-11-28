@@ -5,6 +5,7 @@ import { renderMarkdown, safeHref } from '../src/ui/markdown.js';
 import { createAiPanel, loadAiSettings, friendlyAiError } from '../src/ui/aipanel.js';
 import * as P from '../src/lib/puter.js';
 import { memoryStorage } from './helpers/memory-storage.js';
+import { loadFactor } from './helpers/wallclock.js';
 import { toast } from '../src/ui/toast.js';
 
 // Node's own localStorage (a stub without a file behind it) would stand in for jsdom's.
@@ -259,7 +260,9 @@ describe('assistant panel', () => {
     };
     const cheap = await paints(0);
     expect(cheap.text).toBe(deltas.map((d) => d.text).join('').trim());
-    expect(cheap.count).toBeGreaterThan(15);
+    // The floor tracks machine load: a saturated worker drops real timer
+    // ticks, so fewer frames fire without the code regressing (issue #74).
+    expect(cheap.count).toBeGreaterThan(Math.max(5, Math.floor(15 / (await loadFactor()))));
     const slow = await paints(40);
     expect(slow.text).toBe(deltas.map((d) => d.text).join('').trim());
     expect(slow.count).toBeLessThan(cheap.count / 2);

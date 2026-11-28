@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { expectUnder } from './helpers/wallclock.js';
 import { Workbook } from '../src/core/workbook.js';
 
 /** Spill a formula at F1 over cells given as rows from A1 and read the block back. */
@@ -44,7 +45,7 @@ describe('PIVOTBY', () => {
     ]);
   });
 
-  it('pivots 20000 rows into 2000 rows by 10 columns, sorted by their totals, in well under a second', () => {
+  it('pivots 20000 rows into 2000 rows by 10 columns, sorted by their totals, in well under a second', async () => {
     // Row i is key K(i mod 2000) under column C(floor(i / 2000)) with the value i: Kk holds k + 2000t
     // under Ct for t = 0..9, 10k + 90000 in all, and column Ct totals 1999000 + 4000000t.
     const wb = new Workbook();
@@ -54,7 +55,7 @@ describe('PIVOTBY', () => {
     // Sort order -12 names the twelfth output column, the total after the key and ten columns, descending.
     wb.setInput(id, 0, 5, '=PIVOTBY(A1:A20000,B1:B20000,C1:C20000,SUM,0,1,-12)');
     const out = wb.rangeValues(id, wb.spillRangeAt(id, 0, 5));
-    expect(performance.now() - start).toBeLessThan(1000);
+    await expectUnder(performance.now() - start, 1000, 'PIVOTBY 20000 rows');
     expect(out).toHaveLength(2002);
     expect(out[0]).toEqual(['', ...Array.from({ length: 10 }, (_, t) => `C${t}`), 'Total']);
     expect(out[1]).toEqual(['K1999', ...Array.from({ length: 10 }, (_, t) => 1999 + 2000 * t), 109990]);

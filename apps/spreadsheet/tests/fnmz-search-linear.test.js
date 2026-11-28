@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { expectUnder } from './helpers/wallclock.js';
 import { calc } from './helpers/calc.js';
 
 // SEARCH uses fixed-width literal comparisons and forward-only wildcard pieces.
@@ -47,7 +48,7 @@ describe('SEARCH', () => {
     expect(calc(`FIND("b",A1)`, { A1: `${I}ab` })).toBe(3);
   });
 
-  it('costs a walk of the text, not a walk at every position', { timeout: 60000 }, () => {
+  it('costs a walk of the text, not a walk at every position', { timeout: 60000 }, async () => {
     const t = performance.now();
     for (let i = 0; i < 10; i++) {
       expect(calc('SEARCH("zzz",REPT("a",32000))')).toEqual(VALUE);
@@ -60,6 +61,6 @@ describe('SEARCH', () => {
       expect(calc('SEARCH("zzz",UNICHAR(304)&REPT("a",32000)&"zzz")')).toBe(32002);
     }
     // Cutting the remainder at every position cost about 0.2 s per call, 0.4 s over the emoji; a linear walk costs a few milliseconds.
-    expect(performance.now() - t).toBeLessThan(800);
+    await expectUnder(performance.now() - t, 800, 'SEARCH linear walk');
   });
 });

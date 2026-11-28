@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { expectUnder } from './helpers/wallclock.js';
 import { Workbook } from '../src/core/workbook.js';
 
 // The grid asks for each cell it draws which merge, validation rule and conditional formats cover it, and each
@@ -64,7 +65,7 @@ it('follows the lists as they change', () => {
   expect(wb.validationAt(id, 40, 2)?.id).not.toBe(ruleId);
 });
 
-it('draws a screen of a sheet with thousands of each quickly', () => {
+it('draws a screen of a sheet with thousands of each quickly', async () => {
   const wb = book(20000);
   const id = wb.activeSheetId;
   const screen = () => {
@@ -78,5 +79,5 @@ it('draws a screen of a sheet with thousands of each quickly', () => {
   };
   screen();
   // Walking twenty thousand of each for every cell took a quarter of a second a screen.
-  expect(Math.min(screen(), screen())).toBeLessThan(60);
+  await expectUnder(Math.min(screen(), screen()), 60, 'many-rules screen render');
 });
