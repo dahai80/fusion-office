@@ -27,6 +27,7 @@ import { createAgent, workbookSnapshot, suggestions, userText, APPROVAL_MODES, D
 import { createModelPicker, parseMarkdownTable, createOutcomeReporter } from '@fusion-office/ai-client';
 import { runTool, describeCall, callTarget, changesWorkbook, qualified } from '../core/aitools.js';
 import { Workbook } from '../core/workbook.js';
+import { createFidelityGraders } from '../core/aifidelity.js';
 import { isAsyncTool, runAsyncTool } from '../core/rollouts.js';
 import { attachmentProblem, attachmentKind, attachmentsTooLarge, formatSize, ATTACH_ACCEPT, MAX_ATTACHMENTS } from '../core/aiattach.js';
 import { readAttachment } from './aiattachments.js';
@@ -152,11 +153,14 @@ export function createAiPanel(ctx, env, { onToggle, onBusy } = {}) {
         return clone;
       },
     },
-    // Leg B grader: the sandbox run itself is the structural check (StateMirror
-    // prerequisite validation — a plan the workbook cannot take never
-    // executes). Deepening with the office-api fidelity-anchor family rides
-    // the server-side leg (#68 Leg C).
-    graders: { score: async () => 1 },
+    // Leg B/C grader: the sandbox run itself is the structural check
+    // (StateMirror prerequisite validation — a plan the workbook cannot take
+    // never executes), and the fidelity graders score what the run changed:
+    // a no-change candidate scores 0, new spreadsheet errors 0.1, damage
+    // outside the declared region (spill, the bench corruption probe) 0.25,
+    // a clean in-region write 1. The `before` closure reads the live
+    // workbook at grading time, which the sandbox never touches.
+    graders: createFidelityGraders({ before: () => wb.toJSON() }),
     runTool: async (name, args, control) => {
       // The network-backed tools (cross-session memory, #47) run outside the
       // synchronous runTool registry: runTool stringifies a runner's return
