@@ -129,10 +129,18 @@ npm workspaces: `apps/*` and `packages/*`.
   `deleteFile`, and KV helpers (`get`, `set`, `del`). Files remain real documents, not
   rows in a database. Optional remote leg (issue #71): `configureRemote({fetchImpl, kvGet, kvSet})`
   enables a fail-soft write-through mirror to the artifacts-engine store of record via the
-  gateway session-authed JSON-RPC proxy (`POST /api/v1/artifacts`, `artifact.create/update/
-  get_content/delete`, idempotency_key = path + content digest); `readRemoteFile` rehydrates a
-  file whose blob is gone but whose index record carries an artifact id. Remote work is always
-  fail-soft — local-first behavior is unchanged when the transport is absent.
+  gateway session-authed JSON-RPC proxy (`POST /api/v1/office/artifacts` — the owner-scoped
+  office plane, where the gateway stamps `caller_user_id`/`owner_user_id` from the shell
+  session and the client never sends identity fields; `artifact.create/update/get_content/
+  delete/list`, idempotency_key = path + content digest); `readRemoteFile` rehydrates a
+  file whose blob is gone but whose index record carries an artifact id. `planReconcile` +
+  `reconcileRemote` (issue #71) sweep the local index against the engine's session listing
+  and repair one-sided drift (push missing, relink stale ids to a same-path artifact);
+  `wireShellRemote()` is the first-consumer wiring — documents calls it at boot, and it
+  turns the leg on only under a `/shell/` pathname (session cookie, no key material).
+  Remote work is always fail-soft — local-first behavior is unchanged when the transport
+  is absent. `artifact.list` still needs adding to the gateway's office-plane allowlist
+  for the sweep to run against a real shell (tracked upstream).
 - `packages/ai-client` owns model access. It is an installable package
   (issue #65: not `private`, published to npm as `@fusion-office/ai-client`;
   contract documented in `packages/ai-client/README.md`; downstream consumers

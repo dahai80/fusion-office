@@ -1,5 +1,5 @@
-import { describe, expect, test, beforeEach } from 'vitest'
-import { configureRemote, deleteRemote, pullFile, pushFile, remoteEnabled } from '../src/remote.js'
+import { describe, expect, test, beforeEach, afterEach } from 'vitest'
+import { configureRemote, deleteRemote, listRemote, pullFile, pushFile, remoteEnabled, wireShellRemote } from '../src/remote.js'
 
 const kv = new Map()
 const calls = []
@@ -39,6 +39,9 @@ const engine = {
             if (method === 'artifact.delete') {
                 this.artifacts.delete(params.artifact_id)
                 return { ok: true }
+            }
+            if (method === 'artifact.list') {
+                return { artifacts: [...this.artifacts.values()].map(({ content, ...rest }) => rest) }
             }
             throw new Error('no such method ' + method)
         })
@@ -106,5 +109,33 @@ describe('storage remote leg (#71)', () => {
         expect(await pushFile('docs/d.txt', 'x')).toBe(null)
         configureRemote({ enabled: true, fetchImpl: async () => new Response('{"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"upstream down"}}', { status: 503 }), kvGet: (k) => kv.get(k), kvSet: (k, v) => kv.set(k, v) })
         await expect(pushFile('docs/d.txt', 'x')).rejects.toThrow('rpc-artifact.create')
+    })
+
+    test('listRemote returns the session artifacts for reconciliation', async () => {
+        await pushFile('docs/a.txt', 'hello')
+        const listed = await listRemote()
+        expect(listed).toHaveLength(1)
+        expect(listed[0].metadata.office_path).toBe('docs/a.txt')
+    })
+
+    test('the client never sends identity fields; the gateway stamps them from the session', async () => {
+        await pushFile('docs/a.txt', 'hello')
+        await deleteRemote('art-1')
+        for (const call of calls) {
+            expect(call.params.caller_user_id).toBeUndefined()
+            expect(call.params.owner_user_id).toBeUndefined()
+        }
+    })
+
+    test('wireShellRemote only wires under a /shell/ pathname', () => {
+        expect(wireShellRemote()).toBe(false)
+        const original = globalThis.window
+        globalThis.window = { location: { pathname: '/shell/fusion-office-documents/' } }
+        try {
+            expect(wireShellRemote({ kvGet: (k) => kv.get(k), kvSet: (k, v) => kv.set(k, v) })).toBe(true)
+            expect(remoteEnabled()).toBe(true)
+        } finally {
+            globalThis.window = original
+        }
     })
 })
