@@ -89,8 +89,17 @@ jobs:
       - name: Publish @fusion-office/ai-client (issue #75)
         # Inert until the NPM_TOKEN repo secret exists; version bumps then
         # land with every v* tag as documented in packages/ai-client/README.md.
+        # A version already on the registry is skipped, not an error: tags
+        # are re-pushed on release retries and the publish step must not
+        # block the GitHub release that follows it.
         if: env.NPM_PUBLISH == '1'
-        run: npm publish --access public -w packages/ai-client
+        run: |
+          VERSION=$(node -p "require('./packages/ai-client/package.json').version")
+          if npm view "@fusion-office/ai-client@$VERSION" version >/dev/null 2>&1; then
+            echo "@fusion-office/ai-client@$VERSION is already published, skipping"
+          else
+            npm publish --access public -w packages/ai-client
+          fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_PUBLISH: ${{ secrets.NPM_TOKEN != '' && '1' || '0' }}
