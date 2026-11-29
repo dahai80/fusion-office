@@ -171,8 +171,8 @@ describe('createAgent rollout correlation (#38)', () => {
     });
 });
 
-describe('createAgent plan-consistency selection (#57)', () => {
-    it('resamples a write-class round, emits the verdict, and folds it into the outcome detail', async () => {
+describe('createAgent execution-level selection (#57/#68)', () => {
+    it('resamples a write-class round, emits the selection record, and folds it into the outcome detail', async () => {
         const requests = [];
         const chat = async function* (messages, opts) {
             requests.push(opts);
@@ -198,9 +198,21 @@ describe('createAgent plan-consistency selection (#57)', () => {
         expect(requests[2].temperature).toBe(0.7);
         expect(requests[3].temperature).toBeUndefined();
         const selection = events.find(event => event.type === 'selection');
-        expect(selection.selection).toEqual({ samples: 2, agreement: true, agreeCount: 2 });
+        // No sandbox/graders wired here, so every candidate grades 0.5 through
+        // the passthrough and the greedy plan wins the full tie (chosen 0).
+        expect(selection.selection).toEqual({
+            plan_agreement: true,
+            exec_grade: 0.5,
+            chosen: 0,
+            candidates: [
+                { index: 0, grade: 0.5, error: null },
+                { index: 1, grade: 0.5, error: null },
+                { index: 2, grade: 0.5, error: null },
+            ],
+            sandbox_failures: 0,
+        });
         const turnEnd = reporter.reports.find(r => r.signal === 'task_success');
-        expect(turnEnd.detail).toContain('consistency k=3 samples=2 agreement=true');
+        expect(turnEnd.detail).toContain('consistency k=3 candidates=3 agreement=true grade=0.5');
     });
 
     it('keeps single-sample latency on a read-only round', async () => {

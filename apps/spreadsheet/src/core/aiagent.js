@@ -15,7 +15,7 @@ import { dataBounds, describeRange } from './aiformula.js';
 import { TOOLS, TOOL_NAMES, changesWorkbook, qualified } from './aitools.js';
 import { attachmentsIntro, attachmentsGone, attachmentWeight, attachmentsFit, sentBytes } from './aiattach.js';
 import { newRolloutId } from './aioutcomes.js';
-import { consistencyVerdict, sampleToolPlan } from '@fusion-office/ai-client';
+import { selectByExecution, sampleToolPlan } from '@fusion-office/ai-client';
 
 /** The model the assistant runs on is left to the chat adapter (the model
  *  picker, the shell's model policy, then the build-time default): a hard
@@ -246,7 +246,7 @@ const newCallId = () => `call_${Date.now().toString(36)}_${(++callSeq).toString(
  * and resolves to { stopped, error, cut, steps, empty } once the model has finished (or failed, or was stopped); `cut`: its
  * last reply ran into MAX_OUTPUT_TOKENS and ends unfinished.
  */
-export function createAgent({ chat, runTool, describe, approve, ready = null, snapshot = () => '', settings = () => ({}) , outcomes = null, consistency = 0 }) {
+export function createAgent({ chat, runTool, describe, approve, ready = null, snapshot = () => '', settings = () => ({}) , outcomes = null, consistency = 0, sandbox = null, graders = null }) {
   let messages = [];
   let running = null; // { stop(), stopped }
   const changelog = []; // one line per change the assistant made, oldest first
@@ -299,7 +299,7 @@ export function createAgent({ chat, runTool, describe, approve, ready = null, sn
     // Issue #57: plan-consistency verdict for write-class rounds, folded into
     // the turn's outcome detail so the tap jsonl records it.
     let selection = null;
-    const selSuffix = () => selection ? `; consistency k=${consistency + 1} samples=${selection.samples} agreement=${selection.agreement}` : '';
+    const selSuffix = () => selection ? `; consistency k=${consistency + 1} candidates=${selection.candidates.length} agreement=${selection.plan_agreement} grade=${selection.exec_grade}` : '';
     const report = (signal, detail) => {
       if (!outcomes) return;
       try {
@@ -345,9 +345,11 @@ export function createAgent({ chat, runTool, describe, approve, ready = null, sn
           role: 'assistant', content: text.trim() ? text : null,
           ...(calls.length ? { tool_calls: calls.map((c) => ({ id: c.id, type: 'function', function: { name: c.name, arguments: JSON.stringify(c.input) } })) } : {}),
         });
-        // Issue #57: write-class rounds get k extra samples at temperature >
-        // 0; the plans are compared, never executed. Read-only rounds keep
-        // single-sample latency.
+        // Issue #57/#68: write-class rounds get k extra samples at
+        // temperature > 0; every candidate plan (greedy + resamples) runs on
+        // the sandbox and the highest-graded one executes. Without an
+        // app-provided sandbox a uniform passthrough keeps the exact
+        // plan-agreement semantics of #58: one selection pipeline, no duality.
         if (consistency > 0 && calls.some((c) => changesWorkbook(c.name))) {
           const samples = [];
           for (let i = 0; i < consistency && !run.stopped; i++) {
@@ -360,11 +362,28 @@ export function createAgent({ chat, runTool, describe, approve, ready = null, sn
             if (sample.stopped) break;
             samples.push(sample);
           }
-          selection = consistencyVerdict(calls, samples);
+          const candidates = [{ calls }, ...samples.filter((s) => s.calls).map((s) => ({ calls: s.calls }))];
+          selection = await selectByExecution({
+            candidates,
+            sandbox: sandbox || { apply: async () => ({}) },
+            graders: graders || { score: async () => 0.5 },
+            stopped: stopSignal,
+          });
           if (selection) {
             emit({ type: 'selection', selection });
-            if (!selection.agreement) {
-              console.warn('[aiagent] write-plan disagreement across', consistency + 1, 'samples:', selection.agreeCount, 'of', selection.samples, 'agree with the greedy plan');
+            if (selection.chosen > 0 && candidates[selection.chosen]) {
+              // A higher-graded candidate replaces the greedy plan: the
+              // transcript entry is rewritten in place so the tool results
+              // appended below still pair with the calls that ran.
+              const replacement = candidates[selection.chosen].calls.map((c) => ({ id: newCallId(), name: c.name, input: c.input }));
+              const entry = transcript[transcript.length - 1];
+              entry.tool_calls = replacement.map((c) => ({ id: c.id, type: 'function', function: { name: c.name, arguments: JSON.stringify(c.input) } }));
+              calls.length = 0;
+              calls.push(...replacement);
+              console.warn('[aiagent] execution selection picked candidate', selection.chosen, 'grade', selection.exec_grade, 'over the greedy plan');
+            }
+            if (!selection.plan_agreement) {
+              console.warn('[aiagent] write-plan disagreement across', consistency + 1, 'candidates; graded selection resolved it, chosen', selection.chosen);
             }
           }
         }

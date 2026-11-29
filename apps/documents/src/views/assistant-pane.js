@@ -87,8 +87,10 @@ export function createAssistantPane({ editor, pkg, error, available = () => P.ca
     },
     approve: step => askApproval(step),
     outcomes,
-    // Issue #57: two extra samples on write-class rounds; the plans are
-    // compared for consistency and the greedy plan still executes.
+    // Issue #57/#68: two extra samples on write-class rounds; the candidates
+    // are graded through the shared selection record (no sandbox wired here,
+    // so grading falls back to plan agreement as the tiebreaker and the
+    // greedy plan still executes).
     consistency: 2,
   });
 

@@ -26,6 +26,8 @@ import { trackEvent } from '../lib/analytics.js';
 import { createAgent, workbookSnapshot, suggestions, userText, APPROVAL_MODES, DEFAULT_APPROVAL } from '../core/aiagent.js';
 import { createModelPicker, parseMarkdownTable, createOutcomeReporter } from '@fusion-office/ai-client';
 import { runTool, describeCall, callTarget, changesWorkbook, qualified } from '../core/aitools.js';
+import { Workbook } from '../core/workbook.js';
+import { createFidelityGraders } from '../core/aifidelity.js';
 import { isAsyncTool, runAsyncTool } from '../core/rollouts.js';
 import { attachmentProblem, attachmentKind, attachmentsTooLarge, formatSize, ATTACH_ACCEPT, MAX_ATTACHMENTS } from '../core/aiattach.js';
 import { readAttachment } from './aiattachments.js';
@@ -132,11 +134,33 @@ export function createAiPanel(ctx, env, { onToggle, onBusy } = {}) {
 
   const agent = createAgent({
     chat: (messages, options) => P.aiChatStream(messages, options),
-    // Issue #57: two extra samples on write-class rounds; the plans are
-    // compared for consistency and the greedy plan still executes. Panel
-    // tests count chat calls to script multi-round scenarios, so the sampler
-    // runs only outside the test mode (same gate as the puter stub).
+    // Issue #57: two extra samples on write-class rounds. Issue #68: the
+    // candidates are executed on an isolated workbook clone and the
+    // highest-graded plan runs; a candidate whose sandbox run fails (bad
+    // sheet, unknown ref, tool error) is excluded, so the plan that
+    // executes is always one the workbook can actually take. Panel tests
+    // count chat calls to script multi-round scenarios, so the sampler runs
+    // only outside the test mode (same gate as the puter stub).
     consistency: import.meta.env?.MODE === 'test' ? 0 : 2,
+    sandbox: {
+      apply: async (candidate) => {
+        const clone = new Workbook(wb.toJSON());
+        for (const call of candidate.calls || []) {
+          if (!changesWorkbook(call.name)) throw new Error('sandbox-non-write ' + call.name);
+          const result = runTool(clone, call.name, call.input, aiEnv);
+          if (result && result.ok === false) throw new Error('tool-error ' + call.name + ': ' + (result.error || ''));
+        }
+        return clone;
+      },
+    },
+    // Leg B/C grader: the sandbox run itself is the structural check
+    // (StateMirror prerequisite validation — a plan the workbook cannot take
+    // never executes), and the fidelity graders score what the run changed:
+    // a no-change candidate scores 0, new spreadsheet errors 0.1, damage
+    // outside the declared region (spill, the bench corruption probe) 0.25,
+    // a clean in-region write 1. The `before` closure reads the live
+    // workbook at grading time, which the sandbox never touches.
+    graders: createFidelityGraders({ before: () => wb.toJSON() }),
     runTool: async (name, args, control) => {
       // The network-backed tools (cross-session memory, #47) run outside the
       // synchronous runTool registry: runTool stringifies a runner's return

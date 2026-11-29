@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { argSignature, planSignature, sampleToolPlan, consistencyVerdict } from '../src/consistency.js';
+import { argSignature, planSignature, sampleToolPlan } from '../src/consistency.js';
 
 describe('argSignature', () => {
     it('ignores key order', () => {
@@ -64,33 +64,5 @@ describe('sampleToolPlan', () => {
         expect(failed).toEqual({ stopped: false, calls: null });
         const stopped = await sampleToolPlan(streamOf([{ type: 'tool', id: 'c1', name: 'x', input: {} }]), [], {}, Promise.resolve(true));
         expect(stopped).toEqual({ stopped: true, calls: null });
-    });
-});
-
-describe('consistencyVerdict', () => {
-    const greedy = [{ id: 'c1', name: 'write_cells', input: { region: 'A1:B2', values: [[1, 2]] } }];
-
-    it('returns null with no valid extra sample', () => {
-        expect(consistencyVerdict(greedy, [])).toBeNull();
-        expect(consistencyVerdict(greedy, [{ stopped: false, calls: null }])).toBeNull();
-    });
-
-    it('agrees when every sample proposes the same plan', () => {
-        const same = { stopped: false, calls: [{ id: 'z', name: 'write_cells', input: { values: [[1, 2]], region: 'A1:B2' } }] };
-        expect(consistencyVerdict(greedy, [same, same])).toEqual({ samples: 2, agreement: true, agreeCount: 2 });
-    });
-
-    it('records disagreement when a sample proposes a different plan', () => {
-        const other = { stopped: false, calls: [{ id: 'z', name: 'write_cells', input: { region: 'C1:D2', values: [[1, 2]] } }] };
-        expect(consistencyVerdict(greedy, [other])).toEqual({ samples: 1, agreement: false, agreeCount: 0 });
-    });
-
-    it('agrees across benign type and formula-prefix drift (#61)', () => {
-        const greedy = [{ id: 'c1', name: 'write_cells', input: { cells: [{ ref: 'A1', value: 42 }, { ref: 'B1', value: '=A1*2' }] } }];
-        const drifted = {
-            stopped: false,
-            calls: [{ id: 'z', name: 'write_cells', input: { cells: [{ ref: 'A1', value: '42' }, { ref: 'B1', value: 'A1*2' }] } }],
-        };
-        expect(consistencyVerdict(greedy, [drifted])).toEqual({ samples: 1, agreement: true, agreeCount: 1 });
     });
 });
