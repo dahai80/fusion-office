@@ -17,6 +17,7 @@ import { imageFilesFrom } from './lib/images.js';
 import { customTemplatePath } from './lib/customtemplates.js';
 import { parseDeepLinkImport } from './lib/deeplink.js';
 import { parseLink } from './collab/protocol.js';
+import { get as storageKvGet, set as storageKvSet, wireShellRemote } from '@fusion-office/storage';
 
 const appRoot = document.getElementById('app');
 let current = null; // { kind: 'home' | 'editor' | 'gate', view }
@@ -378,6 +379,10 @@ async function boot() {
   // Before anything else: a file dropped on the loading screen is meant for
   // the app, and the browser would otherwise leave the app to open it.
   setupFileDrop();
+  // Issue #71 first consumer: inside the union shell the same-origin session
+  // cookie authenticates the artifacts plane; standalone builds stay local-only.
+  // The KV pair keeps the synthetic engine session id in the same IndexedDB.
+  wireShellRemote({ kvGet: storageKvGet, kvSet: storageKvSet });
   // Start loading the canvas editor alongside session initialization.
   if (parseHash().route !== 'home') loadEngine().catch(() => {});
   await session.init();

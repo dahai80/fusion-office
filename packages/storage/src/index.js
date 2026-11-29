@@ -1,8 +1,8 @@
 import { log } from './log.js'
-import { configureRemote, deleteRemote, pullFile, pushFile, remoteEnabled } from './remote.js'
+import { configureRemote, deleteRemote, listRemote, pullFile, pushFile, remoteEnabled, wireShellRemote } from './remote.js'
 
 export { log } from './log.js'
-export { configureRemote, remoteEnabled } from './remote.js'
+export { configureRemote, remoteEnabled, wireShellRemote } from './remote.js'
 
 const IDB_NAME = 'fusion-office-storage'
 const IDB_VERSION = 1
@@ -141,6 +141,70 @@ export async function readRemoteFile(path) {
 }
 
 const NOT_FOUND = (err) => err && (err.name === 'NotFoundError' || (typeof err.message === 'string' && err.message.includes('could not be found')))
+
+async function allIndexRecords() {
+    return (await idbOp(INDEX_STORE, 'readonly', (s) => s.getAll()).catch(() => [])) || []
+}
+
+/**
+ * Pure planner for the reconciliation sweep (issue #71). Given the local
+ * index records and the engine's artifact list, returns one action per
+ * drifted record: 'push' when the store of record has no artifact for the
+ * path (no id recorded, or the recorded id vanished), 'relink' when the
+ * id is stale but an artifact with the same office path exists (update it
+ * in place instead of duplicating). Records whose artifact is live are
+ * absent from the plan.
+ */
+export function planReconcile(records, remoteArtifacts) {
+    const byPath = new Map()
+    for (const artifact of remoteArtifacts) {
+        const officePath = artifact.metadata && artifact.metadata.office_path
+        if (officePath) byPath.set(officePath, artifact.id)
+    }
+    const plan = []
+    for (const record of records) {
+        if (record.artifactId && remoteArtifacts.some((artifact) => artifact.id === record.artifactId)) continue
+        const relinkId = byPath.get(record.path)
+        plan.push({ type: relinkId ? 'relink' : 'push', path: record.path, artifactId: relinkId || null })
+    }
+    return plan
+}
+
+/**
+ * Issue #71 reconciliation sweep: compare the local index against the
+ * artifacts-engine store of record and repair one-sided drift. A record
+ * with no artifact id, or pointing at an artifact the engine no longer
+ * has, is pushed again; the engine side is authoritative for existence,
+ * the local blob for content (the sweep never overwrites a remote artifact
+ * that still exists). Returns a report; throws only when the listing
+ * itself fails, so a caller can tell "nothing to do" from "could not
+ * reconcile". Fail-soft consumers should log and continue.
+ */
+export async function reconcileRemote() {
+    if (!remoteEnabled()) return { enabled: false }
+    const records = await allIndexRecords()
+    const remote = await listRemote()
+    const plan = planReconcile(records, remote)
+    const report = { enabled: true, scanned: records.length, pushed: 0, relinked: 0, errors: [] }
+    for (const action of plan) {
+        try {
+            const record = await idbOp(INDEX_STORE, 'readonly', (s) => s.get(action.path)).catch(() => null)
+            const data = await readFile(action.path)
+            const artifactId = await pushFile(action.path, data, action.type === 'relink' ? action.artifactId : null)
+            if (artifactId && record) {
+                record.artifactId = artifactId
+                await idbOp(INDEX_STORE, 'readwrite', (s) => s.put(record, action.path)).catch(() => {})
+            }
+            if (action.type === 'relink') report.relinked++
+            else report.pushed++
+        } catch (err) {
+            report.errors.push({ path: action.path, error: String(err) })
+            log('storage', 'reconcile entry failed', action.path, String(err))
+        }
+    }
+    log('storage', 'reconcile done', `scanned=${report.scanned}`, `pushed=${report.pushed}`, `relinked=${report.relinked}`, `errors=${report.errors.length}`)
+    return report
+}
 
 export async function readdir(path) {
     const base = await root()

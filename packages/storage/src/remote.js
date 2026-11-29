@@ -3,11 +3,16 @@ import { log } from './log.js'
 // Issue fusion-office#71 (RFC #64 H1): artifacts-engine is the store of
 // record for office files. This module is the remote leg of the storage
 // package: every local file is mirrored to the engine through the gateway
-// session-authed JSON-RPC proxy (POST /api/v1/artifacts). All remote work
-// is fail-soft at the call sites in index.js — when the proxy is absent,
-// unreachable, or refuses the caller, local-first behavior is unchanged.
+// session-authed JSON-RPC proxy (POST /api/v1/office/artifacts — the
+// owner-scoped office plane, where the gateway stamps caller identity from
+// the shell session and the engine enforces per-owner access). All remote
+// work is fail-soft at the call sites in index.js — when the proxy is
+// absent, unreachable, or refuses the caller, local-first behavior is
+// unchanged. The client never sends identity fields: caller_user_id /
+// owner_user_id are gateway-stamped from session claims, and a client-sent
+// value would be overwritten anyway.
 
-const DEFAULT_RPC_PATH = '/api/v1/artifacts'
+const DEFAULT_RPC_PATH = '/api/v1/office/artifacts'
 
 let remoteConfig = { rpcPath: DEFAULT_RPC_PATH, headers: {}, enabled: true, fetchImpl: null, kvGet: null, kvSet: null }
 
@@ -125,4 +130,35 @@ export async function pullFile(artifactId) {
 export async function deleteRemote(artifactId) {
     await rpc('artifact.delete', { artifact_id: artifactId, soft_delete: true })
     log('storage', 'remote delete ok', artifactId)
+}
+
+/**
+ * List this session's mirrored artifacts (name, id, metadata). Used by the
+ * reconciliation sweep in index.js to compare the local index against the
+ * store of record. Returns [] when the plane forbids listing (fail-soft is
+ * the caller's decision; here the error propagates).
+ */
+export async function listRemote() {
+    const sid = await sessionId()
+    const result = await rpc('artifact.list', { session_id: sid })
+    const artifacts = Array.isArray(result?.artifacts) ? result.artifacts : []
+    log('storage', 'remote list ok', String(artifacts.length))
+    return artifacts
+}
+
+/**
+ * First-consumer wiring (issue #71): inside the union shell every page is
+ * same-origin with the gateway, so the session cookie authenticates the
+ * office artifacts plane with no key material in the client. Call once at
+ * app boot; standalone and dev builds keep the remote leg off. Extra
+ * options (kvGet/kvSet for the session id) pass through to configureRemote.
+ */
+export function wireShellRemote(options = {}) {
+    if (typeof window === 'undefined' || !window.location.pathname.startsWith('/shell/')) return false
+    configureRemote({
+        fetchImpl: (url, init) => fetch(url, { ...init, credentials: 'include' }),
+        ...options,
+    })
+    log('storage', 'shell remote leg wired', remoteConfig.rpcPath)
+    return true
 }
