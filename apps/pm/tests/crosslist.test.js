@@ -18,8 +18,8 @@ const sources = () => [
         { id: 'p1c1', name: 'To do' },
         { id: 'p1c2', name: 'Done', done: true },
       ],
-      labels: [{ id: 'p1l1', name: 'Design', color: '#a1a' }],
-      members: [{ id: 'p1m1', name: 'Maya', color: '#0a0' }],
+      labels: [{ id: 'p1l1', name: 'Design', color: '#313' }],
+      members: [{ id: 'p1m1', name: 'Maya', color: '#414' }],
       milestones: [{ id: 'p1ms1', name: 'Beta', date: '2026-09-10' }],
       tasks: [
         {
@@ -43,7 +43,7 @@ const sources = () => [
         { id: 'p2c2', name: 'Waiting' },
         { id: 'p2c3', name: 'Closed', done: true },
       ],
-      labels: [{ id: 'p2l1', name: 'design', color: '#b2b' }, { id: 'p2l2', name: 'Bug', color: '#c00' }],
+      labels: [{ id: 'p2l1', name: 'design', color: '#515' }, { id: 'p2l2', name: 'Bug', color: '#616' }],
       members: [{ id: 'p2m1', name: 'maya' }, { id: 'p2m2', name: 'Leo' }],
       milestones: [{ id: 'p2ms1', name: 'Beta', date: '2026-09-01' }],
       tasks: [

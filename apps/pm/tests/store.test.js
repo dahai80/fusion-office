@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { installPuterMock } from './helpers/puter-mock.js';
 import { Store, colorName, PROJECT_COLORS, LABEL_COLORS } from '../src/lib/store.js';
+import { INDIGO, PURPLE, TEAL, ROSE } from '../src/tokens/colors.js';
 import { mirror } from '../src/lib/mirror.js';
 import { columnTasks, projectProgress } from '../src/lib/board.js';
 import { orderedProjects, projectGroups } from '../src/lib/projects.js';
@@ -22,7 +23,7 @@ async function settle() {
 }
 
 async function makeProject(name = 'Test project') {
-  const doc = await store.createProject({ name, color: '#4f63f0' });
+  const doc = await store.createProject({ name, color: INDIGO });
   return doc;
 }
 
@@ -76,7 +77,7 @@ describe('colorName', () => {
 
   it('falls back to the value for a colour that is not ours', () => {
     expect(colorName('#123456')).toBe('#123456');
-    expect(colorName('#8833EB')).toBe('Purple');
+    expect(colorName(PURPLE.toUpperCase())).toBe('Purple');
     expect(colorName(null)).toBe('');
   });
 });
@@ -512,7 +513,7 @@ describe('milestones, members, labels', () => {
 
   it('unassigns removed members from tasks', async () => {
     const doc = await makeProject();
-    const member = store.addMember(doc.id, { name: 'Maya', color: '#0d9488' });
+    const member = store.addMember(doc.id, { name: 'Maya', color: TEAL });
     const task = store.addTask(doc.id, doc.columns[0].id, {
       title: 'T', assigneeIds: [member.id],
     });
@@ -522,7 +523,7 @@ describe('milestones, members, labels', () => {
 
   it('strips deleted labels from tasks', async () => {
     const doc = await makeProject();
-    const label = store.addLabel(doc.id, { name: 'Bug', color: '#dc4b6a' });
+    const label = store.addLabel(doc.id, { name: 'Bug', color: ROSE });
     const task = store.addTask(doc.id, doc.columns[0].id, { title: 'T', labelIds: [label.id] });
     store.removeLabel(doc.id, label.id);
     expect(task.labelIds).toEqual([]);

@@ -7,6 +7,7 @@
 import { uid } from './util.js';
 import { todayISO, addDays } from './dates.js';
 import { ORDER_GAP } from './board.js';
+import { PURPLE, TEAL, AMBER, ROSE, VIOLET, BLUE, OLIVE } from '../tokens/colors.js';
 
 const HOUR = 3600000;
 
@@ -14,18 +15,18 @@ export function sampleProjectDoc(ownerName = 'Me', today = todayISO()) {
   const d = (n) => addDays(today, n);
 
   const members = [
-    { id: uid(), name: ownerName, color: '#8833eb' },
-    { id: uid(), name: 'Maya Chen', color: '#0d9488' },
-    { id: uid(), name: 'Leo Park', color: '#d97706' },
-    { id: uid(), name: 'Sofia Reyes', color: '#dc4b6a' },
+    { id: uid(), name: ownerName, color: PURPLE },
+    { id: uid(), name: 'Maya Chen', color: TEAL },
+    { id: uid(), name: 'Leo Park', color: AMBER },
+    { id: uid(), name: 'Sofia Reyes', color: ROSE },
   ];
   const [me, maya, leo, sofia] = members;
 
   const labels = [
-    { id: uid(), name: 'Design', color: '#7c53c9' },
-    { id: uid(), name: 'Engineering', color: '#2382c4' },
-    { id: uid(), name: 'Content', color: '#5f7d2f' },
-    { id: uid(), name: 'Bug', color: '#dc4b6a' },
+    { id: uid(), name: 'Design', color: VIOLET },
+    { id: uid(), name: 'Engineering', color: BLUE },
+    { id: uid(), name: 'Content', color: OLIVE },
+    { id: uid(), name: 'Bug', color: ROSE },
   ];
   const [design, eng, content, bug] = labels;
 
@@ -205,7 +206,7 @@ the drop position.
     v: 1,
     id: uid(),
     name: 'App launch',
-    color: '#8833eb',
+    color: PURPLE,
     // The brief is where a project says what it is for; the sample project
     // is the one place that is demonstrated rather than described.
     brief: 'Ship **version 1** of the mobile app to the App Store and Play Store.\n\n'
