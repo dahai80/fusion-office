@@ -6,6 +6,7 @@ import {
   BACKUP_APP, BACKUP_VERSION,
 } from '../src/lib/backup.js';
 import { zipFiles } from '../src/lib/zip.js';
+import { PURPLE, BLUE, INDIGO } from '../src/tokens/colors.js';
 
 let mock;
 let store;
@@ -43,7 +44,7 @@ describe('prepareImportedProject', () => {
     name: 'Imported',
     color: '#123456',
     members: [{ id: 'm1', name: 'Maya', color: '#000' }],
-    labels: [{ id: 'l1', name: 'Bug', color: '#f00' }],
+    labels: [{ id: 'l1', name: 'Bug', color: '#123' }],
     columns: [{ id: 'c1', name: 'To do', done: false }, { id: 'c2', name: 'Done', done: true }],
     milestones: [{ id: 'ms1', name: 'Beta', date: '2026-09-01' }],
     tasks: [{
@@ -104,7 +105,7 @@ describe('prepareImportedProject', () => {
       ...raw(),
       color: 'url(https://attacker.example/beacon)',
       members: [{ id: 'm1', name: 'Maya', color: 'url(https://attacker.example/m)' }],
-      labels: [{ id: 'l1', name: ['Bug'], color: 'red; background: url(x)' }, { id: 'l2', name: 'Ok', color: '#ABC' }],
+      labels: [{ id: 'l1', name: ['Bug'], color: 'red; background: url(x)' }, { id: 'l2', name: 'Ok', color: INDIGO.toUpperCase() }],
       milestones: [{ id: 'ms1', name: 'Beta', date: 'soon' }],
       tasks: [{
         id: 't1', title: 'Task', columnId: 'c1', description: 5,
@@ -114,9 +115,9 @@ describe('prepareImportedProject', () => {
         attachments: [{ id: 'a1', name: 7, size: -4, type: ['text/html'], kind: 'evil', path: 3 }, 'junk'],
       }],
     });
-    expect(doc.color).toBe('#8833eb');
-    expect(doc.members[0].color).toBe('#8833eb');
-    expect(doc.labels.map((l) => l.color)).toEqual(['#2382c4', '#ABC']);
+    expect(doc.color).toBe(PURPLE);
+    expect(doc.members[0].color).toBe(PURPLE);
+    expect(doc.labels.map((l) => l.color)).toEqual([BLUE, INDIGO.toUpperCase()]);
     expect(doc.labels[0].name).toBe('');
     expect(doc.milestones[0].date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 
@@ -180,7 +181,7 @@ describe('describeBackup', () => {
 
 describe('export and import round trip', () => {
   async function seed() {
-    const doc = await store.createProject({ name: 'Roundtrip', color: '#4f63f0' });
+    const doc = await store.createProject({ name: 'Roundtrip', color: INDIGO });
     const task = store.addTask(doc.id, doc.columns[0].id, { title: 'Has a file', priority: 'high' });
     store.addComment(doc.id, task.id, 'keep me');
     store.addChecklistItem(doc.id, task.id, 'step one');

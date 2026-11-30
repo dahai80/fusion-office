@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { uid, initials, formatBytes, relativeTime, safeFileName, readableInk } from '../src/lib/util.js';
+import { PURPLE, INDIGO, OLIVE, AMBER, TEAL, INK_DARK, INK_LIGHT } from '../src/tokens/colors.js';
 
 describe('uid', () => {
   it('is unique across many calls', () => {
@@ -66,19 +67,19 @@ describe('safeFileName', () => {
 
 describe('readableInk', () => {
   it('keeps white on the dark end of the member palette', () => {
-    expect(readableInk('#8833eb')).toBe('#ffffff');
-    expect(readableInk('#4f63f0')).toBe('#ffffff');
-    expect(readableInk('#5f7d2f')).toBe('#ffffff');
+    expect(readableInk(PURPLE)).toBe(INK_LIGHT);
+    expect(readableInk(INDIGO)).toBe(INK_LIGHT);
+    expect(readableInk(OLIVE)).toBe(INK_LIGHT);
   });
 
   it('switches to dark ink where white would fall under 4.5:1', () => {
-    expect(readableInk('#d97706')).toBe('#17171a');
-    expect(readableInk('#0d9488')).toBe('#17171a');
+    expect(readableInk(AMBER)).toBe(INK_DARK);
+    expect(readableInk(TEAL)).toBe(INK_DARK);
   });
 
   it('accepts shorthand hex and is case insensitive', () => {
-    expect(readableInk('#FFF')).toBe('#17171a');
-    expect(readableInk('#000')).toBe('#ffffff');
+    expect(readableInk(INK_LIGHT.toUpperCase().slice(0, 4))).toBe(INK_DARK);
+    expect(readableInk(INK_DARK.toLowerCase().slice(0, 4))).toBe(INK_LIGHT);
   });
 
   it('defers to the stylesheet for anything it cannot read', () => {

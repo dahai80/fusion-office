@@ -1,14 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { cloneTaskFields, cloneProjectDoc, templateFromDoc } from '../src/lib/duplicate.js';
+import { INDIGO, TEAL, AMBER, VIOLET } from '../src/tokens/colors.js';
 
 const sourceDoc = () => ({
   v: 1,
   id: 'p1',
   name: 'Launch',
-  color: '#4f63f0',
+  color: INDIGO,
   brief: 'Relaunch the marketing site. Done means it is live.',
-  members: [{ id: 'm1', name: 'Maya', color: '#0d9488' }, { id: 'm2', name: 'Leo', color: '#d97706' }],
-  labels: [{ id: 'l1', name: 'Design', color: '#7c53c9' }],
+  members: [{ id: 'm1', name: 'Maya', color: TEAL }, { id: 'm2', name: 'Leo', color: AMBER }],
+  labels: [{ id: 'l1', name: 'Design', color: VIOLET }],
   columns: [
     { id: 'c1', name: 'To do', done: false },
     { id: 'c2', name: 'Done', done: true },

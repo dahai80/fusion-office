@@ -16,12 +16,13 @@
 import { uid } from './util.js';
 import { LABEL_COLORS, PROJECT_COLORS } from './store.js';
 import { safeHref } from './markdown.js';
+import { OLIVE, AMBER, RUST, ROSE, VIOLET, BLUE, TEAL, SLATE } from '../tokens/colors.js';
 
 /** Trello's colour names, mapped onto this app's label palette. */
 const LABEL_COLOR_MAP = {
-  green: '#5f7d2f', lime: '#5f7d2f', yellow: '#d97706', orange: '#b4552e',
-  red: '#dc4b6a', pink: '#dc4b6a', purple: '#7c53c9', blue: '#2382c4',
-  sky: '#2382c4', teal: '#0d9488', black: '#64748b', grey: '#64748b', gray: '#64748b',
+  green: OLIVE, lime: OLIVE, yellow: AMBER, orange: RUST,
+  red: ROSE, pink: ROSE, purple: VIOLET, blue: BLUE,
+  sky: BLUE, teal: TEAL, black: SLATE, grey: SLATE, gray: SLATE,
 };
 
 const DONE_NAMES = /^(done|complete|completed|shipped|closed|finished|live)$/i;

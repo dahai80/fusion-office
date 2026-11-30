@@ -1,4 +1,5 @@
 import { dateFormat } from './dates.js';
+import { INK_DARK, INK_LIGHT } from '../tokens/colors.js';
 
 /* The shape the fallback below prints, held so its formatter is built once:
    a list draws one of these per row (see lib/dates.js). */
@@ -40,8 +41,8 @@ export function initials(name) {
    purple to a mid amber, and white initials sit at 3.2:1 on the lighter end —
    so the letters follow the fill rather than assuming it is dark, the same
    way --accent-ink and --danger-ink do for the fixed colours. */
-const SWATCH_INK_DARK = '#17171a';
-const SWATCH_INK_LIGHT = '#ffffff';
+const SWATCH_INK_DARK = INK_DARK;
+const SWATCH_INK_LIGHT = INK_LIGHT;
 
 /** WCAG relative luminance of a #rgb / #rrggbb colour, or null if unparsable. */
 function relativeLuminance(hex) {

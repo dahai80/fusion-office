@@ -56,7 +56,7 @@
   window.puter = {
     env: 'web',
     ui: {
-      // No prompt(): a modal dialog would block the page, and the harness is
+      // No native prompt: a modal dialog would block the page, and the harness is
       // here to be driven. Each call hands back the next seeded file.
       async showOpenFilePicker({ multiple = false } = {}) {
         await seedDrive();

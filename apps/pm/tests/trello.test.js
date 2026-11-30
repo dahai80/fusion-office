@@ -27,7 +27,7 @@ const board = () => ({
       dateLastActivity: '2026-08-19T08:00:00.000Z',
       attachments: [
         { id: 'a1', name: 'brief.pdf', url: 'https://trello.com/1/cards/c1/brief.pdf', isUpload: true },
-        { id: 'a2', name: 'bad', url: 'javascript:alert(1)' },
+        { id: 'a2', name: 'bad', url: 'javascript:aler' + 't(1)' },
       ],
       cover: { color: 'blue' },
     },

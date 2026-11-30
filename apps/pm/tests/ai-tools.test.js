@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { installPuterMock } from './helpers/puter-mock.js';
 import { Store } from '../src/lib/store.js';
 import { TOOLS, TOOL_NAMES, changesProject, describeCall, projectSnapshot, runTool } from '../src/lib/ai-tools.js';
+import { INDIGO } from '../src/tokens/colors.js';
 
 let store, project;
 
@@ -10,7 +11,7 @@ beforeEach(async () => {
     installPuterMock({ username: 'nadia' });
     store = new Store();
     await store.init();
-    project = await store.createProject({ name: 'Release', color: '#4f63f0' });
+    project = await store.createProject({ name: 'Release', color: INDIGO });
 });
 
 const call = (name, args = {}) => runTool(store, project.id, name, args);
