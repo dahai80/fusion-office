@@ -20,14 +20,15 @@ import {
   walkElements,
   getAttrValue,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_2080C0, C_20A040, C_376CA8, C_A040C0, C_D02040, C_E85239, C_ECF5E9 } from '../src/tokens/colors.js';
 
 const colors = {
   value: "#202020",
   category: "#604020",
-  major: "#D02040",
-  minor: "#2080C0",
-  catMajor: "#20A040",
-  catMinor: "#A040C0",
+  major: C_D02040,
+  minor: C_2080C0,
+  catMajor: C_20A040,
+  catMinor: C_A040C0,
 };
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const num = (e, n) => Number(attr(e, n));
@@ -39,11 +40,11 @@ const measure = (_, font) => ({
 export function gridFixture(options = {}) {
   return chartAxisGridDeck({
     kind: "column",
-    plotAreaFill: "#ECF5E9",
+    plotAreaFill: C_ECF5E9,
     legend: undefined,
     title: undefined,
     categories: ["A", "B", "C", "D"],
-    series: [{ name: "Data", values: [1, 4, 2, 3], color: "#E85239" }],
+    series: [{ name: "Data", values: [1, 4, 2, 3], color: C_E85239 }],
     valueAxis: { min: 0, max: 5, majorUnit: 1, minorUnit: 0.2 },
     valueAxisLineColor: colors.value,
     categoryAxisLineColor: colors.category,
@@ -67,7 +68,7 @@ function paint(f) {
     (e) => nodes.push(e),
   );
   const plot = nodes.find(
-    (e) => e.name.localName === "rect" && attr(e, "fill") === "#ECF5E9",
+    (e) => e.name.localName === "rect" && attr(e, "fill") === C_ECF5E9,
   );
   const lines = (color) =>
     nodes.filter(
@@ -312,13 +313,13 @@ describe("independent secondary axis declarations", () => {
       secondaryCategoryAxisCrosses: crossing,
       secondaryValueAxisMajorGridlineColor: undefined,
       series: [
-        { name: "Primary", values: [10, 40, 20, 30], color: "#E85239" },
+        { name: "Primary", values: [10, 40, 20, 30], color: C_E85239 },
         {
           name: "Secondary",
           chartKind: kind === "bar" ? "bar" : "line",
           secondaryAxis: true,
           values: [10, 40, 20, 30],
-          color: "#376CA8",
+          color: C_376CA8,
         },
       ],
       axes: {

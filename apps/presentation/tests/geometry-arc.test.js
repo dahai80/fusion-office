@@ -12,6 +12,7 @@ import { geometryArcFixture } from "./geometry-arc-fixture.js";
 import { resolveGeometryArc } from "../lib/pptx/src/internal/drawingml/geometry-arc.ts";
 import { createGeometryDeck } from "./geometry-fixture.js";
 import { unzipSync } from "fflate";
+import { C_1267B2 } from '../src/tokens/colors.js';
 
 function paths(p, slide = P.getSlides(p)[0]) {
   const out = [],
@@ -19,7 +20,7 @@ function paths(p, slide = P.getSlides(p)[0]) {
   walkElements(
     parseXml(renderSlideToSvg(p, slide, { textLayout: "svg" })).root,
     (el) => {
-      if (el.name.localName === "path" && attr(el, "stroke") === "#1267B2")
+      if (el.name.localName === "path" && attr(el, "stroke") === C_1267B2)
         out.push(attr(el, "d"));
     },
   );

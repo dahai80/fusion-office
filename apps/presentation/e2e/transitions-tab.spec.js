@@ -5,6 +5,7 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { strFromU8, unzipSync } from "fflate";
 import { P, createDeck, parseDeck } from "../src/model.js";
+import { C_E0533D } from '../src/tokens/colors.js';
 
 test.setTimeout(120_000);
 
@@ -224,7 +225,7 @@ test("morph plays between slides with the same objects", async ({ page }) => {
     h: 1500000,
     name: "Ball",
   });
-  P.setShapeFill(ball, "#E0533D");
+  P.setShapeFill(ball, C_E0533D);
   const second = P.duplicateSlide(pres, first);
   const moved = P.getSlideShapes(second).find(
     (s) => P.getShapeName(s) === "Ball",

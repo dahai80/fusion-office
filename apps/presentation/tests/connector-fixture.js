@@ -1,14 +1,15 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { P, createDeck } from "../src/model.js";
+import { C_1267B2, C_FFFFFF } from '../src/tokens/colors.js';
 
 export async function connectorDeck(preset = "line", outline = "none") {
   const p = createDeck("blank"),
     s = P.getSlides(p)[0];
-  P.setSlideBackground(s, "#FFFFFF");
+  P.setSlideBackground(s, C_FFFFFF);
   const shape = P.addSlideLine(s, {
     from: { x: P.inches(1), y: P.inches(1) },
     to: { x: P.inches(5), y: P.inches(3) },
-    color: "#1267B2",
+    color: C_1267B2,
     widthEmu: P.pt(3),
   });
   P.setShapeStrokeArrow(shape, "head", { type: "triangle" });

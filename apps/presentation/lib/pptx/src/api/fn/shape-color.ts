@@ -159,7 +159,7 @@ const hslToRgb = (
 // <a:tint> / <a:shade> are applied in LINEAR-LIGHT RGB, not in sRGB —
 // this contradicts the literal ECMA-376 "N% of input + (100-N)% white/black"
 // wording, but it is what the native reference and LibreOffice render
-// (a 75% tint of black is mid-gray ~#8B8B8B, not the sRGB-lerp #404040). The
+// (a 75% tint of black is mid-gray about 8B8B8B, not the sRGB-lerp 404040). The
 // next reader will expect the sRGB formula, hence this note.
 const srgbToLinear = (c: number): number =>
   c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;

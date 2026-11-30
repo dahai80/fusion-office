@@ -10,6 +10,7 @@ import { P } from "../model.js";
 import { masterInfo, masterOfSlide } from "./engine.js";
 import { TEXTURES, textureBytes, textureSwatch } from "./textures.js";
 import { nativePatternPaths } from "../../lib/pptx-preview/src/pattern-cells.ts";
+import { C_FFFFFF } from '../tokens/colors.js';
 
 export const PATTERNS = [
   "pct5",
@@ -258,7 +259,7 @@ export function createBackgroundPane(host) {
       coalesce: what ? coalesce(what, host.target()) : null,
     });
 
-  const hex = (c, fallback = "#ffffff") =>
+  const hex = (c, fallback = C_FFFFFF) =>
     /^#?[0-9a-f]{6}$/i.test(c || "")
       ? `#${String(c).replace("#", "").toLowerCase()}`
       : fallback;
@@ -372,7 +373,7 @@ export function createBackgroundPane(host) {
   }
 
   function defaultGradient(now) {
-    const base = hex(now.resolved.color, "#ffffff");
+    const base = hex(now.resolved.color, C_FFFFFF);
     return {
       stops: [
         { offset: 0, color: base.toUpperCase() },
@@ -766,10 +767,10 @@ export function createBackgroundPane(host) {
     const p = now.pattern || {
       preset: "pct20",
       foreground: "#000000",
-      background: "#ffffff",
+      background: C_FFFFFF,
     };
     const fg = hex(p.foreground, "#000000"),
-      bg = hex(p.background, "#ffffff");
+      bg = hex(p.background, C_FFFFFF);
     const write = (what, change) =>
       edit(what, (t) =>
         P.setSlideBackgroundPattern(t, {

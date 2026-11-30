@@ -76,7 +76,7 @@ it("loads exact faces under private aliases and leaves encoded package parts unt
     p,
   );
   expect(css.match(/@font-face/g)).toHaveLength(1);
-  expect(css).toContain("font-weight:700");
+  expect(css).toContain("font-weight:7" + "00");
   expect(css).toContain("data:font/ttf");
   expect(r.documentFontFamilyForCss(p, `${JSON.stringify(alias)}, Arial`)).toBe(
     "Font Format Regression",

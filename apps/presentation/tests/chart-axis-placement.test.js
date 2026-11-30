@@ -20,12 +20,13 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_17589B, C_245A41, C_2F8541, C_9152BD, C_9C52E4, C_A3472B, C_ABC123, C_AC2351, C_E85239, C_ECF5E9 } from '../src/tokens/colors.js';
 
-const C = "#A3472B",
-  V = "#9152BD",
-  CL = "#AC2351",
-  VL = "#17589B",
-  S = "#E85239";
+const C = C_A3472B,
+  V = C_9152BD,
+  CL = C_AC2351,
+  VL = C_17589B,
+  S = C_E85239;
 const attr = (e, name) => getAttrValue(e, qname("", name, ""));
 const num = (e, name) => Number(attr(e, name));
 const text = (e) =>
@@ -74,7 +75,7 @@ function paint(f) {
     (e) => nodes.push(e),
   );
   const box = nodes.find(
-      (e) => e.name.localName === "rect" && attr(e, "fill") === "#ECF5E9",
+      (e) => e.name.localName === "rect" && attr(e, "fill") === C_ECF5E9,
     ),
     plot = {
       x: num(box, "x"),
@@ -137,7 +138,7 @@ describe("native chart axis placement", () => {
           {
             name: "Secondary",
             values: [20, 40, 30, 50],
-            color: "#2F8541",
+            color: C_2F8541,
             secondaryAxis: true,
             chartKind: "line",
           },
@@ -363,7 +364,7 @@ describe("native chart axis placement", () => {
                         {
                           name: "Secondary",
                           values: [2000000, 4000000, 3000000, 5000000],
-                          color: "#2F8541",
+                          color: C_2F8541,
                           secondaryAxis: true,
                           chartKind: kind === "column" ? "line" : "bar",
                         },
@@ -411,14 +412,14 @@ describe("native chart axis placement", () => {
     const f = fixture("column", {
         valueAxisTickLabelPos: "none",
         valueAxisMajorGridlines: true,
-        valueAxisMajorGridlineColor: "#9C52E4",
+        valueAxisMajorGridlineColor: C_9C52E4,
         valueAxis: {
           min: 0,
           max: 10000000,
           majorUnit: 2000000,
           displayUnits: "millions",
         },
-        dataLabels: { showValue: true, textStyle: { color: "#ABC123" } },
+        dataLabels: { showValue: true, textStyle: { color: C_ABC123 } },
       }),
       before = P._internalPackageOf(f.p)
         .getPart(chartRoot(f.shape))
@@ -431,8 +432,8 @@ describe("native chart axis placement", () => {
     expect(unit).toBeTruthy();
     expect(num(unit, "x")).toBeGreaterThan(+bounds.x / 9525);
     expect(num(unit, "x")).toBeLessThan(+(bounds.x + bounds.w) / 9525);
-    expect(r.labels("#ABC123")).toHaveLength(4);
-    expect(r.nodes.some((e) => attr(e, "stroke") === "#9C52E4")).toBe(true);
+    expect(r.labels(C_ABC123)).toHaveLength(4);
+    expect(r.nodes.some((e) => attr(e, "stroke") === C_9C52E4)).toBe(true);
     expect(r.ticks(V).length).toBeGreaterThan(0);
     expect(P._internalPackageOf(f.p).getPart(chartRoot(f.shape)).data).toEqual(
       before,
@@ -448,7 +449,7 @@ describe("native chart axis placement", () => {
               secondaryValueAxisTickLabelPos: secondaryMode,
               valueAxisCrosses: { at: 2 },
               secondaryValueAxisCrosses: "max",
-              secondaryValueAxisLineColor: "#245A41",
+              secondaryValueAxisLineColor: C_245A41,
               textStyle: { color: VL, sizePt: 9 },
               secondaryCategoryAxisOrientation: "maxMin",
               series: [
@@ -461,7 +462,7 @@ describe("native chart axis placement", () => {
                 {
                   name: "Secondary",
                   values: [20, 40, 30, 50],
-                  color: "#2F8541",
+                  color: C_2F8541,
                   secondaryAxis: true,
                   chartKind: kind === "column" ? "line" : "bar",
                   markerSymbol: "none",
@@ -483,7 +484,7 @@ describe("native chart axis placement", () => {
           expect(all.map((e) => Number(text(e))).sort((a, b) => a - b)).toEqual(
             expected.sort((a, b) => a - b),
           );
-          const sec = r.spine("#245A41");
+          const sec = r.spine(C_245A41);
           expect(sec).toBeTruthy();
           // Native outward rows reserve the primary row before positioning
           // the secondary spine, independently of fixed/hidden label modes.

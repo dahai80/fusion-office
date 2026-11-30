@@ -13,10 +13,11 @@ import {
   walkElements,
   getAttrValue,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_1869A4, C_4B5563, C_9436AF, C_9CA3AF, C_E58729 } from '../src/tokens/colors.js';
 const attr = (e, n) => getAttrValue(e, qname("", n, "")),
   child = (e, n) => firstChildElement(e, qname("", n, NS.chart));
-const colors = ["#1869A4", "#E58729"],
-  axisColor = "#9436AF",
+const colors = [C_1869A4, C_E58729],
+  axisColor = C_9436AF,
   categories = ["North", "East", "South", "West", "Central"];
 function fixture(kind = "column", overrides = {}) {
   const p = createDeck("blank"),
@@ -326,7 +327,7 @@ describe("native category-axis plotting order", () => {
             e.name.localName === tag &&
             (tag === "circle"
               ? colors.includes(attr(e, "fill"))
-              : ["#9CA3AF", "#4B5563"].includes(attr(e, "stroke"))),
+              : [C_9CA3AF, C_4B5563].includes(attr(e, "stroke"))),
         );
       const aa = filter(a),
         bb = filter(b);

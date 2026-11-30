@@ -1,3 +1,4 @@
+import { C_0063B1, C_16C60C, C_886CE4, C_E81224, C_FFB900, C_FFFF00, C_FFFFFF } from '../tokens/colors.js';
 // Ink during a slide show: a pen and a highlighter that draw over the slide,
 // and an eraser that takes strokes away. Strokes are held per slide in slide
 // coordinates (EMU), so going back to a slide shows its ink again, and the
@@ -11,26 +12,26 @@ const MM = 2.835 * PT;
 export const PEN_WIDTH = Math.round(0.8 * MM);
 export const HIGHLIGHTER_WIDTH = Math.round(5 * MM);
 export const INK_COLORS = [
-  ["#E81224", "Red"],
-  ["#FFB900", "Yellow"],
-  ["#16C60C", "Green"],
-  ["#0063B1", "Blue"],
-  ["#886CE4", "Purple"],
+  [C_E81224, "Red"],
+  [C_FFB900, "Yellow"],
+  [C_16C60C, "Green"],
+  [C_0063B1, "Blue"],
+  [C_886CE4, "Purple"],
   ["#000000", "Black"],
-  ["#FFFFFF", "White"],
+  [C_FFFFFF, "White"],
 ];
 
 /**
  * size: slide size in EMU { width, height }.
  * onChange(): strokes were added or removed.
  */
-export function createShowInk({ size, penColor = "#E81224", onChange } = {}) {
+export function createShowInk({ size, penColor = C_E81224, onChange } = {}) {
   const strokes = new Map(); // slide key -> stroke[]
   const surfaces = new Set();
   let key = null;
   let tool = null; // null | "pen" | "highlighter" | "eraser"
   let visible = true;
-  const colors = { pen: penColor, highlighter: "#FFFF00" };
+  const colors = { pen: penColor, highlighter: C_FFFF00 };
 
   function list(k = key) {
     if (!strokes.has(k)) strokes.set(k, []);

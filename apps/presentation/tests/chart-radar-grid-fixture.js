@@ -9,12 +9,13 @@ import {
   qname,
   firstChildElement,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_0A7C45, C_193CB0, C_2468AC, C_8C43B8, C_AA9988, C_C32032 } from '../src/tokens/colors.js';
 
 export const radarGridColors = {
-  value: "#C32032",
-  category: "#193CB0",
-  major: "#0A7C45",
-  minor: "#8C43B8",
+  value: C_C32032,
+  category: C_193CB0,
+  major: C_0A7C45,
+  minor: C_8C43B8,
 };
 export const radarGridLine = (color, width = 19050) =>
   `<a:ln w="${width}"><a:solidFill><a:srgbClr val="${color.slice(1)}"/></a:solidFill></a:ln>`;
@@ -32,7 +33,7 @@ export function chartRadarGridDeck({
     radarStyle,
     categories: Array.from({ length: n }, (_, i) => `Category ${i + 1}`),
     valueAxis: { min: 0, max: 8, majorUnit: 2, minorUnit: 0.5 },
-    valueAxisLabelStyle: { font: "Arial", sizePt: 12, color: "#2468AC" },
+    valueAxisLabelStyle: { font: "Arial", sizePt: 12, color: C_2468AC },
     valueAxisLineColor: radarGridColors.value,
     valueAxisLineWidthEmu: 19050,
     categoryAxisLineColor: radarGridColors.category,
@@ -40,7 +41,7 @@ export function chartRadarGridDeck({
       {
         name: "Data",
         values: Array.from({ length: n }, (_, i) => 1 + (i % 6)),
-        color: "#AA9988",
+        color: C_AA9988,
       },
     ],
     ...options,

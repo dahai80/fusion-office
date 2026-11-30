@@ -12,6 +12,7 @@ import { P, createDeck } from "../src/model.js";
 import { resolveChartPartName } from "../lib/pptx/src/api/fn/charts.ts";
 import { resolveTarget } from "../lib/pptx/src/internal/opc/index.ts";
 import { REL_TYPES } from "../lib/pptx/src/internal/presentationml/index.ts";
+import { C_123ABC, C_1A8E74, C_224D92, C_238F61, C_23916F, C_2672A6, C_268F75, C_28A773, C_28A883, C_2F8541, C_3166B8, C_3197BC, C_346BA8, C_376CA8, C_4F632D, C_5438A8, C_548BD2, C_59B793, C_66A381, C_713AC8, C_7543AA, C_82B492, C_845B20, C_9142B6, C_9152BD, C_972E63, C_A3472B, C_A84271, C_AA5893, C_AC7139, C_B63874, C_C36929, C_CC3344, C_D57026, C_D85A40, C_D99622, C_D9B231, C_DC8E4A, C_E58325, C_E85239, C_EA7423, C_ECD8B0, C_ECF5E9, C_FFF0D1 } from '../src/tokens/colors.js';
 
 export const chartRoot = (shape) =>
   resolveChartPartName(P.getShapeSlide(shape), shape).partName;
@@ -54,9 +55,9 @@ export function chartLegendOrderDeck({ kind = "bar", ...options } = {}) {
         kind,
         categories: ["East", "West"],
         series: [
-          { name: "Alpha", values: [2, 4], color: "#E85239" },
-          { name: "Beta", values: [3, 2], color: "#2F8541" },
-          { name: "Gamma", values: [5, 3], color: "#376CA8" },
+          { name: "Alpha", values: [2, 4], color: C_E85239 },
+          { name: "Beta", values: [3, 2], color: C_2F8541 },
+          { name: "Gamma", values: [5, 3], color: C_376CA8 },
         ],
         legend: { position: "b" },
         ...options,
@@ -76,31 +77,31 @@ export function chartMarkerPaintDeck(kind = "line") {
       {
         name: "Alpha",
         values: [2, 4, 1],
-        color: "#E85239",
+        color: C_E85239,
         markerSymbol: "circle",
         markerSizePt: 6,
         markerFill: "#116699",
-        markerStrokeColor: "#EA7423",
+        markerStrokeColor: C_EA7423,
         markerStrokeWidthEmu: 9525,
       },
       {
         name: "Beta",
         values: [3, 2, 5],
-        color: "#2F8541",
+        color: C_2F8541,
         markerSymbol: "square",
         markerSizePt: 12,
-        markerFill: "#D9B231",
+        markerFill: C_D9B231,
         markerStrokeColor: "#349185",
         markerStrokeWidthEmu: 19050,
       },
       {
         name: "Gamma",
         values: [1, 3, 2],
-        color: "#376CA8",
+        color: C_376CA8,
         markerSymbol: "diamond",
         markerSizePt: 24,
         markerFill: null,
-        markerStrokeColor: "#CC3344",
+        markerStrokeColor: C_CC3344,
         markerStrokeWidthEmu: 38100,
       },
     ],
@@ -158,9 +159,9 @@ export function chartLegendLayoutDeck({
     kind: "bar",
     categories: ["North", "West", "South", "East"],
     series: [
-      { name: "Alpha", values: [2, 4, 3, 5], color: "#E85239" },
-      { name: "Beta", values: [3, 2, 4, 1], color: "#2F8541" },
-      { name: "Gamma", values: [4, 1, 2, 3], color: "#376CA8" },
+      { name: "Alpha", values: [2, 4, 3, 5], color: C_E85239 },
+      { name: "Beta", values: [3, 2, 4, 1], color: C_2F8541 },
+      { name: "Gamma", values: [4, 1, 2, 3], color: C_376CA8 },
     ],
     categoryAxisLabelRotationDeg: null,
     valueAxisLabelRotationDeg: null,
@@ -170,11 +171,11 @@ export function chartLegendLayoutDeck({
     legend: {
       position,
       textStyle: { font: "Arial", sizePt },
-      fill: "#FFF0D1",
-      strokeColor: "#845B20",
+      fill: C_FFF0D1,
+      strokeColor: C_845B20,
     },
-    plotAreaFill: "#ECF5E9",
-    plotAreaStrokeColor: "#23916F",
+    plotAreaFill: C_ECF5E9,
+    plotAreaStrokeColor: C_23916F,
     ...options,
   });
 }
@@ -188,19 +189,19 @@ export function chartLineMarkersDeck(options = {}) {
       {
         name: "Alpha",
         values: [2, 4, 1],
-        color: "#E85239",
+        color: C_E85239,
         markerSymbol: "circle",
       },
       {
         name: "Beta",
         values: [3, 2, 5],
-        color: "#2F8541",
+        color: C_2F8541,
         markerSymbol: "circle",
       },
       {
         name: "Gamma",
         values: [1, 3, 2],
-        color: "#376CA8",
+        color: C_376CA8,
         markerSymbol: "circle",
       },
     ],
@@ -244,10 +245,10 @@ export function chartLineGapsDeck({
         {
           name: "Units",
           values,
-          color: "#376CA8",
-          lineColor: "#376CA8",
+          color: C_376CA8,
+          lineColor: C_376CA8,
           markerSymbol: "circle",
-          markerFill: "#376CA8",
+          markerFill: C_376CA8,
           markerSizePt: 6,
           smooth,
         },
@@ -418,8 +419,8 @@ export function chartSeriesOutlineDeck() {
           // decks are about outlines, not the inverted fill an omitted
           // invertIfNegative gives negative bars.
           invertIfNegative: false,
-          color: "#23916F",
-          lineColor: i ? "#B63874" : null,
+          color: C_23916F,
+          lineColor: i ? C_B63874 : null,
           lineWidthEmu: i ? 38100 : 0,
           lineDash: "dash",
         },
@@ -429,7 +430,7 @@ export function chartSeriesOutlineDeck() {
                 name: "Secondary",
                 chartKind: "line",
                 secondaryAxis: true,
-                color: "#548BD2",
+                color: C_548BD2,
                 lineColor: null,
                 lineWidthEmu: 9525,
                 markerSymbol: "circle",
@@ -448,12 +449,12 @@ export function chartStrokeWidthDeck() {
     P.setChartSpec(chart, {
       ...chart.spec,
       kind: i ? "column" : "bar",
-      categoryAxisLineColor: "#A84271",
+      categoryAxisLineColor: C_A84271,
       categoryAxisLineWidthEmu: i ? 19050 : 0,
-      valueAxisLineColor: "#3166B8",
+      valueAxisLineColor: C_3166B8,
       valueAxisLineWidthEmu: i ? 28575 : 1,
       valueAxisMajorGridlines: true,
-      valueAxisMajorGridlineColor: "#28A773",
+      valueAxisMajorGridlineColor: C_28A773,
       valueAxisMajorGridlineWidthEmu: i ? 38100 : 9525,
       valueAxisMinorGridlines: true,
       valueAxisMinorGridlineWidthEmu: 47625,
@@ -461,13 +462,13 @@ export function chartStrokeWidthDeck() {
       categoryAxisMajorGridlineWidthEmu: 57150,
       categoryAxisMinorGridlines: true,
       categoryAxisMinorGridlineWidthEmu: 66675,
-      plotAreaStrokeColor: "#D99622",
+      plotAreaStrokeColor: C_D99622,
       plotAreaStrokeWidthEmu: i ? 76200 : 0,
-      chartAreaStrokeColor: "#7543AA",
+      chartAreaStrokeColor: C_7543AA,
       chartAreaStrokeWidthEmu: i ? 85725 : 1,
       ...(i
         ? {
-            secondaryValueAxisLineColor: "#C36929",
+            secondaryValueAxisLineColor: C_C36929,
             secondaryValueAxisLineWidthEmu: 104775,
             secondaryCategoryAxisLineColor: null,
             secondaryCategoryAxisLineWidthEmu: 95250,
@@ -500,18 +501,18 @@ export function chartCategorySpacingDeck() {
       ...(i ? { secondaryValueAxisCrossBetween: "midCat" } : {}),
       categoryAxisOrientation: i ? "maxMin" : "minMax",
       categoryAxisLabelRotationDeg: 0,
-      categoryAxisLabelStyle: { color: i ? "#238F61" : "#713AC8" },
-      categoryAxisLineColor: i ? "#238F61" : "#713AC8",
+      categoryAxisLabelStyle: { color: i ? C_238F61 : C_713AC8 },
+      categoryAxisLineColor: i ? C_238F61 : C_713AC8,
       categoryAxisMajorTickMark: "cross",
       categoryAxisMinorTickMark: "none",
       valueAxisHidden: true,
       series: [
-        { ...chart.spec.series[0], color: i ? "#D57026" : "#346BA8" },
+        { ...chart.spec.series[0], color: i ? C_D57026 : C_346BA8 },
         ...(i
           ? [
               {
                 name: "Secondary",
-                color: "#28A883",
+                color: C_28A883,
                 chartKind: "line",
                 secondaryAxis: true,
                 values: [2, 4, 8],
@@ -532,16 +533,16 @@ export function chartCategoryOrderDeck() {
       categoryAxisOrientation: "maxMin",
       ...(i ? { secondaryCategoryAxisOrientation: "minMax" } : {}),
       categoryAxisLabelRotationDeg: 0,
-      categoryAxisLabelStyle: { color: i ? "#238F61" : "#713AC8" },
+      categoryAxisLabelStyle: { color: i ? C_238F61 : C_713AC8 },
       categoryAxisMajorTickMark: "none",
       valueAxisHidden: true,
       series: [
-        { ...chart.spec.series[0], color: i ? "#D57026" : "#346BA8" },
+        { ...chart.spec.series[0], color: i ? C_D57026 : C_346BA8 },
         ...(i
           ? [
               {
                 name: "Secondary",
-                color: "#28A883",
+                color: C_28A883,
                 chartKind: "line",
                 secondaryAxis: true,
                 values: [2, 4, 8],
@@ -560,7 +561,7 @@ export function chartAxisReferenceDeck() {
       ...chart.spec,
       kind: i ? "line" : "column",
       valueAxis: { min: -5, max: 25, majorUnit: 5, numberFormat: "0.0" },
-      valueAxisLineColor: "#9142B6",
+      valueAxisLineColor: C_9142B6,
       categoryAxisLabelRotationDeg: 0,
       valueAxisLabelRotationDeg: 0,
       series: [
@@ -651,20 +652,20 @@ export function chartValueOrderDeck() {
       valueAxisOrientation: i ? "minMax" : "maxMin",
       secondaryValueAxisOrientation: "maxMin",
       valueAxisCrosses: i ? { at: 3 } : "autoZero",
-      valueAxisLabelStyle: { color: "#9152BD" },
-      categoryAxisLabelStyle: { color: "#A3472B" },
+      valueAxisLabelStyle: { color: C_9152BD },
+      categoryAxisLabelStyle: { color: C_A3472B },
       categoryAxisTickLabelPos: i ? "none" : "nextTo",
       categoryAxisLabelRotationDeg: 0,
       valueAxisLabelRotationDeg: 0,
       series: [
-        { name: "Units", color: "#2672A6", values: [2, 4, 8] },
+        { name: "Units", color: C_2672A6, values: [2, 4, 8] },
         ...(i
           ? [
               {
                 name: "Secondary",
                 chartKind: "line",
                 secondaryAxis: true,
-                color: "#E58325",
+                color: C_E58325,
                 values: [20, 50, 80],
               },
             ]
@@ -680,7 +681,7 @@ export function chartCategoryTickDeck() {
   for (const [i, chart] of P.getSlideCharts(f.slide).entries())
     P.setChartSpec(chart, {
       ...chart.spec,
-      categoryAxisLineColor: i ? "#238F61" : "#713AC8",
+      categoryAxisLineColor: i ? C_238F61 : C_713AC8,
       categoryAxisMajorTickMark: i ? "in" : "cross",
       categoryAxisMinorTickMark: "none",
       categoryAxisTickMarkSkip: 2,
@@ -823,8 +824,8 @@ export function chartLegendPaintDeck() {
       ...chart.spec,
       legend: {
         position: i ? "r" : "b",
-        fill: i ? null : "#ECD8B0",
-        strokeColor: i ? "#1A8E74" : "#5438A8",
+        fill: i ? null : C_ECD8B0,
+        strokeColor: i ? C_1A8E74 : C_5438A8,
         strokeWidthEmu: i ? 1 : 38100,
         textStyle: { sizePt: 12.5, color: "#112233" },
       },
@@ -855,7 +856,7 @@ export function chartNumberFormatDeck() {
           name: i ? "Fixed" : "Linked",
           values: [0.2, 0.4, 0.6],
           numberFormat: "0.0%",
-          color: i ? "#238F61" : "#713AC8",
+          color: i ? C_238F61 : C_713AC8,
           dataLabels: {
             showValue: true,
             numberFormat: "0.00",
@@ -1035,21 +1036,21 @@ export function chartPaintDeck(kind = "bar", combo = false) {
     title: "Native paints",
     categoryAxisTitle: "Categories",
     valueAxisTitle: "Values",
-    chartAreaFill: "#AC7139",
-    chartAreaStrokeColor: "#4F632D",
+    chartAreaFill: C_AC7139,
+    chartAreaStrokeColor: C_4F632D,
     chartAreaStrokeWidthEmu: 12700,
     plotAreaFill: "#293847",
-    plotAreaStrokeColor: "#82B492",
+    plotAreaStrokeColor: C_82B492,
     plotAreaStrokeWidthEmu: 19050,
     legend: {
       ...chart.spec.legend,
-      fill: "#DC8E4A",
+      fill: C_DC8E4A,
       strokeColor: "#241553",
       strokeWidthEmu: 25400,
     },
     categoryAxisLineColor: "#289856",
     categoryAxisLineWidthEmu: 31750,
-    valueAxisLineColor: "#D85A40",
+    valueAxisLineColor: C_D85A40,
     valueAxisLineWidthEmu: 38100,
     categoryAxisMajorGridlines: true,
     categoryAxisMinorGridlines: true,
@@ -1057,29 +1058,29 @@ export function chartPaintDeck(kind = "bar", combo = false) {
     valueAxisMinorGridlines: true,
     categoryAxisMajorGridlineColor: "#926428",
     categoryAxisMinorGridlineColor: "#662883",
-    valueAxisMajorGridlineColor: "#66A381",
+    valueAxisMajorGridlineColor: C_66A381,
     valueAxisMinorGridlineColor: "#925181",
     categoryAxisMajorGridlineWidthEmu: 44450,
     categoryAxisMinorGridlineWidthEmu: 50800,
     valueAxisMajorGridlineWidthEmu: 57150,
     valueAxisMinorGridlineWidthEmu: 63500,
     secondaryCategoryAxisLineColor: "#896722",
-    secondaryValueAxisLineColor: "#224D92",
+    secondaryValueAxisLineColor: C_224D92,
     secondaryCategoryAxisLineWidthEmu: 69850,
     secondaryValueAxisLineWidthEmu: 76200,
     series: chart.spec.series.map((s) => ({
       ...s,
-      color: "#268F75",
-      lineColor: "#3197BC",
+      color: C_268F75,
+      lineColor: C_3197BC,
       lineWidthEmu: 82550,
       lineDash: "dash",
-      pointColors: ["#59B793", null, "#972E63"],
+      pointColors: [C_59B793, null, C_972E63],
       pointExplosions:
         kind === "pie" || kind === "doughnut" ? [null, null, 12] : undefined,
       markerSymbol: (s.chartKind ?? kind) === "line" ? "diamond" : undefined,
       markerSizePt: (s.chartKind ?? kind) === "line" ? 7 : undefined,
       trendline: ["bar", "column", "line", "area"].includes(s.chartKind ?? kind)
-        ? { type: "linear", color: "#AA5893" }
+        ? { type: "linear", color: C_AA5893 }
         : undefined,
     })),
   });
@@ -1304,11 +1305,11 @@ export function chartMaximumLabelsDeck(kind = "column", combo = false) {
     categories: ["Below", "Boundary", "Above"],
     valueAxis: { min: -5, max: 7 },
     legend: { position: null },
-    dataLabels: { showValue: true, textStyle: { color: "#123ABC" } },
+    dataLabels: { showValue: true, textStyle: { color: C_123ABC } },
     series: chart.spec.series.map((series, i) => ({
       ...series,
       values: i === 0 ? [2, 7, 11] : [40, 50, 60],
-      dataLabels: { showValue: true, textStyle: { color: "#123ABC" } },
+      dataLabels: { showValue: true, textStyle: { color: C_123ABC } },
     })),
   });
   const part = P._internalPackageOf(f.p).getPart(chartRoot(f.shape)),

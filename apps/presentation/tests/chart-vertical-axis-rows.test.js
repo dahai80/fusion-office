@@ -9,6 +9,7 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_1869A4, C_E85239, C_ECF5E9 } from '../src/tokens/colors.js';
 
 // Independent native PDF plot insets in points; fonts were read from the
 // PDF's embedded font metadata. These are layout bounds, not glyph baselines.
@@ -74,7 +75,7 @@ function verticalAxisRowFixture(kind, cfg, sizePt, high, mark = "none") {
       kind,
       textStyle: { font: "Arial", sizePt: sizePt === 12 ? 32 : 9 },
       categories: ["A", "B", "C", "D"],
-      series: [{ name: "First", values: [2, 4, 3, 5], color: "#E85239" }],
+      series: [{ name: "First", values: [2, 4, 3, 5], color: C_E85239 }],
       categoryAxisLabelStyle: { font: cfg.font, sizePt, color: "#604020" },
       valueAxisLabelStyle: { font: cfg.font, sizePt, color: "#604020" },
       categoryAxisLabelRotationDeg: 0,
@@ -91,7 +92,7 @@ function verticalAxisRowFixture(kind, cfg, sizePt, high, mark = "none") {
       categoryAxisMinorTickMark: "none",
       valueAxisMinorTickMark: "none",
       valueAxisMajorGridlines: false,
-      plotAreaFill: "#ECF5E9",
+      plotAreaFill: C_ECF5E9,
       chartAreaStrokeColor: null,
     },
   });
@@ -105,7 +106,7 @@ function geometry(p, slide, cfg) {
     nodes = [];
   walkElements(parseXml(svg).root, (e) => nodes.push(e));
   const plot = nodes.find(
-    (e) => e.name.localName === "rect" && attr(e, "fill") === "#ECF5E9",
+    (e) => e.name.localName === "rect" && attr(e, "fill") === C_ECF5E9,
   );
   return {
     svg,
@@ -232,12 +233,12 @@ describe("perpendicular automatic rows share the measured plot width", () => {
               categoryAxisLabelStyle: {
                 font: "Arial",
                 sizePt: 12,
-                color: bar ? "#604020" : "#1869A4",
+                color: bar ? "#604020" : C_1869A4,
               },
               valueAxisLabelStyle: {
                 font: "Arial",
                 sizePt: 12,
-                color: bar ? "#1869A4" : "#604020",
+                color: bar ? C_1869A4 : "#604020",
               },
               categoryAxisLabelRotationDeg: null,
               valueAxisLabelRotationDeg: null,
@@ -268,7 +269,7 @@ describe("perpendicular automatic rows share the measured plot width", () => {
           (e) => nodes.push(e),
         );
         const labels = nodes.filter(
-            (e) => e.name.localName === "text" && attr(e, "fill") === "#1869A4",
+            (e) => e.name.localName === "text" && attr(e, "fill") === C_1869A4,
           ),
           xs = labels.map((e) => +attr(e, "x")).sort((a, b) => a - b),
           step = Math.min(...xs.slice(1).map((x, i) => x - xs[i]));

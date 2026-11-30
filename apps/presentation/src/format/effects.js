@@ -4,6 +4,7 @@
 // a 3-D rotation on the slide.
 import { el } from "../ui.js";
 import { galleryGrid, PT } from "./controls.js";
+import { C_FFFFFF, C_fff } from '../tokens/colors.js';
 
 const SHADOW_DIRECTIONS = [
   ["Top Left", 225],
@@ -265,7 +266,7 @@ function reflectionPreview(r) {
     const gap = Math.min(4, (r.distEmu / PT) * 0.5);
     const top = 22 + gap;
     const h = 18 * r.endPos;
-    return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${r.startOpacity}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="${id}m" maskUnits="userSpaceOnUse"><rect x="0" y="${top}" width="48" height="${h}" fill="url(#${id})"/></mask></defs><rect x="12" y="4" width="24" height="18" rx="2.5" fill="var(--fmt-fx-face)"/><g mask="url(#${id}m)"><rect x="12" y="${top}" width="24" height="18" rx="2.5" fill="var(--fmt-fx-face)"/></g>`;
+    return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C_fff}" stop-opacity="${r.startOpacity}"/><stop offset="1" stop-color="${C_fff}" stop-opacity="0"/></linearGradient><mask id="${id}m" maskUnits="userSpaceOnUse"><rect x="0" y="${top}" width="48" height="${h}" fill="url(#${id})"/></mask></defs><rect x="12" y="4" width="24" height="18" rx="2.5" fill="var(--fmt-fx-face)"/><g mask="url(#${id}m)"><rect x="12" y="${top}" width="24" height="18" rx="2.5" fill="var(--fmt-fx-face)"/></g>`;
   });
 }
 function glowPreview(color, sizePt) {
@@ -301,7 +302,7 @@ function rotationPreview(preset) {
 export function bevelFilter(depth, preset = "circle") {
   const blur = Math.max(0.3, depth * (preset === "hardEdge" ? 0.4 : 0.8));
   const surface = preset === "divot" || preset === "relaxedInset" ? -1 : 1;
-  return `<feGaussianBlur in="SourceAlpha" stdDeviation="${blur.toFixed(2)}" result="bump"/><feSpecularLighting in="bump" surfaceScale="${(surface * depth).toFixed(2)}" specularConstant="0.9" specularExponent="18" lighting-color="#ffffff" result="spec"><feDistantLight azimuth="225" elevation="40"/></feSpecularLighting><feComposite in="spec" in2="SourceAlpha" operator="in" result="lit"/><feDiffuseLighting in="bump" surfaceScale="${(surface * depth).toFixed(2)}" diffuseConstant="1" lighting-color="#ffffff" result="diff"><feDistantLight azimuth="225" elevation="45"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="shaded"/><feComposite in="shaded" in2="SourceAlpha" operator="in" result="shadedIn"/><feComposite in="lit" in2="shadedIn" operator="arithmetic" k1="0" k2="0.55" k3="1" k4="0"/>`;
+  return `<feGaussianBlur in="SourceAlpha" stdDeviation="${blur.toFixed(2)}" result="bump"/><feSpecularLighting in="bump" surfaceScale="${(surface * depth).toFixed(2)}" specularConstant="0.9" specularExponent="18" lighting-color="${C_FFFFFF}" result="spec"><feDistantLight azimuth="225" elevation="40"/></feSpecularLighting><feComposite in="spec" in2="SourceAlpha" operator="in" result="lit"/><feDiffuseLighting in="bump" surfaceScale="${(surface * depth).toFixed(2)}" diffuseConstant="1" lighting-color="${C_FFFFFF}" result="diff"><feDistantLight azimuth="225" elevation="45"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="shaded"/><feComposite in="shaded" in2="SourceAlpha" operator="in" result="shadedIn"/><feComposite in="lit" in2="shadedIn" operator="arithmetic" k1="0" k2="0.55" k3="1" k4="0"/>`;
 }
 
 // ---------------------------------------------------------------------------

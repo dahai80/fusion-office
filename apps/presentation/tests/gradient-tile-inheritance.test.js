@@ -5,6 +5,7 @@ import {
   gradientTileInheritanceCases,
   gradientTileInheritanceDeck,
 } from "./gradient-tile-inheritance-fixture.js";
+import { C_1F59A8, C_DA8B23, C_FFFFFF } from '../src/tokens/colors.js';
 
 const bytes = gradientTileInheritanceDeck();
 describe("complete linear shading with inherited tile rectangles", () => {
@@ -17,7 +18,7 @@ describe("complete linear shading with inherited tile rectangles", () => {
       expect(P.getShapeGradientFillEffective(p, sh)).toEqual({
         stops: [
           { offset: 0, color: "#000000" },
-          { offset: 1, color: "#FFFFFF" },
+          { offset: 1, color: C_FFFFFF },
         ],
         angleDeg: 0,
         ...(c.expected ? { tileRect: c.expected } : {}),
@@ -39,8 +40,8 @@ describe("complete linear shading with inherited tile rectangles", () => {
       ).toEqual(c.expected);
       P.setShapeGradientFill(P.getSlideShapes(copied)[i], {
         stops: [
-          { offset: 0, color: "#1F59A8" },
-          { offset: 1, color: "#DA8B23" },
+          { offset: 0, color: C_1F59A8 },
+          { offset: 1, color: C_DA8B23 },
         ],
         angleDeg: 37,
         tileRect: { left: -0.2, right: 0.05 },

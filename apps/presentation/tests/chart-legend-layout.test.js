@@ -12,6 +12,7 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_2F8541, C_376CA8, C_713AC8, C_A37511, C_E85239, C_ECF5E9, C_FFF0D1 } from '../src/tokens/colors.js';
 const attr = (e, n) => getAttrValue(e, qname("", n, "")),
   names = ["Alpha", "Beta", "Gamma"];
 const box = (e) => ({
@@ -33,11 +34,11 @@ function render(f) {
     svg,
     plot: box(
       elements.find(
-        (e) => e.name.localName === "rect" && attr(e, "fill") === "#ECF5E9",
+        (e) => e.name.localName === "rect" && attr(e, "fill") === C_ECF5E9,
       ),
     ),
     legend: elements.find(
-      (e) => e.name.localName === "rect" && attr(e, "fill") === "#FFF0D1",
+      (e) => e.name.localName === "rect" && attr(e, "fill") === C_FFF0D1,
     ),
     labels: elements.filter(
       (e) =>
@@ -105,7 +106,7 @@ describe("chart legend layout shares its painted extents with the plot", () => {
           ...(["pie", "doughnut"].includes(kind)
             ? {
                 series: [
-                  { name: "Units", values: [2, 4, 3, 5], color: "#E85239" },
+                  { name: "Units", values: [2, 4, 3, 5], color: C_E85239 },
                 ],
               }
             : {}),
@@ -129,8 +130,8 @@ describe("chart legend layout shares its painted extents with the plot", () => {
         series: names.map((name, i) => ({
           name,
           values: [1, 2, 3, 4],
-          color: ["#E85239", "#2F8541", "#376CA8"][i],
-          lineColor: "#713AC8",
+          color: [C_E85239, C_2F8541, C_376CA8][i],
+          lineColor: C_713AC8,
           lineWidthEmu: 381000,
         })),
       }),
@@ -218,14 +219,14 @@ function fittedLegend(svg) {
         +attr(e, "y") + +attr(e, "height"),
       );
       const b = { x, y, right, bottom };
-      if (attr(e, "fill") === "#FFF0D1") result.box = b;
+      if (attr(e, "fill") === C_FFF0D1) result.box = b;
       if (
-        ["#E85239", "#2F8541", "#376CA8"].includes(attr(e, "fill")) &&
+        [C_E85239, C_2F8541, C_376CA8].includes(attr(e, "fill")) &&
         attr(e, "width") === attr(e, "height")
       )
         result.keys.push(b);
     }
-    if (e.name.localName === "text" && attr(e, "fill") === "#A37511") {
+    if (e.name.localName === "text" && attr(e, "fill") === C_A37511) {
       const sizePx = +attr(e, "font-size"),
         width = measureText(text, { sizePx }).widthPx;
       const [x, y] = point(+attr(e, "x"), +attr(e, "y") - sizePx * 0.55);
@@ -265,13 +266,13 @@ describe("legend constraints keep oversized content and chart data visible", () 
             legend: {
               position,
               overlay,
-              textStyle: { font: "Arial", sizePt: 18, color: "#A37511" },
-              fill: "#FFF0D1",
+              textStyle: { font: "Arial", sizePt: 18, color: C_A37511 },
+              fill: C_FFF0D1,
             },
             series: labels.map((name, i) => ({
               name,
               values: [2, 4, 3, 5],
-              color: ["#E85239", "#2F8541", "#376CA8"][i % 3],
+              color: [C_E85239, C_2F8541, C_376CA8][i % 3],
             })),
           });
           if (caseName === "crowded")
@@ -335,14 +336,14 @@ describe("legend packing and asymmetric ink bounds", () => {
           sizePt: 9,
           legend: {
             position,
-            fill: "#FFF0D1",
-            textStyle: { font: "Arial", sizePt: 9, color: "#A37511" },
+            fill: C_FFF0D1,
+            textStyle: { font: "Arial", sizePt: 9, color: C_A37511 },
           },
           series: [
             {
               name: "Alpha",
               values: [2, 4, 3, 5],
-              color: "#E85239",
+              color: C_E85239,
               markerSymbol: "none",
               lineWidthEmu: 1905000,
             },
@@ -364,13 +365,13 @@ describe("legend packing and asymmetric ink bounds", () => {
           sizePt: 18,
           legend: {
             position,
-            fill: "#FFF0D1",
-            textStyle: { font: "Arial", sizePt: 18, color: "#A37511" },
+            fill: C_FFF0D1,
+            textStyle: { font: "Arial", sizePt: 18, color: C_A37511 },
           },
           series: labels.map((name) => ({
             name,
             values: [2, 4, 3, 5],
-            color: "#E85239",
+            color: C_E85239,
           })),
         }),
         r = render(f),

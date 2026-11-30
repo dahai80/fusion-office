@@ -2,6 +2,7 @@ import { P } from "../src/model.js";
 import { diagramDeck } from "./diagram-copy-fixture.js";
 import { readShapeDiagram } from "../lib/pptx/src/api/fn/diagram-read.ts";
 import { NS } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_D0263E } from '../src/tokens/colors.js';
 
 export const encode = (text) => new TextEncoder().encode(text);
 export const decode = (part) => new TextDecoder().decode(part.data);
@@ -23,7 +24,7 @@ export async function diagramLayoutPropertiesDeck({
   const p = await diagramDeck({ count: 1 }),
     frame = P.getSlideShapes(P.getSlides(p)[0])[0],
     diagram = readShapeDiagram(frame);
-  P.setPresentationTheme(p, { accent1: "#D0263E" });
+  P.setPresentationTheme(p, { accent1: C_D0263E });
   const entries = [
     { name: "horizontal", type: "line", l: 5, t: 15, w: 90, h: 0 },
     { name: "vertical", type: "line", l: 105, t: 10, w: 0, h: 50 },

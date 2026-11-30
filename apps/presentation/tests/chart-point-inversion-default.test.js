@@ -10,6 +10,7 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_E85239, C_FFFFFF } from '../src/tokens/colors.js';
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 function paint(f) {
   const svg = renderSlideToSvg(f.p, f.slide, { stableDefinitionIds: true }),
@@ -33,7 +34,7 @@ for (const kind of ["bar", "column"])
           values: [-3, 5, -4],
         })),
       });
-      expect(paint(f).bars.map((e) => attr(e, "fill") === "#FFFFFF")).toEqual([
+      expect(paint(f).bars.map((e) => attr(e, "fill") === C_FFFFFF)).toEqual([
         true,
         false,
         false,
@@ -49,7 +50,7 @@ for (const kind of ["bar", "column"])
           values: [3, 5, -4],
         })),
       });
-      expect(paint(f).bars.some((e) => attr(e, "fill") === "#FFFFFF")).toBe(
+      expect(paint(f).bars.some((e) => attr(e, "fill") === C_FFFFFF)).toBe(
         false,
       );
     });
@@ -66,11 +67,11 @@ for (const kind of ["bar", "column"])
             }),
             before = P.getShapeChartSpec(f.shape),
             { bars } = paint(f);
-          expect(attr(bars[0], "fill") === "#FFFFFF").toBe(
+          expect(attr(bars[0], "fill") === C_FFFFFF).toBe(
             pointSwitch !== false,
           );
-          expect(attr(bars[2], "fill") === "#FFFFFF").toBe(inversion);
-          expect(attr(bars[1], "fill")).toBe("#E85239");
+          expect(attr(bars[2], "fill") === C_FFFFFF).toBe(inversion);
+          expect(attr(bars[1], "fill")).toBe(C_E85239);
           expect(before.series[0].pointInvertIfNegative?.[0]).toBe(pointSwitch);
           expect(P.getShapeChartSpec(f.shape)).toEqual(before);
         });
@@ -83,7 +84,7 @@ for (const kind of ["bar", "column"])
         format: "absent",
       });
       expect(
-        paint(f).bars.filter((e) => attr(e, "fill") === "#FFFFFF"),
+        paint(f).bars.filter((e) => attr(e, "fill") === C_FFFFFF),
       ).toHaveLength(inversion ? 2 : 0);
       expect(
         chartRenderingView(f.shape).seriesDisplays[0].pointInversionDefaults,
@@ -103,7 +104,7 @@ for (const kind of ["bar", "column"])
               ? { min: -1, max: 1, majorUnit: 0.5 }
               : { min: -6, max: 6, majorUnit: 2 },
         });
-        expect(paint(f).bars.map((e) => attr(e, "fill") === "#FFFFFF")).toEqual(
+        expect(paint(f).bars.map((e) => attr(e, "fill") === C_FFFFFF)).toEqual(
           [true, false, false],
         );
       });
@@ -113,7 +114,7 @@ for (const pointIndex of [-1, "1.5", "invalid", 4294967296])
     expect(
       chartRenderingView(f.shape).seriesDisplays[0].pointInversionDefaults,
     ).toBeUndefined();
-    expect(paint(f).bars.every((e) => attr(e, "fill") === "#E85239")).toBe(
+    expect(paint(f).bars.every((e) => attr(e, "fill") === C_E85239)).toBe(
       true,
     );
   });
@@ -125,7 +126,7 @@ it("native sparse indices remain a bounded set without dense allocation", () => 
   expect([
     ...chartRenderingView(f.shape).seriesDisplays[0].pointInversionDefaults,
   ]).toEqual([4294967295]);
-  expect(paint(f).bars.every((e) => attr(e, "fill") === "#E85239")).toBe(true);
+  expect(paint(f).bars.every((e) => attr(e, "fill") === C_E85239)).toBe(true);
 });
 for (const kind of ["bar", "column"])
   for (const format of ["solid", "idx"])

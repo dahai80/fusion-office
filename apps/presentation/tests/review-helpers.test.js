@@ -20,6 +20,7 @@ import {
 import { normalizeThesaurus } from "../src/review/thesaurus.js";
 import { offlineLookup } from "../src/review/thesaurus-data.js";
 import { parseJsonReply } from "../src/review/ai.js";
+import { C_EEEEEE, C_FFFFFF, C_fff } from '../src/tokens/colors.js';
 
 describe("people and mentions", () => {
   it("finds the mention being typed", () => {
@@ -99,9 +100,9 @@ describe("spelling helpers", () => {
 
 describe("accessibility checks", () => {
   it("measures contrast as WCAG does", () => {
-    expect(contrastRatio("#000000", "#FFFFFF")).toBeCloseTo(21, 0);
+    expect(contrastRatio("#000000", C_FFFFFF)).toBeCloseTo(21, 0);
     expect(contrastRatio("#777777", "#888888")).toBeLessThan(1.5);
-    expect(contrastRatio("nope", "#fff")).toBe(null);
+    expect(contrastRatio("nope", C_fff)).toBe(null);
   });
   it("reads boxes in rows, left to right", () => {
     const order = visualOrder(
@@ -138,7 +139,7 @@ describe("accessibility checks", () => {
         P.getPresentationSlideSize?.(pres) || { cx: 12192000, cy: 6858000 },
       textColors: (s) =>
         P.getShapeId(s) === P.getShapeId(low)
-          ? { text: "#EEEEEE", background: "#FFFFFF", size: 12, bold: false }
+          ? { text: C_EEEEEE, background: C_FFFFFF, size: 12, bold: false }
           : null,
     };
     const kinds = findAccessibilityIssues(pres, env).map((i) => i.kind);

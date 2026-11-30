@@ -12,12 +12,13 @@ import {
   qname,
   serializeXml,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_245A41, C_AC2351, C_ECF5E9 } from '../src/tokens/colors.js';
 
-export const railColors = { category: "#AC2351", secondaryCategory: "#245A41" };
+export const railColors = { category: C_AC2351, secondaryCategory: C_245A41 };
 export function chartAxisRailDeck(kind = "column", returned = true) {
   const f = chartAxisGridDeck({
     kind,
-    plotAreaFill: "#ECF5E9",
+    plotAreaFill: C_ECF5E9,
     title: undefined,
     legend: undefined,
     categories: ["A", "B", "C", "D"],

@@ -10,6 +10,7 @@ import {
   firstChildElement,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_00FF00, C_00FFFF, C_245A87, C_9932CC, C_FF00FF, C_FFFFFF } from '../src/tokens/colors.js';
 
 const bytes = (s) => new TextEncoder().encode(s);
 const child = (r, n, ns = NS.chart) => firstChildElement(r, qname("", n, ns));
@@ -125,12 +126,12 @@ function override(f, owner, value, name) {
 }
 describe("native chart DrawingML colors", () => {
   it.each([
-    ['<a:srgbClr val="245A87"/>', "#245A87"],
-    ['<a:srgbClr val="FF0000"><a:inv/></a:srgbClr>', "#00FFFF"],
-    ['<a:prstClr val="darkOrchid"/>', "#9932CC"],
+    ['<a:srgbClr val="245A87"/>', C_245A87],
+    ['<a:srgbClr val="FF0000"><a:inv/></a:srgbClr>', C_00FFFF],
+    ['<a:prstClr val="darkOrchid"/>', C_9932CC],
     ['<a:sysClr val="windowText" lastClr="507090"/>', "#507090"],
-    ['<a:hslClr hue="7200000" sat="100000" lum="50000"/>', "#00FF00"],
-    ['<a:scrgbClr r="100000" g="0" b="0"><a:inv/></a:scrgbClr>', "#00FFFF"],
+    ['<a:hslClr hue="7200000" sat="100000" lum="50000"/>', C_00FF00],
+    ['<a:scrgbClr r="100000" g="0" b="0"><a:inv/></a:scrgbClr>', C_00FFFF],
   ])(
     "reads color choices and transforms throughout the chart: %s",
     (xml, expected) => {
@@ -151,7 +152,7 @@ describe("native chart DrawingML colors", () => {
     override(f, f.part.name, "FF0000", "/colors/owned.xml");
     const native = f.part.data.slice();
     expect(colors(P.getShapeChartSpec(f.shape))).toEqual(
-      Array(15).fill("#00FFFF"),
+      Array(15).fill(C_00FFFF),
     );
     f.pkg.getPart("/colors/owned.xml").data = bytes(
       new TextDecoder()
@@ -159,7 +160,7 @@ describe("native chart DrawingML colors", () => {
         .replace("FF0000", "00FF00"),
     );
     expect(colors(P.getShapeChartSpec(f.shape))).toEqual(
-      Array(15).fill("#FF00FF"),
+      Array(15).fill(C_FF00FF),
     );
     expect(f.part.data).toEqual(native);
   });
@@ -185,7 +186,7 @@ describe("native chart DrawingML colors", () => {
         preserveTextFormatting: true,
       });
     expect(colors(P.getShapeChartSpec(P.getSlideShapes(imported)[0]))).toEqual(
-      Array(15).fill("#00FFFF"),
+      Array(15).fill(C_00FFFF),
     );
     const saved = await P.loadPresentation(await P.savePresentation(q)),
       back = P.importSlide(
@@ -217,7 +218,7 @@ describe("native chart DrawingML colors", () => {
       Array(15).fill("#000000"),
     );
     expect(colors(P.getShapeChartSpec(copied))).toEqual(
-      Array(15).fill("#FFFFFF"),
+      Array(15).fill(C_FFFFFF),
     );
     child(doc.root, "overrideClrMapping", NS.dml).attrs.find(
       (a) => a.name.localName === "tx1",

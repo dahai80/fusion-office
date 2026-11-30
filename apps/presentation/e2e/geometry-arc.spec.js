@@ -3,6 +3,15 @@ import { readFile } from "node:fs/promises";
 import { P, parseDeck, MIME } from "../src/model.js";
 import native from "../tests/data/geometry-arc-native.json" with { type: "json" };
 import { geometryArcFixture } from "../tests/geometry-arc-fixture.js";
+import { C_1267B2 } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_1267B2 });
+});
 
 async function start(page) {
   await page.route("/puter-sdk.js", (r) =>
@@ -36,7 +45,7 @@ async function paths(page, selector = ".slide-image") {
       await (await fetch(img.src)).text(),
       "image/svg+xml",
     );
-    return [...doc.querySelectorAll('path[stroke="#1267B2"]')].map((el) =>
+    return [...doc.querySelectorAll('path[stroke="' + C_1267B2 + '"]')].map((el) =>
       el.getAttribute("d"),
     );
   });

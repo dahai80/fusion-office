@@ -8,9 +8,10 @@ import {
   qname,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_9152BD, C_A3472B, C_E85239 } from '../src/tokens/colors.js';
 
-const C = "#A3472B",
-  V = "#9152BD";
+const C = C_A3472B,
+  V = C_9152BD;
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const num = (e, n) => +attr(e, n);
 const systems = [
@@ -24,7 +25,7 @@ function fixture(kind, target, direction, crossing, mode, extra = {}) {
     kind,
     legend: undefined,
     categories: ["First", "Second", "Third", "Fourth"],
-    series: [{ name: "Units", values: [2, 4, 3, 5], color: "#E85239" }],
+    series: [{ name: "Units", values: [2, 4, 3, 5], color: C_E85239 }],
     valueAxis: { min: -2, max: 10, majorUnit: 2 },
     valueAxisCrossBetween: "between",
     categoryAxisOrientation: target === "value" ? direction : "minMax",

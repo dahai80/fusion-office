@@ -1,5 +1,6 @@
 import { P, createDeck } from "../src/model.js";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
+import { C_1267B2, C_F0F5FF } from '../src/tokens/colors.js';
 
 // Text coordinates are in shape EMU, independently of this path's 100 × 100 grid.
 export const textRectGeometry = (
@@ -18,8 +19,8 @@ export async function geometryTextRectFixture() {
       w: P.inches(3.5),
       h: P.inches(3),
     });
-    P.setShapeFill(sh, "#F0F5FF");
-    P.setShapeStroke(sh, { color: "#1267B2", widthEmu: P.pt(2) });
+    P.setShapeFill(sh, C_F0F5FF);
+    P.setShapeStroke(sh, { color: C_1267B2, widthEmu: P.pt(2) });
     P.setShapeTextFormat(sh, { font: "Arial", size: 20 });
     P.setShapeTextAnchor(sh, "top");
     P.setParagraphAlignment(sh, 0, "left");

@@ -1,3 +1,4 @@
+import { C_0063B1, C_00B050, C_E81224, C_FFFF00 } from '../tokens/colors.js';
 // Ink during a slide show: a pen the presenter writes on the slide with, and
 // the ink kept per slide while the show runs. Nothing is written into the
 // presentation here: when the show ends, the caller asks whether to keep the
@@ -8,11 +9,11 @@
 
 const SVG = "http://www.w3.org/2000/svg";
 export const SHOW_PEN_COLORS = [
-  ["Red", "#E81224"],
+  ["Red", C_E81224],
   ["Black", "#000000"],
-  ["Blue", "#0063B1"],
-  ["Green", "#00B050"],
-  ["Yellow", "#FFFF00"],
+  ["Blue", C_0063B1],
+  ["Green", C_00B050],
+  ["Yellow", C_FFFF00],
 ];
 
 /**

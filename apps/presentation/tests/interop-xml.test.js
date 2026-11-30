@@ -3,6 +3,7 @@
 // prompt or lost content; the tests pin the corrected XML.
 import { describe, expect, it } from "vitest";
 import { P, createDeck, addLayoutSlide } from "../src/model.js";
+import { C_2F5597, C_C00000, C_ED7D31, C_FFFFFF } from '../src/tokens/colors.js';
 
 const slideXml = (slide) => P.getSlideXmlString(slide);
 
@@ -96,8 +97,8 @@ describe("rendering matches desktop readers", () => {
     });
     P.setShapeGradientFill(shape, {
       stops: [
-        { offset: 0, color: "#FFFFFF" },
-        { offset: 1, color: "#2F5597" },
+        { offset: 0, color: C_FFFFFF },
+        { offset: 1, color: C_2F5597 },
       ],
       path: "circle",
       focus: { left: 0.5, top: 0.5, right: 0.5, bottom: 0.5 },
@@ -164,8 +165,8 @@ describe("rendering matches desktop readers", () => {
     });
     P.setShapeGradientFill(shape, {
       stops: [
-        { offset: 0, color: "#FFFFFF" },
-        { offset: 1, color: "#ED7D31" },
+        { offset: 0, color: C_FFFFFF },
+        { offset: 1, color: C_ED7D31 },
       ],
       path: "circle",
       // A point 30% across and 20% down.
@@ -190,7 +191,7 @@ describe("SmartArt shape formatting", () => {
         style: P.DEFAULT_SMARTART_STYLE,
         items: [
           { text: "Plan", level: 0 },
-          { text: "Build", level: 0, format: { node: { fill: "#C00000" } } },
+          { text: "Build", level: 0, format: { node: { fill: C_C00000 } } },
           { text: "Ship", level: 0 },
         ],
       },
@@ -224,7 +225,7 @@ describe("SmartArt shape formatting", () => {
     );
     expect(drawing).toContain('modelId="{DA000000-');
     expect(P.getShapeSmartArt(frame).items[1].format).toEqual({
-      node: { fill: "#C00000" },
+      node: { fill: C_C00000 },
     });
   });
 });

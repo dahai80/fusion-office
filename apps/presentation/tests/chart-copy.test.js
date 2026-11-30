@@ -16,6 +16,7 @@ import {
 } from "../lib/pptx/src/internal/xml/index.ts";
 import { REL_TYPES } from "../lib/pptx/src/internal/presentationml/index.ts";
 import { themeForChart } from "../lib/pptx/src/api/fn/chart-copy.ts";
+import { C_1D8A72, C_751B44, C_982D51 } from '../src/tokens/colors.js';
 
 const snapshot = (p) =>
   P._internalPackageOf(p).parts.map((part) => [
@@ -171,7 +172,7 @@ describe("native chart dependency copying", () => {
   );
   it("keeps source theme context for clipboard imports without changing the destination", () => {
     const { p, slide } = chartCopyDeck();
-    P.setPresentationTheme(p, { accent1: "#751B44", accent2: "#1D8A72" });
+    P.setPresentationTheme(p, { accent1: C_751B44, accent2: C_1D8A72 });
     const q = createDeck("blank"),
       before = P.getPresentationTheme(q),
       imported = P.importSlide(q, slide, P.getSlideLayouts(q)[0], {
@@ -316,7 +317,7 @@ describe("native chart dependency copying", () => {
         preservePaintFormatting: true,
       });
     expect(themeForChart(chartShapes(imported)[0]).theme.accent1).toBe(
-      "#982D51",
+      C_982D51,
     );
     expect(themeForChart(chartShapes(imported)[0]).fonts).toEqual(
       themeForChart(chartShapes(slide)[0]).fonts,

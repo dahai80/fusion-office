@@ -2,14 +2,15 @@ import { P, createDeck, parseDeck, text } from "../src/model.js";
 import { INTERNAL_PACKAGE } from "../lib/pptx/src/api/_internal-symbols.ts";
 import { emptyRels } from "../lib/pptx/src/internal/opc/index.ts";
 import { geometryImage } from "./geometry-fixture.js";
+import { C_2468BC, C_C73B51, C_F2C94C } from '../src/tokens/colors.js';
 
 export const SVG_NS =
   "http://schemas.microsoft.com/office/drawing/2016/SVG/main";
 export const vectorImage = new TextEncoder().encode(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80"><rect width="120" height="80" fill="#2468BC"/><path d="M20 60 L60 20 L100 60 Z" fill="#F2C94C"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80" viewBox="0 0 120 80"><rect width="120" height="80" fill="' + C_2468BC + '"/><path d="M20 60 L60 20 L100 60 Z" fill="' + C_F2C94C + '"/></svg>',
 );
 export const replacementVector = new TextEncoder().encode(
-  '<v:svg xmlns:v="http://www.w3.org/2000/svg" width="90" height="70" viewBox="0 0 90 70"><v:rect width="90" height="70" fill="#C73B51"/></v:svg>',
+  '<v:svg xmlns:v="http://www.w3.org/2000/svg" width="90" height="70" viewBox="0 0 90 70"><v:rect width="90" height="70" fill="' + C_C73B51 + '"/></v:svg>',
 );
 
 /** Independent source XML, including the optional raster fallback image. */

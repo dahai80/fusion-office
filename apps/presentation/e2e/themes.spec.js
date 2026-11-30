@@ -7,6 +7,15 @@ import { readFile } from "node:fs/promises";
 import { strFromU8, unzipSync } from "fflate";
 import { P, parseDeck } from "../src/model.js";
 import { CATALOG } from "../src/themes/catalog.js";
+import { C_123ABC } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_123ABC });
+});
 
 test.setTimeout(150_000);
 // New presentations start on the Title Slide, as they do by default.
@@ -152,7 +161,7 @@ test("colors, fonts and effects change the theme, and custom ones are kept", asy
   await command(page, "theme-colors");
   await page.getByRole("menuitem", { name: "Customize Colors…" }).click();
   const colors = page.getByRole("dialog", { name: "Customize Colors" });
-  await colors.getByLabel("Accent 1").fill("#123abc");
+  await colors.getByLabel("Accent 1").fill(C_123ABC);
   await colors.getByRole("textbox", { name: "Name" }).fill("Our colors");
   await colors.getByRole("button", { name: "Save" }).click();
   await expect(colors).toHaveCount(0);

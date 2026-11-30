@@ -11,6 +11,7 @@ import {
   qname,
   getAttrValue,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_315E87, C_426A59 } from '../src/tokens/colors.js';
 const child = (el, name) =>
   el && firstChildElement(el, qname("a", name, NS.dml));
 const properties = (sh) =>
@@ -330,18 +331,18 @@ describe("source DrawingML paint across copy boundaries", () => {
         ),
         c = P.copyShape(other, root, { preservePaintFormatting: true });
       const shape = group ? P.getGroupChildren(c)[0] : c;
-      expect(P.getShapeFillColorResolved(pasted.pres, shape)).toBe("#315E87");
+      expect(P.getShapeFillColorResolved(pasted.pres, shape)).toBe(C_315E87);
       expect(val(child(properties(shape), "ln"), "w")).toBe("21234");
       expect(P.getShapeEffectsEffective(pasted.pres, shape)).toEqual([
         { kind: "softEdge", radiusEmu: 100000 },
       ]);
-      P.setShapeStroke(shape, { color: "#426A59", widthEmu: 87654 });
+      P.setShapeStroke(shape, { color: C_426A59, widthEmu: 87654 });
       const loaded = await parseDeck(await P.savePresentation(pasted.pres)),
         last = P.getSlides(loaded).at(-1),
         edited = P.findShapeById(last, P.getShapeId(shape));
       expect(P.getShapeStrokeEffective(loaded, edited)).toMatchObject({
         kind: "solid",
-        color: "#426A59",
+        color: C_426A59,
         widthEmu: 87654,
       });
       const after = unzipSync(await P.savePresentation(source.pres));

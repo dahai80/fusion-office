@@ -10,6 +10,7 @@ import {
   qname,
   serializeXml,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_C00000 } from '../src/tokens/colors.js';
 
 const c = (name) => qname("c", name, NS.chart);
 const roundTrip = (spec) =>
@@ -39,7 +40,7 @@ describe("chart error bars", () => {
   const variants = [
     { type: "both", valueType: "fixedVal", value: 2 },
     { type: "plus", valueType: "percentage", value: 10, noEndCap: true },
-    { type: "minus", valueType: "stdDev", value: 2, color: "#C00000" },
+    { type: "minus", valueType: "stdDev", value: 2, color: C_C00000 },
     { type: "both", valueType: "stdErr" },
     { type: "both", valueType: "fixedVal" },
   ];

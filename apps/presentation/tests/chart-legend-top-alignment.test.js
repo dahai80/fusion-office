@@ -12,6 +12,7 @@ import {
   chartRoot,
   workbook,
 } from "./chart-copy-fixture.js";
+import { C_E85239, C_FFF0D1 } from '../src/tokens/colors.js';
 
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const measureText = (text, font) => ({
@@ -29,11 +30,11 @@ function fixture({
   const f = chartLegendLayoutDeck({
     kind,
     sizePt,
-    legend: { position, textStyle: { font: "Arial", sizePt }, fill: "#FFF0D1" },
+    legend: { position, textStyle: { font: "Arial", sizePt }, fill: C_FFF0D1 },
     series: names.map((name, i) => ({
       name,
       values: [2 + i, 4, 3, 5],
-      color: "#E85239",
+      color: C_E85239,
       ...(kind === "line" ? { markerSymbol: "none" } : {}),
     })),
   });
@@ -48,15 +49,15 @@ function rendered(f, slide = f.slide, p = f.p) {
   return {
     svg,
     legend: nodes.find(
-      (e) => e.name.localName === "rect" && attr(e, "fill") === "#FFF0D1",
+      (e) => e.name.localName === "rect" && attr(e, "fill") === C_FFF0D1,
     ),
     label: (text) =>
       labels.find((e) => e.children.map((c) => c.data ?? "").join("") === text),
     keys: nodes.filter(
       (e) =>
-        (e.name.localName === "line" && attr(e, "stroke") === "#E85239") ||
+        (e.name.localName === "line" && attr(e, "stroke") === C_E85239) ||
         (e.name.localName === "rect" &&
-          attr(e, "fill") === "#E85239" &&
+          attr(e, "fill") === C_E85239 &&
           attr(e, "width") === attr(e, "height")),
     ),
   };

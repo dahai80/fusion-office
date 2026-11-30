@@ -21,6 +21,7 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_123ABC } from '../src/tokens/colors.js';
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 function paint(f) {
   const svg = renderSlideToSvg(f.p, f.slide),
@@ -154,13 +155,13 @@ it("series label flags, signed values, percent totals and text colors remain ind
         [3, -7],
       ],
       labels: [
-        { showValue: true, color: "#123ABC" },
+        { showValue: true, color: C_123ABC },
         { showPercent: true, color: "#764321" },
       ],
     }),
     r = paint(f);
   expect(
-    r.texts.filter((t) => t.color === "#123ABC").map((t) => t.text),
+    r.texts.filter((t) => t.color === C_123ABC).map((t) => t.text),
   ).toEqual(["2", "-3"]);
   expect(
     r.texts.filter((t) => t.color === "#764321").map((t) => t.text),

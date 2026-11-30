@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { P, createDeck, parseDeck, shape, text } from "../src/model.js";
+import { C_00FF00, C_FF0000 } from '../src/tokens/colors.js';
 
 const strip = (effects) => effects.map(({ source, ...rest }) => rest);
 const xmlOf = (slide) => P.getSlideXmlString(slide);
@@ -192,8 +193,8 @@ describe("slide animations", () => {
   it("keeps markup it cannot author while other effects change", async () => {
     const pres = createDeck("blank");
     const slide = P.getSlides(pres)[0];
-    const a = shape(slide, 1, 1, 1, 1, "#ff0000");
-    const b = shape(slide, 3, 1, 1, 1, "#00ff00");
+    const a = shape(slide, 1, 1, 1, 1, C_FF0000);
+    const b = shape(slide, 3, 1, 1, 1, C_00FF00);
     const files = unzipSync(await P.savePresentation(pres));
     const name = P.getSlidePartName(slide).slice(1);
     const effect = (cTnId, spid, extra = "") =>

@@ -33,8 +33,9 @@ import {
 import { replayTimeline, drawnBy } from "../src/draw/ink-replay.js";
 import { addShowInk } from "../src/draw/show-ink.js";
 import { MM } from "../src/draw/ink-model.js";
+import { C_0063B1, C_00B050, C_E81224, C_FFFF00 } from '../src/tokens/colors.js';
 
-const red = { type: "pen", color: "#E81224", width: 1, texture: "solid" };
+const red = { type: "pen", color: C_E81224, width: 1, texture: "solid" };
 const line = (n = 20) =>
   Array.from({ length: n }, (_, i) => ({
     x: 1000000 + i * 100000,
@@ -89,12 +90,12 @@ describe("ink strokes", () => {
     expect(P.getShapeStrokeDash(dotted)).toBe("sysDot");
     const hl = addInkStroke(P, slide, line(), {
       type: "highlighter",
-      color: "#FFFF00",
+      color: C_FFFF00,
       width: 6,
       texture: "solid",
     });
     expect(strokeStyle(P, hl)).toMatchObject({
-      color: "#FFFF00",
+      color: C_FFFF00,
       opacity: 0.5,
     });
   });
@@ -179,7 +180,7 @@ describe("the pen collection", () => {
     const store = memory();
     const pens = loadPens(store);
     expect(pens.map((p) => p.id)).toEqual(DEFAULT_PENS.map((p) => p.id));
-    const made = addPen(pens, "pencil", { color: "#00B050" });
+    const made = addPen(pens, "pencil", { color: C_00B050 });
     expect(made).toMatchObject({ type: "pencil", texture: "graphite" });
     expect(movePen(pens, made.id, -1)).toBe(true);
     expect(removePen(pens, "pen1")).toBe(true);
@@ -305,7 +306,7 @@ describe("ink kept from a slide show", () => {
           part,
           [
             {
-              color: "#0063B1",
+              color: C_0063B1,
               width: 0.004,
               start: 1760000000000,
               points: [
@@ -329,7 +330,7 @@ describe("ink kept from a slide show", () => {
     expect(shapes).toHaveLength(before + 1);
     const ink = shapes.at(-1);
     expect(isInk(P, ink)).toBe(true);
-    expect(strokeStyle(P, ink).color).toBe("#0063B1");
+    expect(strokeStyle(P, ink).color).toBe(C_0063B1);
     expect(P.getShapeInkTiming(ink).start).toBe(1760000000000);
     const b = P.getShapeBounds(ink);
     const size = P.getSlideSize(pres);

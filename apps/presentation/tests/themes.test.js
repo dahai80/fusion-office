@@ -18,6 +18,7 @@ import {
   withFonts,
 } from "../src/themes/theme-xml.js";
 import { masterDesign } from "../src/themes/design.js";
+import { C_FFFFFF } from '../src/tokens/colors.js';
 
 const errors = (pres) =>
   P.validatePresentation(pres).filter((i) => i.severity === "error");
@@ -341,7 +342,7 @@ describe("backgrounds", () => {
     P.setSlideBackgroundPattern(b, {
       preset: "smGrid",
       foreground: "scheme:tx2",
-      background: "#FFFFFF",
+      background: C_FFFFFF,
     });
     P.setSlideBackgroundPicture(c, PNG, {
       tile: {

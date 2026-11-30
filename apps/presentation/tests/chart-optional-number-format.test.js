@@ -16,6 +16,7 @@ import {
   chartPercentFormatDeck,
   percentLabelColor,
 } from "./chart-percent-format-fixture.js";
+import { C_2468AC } from '../src/tokens/colors.js';
 
 function texts(p, slide, color = percentLabelColor) {
   const result = [];
@@ -56,7 +57,7 @@ describe("native fixed-number digit placeholders and decimal rounding", () => {
         expect(spec.series[0].values).toEqual(c.values);
         expect(texts(f.p, f.slide).join("")).toBe(c.labels);
         if (!["pie", "doughnut"].includes(kind))
-          expect(texts(f.p, f.slide, "#2468AC").join("")).toBe(c.axis);
+          expect(texts(f.p, f.slide, C_2468AC).join("")).toBe(c.axis);
         expect(P.getShapeChartSpec(f.shape)).toEqual(spec);
         expect(
           P._internalPackageOf(f.p).getPart(chartRoot(f.shape)).data,

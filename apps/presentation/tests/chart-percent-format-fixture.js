@@ -1,8 +1,9 @@
 import { P } from "../src/model.js";
 import { chartLegendLayoutDeck } from "./chart-copy-fixture.js";
 import { chartRadarLabelDeck } from "./chart-radar-label-fixture.js";
+import { C_AF2568, C_E85239 } from '../src/tokens/colors.js';
 
-export const percentLabelColor = "#AF2568";
+export const percentLabelColor = C_AF2568;
 export const valueLabelColor = "#663399";
 
 // Deliberately different source and label formats expose which component owns
@@ -40,7 +41,7 @@ export function chartPercentFormatDeck({
         name: "Signal",
         values,
         numberFormat: source,
-        color: "#E85239",
+        color: C_E85239,
         ...(scope === "series" ? { dataLabels } : {}),
       },
     ],

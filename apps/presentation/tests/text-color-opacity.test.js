@@ -9,6 +9,7 @@ import {
   serializeFragment,
 } from "../lib/pptx/src/internal/xml/index.ts";
 import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate";
+import { C_0000FF, C_00AA00, C_00FF00, C_FFFF00, C_FF0000 } from '../src/tokens/colors.js';
 
 const paint = (rgb, alpha = "") =>
   `<a:solidFill><a:srgbClr val="${rgb}">${alpha}</a:srgbClr></a:solidFill>`;
@@ -76,11 +77,11 @@ describe("DrawingML solid text color opacity", () => {
         "</a:endParaRPr>",
     });
     expect(P.getShapeFieldFormatEffective(f.pres, f.shape, 0, 0)).toMatchObject(
-      { color: "#FF0000", colorOpacity: 0.35 },
+      { color: C_FF0000, colorOpacity: 0.35 },
     );
     expect(
       P.getShapeParagraphEndFormatEffective(f.pres, f.shape, 0),
-    ).toMatchObject({ color: "#0000FF", colorOpacity: 0.7 });
+    ).toMatchObject({ color: C_0000FF, colorOpacity: 0.7 });
     expect(render(f)).toContain('fill-opacity="0.35"');
     expect(render(f)).not.toContain('fill-opacity="0.7"');
   });
@@ -95,8 +96,8 @@ describe("DrawingML solid text color opacity", () => {
     const name = opening.match(/<a:(\w+)/)[1];
     const xml = `<a:solidFill>${opening}${alpha(50000)}<a:alphaMod val="50000"/><a:alphaOff val="10000"/></a:${name}></a:solidFill>`;
     expect(
-      parseRPrLikeElement(props(xml), { theme: { accent1: "#FF0000" } }),
-    ).toMatchObject({ color: "#FF0000", colorOpacity: 0.35 });
+      parseRPrLikeElement(props(xml), { theme: { accent1: C_FF0000 } }),
+    ).toMatchObject({ color: C_FF0000, colorOpacity: 0.35 });
   });
 
   it("clamps alpha after each transform and keeps zero alpha", () => {
@@ -115,11 +116,11 @@ describe("DrawingML solid text color opacity", () => {
   it("inherits alpha with its color and resets it for an explicitly opaque fill", async () => {
     const f = await fixture();
     expect(P.getShapeRunFormatEffective(f.pres, f.shape, 0, 0)).toMatchObject({
-      color: "#FF0000",
+      color: C_FF0000,
       colorOpacity: 0.35,
     });
     expect(P.getShapeRunFormatEffective(f.pres, f.shape, 0, 1)).toMatchObject({
-      color: "#00FF00",
+      color: C_00FF00,
       colorOpacity: 1,
     });
     P.setShapeRunFormat(f.shape, 0, 0, { bold: true });
@@ -178,7 +179,7 @@ describe("DrawingML solid text color opacity", () => {
     });
     const html = render(f, "foreignObject");
     expect(html).toContain("color:rgba(255,0,0,0.25)");
-    expect(html).toContain("background-color:#FFFF00");
+    expect(html).toContain("background-color:" + C_FFFF00);
     expect(html).not.toContain("opacity:");
   });
 
@@ -193,10 +194,10 @@ describe("DrawingML solid text color opacity", () => {
       });
       if (mode === "svg") {
         expect(render(following, mode)).toMatch(
-          /fill="#FF0000" fill-opacity="0.35"[^>]*>◆/,
+          new RegExp("fill=\"" + C_FF0000 + "\" fill-opacity=\"0.35\"[^>]*>◆"),
         );
         expect(render(explicit, mode)).toMatch(
-          /fill="#0000FF" fill-opacity="0.6"[^>]*>◆/,
+          new RegExp("fill=\"" + C_0000FF + "\" fill-opacity=\"0.6\"[^>]*>◆"),
         );
       } else {
         expect(render(following, mode)).toContain("color:rgba(255,0,0,0.35)");
@@ -209,10 +210,10 @@ describe("DrawingML solid text color opacity", () => {
     const f = await fixture({ table: true });
     const svg = render(f);
     expect(svg).toMatch(
-      /fill="#FF0000"[^>]*fill-opacity="0.35"[^>]*>Inherited/,
+      new RegExp("fill=\"" + C_FF0000 + "\"[^>]*fill-opacity=\"0.35\"[^>]*>Inherited"),
     );
-    expect(svg).toMatch(/fill="#00FF00"[^>]*>Opaque/);
-    expect(svg).not.toMatch(/fill="#00FF00"[^>]*fill-opacity/);
+    expect(svg).toMatch(new RegExp("fill=\"" + C_00FF00 + "\"[^>]*>Opaque"));
+    expect(svg).not.toMatch(new RegExp("fill=\"" + C_00FF00 + "\"[^>]*fill-opacity"));
   });
 
   it("authors alpha while preserving other color transforms and unrelated formatting", () => {
@@ -234,9 +235,9 @@ describe("DrawingML solid text color opacity", () => {
       color: "accent1",
       colorOpacity: 0.7,
     });
-    applyRunFormat(rpr, { color: "#0000FF" });
+    applyRunFormat(rpr, { color: C_0000FF });
     expect(parseRPrLikeElement(rpr)).toMatchObject({
-      color: "#0000FF",
+      color: C_0000FF,
       colorOpacity: 1,
     });
   });
@@ -285,7 +286,7 @@ describe("DrawingML solid text color opacity", () => {
       slide = P.getSlides(pres).at(-1);
       const shape = P.getSlideShapes(slide)[0];
       expect(P.getShapeRunFormatEffective(pres, shape, 0, 0)).toMatchObject({
-        color: "#00AA00",
+        color: C_00AA00,
         colorOpacity: 0.4,
         italic: true,
       });

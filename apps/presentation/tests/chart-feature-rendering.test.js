@@ -1,6 +1,7 @@
 // Chart features a chart editor offers each reach the slide preview.
 import { describe, expect, it } from "vitest";
 import { P, createDeck, preview } from "../src/model.js";
+import { C_AA0000 } from '../src/tokens/colors.js';
 
 const categories = ["Q1", "Q2", "Q3", "Q4"];
 const series = [
@@ -103,14 +104,14 @@ describe("chart feature rendering", () => {
               type,
               ...(type === "poly" ? { order: 2 } : {}),
               ...(type === "movingAvg" ? { period: 2 } : {}),
-              color: "#AA0000",
+              color: C_AA0000,
             },
           },
           series[1],
         ],
       });
       expect(svg.length).toBeGreaterThan(plain.length);
-      expect(svg).toMatch(/stroke="#AA0000"/i);
+      expect(svg).toMatch(new RegExp("stroke=\"" + C_AA0000 + "\"", "i"));
     });
 
   for (const kind of ["column", "bar", "line", "area"])

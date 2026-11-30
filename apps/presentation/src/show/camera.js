@@ -1,3 +1,4 @@
+import { C_3B5B86, C_9CC3F0, C_C9D5E4, C_E8EEF6 } from '../tokens/colors.js';
 // The presenter's camera: a live camera object placed on a slide that shows
 // the camera during the show, and the camera stream the show and the
 // recording studio share.
@@ -10,7 +11,7 @@
 export const CAMERA_NAME = "Live Camera";
 
 // A camera frame, drawn here.
-export const CAMERA_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 64 64"><defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8EEF6"/><stop offset="1" stop-color="#C9D5E4"/></linearGradient></defs><rect width="64" height="64" fill="url(#b)"/><rect x="14" y="23" width="26" height="19" rx="4" fill="#3B5B86"/><path d="M41 29l10-6v19l-10-6z" fill="#3B5B86"/><circle cx="21" cy="30" r="2.2" fill="#9CC3F0"/></svg>`;
+export const CAMERA_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 64 64"><defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C_E8EEF6}"/><stop offset="1" stop-color="${C_C9D5E4}"/></linearGradient></defs><rect width="64" height="64" fill="url(#b)"/><rect x="14" y="23" width="26" height="19" rx="4" fill="${C_3B5B86}"/><path d="M41 29l10-6v19l-10-6z" fill="${C_3B5B86}"/><circle cx="21" cy="30" r="2.2" fill="${C_9CC3F0}"/></svg>`;
 
 export const isCameraShape = (P, shape) => {
   try {

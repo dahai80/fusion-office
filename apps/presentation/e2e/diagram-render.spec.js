@@ -21,6 +21,15 @@ import { semanticTextGroupDeck } from "../tests/diagram-text-group-fixture.js";
 import { semanticPaintDeck } from "../tests/diagram-build-fixture.js";
 import { P, preview } from "../src/model.js";
 import { isDiagramShape } from "../lib/pptx/src/api/fn/diagram-read.ts";
+import { C_A12BCD, C_FF0000 } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_A12BCD, C_FF0000 });
+});
 
 for (const semantic of [
   false,
@@ -280,7 +289,7 @@ for (const semantic of [
       if (semantic === "point" || semantic === "exhausted")
         expect(result.pointTextPixels).toBeGreaterThan(50);
       if (semantic === "custom") expect(result.svg).toMatch(/>I</);
-      expect(result.svg).toContain(semantic ? "#FF0000" : "#A12BCD");
+      expect(result.svg).toContain(semantic ? C_FF0000 : C_A12BCD);
       expect(result.svg).not.toContain("data-pptx-diagram-issues");
       expect(result.svg).not.toContain('data-pptx-fallback="graphicFrame"');
       expect(result.inside).toEqual(
@@ -288,7 +297,7 @@ for (const semantic of [
         // its first header takes the next entry (orange). Exhausted height
         // has no painted text box; sample its blue sibling probe instead.
         // With both containers painted, query is third in the four-node
-        // red-to-blue hue span: hue 160 degrees (#00FFAA).
+        // red-to-blue hue span: hue 160 degrees (00FFAA).
         ["linear", "linear-cross", "root-composite"].includes(semantic)
           ? [0, 255, 170, 255]
           : semantic === "exhausted"
@@ -360,6 +369,6 @@ for (const semantic of [
           ? "Text 1"
           : "Rendered",
     );
-    expect(svg).toContain(semantic ? "#FF0000" : "#A12BCD");
+    expect(svg).toContain(semantic ? C_FF0000 : C_A12BCD);
     expect(svg).not.toContain("data-pptx-diagram-issues");
   });

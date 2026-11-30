@@ -11,6 +11,7 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_2F8541, C_376CA8, C_CC3344, C_CC8800, C_D9B231, C_E85239 } from '../src/tokens/colors.js';
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const box = (e) =>
   Object.fromEntries(
@@ -120,12 +121,12 @@ for (const direction of ["minMax", "maxMin"])
           ({ e }) =>
             e.name.localName === "path" &&
             attr(e, "fill") === "none" &&
-            ["#E85239", "#2F8541", "#376CA8"].includes(attr(e, "stroke")),
+            [C_E85239, C_2F8541, C_376CA8].includes(attr(e, "stroke")),
         ),
         points = r.nodes.filter(
           ({ e }) =>
             ["circle", "rect", "polygon"].includes(e.name.localName) &&
-            ["#116699", "#D9B231", "#CC3344"].some(
+            ["#116699", C_D9B231, C_CC3344].some(
               (c) => attr(e, "fill") === c || attr(e, "stroke") === c,
             ),
         );
@@ -151,7 +152,7 @@ for (const direction of ["minMax", "maxMin"])
       points = r.nodes.filter(
         ({ e }) =>
           e.name.localName === "circle" &&
-          ["#E85239", "#2F8541", "#376CA8"].includes(attr(e, "fill")) &&
+          [C_E85239, C_2F8541, C_376CA8].includes(attr(e, "fill")) &&
           Number(attr(e, "r")) > 10,
       );
     expect(points).toHaveLength(9);
@@ -196,7 +197,7 @@ for (const direction of ["minMax", "maxMin"])
         ({ e, clips }) =>
           clips.length &&
           e.name.localName === "circle" &&
-          attr(e, "fill") === "#CC8800",
+          attr(e, "fill") === C_CC8800,
       );
     expect(markers).toHaveLength(2);
   });

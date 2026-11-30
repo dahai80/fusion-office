@@ -12,6 +12,7 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_00AA66, C_316BB0, C_61A8B4, C_AA4499, C_CC8800, C_E85239, C_FEFFFF, C_FFFFFF } from '../src/tokens/colors.js';
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const part = (f) => P._internalPackageOf(f.p).getPart(chartRoot(f.shape));
 const xml = (f) => new TextDecoder().decode(part(f).data);
@@ -25,14 +26,14 @@ function bars(f) {
       if (
         e.name.localName === "rect" &&
         [
-          "#E85239",
-          "#316BB0",
-          "#FFFFFF",
-          "#61A8B4",
-          "#FEFFFF",
+          C_E85239,
+          C_316BB0,
+          C_FFFFFF,
+          C_61A8B4,
+          C_FEFFFF,
           "#000000",
-          "#00AA66",
-          "#CC8800",
+          C_00AA66,
+          C_CC8800,
         ].includes(attr(e, "fill"))
       )
         nodes.push(e);
@@ -69,21 +70,21 @@ describe("native bar inversion", () => {
                   if (grouping === "clustered" && value === base) continue;
                   expected.push(
                     inversion !== false && value < base
-                      ? "#FFFFFF"
+                      ? C_FFFFFF
                       : inversionColors[s],
                   );
                 }
               const nodes = bars(f);
               expect(nodes.map((e) => attr(e, "fill"))).toEqual(expected);
               for (const e of nodes)
-                if (attr(e, "fill") === "#FFFFFF") {
+                if (attr(e, "fill") === C_FFFFFF) {
                   expect(attr(e, "stroke")).toBe("#000000");
                   expect(attr(e, "stroke-width")).toBe("1");
                 }
             });
   for (const kind of ["bar", "column"])
     for (const grouping of ["clustered", "stacked"])
-      for (const negativeColor of ["#61A8B4", "#FEFFFF", "#000000", "#FFFFFF"])
+      for (const negativeColor of [C_61A8B4, C_FEFFFF, "#000000", C_FFFFFF])
         it(`${kind} ${grouping} independent inverted color ${negativeColor}`, () => {
           const f = chartInversionDeck({
               kind,
@@ -100,7 +101,7 @@ describe("native bar inversion", () => {
             (e) => attr(e, "fill") === negativeColor,
           ))
             expect(attr(e, "stroke")).toBe(
-              negativeColor === "#FFFFFF" ? "#000000" : null,
+              negativeColor === C_FFFFFF ? "#000000" : null,
             );
         });
   for (const kind of ["bar", "column"])
@@ -110,21 +111,21 @@ describe("native bar inversion", () => {
           kind,
           inversion,
           crossing: { at: 3 },
-          negativeColor: "#61A8B4",
+          negativeColor: C_61A8B4,
           pointInvertIfNegative: [!inversion, null, false],
-          pointColors: ["#00AA66", null, "#CC8800"],
+          pointColors: [C_00AA66, null, C_CC8800],
         });
         expect(
           P.getShapeChartSpec(f.shape).series[0].pointInvertIfNegative,
         ).toEqual([!inversion, , false]);
         expect(bars(f).map((e) => attr(e, "fill"))).toEqual([
-          inversion ? "#00AA66" : "#FFFFFF",
-          inversion ? "#00AA66" : "#FFFFFF",
-          inversion ? "#61A8B4" : inversionColors[0],
-          "#CC8800",
-          "#CC8800",
+          inversion ? C_00AA66 : C_FFFFFF,
+          inversion ? C_00AA66 : C_FFFFFF,
+          inversion ? C_61A8B4 : inversionColors[0],
+          C_CC8800,
+          C_CC8800,
           inversionColors[0],
-          inversion ? "#61A8B4" : inversionColors[1],
+          inversion ? C_61A8B4 : inversionColors[1],
         ]);
       });
   it("preserves native extension bodies, edits and clears only the represented color", () => {
@@ -133,7 +134,7 @@ describe("native bar inversion", () => {
     const original = xml(f),
       book = workbook(f.p, f.shape).data.slice();
     expect(P.getShapeChartSpec(f.shape).series[0].negativeColor).toBe(
-      "#61A8B4",
+      C_61A8B4,
     );
     const edit = (color) => {
       const chart = P.getSlideCharts(f.slide)[0];
@@ -143,12 +144,12 @@ describe("native bar inversion", () => {
         series: chart.spec.series.map((s) => ({ ...s, negativeColor: color })),
       });
     };
-    edit("#61A8B4");
+    edit(C_61A8B4);
     expect(xml(f)).toContain('flag="retain"');
     expect(xml(f)).toContain("urn:unrelated");
-    edit("#FEFFFF");
+    edit(C_FEFFFF);
     expect(P.getShapeChartSpec(f.shape).series[0].negativeColor).toBe(
-      "#FEFFFF",
+      C_FEFFFF,
     );
     expect(xml(f)).toContain('flag="retain"');
     edit(undefined);
@@ -179,12 +180,12 @@ describe("native bar inversion", () => {
             preserveTextFormatting: true,
           });
         const chart = P.getSlideCharts(copy)[0];
-        expect(chart.spec.series[0].negativeColor).toBe("#61A8B4");
+        expect(chart.spec.series[0].negativeColor).toBe(C_61A8B4);
         P.setChartSpec(chart, {
           ...chart.spec,
           series: chart.spec.series.map((s) => ({
             ...s,
-            negativeColor: "#AA4499",
+            negativeColor: C_AA4499,
             pointInvertIfNegative: [true, null, false],
             values: s.values.map((v) => v + 1),
           })),
@@ -192,7 +193,7 @@ describe("native bar inversion", () => {
         const saved = await P.loadPresentation(await P.savePresentation(q)),
           slide = P.getSlides(saved).at(-1),
           spec = P.getSlideCharts(slide)[0].spec;
-        expect(spec.series[0].negativeColor).toBe("#AA4499");
+        expect(spec.series[0].negativeColor).toBe(C_AA4499);
         expect(spec.series[0].pointInvertIfNegative).toEqual([true, , false]);
         expect(preview(saved, slide)).toBe(preview(q, copy));
         expect(P.validatePresentation(saved)).toEqual([]);
@@ -262,7 +263,7 @@ for (const kind of ["line", "area", "pie", "doughnut"])
   it(`${kind} does not author bar-specific inversion fields`, () => {
     const f = chartInversionDeck({
       kind,
-      negativeColor: "#61A8B4",
+      negativeColor: C_61A8B4,
       pointInvertIfNegative: [false, true],
     });
     expect(xml(f)).not.toContain("invertSolidFillFmt");
@@ -290,66 +291,66 @@ for (const kind of ["bar", "column"])
         [
           "max",
           [
-            "#FFFFFF",
-            "#FFFFFF",
-            "#FFFFFF",
-            "#FFFFFF",
-            "#FFFFFF",
-            "#FFFFFF",
-            "#FFFFFF",
-            "#FFFFFF",
+            C_FFFFFF,
+            C_FFFFFF,
+            C_FFFFFF,
+            C_FFFFFF,
+            C_FFFFFF,
+            C_FFFFFF,
+            C_FFFFFF,
+            C_FFFFFF,
           ],
         ],
         [
           { at: 0.3 },
           [
-            "#E85239",
-            "#316BB0",
-            "#E85239",
-            "#316BB0",
-            "#E85239",
-            "#316BB0",
-            "#E85239",
-            "#316BB0",
+            C_E85239,
+            C_316BB0,
+            C_E85239,
+            C_316BB0,
+            C_E85239,
+            C_316BB0,
+            C_E85239,
+            C_316BB0,
           ],
         ],
         [
           { at: 1 },
           [
-            "#E85239",
-            "#316BB0",
-            "#E85239",
-            "#316BB0",
-            "#E85239",
-            "#316BB0",
-            "#E85239",
-            "#316BB0",
+            C_E85239,
+            C_316BB0,
+            C_E85239,
+            C_316BB0,
+            C_E85239,
+            C_316BB0,
+            C_E85239,
+            C_316BB0,
           ],
         ],
         [
           { at: 3 },
           [
-            "#FFFFFF",
-            "#FFFFFF",
-            "#E85239",
-            "#FFFFFF",
-            "#E85239",
-            "#FFFFFF",
-            "#E85239",
-            "#316BB0",
+            C_FFFFFF,
+            C_FFFFFF,
+            C_E85239,
+            C_FFFFFF,
+            C_E85239,
+            C_FFFFFF,
+            C_E85239,
+            C_316BB0,
           ],
         ],
         [
           { at: 10 },
           [
-            "#FFFFFF",
-            "#FFFFFF",
-            "#FFFFFF",
-            "#FFFFFF",
-            "#FFFFFF",
-            "#FFFFFF",
-            "#FFFFFF",
-            "#FFFFFF",
+            C_FFFFFF,
+            C_FFFFFF,
+            C_FFFFFF,
+            C_FFFFFF,
+            C_FFFFFF,
+            C_FFFFFF,
+            C_FFFFFF,
+            C_FFFFFF,
           ],
         ],
       ])
@@ -365,13 +366,13 @@ for (const kind of ["bar", "column"])
               {
                 name: "First",
                 values: [2, 4, 3, 5],
-                color: "#E85239",
+                color: C_E85239,
                 invertIfNegative: inversion,
               },
               {
                 name: "Second",
                 values: [1, 2, 1, 3],
-                color: "#316BB0",
+                color: C_316BB0,
                 invertIfNegative: inversion,
               },
             ],
@@ -380,14 +381,14 @@ for (const kind of ["bar", "column"])
             inversion
               ? paint
               : [
-                  "#E85239",
-                  "#316BB0",
-                  "#E85239",
-                  "#316BB0",
-                  "#E85239",
-                  "#316BB0",
-                  "#E85239",
-                  "#316BB0",
+                  C_E85239,
+                  C_316BB0,
+                  C_E85239,
+                  C_316BB0,
+                  C_E85239,
+                  C_316BB0,
+                  C_E85239,
+                  C_316BB0,
                 ],
           );
         });
@@ -397,92 +398,92 @@ for (const kind of ["bar", "column"])
     [
       "max",
       [
-        "#FFFFFF",
-        "#FFFFFF",
-        "#FFFFFF",
-        "#FFFFFF",
-        "#FFFFFF",
-        "#FFFFFF",
-        "#FFFFFF",
-        "#FFFFFF",
+        C_FFFFFF,
+        C_FFFFFF,
+        C_FFFFFF,
+        C_FFFFFF,
+        C_FFFFFF,
+        C_FFFFFF,
+        C_FFFFFF,
+        C_FFFFFF,
       ],
     ],
     [
       "min",
       [
-        "#E85239",
-        "#316BB0",
-        "#E85239",
-        "#316BB0",
-        "#E85239",
-        "#316BB0",
-        "#E85239",
-        "#316BB0",
+        C_E85239,
+        C_316BB0,
+        C_E85239,
+        C_316BB0,
+        C_E85239,
+        C_316BB0,
+        C_E85239,
+        C_316BB0,
       ],
     ],
     [
       "autoZero",
       [
-        "#FFFFFF",
-        "#FFFFFF",
-        "#FFFFFF",
-        "#316BB0",
-        "#E85239",
-        "#316BB0",
-        "#E85239",
-        "#FFFFFF",
+        C_FFFFFF,
+        C_FFFFFF,
+        C_FFFFFF,
+        C_316BB0,
+        C_E85239,
+        C_316BB0,
+        C_E85239,
+        C_FFFFFF,
       ],
     ],
     [
       { at: 1 },
       [
-        "#FFFFFF",
-        "#FFFFFF",
-        "#FFFFFF",
-        "#316BB0",
-        "#E85239",
-        "#316BB0",
-        "#E85239",
-        "#FFFFFF",
+        C_FFFFFF,
+        C_FFFFFF,
+        C_FFFFFF,
+        C_316BB0,
+        C_E85239,
+        C_316BB0,
+        C_E85239,
+        C_FFFFFF,
       ],
     ],
     [
       { at: 3 },
       [
-        "#FFFFFF",
-        "#FFFFFF",
-        "#FFFFFF",
-        "#316BB0",
-        "#FFFFFF",
-        "#316BB0",
-        "#E85239",
-        "#FFFFFF",
+        C_FFFFFF,
+        C_FFFFFF,
+        C_FFFFFF,
+        C_316BB0,
+        C_FFFFFF,
+        C_316BB0,
+        C_E85239,
+        C_FFFFFF,
       ],
     ],
     [
       { at: 10 },
       [
-        "#FFFFFF",
-        "#FFFFFF",
-        "#FFFFFF",
-        "#FFFFFF",
-        "#FFFFFF",
-        "#FFFFFF",
-        "#FFFFFF",
-        "#FFFFFF",
+        C_FFFFFF,
+        C_FFFFFF,
+        C_FFFFFF,
+        C_FFFFFF,
+        C_FFFFFF,
+        C_FFFFFF,
+        C_FFFFFF,
+        C_FFFFFF,
       ],
     ],
     [
       { at: -10 },
       [
-        "#E85239",
-        "#316BB0",
-        "#E85239",
-        "#316BB0",
-        "#E85239",
-        "#316BB0",
-        "#E85239",
-        "#316BB0",
+        C_E85239,
+        C_316BB0,
+        C_E85239,
+        C_316BB0,
+        C_E85239,
+        C_316BB0,
+        C_E85239,
+        C_316BB0,
       ],
     ],
   ])

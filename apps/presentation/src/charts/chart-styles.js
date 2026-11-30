@@ -3,6 +3,7 @@
 // is a pure function from one ChartSpec to the next; `ctx` carries the deck's
 // theme colours as #RRGGBB (accents, dark1, light1).
 import { cleanSpec, isXYKind } from "./chart-data.js";
+import { C_7F7F7F, C_BFBFBF, C_EDEDED, C_F2F2F2, C_FFFFFF } from '../tokens/colors.js';
 
 const hex = (v) =>
   `#${String(v || "000000")
@@ -79,7 +80,7 @@ export function paletteColors(palette, ctx, count) {
       const round = Math.floor(i / 6);
       out.push(round ? tint(base, round % 2 ? -0.35 : 0.4) : base);
     } else {
-      const base = palette.gray ? "#7F7F7F" : ctx.accents[palette.mono];
+      const base = palette.gray ? C_7F7F7F : ctx.accents[palette.mono];
       out.push(tint(base, SHADE_STEPS[i % SHADE_STEPS.length]));
     }
   }
@@ -215,7 +216,7 @@ export const CHART_STYLES = [
       ...baseStyle(spec),
       plotAreaFill: pies(spec) ? undefined : tint(ctx.dark, 0.93),
       valueAxisMajorGridlines: !pies(spec),
-      valueAxisMajorGridlineColor: "#FFFFFF",
+      valueAxisMajorGridlineColor: C_FFFFFF,
     }),
   },
   {
@@ -247,7 +248,7 @@ export const CHART_STYLES = [
             ? s
             : {
                 ...s,
-                lineColor: "#FFFFFF",
+                lineColor: C_FFFFFF,
                 lineWidthEmu: Math.round(1.5 * PT),
               },
       ),
@@ -259,7 +260,7 @@ export const CHART_STYLES = [
     apply: (spec, ctx) => ({
       ...baseStyle(spec),
       chartAreaFill: tint(ctx.dark, 0.18),
-      textStyle: { color: "#F2F2F2" },
+      textStyle: { color: C_F2F2F2 },
       valueAxisMajorGridlines: !pies(spec),
       valueAxisMajorGridlineColor: tint(ctx.dark, 0.35),
     }),
@@ -272,7 +273,7 @@ export const CHART_STYLES = [
       ...baseStyle(spec),
       valueAxisMajorGridlines: !pies(spec),
       valueAxisMinorGridlines: !pies(spec),
-      valueAxisMinorGridlineColor: "#EDEDED",
+      valueAxisMinorGridlineColor: C_EDEDED,
       categoryAxisMajorGridlines: !pies(spec) && !isBarLike(spec.kind),
     }),
   },
@@ -306,8 +307,8 @@ export const CHART_STYLES = [
     apply: (spec) => ({
       ...baseStyle(spec),
       valueAxisMajorGridlines: false,
-      valueAxisLineColor: "#BFBFBF",
-      categoryAxisLineColor: "#BFBFBF",
+      valueAxisLineColor: C_BFBFBF,
+      categoryAxisLineColor: C_BFBFBF,
       dataLabels: labels(spec, pies(spec) ? { showCategory: true } : {}),
     }),
   },
@@ -337,9 +338,9 @@ export const CHART_STYLES = [
     apply: (spec, ctx) => ({
       ...baseStyle(spec),
       chartAreaFill: tint(ctx.dark, 0.12),
-      textStyle: { color: "#FFFFFF" },
+      textStyle: { color: C_FFFFFF },
       valueAxisMajorGridlines: false,
-      dataLabels: labels(spec, { textStyle: { color: "#FFFFFF" } }),
+      dataLabels: labels(spec, { textStyle: { color: C_FFFFFF } }),
     }),
   },
 ];

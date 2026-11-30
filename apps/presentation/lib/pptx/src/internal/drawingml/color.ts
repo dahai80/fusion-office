@@ -6,6 +6,7 @@
 // callers don't silently emit `<a:srgbClr val="undefined"/>`.
 
 import { type XmlElement, NS, attr, elem, qname } from "../xml/index.ts";
+import { C_f00 } from '../../../../../src/tokens/colors.js';
 
 const NAME_SRGB_CLR = qname("a", "srgbClr", NS.dml);
 const NAME_SCHEME_CLR = qname("a", "schemeClr", NS.dml);
@@ -59,7 +60,7 @@ export type ParsedColor =
 /**
  * Normalizes an sRGB hex string to the canonical uppercase 6-digit form
  * (no `#`), or returns `null` if it isn't a 3- or 6-digit hex. The CSS-style
- * 3-digit shorthand (`#f00` → `FF0000`) is accepted because LLM authors reach
+ * 3-digit shorthand (`${C_f00}` → `FF0000`) is accepted because LLM authors reach
  * for it constantly; 4-/8-digit (alpha) forms are rejected rather than
  * silently dropping the alpha channel, which OOXML encodes separately.
  */
@@ -84,7 +85,7 @@ const normalizeSrgbHex = (value: string): string | null => {
  * is what makes `setX(getX(...))` round-trip instead of throwing.
  */
 export const parseColor = (value: string): ParsedColor | null => {
-  // An sRGB colour may carry modifiers too: "#FFFF00/alpha=50000" is the
+  // An sRGB colour may carry modifiers too: FFFF00/alpha=50000 is the
   // half-transparent yellow of a highlighter.
   if (!value.startsWith("scheme:") && value.includes("/")) {
     const [head, ...parts] = value.split("/");

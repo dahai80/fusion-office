@@ -5,6 +5,7 @@ import {
   getTableLayout,
 } from "../lib/pptx-preview/src/index.ts";
 import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate";
+import { C_0088CC, C_CC7700, C_CC8800, C_FF0000 } from '../src/tokens/colors.js';
 const id = "{68264547-E1FC-4E31-8FC1-BCDD8491B880}";
 const paint = (color) =>
   `<a:solidFill><a:srgbClr val="${color}"/></a:solidFill>`;
@@ -115,7 +116,7 @@ describe("native table text inheritance", () => {
   });
   it("uses the slide color mapping instead of master body text color", async () => {
     const f = await fixture({ mapping: true });
-    expect(run(f).color).toBe("#CC7700");
+    expect(run(f).color).toBe(C_CC7700);
   });
   it("ignores presentation defaults and list defPPr, and resolves each outline level independently", async () => {
     const f = await fixture({
@@ -162,7 +163,7 @@ describe("native table text inheritance", () => {
     expect(paras(f)[1]).toMatchObject({
       align: "left",
       elements: [
-        { format: { size: 21, color: "#0088CC", font: "Arial", bold: false } },
+        { format: { size: 21, color: C_0088CC, font: "Arial", bold: false } },
       ],
       defaultFormat: { size: 37 },
     });
@@ -209,7 +210,7 @@ describe("native table text inheritance", () => {
 describe("imported implicit table fonts", () => {
   const imported = async (source) => {
     const pres = createDeck("blank");
-    P.setPresentationTheme(pres, { dark1: "#FF0000" });
+    P.setPresentationTheme(pres, { dark1: C_FF0000 });
     P.importSlide(pres, source.slide, P.getSlideLayouts(pres)[0]);
     const reload = await parseDeck(await P.savePresentation(pres));
     const slide = P.getSlides(reload).at(-1),
@@ -225,7 +226,7 @@ describe("imported implicit table fonts", () => {
       expect(run(f)).toMatchObject({
         font: "Times New Roman",
         size: 18,
-        color: "#FF0000",
+        color: C_FF0000,
       });
       expect(run(f).bold).not.toBe(true);
       expect(run(f).italic).not.toBe(true);
@@ -253,11 +254,11 @@ describe("imported implicit table fonts", () => {
     const copy = await imported(original);
     expect(run(copy)).toMatchObject({
       font: "Times New Roman",
-      color: "#CC8800",
+      color: C_CC8800,
     });
     expect(run(await imported(copy))).toMatchObject({
       font: "Times New Roman",
-      color: "#CC8800",
+      color: C_CC8800,
     });
   });
   it("carries the source East Asian and complex-script font slots with the minor collection", async () => {
@@ -301,7 +302,7 @@ describe("imported implicit table fonts", () => {
     const copy = await imported({ slide: P.getSlides(pres)[0] });
     expect(run(copy)).toMatchObject({
       font: "Times New Roman",
-      color: "#FF0000",
+      color: C_FF0000,
       size: 18,
     });
     const resolver = P.getTableStyleResolver(copy.pres, copy.table);

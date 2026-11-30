@@ -11,6 +11,7 @@ import {
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
 import { REL_TYPES } from "../lib/pptx/src/internal/presentationml/index.ts";
+import { C_23895A, C_6C2B8E, C_D26428 } from '../src/tokens/colors.js';
 export const encode = (s) => new TextEncoder().encode(s);
 export const decode = (p) => new TextDecoder().decode(p.data);
 export const child = (e, n, ns = NS.dml) =>
@@ -30,9 +31,9 @@ export async function diagramMatrixDeck({
     p = base.p ?? base.pres,
     { frame, diagram } = base;
   P.setPresentationTheme(p, {
-    accent1: "#6C2B8E",
-    accent2: "#23895A",
-    accent3: "#D26428",
+    accent1: C_6C2B8E,
+    accent2: C_23895A,
+    accent3: C_D26428,
   });
   const pkg = P._internalPackageOf(p),
     theme = themeForShape(frame),

@@ -7,8 +7,9 @@ import {
   firstChildElement,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_17589B, C_2F8541, C_316BB0, C_9152BD, C_CC8800, C_E85239 } from '../src/tokens/colors.js';
 
-export const percentageColors = ["#E85239", "#316BB0", "#2F8541"];
+export const percentageColors = [C_E85239, C_316BB0, C_2F8541];
 export function chartPercentageStacksDeck({
   kind = "column",
   direction = "minMax",
@@ -43,10 +44,10 @@ export function chartPercentageStacksDeck({
     valueAxisTickLabelPos: "low",
     categoryAxisLabelRotationDeg: 0,
     valueAxisLabelRotationDeg: 0,
-    valueAxisLabelStyle: { font: "Arial", sizePt: 9, color: "#17589B" },
+    valueAxisLabelStyle: { font: "Arial", sizePt: 9, color: C_17589B },
     valueAxisOrientation: direction,
     valueAxisMajorGridlines: true,
-    valueAxisMajorGridlineColor: "#9152BD",
+    valueAxisMajorGridlineColor: C_9152BD,
     valueAxis: axis,
     ...options,
   });
@@ -63,13 +64,13 @@ export function chartPercentageComboDeck({
       {
         name: "Column one",
         values: [1, -2, 3],
-        color: "#E85239",
+        color: C_E85239,
         invertIfNegative: false,
       },
       {
         name: "Column two",
         values: [-3, 2, -1],
-        color: "#316BB0",
+        color: C_316BB0,
         invertIfNegative: false,
       },
       ...[
@@ -80,7 +81,7 @@ export function chartPercentageComboDeck({
         values,
         chartKind: "line",
         secondaryAxis: secondary,
-        lineColor: ["#882266", "#CC8800"][i],
+        lineColor: ["#882266", C_CC8800][i],
         markerSymbol: "circle",
         markerSizePt: 8,
       })),

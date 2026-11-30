@@ -1,3 +1,4 @@
+import { C_3D5A80, C_4A5058, C_8FA3A0, C_A9A9B5, C_B9875A, C_C79A6B, C_C9A68A, C_CFC3AA, C_D8C39A, C_D9CFB9, C_DFE6EC, C_E3CFA4, C_E9E4D8, C_EAD8B0, C_EFE9E1, C_F1F0EE, C_F6F1E7 } from '../tokens/colors.js';
 // Textures for picture backgrounds: small seamless tiles drawn here with a
 // canvas (noise, fibres, grain and weaves), turned into PNG pictures that
 // the background tiles across the slide.
@@ -81,7 +82,7 @@ export const TEXTURES = [
     id: "paper",
     name: "Paper",
     draw: (ctx, rnd) => {
-      ctx.fillStyle = "#f6f1e7";
+      ctx.fillStyle = C_F6F1E7;
       ctx.fillRect(0, 0, SIZE, SIZE);
       speckle(
         ctx,
@@ -97,7 +98,7 @@ export const TEXTURES = [
     id: "parchment",
     name: "Parchment",
     draw: (ctx, rnd) => {
-      ctx.fillStyle = "#ead8b0";
+      ctx.fillStyle = C_EAD8B0;
       ctx.fillRect(0, 0, SIZE, SIZE);
       speckle(ctx, rnd, 60, ["rgba(160,110,40,0.10)"], [4, 12]);
       speckle(ctx, rnd, 700, ["rgba(110,80,30,0.08)"], [0.3, 1]);
@@ -107,7 +108,7 @@ export const TEXTURES = [
     id: "linen",
     name: "Linen",
     draw: (ctx, rnd) => {
-      ctx.fillStyle = "#e9e4d8";
+      ctx.fillStyle = C_E9E4D8;
       ctx.fillRect(0, 0, SIZE, SIZE);
       fibres(ctx, rnd, 180, "rgba(120,110,90,0.18)", 40, 0);
       fibres(ctx, rnd, 180, "rgba(120,110,90,0.14)", 40, Math.PI / 2);
@@ -117,7 +118,7 @@ export const TEXTURES = [
     id: "canvas",
     name: "Woven Canvas",
     draw: (ctx, rnd) => {
-      weave(ctx, "#d9cfb9", "#cfc3aa", 4);
+      weave(ctx, C_D9CFB9, C_CFC3AA, 4);
       speckle(ctx, rnd, 300, ["rgba(90,70,40,0.08)"], [0.3, 0.9]);
     },
   },
@@ -125,7 +126,7 @@ export const TEXTURES = [
     id: "denim",
     name: "Denim",
     draw: (ctx, rnd) => {
-      ctx.fillStyle = "#3d5a80";
+      ctx.fillStyle = C_3D5A80;
       ctx.fillRect(0, 0, SIZE, SIZE);
       fibres(ctx, rnd, 420, "rgba(255,255,255,0.16)", 14, Math.PI / 4);
       fibres(ctx, rnd, 200, "rgba(10,20,40,0.25)", 14, Math.PI / 4);
@@ -135,7 +136,7 @@ export const TEXTURES = [
     id: "sand",
     name: "Sand",
     draw: (ctx, rnd) => {
-      ctx.fillStyle = "#e3cfa4";
+      ctx.fillStyle = C_E3CFA4;
       ctx.fillRect(0, 0, SIZE, SIZE);
       speckle(
         ctx,
@@ -154,7 +155,7 @@ export const TEXTURES = [
     id: "cork",
     name: "Cork",
     draw: (ctx, rnd) => {
-      ctx.fillStyle = "#b9875a";
+      ctx.fillStyle = C_B9875A;
       ctx.fillRect(0, 0, SIZE, SIZE);
       speckle(
         ctx,
@@ -169,7 +170,7 @@ export const TEXTURES = [
     id: "wood",
     name: "Wood Grain",
     draw: (ctx, rnd) => {
-      ctx.fillStyle = "#c79a6b";
+      ctx.fillStyle = C_C79A6B;
       ctx.fillRect(0, 0, SIZE, SIZE);
       for (let i = 0; i < 26; i++) {
         const y = rnd() * SIZE;
@@ -189,7 +190,7 @@ export const TEXTURES = [
     id: "slate",
     name: "Slate",
     draw: (ctx, rnd) => {
-      ctx.fillStyle = "#4a5058";
+      ctx.fillStyle = C_4A5058;
       ctx.fillRect(0, 0, SIZE, SIZE);
       speckle(
         ctx,
@@ -211,7 +212,7 @@ export const TEXTURES = [
     id: "marble",
     name: "Marble",
     draw: (ctx, rnd) => {
-      ctx.fillStyle = "#f1f0ee";
+      ctx.fillStyle = C_F1F0EE;
       ctx.fillRect(0, 0, SIZE, SIZE);
       for (let i = 0; i < 9; i++) {
         let x = rnd() * SIZE,
@@ -238,7 +239,7 @@ export const TEXTURES = [
     id: "mesh",
     name: "Mesh",
     draw: (ctx) => {
-      ctx.fillStyle = "#dfe6ec";
+      ctx.fillStyle = C_DFE6EC;
       ctx.fillRect(0, 0, SIZE, SIZE);
       ctx.strokeStyle = "rgba(60,80,100,0.22)";
       ctx.lineWidth = 1;
@@ -256,13 +257,13 @@ export const TEXTURES = [
     id: "terrazzo",
     name: "Terrazzo",
     draw: (ctx, rnd) => {
-      ctx.fillStyle = "#efe9e1";
+      ctx.fillStyle = C_EFE9E1;
       ctx.fillRect(0, 0, SIZE, SIZE);
       speckle(
         ctx,
         rnd,
         70,
-        ["#c9a68a", "#8fa3a0", "#d8c39a", "#a9a9b5"],
+        [C_C9A68A, C_8FA3A0, C_D8C39A, C_A9A9B5],
         [1.5, 4],
       );
       speckle(ctx, rnd, 300, ["rgba(90,90,90,0.25)"], [0.3, 0.8]);

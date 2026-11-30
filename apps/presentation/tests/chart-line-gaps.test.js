@@ -16,6 +16,7 @@ import {
   getAttrValue,
 } from "../lib/pptx/src/internal/xml/index.ts";
 import { readChartSeriesDisplays } from "../lib/pptx/src/internal/chartml/blank-display.ts";
+import { C_376CA8, C_E85239 } from '../src/tokens/colors.js';
 const c = (e, n) => firstChildElement(e, qname("c", n, NS.chart)),
   attr = (e, n) => getAttrValue(e, qname("", n, "")),
   r3 = "http://schemas.microsoft.com/office/drawing/2017/03/chart",
@@ -29,11 +30,11 @@ function render(f) {
   walkElements(parseXml(svg).root, (e) => {
     if (
       e.name.localName === "path" &&
-      attr(e, "stroke") === "#376CA8" &&
+      attr(e, "stroke") === C_376CA8 &&
       attr(e, "fill") === "none"
     )
       paths.push(attr(e, "d"));
-    if (e.name.localName === "circle" && attr(e, "fill") === "#376CA8")
+    if (e.name.localName === "circle" && attr(e, "fill") === C_376CA8)
       markers.push(e);
   });
   return { svg, paths, markers };
@@ -197,7 +198,7 @@ describe("line gaps retain native point-display semantics", () => {
       ...chart.spec,
       kind: "column",
       series: [
-        { name: "Bars", values: [2, 4, 3, null, 3, 1, 5], color: "#E85239" },
+        { name: "Bars", values: [2, 4, 3, null, 3, 1, 5], color: C_E85239 },
         { ...s, chartKind: "line", secondaryAxis: true },
       ],
     });

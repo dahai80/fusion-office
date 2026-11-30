@@ -1,6 +1,7 @@
 // Shared helpers for the Insert features: choosing files, turning drawings
 // into PNG bytes, encoding sound, and a few small UI pieces.
 import { el } from "../ui.js";
+import { C_FFFFFF } from '../tokens/colors.js';
 
 export const EMU_PER_INCH = 914400;
 export const EMU_PER_PX = 9525;
@@ -68,7 +69,7 @@ export async function previewToPng(src, width, aspect) {
   canvas.width = Math.round(width);
   canvas.height = Math.round(width / aspect);
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = C_FFFFFF;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
   return canvasPng(canvas);

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { P, createDeck } from "../src/model.js";
 import { unzipSync, strFromU8 } from "fflate";
+import { C_00FF00 } from '../src/tokens/colors.js';
 
 const rect = (slide, x) =>
   P.addSlideShape(slide, {
@@ -25,7 +26,7 @@ describe("copyShapeFormatting (Format Painter)", () => {
       offsetEmu: 38100,
       angleDeg: 45,
     });
-    P.setShapeFill(b, "#00FF00");
+    P.setShapeFill(b, C_00FF00);
     expect(P.copyShapeFormatting(a, b)).toBe(true);
     const xml = strFromU8(
       unzipSync(await P.savePresentation(pres))[

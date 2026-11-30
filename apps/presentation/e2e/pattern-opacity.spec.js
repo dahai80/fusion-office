@@ -4,6 +4,15 @@ import { P, createDeck, parseDeck, MIME } from "../src/model.js";
 import { patternOpacityDeck } from "../tests/pattern-opacity-fixture.js";
 import { binaryPatternCases } from "../tests/pattern-motif-fixture.js";
 import { geometryImage, holeGeometry } from "../tests/geometry-fixture.js";
+import { C_1111FF, C_FFFF11 } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_1111FF, C_FFFF11 });
+});
 
 const start = async (page) => {
   await page.route("/puter-sdk.js", (r) =>
@@ -330,7 +339,7 @@ for (const [kind, preset] of [
     const expected = normalize(await svg());
     await copy();
     const blank = createDeck("blank");
-    P.setPresentationTheme(blank, { accent1: "#1111FF", accent2: "#FFFF11" });
+    P.setPresentationTheme(blank, { accent1: C_1111FF, accent2: C_FFFF11 });
     if (kind !== "reference")
       P.setSlideBackgroundImage(P.getSlides(blank)[0], geometryImage);
     await load(await P.savePresentation(blank), 0);

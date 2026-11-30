@@ -1,12 +1,13 @@
 import { P, createDeck } from "../src/model.js";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
+import { C_1267B2, C_FFFFFF } from '../src/tokens/colors.js';
 
 // Independent rectangle/triangle controls opened in the native reference before
 // changing the renderer. Dimensions and widths vary between the two rows.
 export async function strokeJoinFixture() {
   const p = createDeck("blank"),
     s = P.getSlides(p)[0];
-  P.setSlideBackground(s, "#FFFFFF");
+  P.setSlideBackground(s, C_FFFFFF);
   const joins = ["", "<a:round/>", "<a:miter/>", "<a:bevel/>"];
   for (let row = 0; row < 2; row++)
     for (let col = 0; col < 4; col++) {
@@ -18,7 +19,7 @@ export async function strokeJoinFixture() {
         h: P.inches(2),
       });
       P.setShapeNoFill(sh);
-      P.setShapeStroke(sh, { color: "#1267B2", widthEmu: P.pt(row ? 15 : 7) });
+      P.setShapeStroke(sh, { color: C_1267B2, widthEmu: P.pt(row ? 15 : 7) });
     }
   const files = unzipSync(await P.savePresentation(p)),
     name = P.getSlidePartName(s).slice(1);
@@ -36,7 +37,7 @@ export async function strokeJoinEdgeFixture() {
     await import("./geometry-fixture.js");
   const p = createDeck("blank"),
     s = P.getSlides(p)[0];
-  P.setSlideBackground(s, "#FFFFFF");
+  P.setSlideBackground(s, C_FFFFFF);
   for (let row = 0; row < 3; row++)
     for (let col = 0; col < 4; col++) {
       const bounds = {
@@ -53,7 +54,7 @@ export async function strokeJoinEdgeFixture() {
               preset: row === 1 ? "triangle" : "star5",
             });
       if (row) P.setShapeNoFill(sh);
-      P.setShapeStroke(sh, { color: "#1267B2", widthEmu: P.pt(9) });
+      P.setShapeStroke(sh, { color: C_1267B2, widthEmu: P.pt(9) });
     }
   const files = unzipSync(await P.savePresentation(p)),
     name = P.getSlidePartName(s).slice(1),

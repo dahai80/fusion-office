@@ -8,6 +8,7 @@ import {
   pattern,
   rgb,
 } from "./pattern-inheritance-fixture.js";
+import { C_26A179, C_2763C4, C_9752BC, C_D7A82B } from '../src/tokens/colors.js';
 
 const bytes = patternInheritanceDeck();
 const read = async () => {
@@ -44,8 +45,8 @@ describe("partial native pattern inheritance", () => {
       if (patternInheritanceExpected[i]) {
         P.setShapePatternFill(shape, {
           preset: "shingle",
-          foreground: "#9752BC/alpha=33333",
-          background: "#26A179/alpha=0",
+          foreground: C_9752BC + "/alpha=33333",
+          background: C_26A179 + "/alpha=0",
         });
         expect(P.getShapePatternFillEffective(pres, original)).toEqual(
           patternInheritanceExpected[i],
@@ -74,8 +75,8 @@ describe("partial native pattern inheritance", () => {
       sh = P.getSlideShapes(P.getSlides(p)[0])[0];
     expect(P.getShapePatternFillEffective(p, sh)).toEqual({
       preset: "wave",
-      foreground: "#D7A82B",
-      background: "#2763C4",
+      foreground: C_D7A82B,
+      background: C_2763C4,
       foregroundOpacity: 0.8,
       backgroundOpacity: 0.6,
     });
@@ -90,7 +91,7 @@ describe("partial native pattern inheritance", () => {
     expect(P.getShapePatternFillEffective(p, sh)).toEqual({
       preset: "weave",
       foreground: "#123456",
-      background: "#2763C4",
+      background: C_2763C4,
       foregroundOpacity: 0,
       backgroundOpacity: 0.6,
     });

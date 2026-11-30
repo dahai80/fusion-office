@@ -11,6 +11,15 @@ import {
   gradientTileInheritanceDeck,
   gradientTileInheritanceCases,
 } from "../tests/gradient-tile-inheritance-fixture.js";
+import { C_1111FF, C_2763C4, C_D7A82B, C_DDE3EB, C_FFFF11, C_FFFFFF } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_1111FF, C_2763C4, C_D7A82B, C_DDE3EB, C_FFFF11, C_FFFFFF });
+});
 const start = async (page) => {
   await page.route("/puter-sdk.js", (r) =>
     r.fulfill({
@@ -37,8 +46,8 @@ const controls = [
       }),
     expectedFill: {
       preset: "wave",
-      foreground: "#D7A82B",
-      background: "#2763C4",
+      foreground: C_D7A82B,
+      background: C_2763C4,
       foregroundOpacity: 0.8,
       backgroundOpacity: 0.6,
     },
@@ -51,7 +60,7 @@ const controls = [
       angleDeg: 0,
       stops: [
         { offset: 0, color: "#000000" },
-        { offset: 1, color: "#FFFFFF" },
+        { offset: 1, color: C_FFFFFF },
       ],
       tileRect: gradientTileInheritanceCases[i].expected,
     },
@@ -127,8 +136,8 @@ for (const { name, kind, make, expectedFill } of controls)
     const expected = normalize(await svg());
     await copy();
     const blank = createDeck("blank");
-    P.setPresentationTheme(blank, { accent1: "#1111FF", accent2: "#FFFF11" });
-    P.setSlideBackground(P.getSlides(blank)[0], "#DDE3EB");
+    P.setPresentationTheme(blank, { accent1: C_1111FF, accent2: C_FFFF11 });
+    P.setSlideBackground(P.getSlides(blank)[0], C_DDE3EB);
     await load(await P.savePresentation(blank), 0);
     await page.keyboard.press("Control+v");
     await expect(objects).toHaveCount(1);

@@ -3,6 +3,7 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { P, createDeck, parseDeck } from "../src/model.js";
 import { parseXml } from "../lib/pptx/src/internal/xml/index.ts";
 import { inheritGradientFill } from "../lib/pptx/src/api/fn/shape-fill-inheritance.ts";
+import { C_0000FF, C_00FF00, C_AABBCC, C_FF0000, C_FFFF00 } from '../src/tokens/colors.js';
 
 const stops = (colors = ["FF0000", "0000FF"]) =>
   `<a:gsLst>${colors.map((color, i) => `<a:gs pos="${i * 100000}"><a:srgbClr val="${color}"/></a:gs>`).join("")}</a:gsLst>`;
@@ -41,8 +42,8 @@ async function fixture({
     });
   P.setShapeGradientFill(sh, {
     stops: [
-      { offset: 0, color: "#FF0000" },
-      { offset: 1, color: "#0000FF" },
+      { offset: 0, color: C_FF0000 },
+      { offset: 1, color: C_0000FF },
     ],
   });
   const files = unzipSync(await P.savePresentation(p)),
@@ -133,8 +134,8 @@ describe("partial gradient inheritance", () => {
         expect(!!g.scaled).toBe(!!scaled);
         expect(g.stops.map((s) => s.color)).toEqual(
           options.hasStops === false || options.own === "missing"
-            ? ["#00FF00", "#0000FF"]
-            : ["#FF0000", "#0000FF"],
+            ? [C_00FF00, C_0000FF]
+            : [C_FF0000, C_0000FF],
         );
         expect(g.path).toBe(options.path ? "circle" : undefined);
       }
@@ -150,14 +151,14 @@ describe("partial gradient inheritance", () => {
       scaled: false,
       stops: [
         { offset: 0, color: "#112233" },
-        { offset: 1, color: "#AABBCC" },
+        { offset: 1, color: C_AABBCC },
       ],
     });
     expect(P.getShapeGradientFillEffective(p, shape)).toMatchObject({
       angleDeg: 23,
       stops: [
         { offset: 0, color: "#112233" },
-        { offset: 1, color: "#AABBCC" },
+        { offset: 1, color: C_AABBCC },
       ],
     });
   });
@@ -218,8 +219,8 @@ describe("gradient style references", () => {
       expect(P.getShapeGradientFillEffective(p, shape)).toEqual({
         angleDeg: 0,
         stops: [
-          { offset: 0, color: "#FF0000" },
-          { offset: 1, color: "#0000FF" },
+          { offset: 0, color: C_FF0000 },
+          { offset: 1, color: C_0000FF },
         ],
       });
     },
@@ -265,7 +266,7 @@ describe("gradient style references", () => {
     });
     expect(
       P.getShapeGradientFillEffective(p, shape).stops.map((s) => s.color),
-    ).toEqual(["#FFFF00", "#0000FF"]);
+    ).toEqual([C_FFFF00, C_0000FF]);
   });
   it("observes linked theme, theme bytes, relationship changes and independent decks", async () => {
     const { p, s, shape } = await fixture(),

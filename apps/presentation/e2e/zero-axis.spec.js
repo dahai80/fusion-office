@@ -2,6 +2,15 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { P, parseDeck, createDeck, MIME } from "../src/model.js";
 import { zeroAxisFixture } from "../tests/zero-axis-fixture.js";
+import { C_1267B2, C_FFFFFF } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_1267B2, C_FFFFFF });
+});
 
 test("zero-axis shape strokes paint in canvas and slideshow, move without changing size, and copy in both directions", async ({
   page,
@@ -15,7 +24,7 @@ test("zero-axis shape strokes paint in canvas and slideshow, move without changi
   await page.goto("/#/home");
   const p = await parseDeck(await zeroAxisFixture()),
     s = P.getSlides(p)[0];
-  P.setSlideBackground(s, "#FFFFFF");
+  P.setSlideBackground(s, C_FFFFFF);
   const vertical = P.addSlideShape(s, {
     x: P.inches(6),
     y: P.inches(2),
@@ -24,7 +33,7 @@ test("zero-axis shape strokes paint in canvas and slideshow, move without changi
     preset: "line",
   });
   P.setShapeNoFill(vertical);
-  P.setShapeStroke(vertical, { color: "#1267B2", widthEmu: P.pt(3) });
+  P.setShapeStroke(vertical, { color: C_1267B2, widthEmu: P.pt(3) });
   const original = await P.savePresentation(p),
     bounds = P.getSlideShapes(s).map((sh) => P.getShapeBoundsResolved(p, sh));
   async function load(bytes, count) {

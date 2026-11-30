@@ -3,6 +3,7 @@
 // editors open it too; here, opening it downloads the file.
 import { dialog, el, toast } from "../ui.js";
 import { downloadBytes, fileBytes, pickFiles, svgToPng } from "./util.js";
+import { C_1F2937, C_2563EB, C_64748B, C_E2E8F0, C_F8FAFC, C_FFFFFF } from '../tokens/colors.js';
 
 const MAX_BYTES = 50 * 1024 * 1024;
 const esc = (s) =>
@@ -14,7 +15,7 @@ export function objectIconSvg(name) {
     .slice(0, 5)
     .toUpperCase();
   const label = name.length > 22 ? `${name.slice(0, 19)}…` : name;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="200" viewBox="0 0 240 200"><path d="M84 8h52l28 28v100a8 8 0 0 1-8 8H84a8 8 0 0 1-8-8V16a8 8 0 0 1 8-8z" fill="#F8FAFC" stroke="#64748B" stroke-width="4"/><path d="M136 8v28h28" fill="#E2E8F0" stroke="#64748B" stroke-width="4" stroke-linejoin="round"/><rect x="70" y="84" width="76" height="34" rx="6" fill="#2563EB"/><text x="108" y="108" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">${esc(ext)}</text><text x="120" y="182" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#1F2937">${esc(label)}</text></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="200" viewBox="0 0 240 200"><path d="M84 8h52l28 28v100a8 8 0 0 1-8 8H84a8 8 0 0 1-8-8V16a8 8 0 0 1 8-8z" fill="${C_F8FAFC}" stroke="${C_64748B}" stroke-width="4"/><path d="M136 8v28h28" fill="${C_E2E8F0}" stroke="${C_64748B}" stroke-width="4" stroke-linejoin="round"/><rect x="70" y="84" width="76" height="34" rx="6" fill="${C_2563EB}"/><text x="108" y="108" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="${C_FFFFFF}">${esc(ext)}</text><text x="120" y="182" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="${C_1F2937}">${esc(label)}</text></svg>`;
 }
 
 const MIME = {

@@ -3,14 +3,15 @@ import { strFromU8, strToU8 } from "fflate";
 import { P, parseDeck, preview } from "../src/model.js";
 import { renderSlideToSvg } from "../lib/pptx-preview/src/index.ts";
 import { createMappedColorDeck } from "./fixtures.js";
+import { C_ABCDEF } from '../src/tokens/colors.js';
 
-const fixture = async (light1 = "#ABCDEF") => {
+const fixture = async (light1 = C_ABCDEF) => {
   const pres = await parseDeck(
     await createMappedColorDeck({ decorations: true, painted: true }),
   );
   P.setPresentationTheme(pres, { light1 });
   const slide = P.getSlides(pres)[0];
-  if (light1 !== "#ABCDEF") {
+  if (light1 !== C_ABCDEF) {
     const master = P._internalPackageOf(pres).getPart(
       P.getSlideMasterPartName(slide),
     );

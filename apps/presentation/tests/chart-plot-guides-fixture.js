@@ -13,6 +13,7 @@ import {
   qname,
   withInheritedNamespaces,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_425EA8, C_D85532 } from '../src/tokens/colors.js';
 
 export const guideLineModes = {
   ...axisLineModes,
@@ -43,7 +44,7 @@ export function chartPlotGuidesDeck({
       [0, 1].map((s) => ({
         name: `Group ${i + 1} series ${s + 1}`,
         values: s ? [25, 11, -8, 19] : [8, -6, 14, 38],
-        color: s ? "#425EA8" : "#D85532",
+        color: s ? C_425EA8 : C_D85532,
         markerSymbol: "none",
         chartKind: group.kind,
         secondaryAxis: !!group.secondary,

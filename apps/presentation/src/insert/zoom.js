@@ -6,6 +6,7 @@
 import { el, dialog } from "../ui.js";
 import { pickFiles, previewToPng } from "./util.js";
 import { zoomGrid } from "./geometry.js";
+import { C_D0D0D0 } from '../tokens/colors.js';
 export { zoomGrid };
 
 export const ZOOM_DEFAULTS = {
@@ -135,7 +136,7 @@ export function createZoomFeatures(ctx) {
             name: `${kind === "slide" ? "Slide" : kind === "section" ? "Section" : "Summary Section"} Zoom ${i + 1}`,
           },
         );
-        P.setShapeStroke(shape, { color: "#D0D0D0", widthEmu: 3175 });
+        P.setShapeStroke(shape, { color: C_D0D0D0, widthEmu: 3175 });
         const destination = byPart.get(P.getSlidePartName(target.slide));
         if (destination)
           P.setShapeClickAction(shape, { kind: "slide", slide: destination });

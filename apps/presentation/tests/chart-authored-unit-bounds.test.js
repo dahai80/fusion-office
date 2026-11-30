@@ -12,6 +12,7 @@ import {
   qname,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_17589B, C_9152BD, C_E85239, C_ECF5E9 } from '../src/tokens/colors.js';
 
 const attr = (e, name) => getAttrValue(e, qname("", name, ""));
 const num = (e, name) => Number(attr(e, name));
@@ -31,7 +32,7 @@ function fixture(kind, values, axis, extra = {}) {
     legend: undefined,
     categories: ["A", "B", "C", "D"],
     series: [
-      { name: "Units", values, color: "#E85239", invertIfNegative: false },
+      { name: "Units", values, color: C_E85239, invertIfNegative: false },
     ],
     categoryAxisTickLabelPos: "none",
     // Isolate range projection from exclusion at a painted crossing.
@@ -39,9 +40,9 @@ function fixture(kind, values, axis, extra = {}) {
     valueAxisTickLabelPos: "low",
     categoryAxisLabelRotationDeg: 0,
     valueAxisLabelRotationDeg: 0,
-    valueAxisLabelStyle: { font: "Arial", sizePt: 9, color: "#17589B" },
+    valueAxisLabelStyle: { font: "Arial", sizePt: 9, color: C_17589B },
     valueAxisMajorGridlines: true,
-    valueAxisMajorGridlineColor: "#9152BD",
+    valueAxisMajorGridlineColor: C_9152BD,
     valueAxis: { numberFormat: "0.0000000000", ...axis },
     ...extra,
   });
@@ -54,16 +55,16 @@ function paint(f) {
   );
   return {
     plot: nodes.find(
-      (e) => e.name.localName === "rect" && attr(e, "fill") === "#ECF5E9",
+      (e) => e.name.localName === "rect" && attr(e, "fill") === C_ECF5E9,
     ),
     labels: nodes.filter(
-      (e) => e.name.localName === "text" && attr(e, "fill") === "#17589B",
+      (e) => e.name.localName === "text" && attr(e, "fill") === C_17589B,
     ),
     grids: nodes.filter(
-      (e) => e.name.localName === "line" && attr(e, "stroke") === "#9152BD",
+      (e) => e.name.localName === "line" && attr(e, "stroke") === C_9152BD,
     ),
     bars: nodes.filter(
-      (e) => e.name.localName === "rect" && attr(e, "fill") === "#E85239",
+      (e) => e.name.localName === "rect" && attr(e, "fill") === C_E85239,
     ),
   };
 }
@@ -204,7 +205,7 @@ describe("automatic chart bounds with authored major units", () => {
       { majorUnit: 0.05 },
       {
         series: [
-          { name: "Bars", values: range(9.8, 10), color: "#E85239" },
+          { name: "Bars", values: range(9.8, 10), color: C_E85239 },
           { name: "Line", values: [10, 10, 10, 10], chartKind: "line" },
         ],
       },

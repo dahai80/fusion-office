@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { P, createDeck } from "../src/model.js";
 import { renderSlideToSvg } from "../lib/pptx-preview/src/index.ts";
+import { C_0000FF, C_00FF00, C_FF0000, C_FFCC88, C_FFFF00 } from '../src/tokens/colors.js';
 
 const PNG = Uint8Array.from(
   atob(
@@ -42,7 +43,7 @@ describe("paragraph layout and bullets", () => {
       ],
     });
     P.setParagraphBulletFormat(box, 0, {
-      color: "#FF0000",
+      color: C_FF0000,
       sizePct: 1.5,
       font: "Arial",
     });
@@ -66,7 +67,7 @@ describe("paragraph layout and bullets", () => {
       ],
     });
     expect(P.getParagraphBulletFormat(back, 0)).toEqual({
-      color: "#FF0000",
+      color: C_FF0000,
       sizePct: 1.5,
       font: "Arial",
     });
@@ -124,14 +125,14 @@ describe("character formatting", () => {
     });
     const format = {
       underline: "dbl",
-      underlineColor: "#00FF00",
+      underlineColor: C_00FF00,
       strike: "dblStrike",
       normalizeHeight: true,
-      outline: { color: "#0000FF", widthEmu: 19050 },
+      outline: { color: C_0000FF, widthEmu: 19050 },
       gradient: {
         stops: [
-          { offset: 0, color: "#FF0000" },
-          { offset: 1, color: "#0000FF" },
+          { offset: 0, color: C_FF0000 },
+          { offset: 1, color: C_0000FF },
         ],
         angleDeg: 0,
       },
@@ -143,7 +144,7 @@ describe("character formatting", () => {
           distEmu: 38100,
           angleDeg: 45,
         },
-        glow: { color: "#FFFF00", opacity: 0.6, radiusEmu: 63500 },
+        glow: { color: C_FFFF00, opacity: 0.6, radiusEmu: 63500 },
       },
     };
     P.setShapeTextFormat(box, format);
@@ -151,10 +152,10 @@ describe("character formatting", () => {
     const read = P.getShapeRunFormat(back, 0, 0);
     expect(read).toMatchObject({
       underline: "dbl",
-      underlineColor: "#00FF00",
+      underlineColor: C_00FF00,
       strike: "dblStrike",
       normalizeHeight: true,
-      outline: { color: "#0000FF", widthEmu: 19050 },
+      outline: { color: C_0000FF, widthEmu: 19050 },
       gradient: { angleDeg: 0 },
       effects: {
         shadow: { blurEmu: 38100, distEmu: 38100, angleDeg: 45, opacity: 0.5 },
@@ -162,12 +163,12 @@ describe("character formatting", () => {
       },
     });
     const svg = svgOf(await roundTrip(pres));
-    expect(svg).toContain('stroke="#0000FF"');
+    expect(svg).toContain('stroke="' + C_0000FF + '"');
     expect(svg).toMatch(/fill="url\(#pkdef-[a-z0-9]+\)"/);
     expect(svg).toContain("<feMorphology");
     // Double underline and strikethrough are drawn as lines: two each.
     expect(
-      svg.match(/<path d="M[\d. -]+H[\d.]+" stroke="#00FF00"/g),
+      svg.match(new RegExp("<path d=\"M[\\d. -]+H[\\d.]+\" stroke=\"" + C_00FF00, "g")),
     ).toHaveLength(2);
     // A solid color replaces the gradient.
     P.setShapeTextFormat(back, { color: "#123456" });
@@ -197,7 +198,7 @@ describe("shape effects and 3-D", () => {
     });
     P.setShapeEffectSpec(pres, shape, {
       softEdge: { radiusEmu: 63500 },
-      glow: { color: "#FF0000", opacity: 0.6, radiusEmu: 127000 },
+      glow: { color: C_FF0000, opacity: 0.6, radiusEmu: 127000 },
       reflection: {
         startOpacity: 0.5,
         endPos: 0.35,
@@ -248,7 +249,7 @@ describe("shape effects and 3-D", () => {
     P.setShape3D(shape, {
       bevelTop: { preset: "circle", widthEmu: 76200, heightEmu: 76200 },
       depthEmu: 50800,
-      depthColor: "#FF0000",
+      depthColor: C_FF0000,
       material: "metal",
       lightRig: "balanced",
     });
@@ -268,7 +269,7 @@ describe("shape effects and 3-D", () => {
       lightRig: "balanced",
       bevelTop: { preset: "circle", widthEmu: 76200 },
       depthEmu: 50800,
-      depthColor: "#FF0000",
+      depthColor: C_FF0000,
       material: "metal",
     });
     const xml = P.getShapeXmlString(back);
@@ -288,12 +289,12 @@ describe("paints and geometry", () => {
       w: P.inches(2),
       h: P.inches(1),
     });
-    P.setShapeStroke(shape, { color: "#FF0000", widthEmu: P.pt(4) });
+    P.setShapeStroke(shape, { color: C_FF0000, widthEmu: P.pt(4) });
     P.setShapeStrokeDash(shape, "dash");
     P.setShapeLineGradient(shape, {
       stops: [
-        { offset: 0, color: "#FF0000" },
-        { offset: 1, color: "#00FF00" },
+        { offset: 0, color: C_FF0000 },
+        { offset: 1, color: C_00FF00 },
       ],
       angleDeg: 0,
     });
@@ -306,7 +307,7 @@ describe("paints and geometry", () => {
     expect(P.getShapeLineGradient(back, s)).toBeNull();
     expect(P.getShapeStroke(s)).toMatchObject({
       kind: "solid",
-      color: "#FF0000",
+      color: C_FF0000,
     });
   });
 
@@ -364,12 +365,12 @@ describe("paints and geometry", () => {
     P.setShapePictureRecolor(s, {
       kind: "duotone",
       dark: "#000000",
-      light: "#FFCC88",
+      light: C_FFCC88,
     });
     expect(P.getShapePictureRecolor(s)).toEqual({
       kind: "duotone",
       dark: "#000000",
-      light: "#FFCC88",
+      light: C_FFCC88,
     });
   });
 

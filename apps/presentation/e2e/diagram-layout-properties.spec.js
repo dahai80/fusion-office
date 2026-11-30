@@ -5,6 +5,15 @@ import { diagramLayoutPropertiesDeck } from "../tests/diagram-layout-properties-
 import { readShapeDiagram } from "../lib/pptx/src/api/fn/diagram-read.ts";
 import { reflowShapeDiagram } from "../lib/pptx/src/api/fn/diagram-reflow.ts";
 import { buildDiagramDrawing } from "../lib/pptx/src/api/fn/diagram-build.ts";
+import { C_D0263E } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_D0263E });
+});
 
 test("SmartArt layout arrowheads, dashes and source colors survive clipboard both ways and exported reimport", async ({
   page,
@@ -97,7 +106,7 @@ test("SmartArt layout arrowheads, dashes and source colors survive clipboard bot
       expect(P.getShapeStrokeDash(painted[0])).toBe("dash");
       expect(P.getShapeStrokeWidth(painted[0])).toBe(72000);
       expect(P.getShapeStrokeColorResolved(reopened, painted[0])).toBe(
-        "#D0263E",
+        C_D0263E,
       );
       expect(readShapeDiagram(frame).drawing).toBeNull();
     }

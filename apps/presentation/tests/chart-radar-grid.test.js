@@ -14,6 +14,7 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_2468AC, C_AA9988 } from '../src/tokens/colors.js';
 
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 function paint(p, slide) {
@@ -238,21 +239,21 @@ describe("native radar axis paths", () => {
           expect(r.paths(colors.category)).toHaveLength(0);
           expect(r.spines).toHaveLength(spines);
           expect(r.marks).toHaveLength(marks);
-          expect(r.labels("#2468AC")).toHaveLength(axes.value?.hidden ? 0 : 5);
+          expect(r.labels(C_2468AC)).toHaveLength(axes.value?.hidden ? 0 : 5);
           expect(r.labels("#604020")).toHaveLength(
             axes.category?.hidden ? 0 : 5,
           );
           const data = r.nodes.findIndex(
             (e) =>
               e.name.localName === "polygon" &&
-              [attr(e, "fill"), attr(e, "stroke")].includes("#AA9988"),
+              [attr(e, "fill"), attr(e, "stroke")].includes(C_AA9988),
           );
           expect(data).toBeGreaterThan(0);
           for (const e of [...r.paths(colors.major), ...r.paths(colors.minor)])
             expect(r.nodes.indexOf(e)).toBeLessThan(data);
           for (const e of r.value)
             expect(r.nodes.indexOf(e) > data).toBe(radarStyle === "filled");
-          for (const e of [...r.labels("#2468AC"), ...r.labels("#604020")])
+          for (const e of [...r.labels(C_2468AC), ...r.labels("#604020")])
             expect(r.nodes.indexOf(e)).toBeGreaterThan(data);
           expect(preview(p, slide)).not.toMatch(/NaN|Infinity/);
         };
@@ -341,7 +342,7 @@ describe("native radar axis paths", () => {
       const radii = [];
       for (const sizePt of [12, 24]) {
         const f = chartRadarGridDeck({
-            valueAxisLabelStyle: { font: "Arial", sizePt, color: "#2468AC" },
+            valueAxisLabelStyle: { font: "Arial", sizePt, color: C_2468AC },
             axes: { value: { majorTickMark: mode } },
           }),
           r = paint(f.p, f.slide),
@@ -389,7 +390,7 @@ describe("native radar axis paths", () => {
         axes: { value: { majorTickMark: "out" } },
       }),
       r = paint(f.p, f.slide);
-    expect(r.labels("#2468AC")).toHaveLength(0);
+    expect(r.labels(C_2468AC)).toHaveLength(0);
     expect(r.labels("#604020")).toHaveLength(0);
     expect(r.spines).toHaveLength(5);
     expect(r.marks).toHaveLength(20);

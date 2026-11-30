@@ -1,6 +1,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { P, createDeck } from "../src/model.js";
 import { geometryImage, holeGeometry } from "./geometry-fixture.js";
+import { C_1267B2, C_FFFFFF } from '../src/tokens/colors.js';
 
 export async function fillOpacityDeck({
   transforms = '<a:alpha val="30000"/>',
@@ -21,8 +22,8 @@ export async function fillOpacityDeck({
     preset: preset === "custom" ? "rect" : preset,
     ...(text ? { text } : {}),
   });
-  P.setShapeFill(shape, "#FFFFFF");
-  P.setShapeStroke(shape, { color: "#1267B2", widthEmu: P.pt(8) });
+  P.setShapeFill(shape, C_FFFFFF);
+  P.setShapeStroke(shape, { color: C_1267B2, widthEmu: P.pt(8) });
   const files = unzipSync(await P.savePresentation(p));
   const slide = P.getSlidePartName(s).slice(1),
     layout = P.getSlideLayoutPartName(P.getSlideLayout(s)).slice(1),

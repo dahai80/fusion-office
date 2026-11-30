@@ -13,6 +13,7 @@ import {
   elem,
   attr,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_23AB4A, C_28A773, C_3166B8, C_7543AA, C_A84271, C_BD3594, C_C36929, C_CD862C, C_D99622 } from '../src/tokens/colors.js';
 const child = (e, n, ns = NS.chart) => firstChildElement(e, qname("", n, ns));
 const value = (e, n) => getAttrValue(e, qname("", n, ""));
 const keys = [
@@ -29,12 +30,12 @@ const keys = [
 ];
 const widths = (n) => Object.fromEntries(keys.map((key) => [key, n]));
 const colors = {
-  category: "#A84271",
-  value: "#3166B8",
-  grid: "#28A773",
-  plot: "#D99622",
-  chart: "#7543AA",
-  secondary: "#C36929",
+  category: C_A84271,
+  value: C_3166B8,
+  grid: C_28A773,
+  plot: C_D99622,
+  chart: C_7543AA,
+  secondary: C_C36929,
 };
 function fixture(spec = {}) {
   const p = createDeck("blank"),
@@ -149,13 +150,13 @@ describe("native chart decoration stroke widths", () => {
           [colors.category, 3],
           [colors.value, 5],
           [colors.grid, 1],
-          ["#CD862C", 2],
+          [C_CD862C, 2],
         ])
           expectWidth(r.strokes(color), width);
         expect(
           r.elements.filter(
             (e) =>
-              e.name.localName === "circle" && value(e, "fill") === "#23AB4A",
+              e.name.localName === "circle" && value(e, "fill") === C_23AB4A,
           ),
         ).toHaveLength(4);
         expect(f.part.data).toEqual(native);
@@ -288,7 +289,7 @@ describe("native chart decoration stroke widths", () => {
       secondaryValueAxisLineWidthEmu: 19050,
       secondaryValueAxisLineColor: colors.secondary,
       secondaryCategoryAxisLineWidthEmu: 28575,
-      secondaryCategoryAxisLineColor: "#BD3594",
+      secondaryCategoryAxisLineColor: C_BD3594,
       series: [
         { values: [4, -3, 7, 2] },
         { chartKind: "line", secondaryAxis: true, values: [40, -30, 70, 20] },

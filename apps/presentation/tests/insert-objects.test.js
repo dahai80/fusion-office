@@ -10,6 +10,7 @@ import {
   writeCfb,
   writeOlePackage,
 } from "../lib/pptx/src/internal/opc/cfb.ts";
+import { C_FF0000 } from '../src/tokens/colors.js';
 
 const PNG = Uint8Array.from(
   atob(
@@ -50,11 +51,11 @@ describe("vector pictures", () => {
     });
     // Recolouring replaces both images.
     const recolored = new TextEncoder().encode(
-      '<svg xmlns="http://www.w3.org/2000/svg"><path fill="#ff0000" d="M0 0h1v1z"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg"><path fill="' + C_FF0000 + '" d="M0 0h1v1z"/></svg>',
     );
     P.setShapeVectorPicture(pic, { png: PNG, svg: recolored });
     expect(new TextDecoder().decode(P.getShapeSvgSource(pic))).toContain(
-      "#ff0000",
+      C_FF0000,
     );
   });
 

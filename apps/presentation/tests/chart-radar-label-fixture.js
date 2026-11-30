@@ -7,6 +7,7 @@ import {
   qname,
   serializeXml,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_316BB0, C_E85239 } from '../src/tokens/colors.js';
 
 export const radarCategories = [
   "Operating income",
@@ -34,8 +35,8 @@ export function chartRadarLabelDeck({
       color: radarLabelColor,
     },
     series: [
-      { name: "Units", values: [2, 4, 3, 5], color: "#E85239" },
-      { name: "Plan", values: [4, 3, 5, 2], color: "#316BB0" },
+      { name: "Units", values: [2, 4, 3, 5], color: C_E85239 },
+      { name: "Plan", values: [4, 3, 5, 2], color: C_316BB0 },
     ],
     lineMarkers: radarStyle === "marker",
     ...options,

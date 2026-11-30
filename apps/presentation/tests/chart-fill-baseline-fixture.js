@@ -1,11 +1,12 @@
 import { chartAxisGridDeck } from "./chart-axis-grid-fixture.js";
+import { C_245A41, C_425EA8, C_AC2351, C_D85532, C_F7F9FB } from '../src/tokens/colors.js';
 
 export const baselineColors = {
-  target: "#D85532",
-  context: "#425EA8",
-  plot: "#F7F9FB",
-  primaryAxis: "#AC2351",
-  secondaryAxis: "#245A41",
+  target: C_D85532,
+  context: C_425EA8,
+  plot: C_F7F9FB,
+  primaryAxis: C_AC2351,
+  secondaryAxis: C_245A41,
 };
 
 export function chartFillBaselineDeck({

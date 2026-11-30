@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { unzipSync, strFromU8 } from "fflate";
 import { P, createDeck, parseDeck, preview } from "../src/model.js";
 import { fillOpacityDeck } from "./fill-opacity-fixture.js";
+import { C_FFFFFF } from '../src/tokens/colors.js';
 
 const open = async (options) => {
   const p = await parseDeck(await fillOpacityDeck(options)),
@@ -57,7 +58,7 @@ describe("solid fill transparency", () => {
       expect(P.getShapeFill(shape)).toEqual({ kind: "inherit" });
       expect(P.getShapeFillEffective(p, shape)).toEqual({
         kind: "solid",
-        color: "#FFFFFF",
+        color: C_FFFFFF,
         opacity: 0.3,
       });
       expect(markup(p, s)).toContain('fill-opacity="0.3"');

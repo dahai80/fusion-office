@@ -8,6 +8,7 @@ import {
 } from "../lib/pptx/src/internal/xml/index.ts";
 import { readPatternFixture } from "./pattern-opacity-fixture.js";
 import { binaryPatternCases } from "./pattern-motif-fixture.js";
+import { C_23A87D, C_9147BC } from '../src/tokens/colors.js';
 
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 function check(pres, slide, [preset, count, foreground, background]) {
@@ -74,16 +75,16 @@ describe("native binary pattern geometry", () => {
         copy = P.importSlide(target, f.slide, P.getSlideLayouts(target)[0]);
       P.setShapePatternFill(P.getSlideShapes(copy)[0], {
         preset,
-        foreground: "#9147BC/alpha=33333",
-        background: "#23A87D/alpha=70001",
+        foreground: C_9147BC + "/alpha=33333",
+        background: C_23A87D + "/alpha=70001",
       });
       expect(preview(f.pres, f.slide)).toBe(before);
       const p = await P.loadPresentation(await P.savePresentation(target)),
         s = P.getSlides(p).at(-1);
       expect(P.getShapePatternFill(p, P.getSlideShapes(s)[0])).toEqual({
         preset,
-        foreground: "#9147BC",
-        background: "#23A87D",
+        foreground: C_9147BC,
+        background: C_23A87D,
         foregroundOpacity: 0.33333,
         backgroundOpacity: 0.70001,
       });

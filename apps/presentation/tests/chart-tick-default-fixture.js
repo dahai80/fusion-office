@@ -15,6 +15,7 @@ import {
   qname,
   firstChildElement,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_376CA8, C_E85239, C_F7F9FB } from '../src/tokens/colors.js';
 
 export const tickAxisColors = {
   category: "#604020",
@@ -79,12 +80,12 @@ export function chartTickDefaultDeck({
       kind,
       legend: undefined,
       title: undefined,
-      plotAreaFill: "#F7F9FB",
+      plotAreaFill: C_F7F9FB,
       categories: ["A", "B", "C", "D"],
       textStyle: { font: "Arial", sizePt: 12 },
       valueAxis: { min: 0, max: 5, majorUnit: 1, minorUnit: 0.2 },
       series: [
-        { name: "Primary", values: [1, 4, 2, 3], color: "#E85239" },
+        { name: "Primary", values: [1, 4, 2, 3], color: C_E85239 },
         ...(secondary
           ? [
               {
@@ -92,7 +93,7 @@ export function chartTickDefaultDeck({
                 chartKind: kind === "bar" ? "bar" : "line",
                 secondaryAxis: true,
                 values: [10, 40, 20, 30],
-                color: "#376CA8",
+                color: C_376CA8,
               },
             ]
           : []),

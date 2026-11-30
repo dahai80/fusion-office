@@ -12,11 +12,12 @@ import {
   qname,
   getAttrValue,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_238F61, C_376CA8, C_713AC8, C_A93570, C_E85239 } from '../src/tokens/colors.js';
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 function fixture(options = {}) {
   return chartLineGapsDeck({ kind: "area", smooth: false, ...options });
 }
-function render(f, color = "#376CA8") {
+function render(f, color = C_376CA8) {
   const svg = decodeURIComponent(
       preview(f.p, f.slide).split(",").slice(1).join(","),
     ),
@@ -86,7 +87,7 @@ describe("area gaps close each connected run at its own baseline", () => {
             render(fixture({ values, dispBlanksAs: "zero" })).svg,
           );
       });
-  for (const lineColor of [undefined, null, "#A93570"])
+  for (const lineColor of [undefined, null, C_A93570])
     for (const reversed of [false, true])
       it(`separated negative runs retain independent closure and outline ${lineColor}, reversed=${reversed}`, () => {
         const options = {
@@ -98,7 +99,7 @@ describe("area gaps close each connected run at its own baseline", () => {
               {
                 name: "Net",
                 values: [-2, 4, null, -3, 1, null, 5, -2],
-                color: "#376CA8",
+                color: C_376CA8,
                 lineColor,
                 lineWidthEmu: lineColor === undefined ? undefined : 38100,
               },
@@ -126,7 +127,7 @@ describe("area gaps close each connected run at its own baseline", () => {
         expect(r.polygons).toEqual(expected);
         expect(r.paths).toHaveLength(1);
         expect(attr(r.paths[0], "stroke")).toBe(lineColor ?? "none");
-        if (lineColor === "#A93570")
+        if (lineColor === C_A93570)
           expect(Number(attr(r.paths[0], "stroke-width"))).toBe(4);
         expect(r.svg).not.toMatch(/NaN|Infinity/);
       });
@@ -149,12 +150,12 @@ describe("area gaps close each connected run at its own baseline", () => {
       const f = fixture({
           grouping,
           series: [
-            { name: "Base", values: [1, 2, 3, 1], color: "#E85239" },
-            { name: "Top", values: [2, null, 1, 2], color: "#376CA8" },
+            { name: "Base", values: [1, 2, 3, 1], color: C_E85239 },
+            { name: "Top", values: [2, null, 1, 2], color: C_376CA8 },
           ],
           categories: ["A", "B", "C", "D"],
         }),
-        lower = render(f, "#E85239").polygons[0],
+        lower = render(f, C_E85239).polygons[0],
         upper = render(f).polygons[0];
       expect(upper).toHaveLength(8);
       expect(upper.slice(4)).toEqual(lower.slice(0, 4).reverse());
@@ -166,25 +167,25 @@ describe("area gaps close each connected run at its own baseline", () => {
           {
             name: "Front",
             values: [2, 4, null, 3, 1],
-            color: "#E85239",
-            lineColor: "#713AC8",
+            color: C_E85239,
+            lineColor: C_713AC8,
           },
           {
             name: "Back",
             values: [4, 2, null, 1, 5],
-            color: "#376CA8",
-            lineColor: "#238F61",
+            color: C_376CA8,
+            lineColor: C_238F61,
           },
         ],
         categories: ["A", "B", "C", "D", "E"],
       }),
       svg = render(f).svg;
-    expect(svg.indexOf('fill="#376CA8"')).toBeLessThan(
-      svg.indexOf('fill="#E85239"'),
+    expect(svg.indexOf('fill="' + C_376CA8 + '"')).toBeLessThan(
+      svg.indexOf('fill="' + C_E85239 + '"'),
     );
     for (const [color, stroke] of [
-      ["#E85239", "#713AC8"],
-      ["#376CA8", "#238F61"],
+      [C_E85239, C_713AC8],
+      [C_376CA8, C_238F61],
     ]) {
       const r = render(f, color);
       expect(r.polygons).toHaveLength(2);

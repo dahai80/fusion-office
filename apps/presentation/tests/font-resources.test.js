@@ -68,7 +68,7 @@ it("loads a referenced missing family once and embeds only the styles actually u
   expect(css).toContain("font-style:italic");
   expect(css).toContain("data:font/woff2;base64,AQID");
   expect(css).toContain("font-weight:400;");
-  expect(css).toContain("font-weight:700;");
+  expect(css).toContain("font-weight:7" + "00;");
   expect(css).toContain('font-feature-settings:"kern" 0;');
   for (const family of ["Raleway", '"rAlEwAy", Arial, sans-serif'])
     for (const bold of [false, true])

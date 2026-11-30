@@ -9,8 +9,9 @@ import {
   firstChildElement,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_2468AC, C_AF2568, C_E85239 } from '../src/tokens/colors.js';
 
-export const radarDataLabelColor = "#AF2568";
+export const radarDataLabelColor = C_AF2568;
 export const radarAlternateLabelColor = "#663399";
 
 // Point labels have no public authoring API. Retain their native XML while
@@ -62,7 +63,7 @@ export function chartRadarDataLabelDeck({
       {
         name: "Signal",
         values: Array.from({ length: count }, (_, i) => 2 + (i * 8) / count),
-        color: "#E85239",
+        color: C_E85239,
         markerSymbol: "circle",
         markerSizePt: 6,
       },
@@ -78,7 +79,7 @@ export function chartRadarDataLabelDeck({
     },
     showDataLabelsOverMaximum: true,
     categoryAxisLabelStyle: { font: "Arial", sizePt: 12, color: "#604020" },
-    valueAxisLabelStyle: { font: "Arial", sizePt: 12, color: "#2468AC" },
+    valueAxisLabelStyle: { font: "Arial", sizePt: 12, color: C_2468AC },
     valueAxis: { min: 0, max: 10, majorUnit: 2 },
     ...options,
   });
@@ -97,7 +98,7 @@ export function chartRadarDataLabelPair(radarStyle, mode) {
     };
   if (mode === "range") {
     common.series = [
-      { name: "Signal", values: [-5, 0, null, 10, 15], color: "#E85239" },
+      { name: "Signal", values: [-5, 0, null, 10, 15], color: C_E85239 },
     ];
   } else if (mode === "combined") {
     common.categories = ["A<&>", "B", "C", "D", "E"];

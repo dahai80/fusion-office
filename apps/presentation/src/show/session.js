@@ -21,6 +21,7 @@ import { prepareAudienceWindow } from "./audience.js";
 import { createCameraSource, placeCameras } from "./camera.js";
 import { createRehearsal } from "./rehearse.js";
 import { createRecordingStudio } from "./recorder.js";
+import { C_E81224, C_FF0000 } from '../tokens/colors.js';
 
 const CTRL = IS_MAC ? "Control" : "Ctrl";
 const IDLE_CURSOR_MS = 3000;
@@ -89,7 +90,7 @@ export function createShowSession(ctx, show) {
   // ---- Ink and pointer ----------------------------------------------------
   const ink = createShowInk({
     size,
-    penColor: setup.penColor || "#E81224",
+    penColor: setup.penColor || C_E81224,
     onChange: () => consoleView?.sync(),
   });
   cleanups.push(ink.addSurface(frame));
@@ -938,7 +939,7 @@ export function createShowSession(ctx, show) {
     const observer = new ResizeObserver(fit);
     observer.observe(area);
     const color = () => {
-      const c = setup.laserColor || "#FF0000";
+      const c = setup.laserColor || C_FF0000;
       for (const d of [dot, remoteDot]) {
         d.style.backgroundColor = c;
         d.style.color = c;

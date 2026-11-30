@@ -15,11 +15,12 @@ import {
   guideLineModes,
 } from "./chart-plot-guides-fixture.js";
 import { workbook } from "./chart-copy-fixture.js";
+import { C_16827C, C_187F93, C_892C61, C_8F2D73, C_D9AF34, C_D9B744 } from '../src/tokens/colors.js';
 
 const stops = [
-  { offset: 0, color: "#8F2D73" },
-  { offset: 0.4, color: "#D9B744" },
-  { offset: 1, color: "#16827C" },
+  { offset: 0, color: C_8F2D73 },
+  { offset: 0.4, color: C_D9B744 },
+  { offset: 1, color: C_16827C },
 ];
 const xml = (rect = "", flip = "none") =>
   `<a:gradFill xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" flip="${flip}"><a:gsLst>${stops.map((s) => `<a:gs pos="${s.offset * 100000}"><a:srgbClr val="${s.color.slice(1)}"/></a:gs>`).join("")}</a:gsLst><a:lin ang="2700000" scaled="1"/><a:tileRect ${rect}/></a:gradFill>`;
@@ -211,9 +212,9 @@ describe("native linear gradient tiles", () => {
         {
           tileRect: { left: 0.2, right: 0.5 },
           stops: [
-            { offset: 0, color: "#892C61", opacity: 0.2 },
-            { offset: 0.49998, color: "#D9AF34", opacity: 0.8 },
-            { offset: 0.50002, color: "#187F93", opacity: 0.5 },
+            { offset: 0, color: C_892C61, opacity: 0.2 },
+            { offset: 0.49998, color: C_D9AF34, opacity: 0.8 },
+            { offset: 0.50002, color: C_187F93, opacity: 0.5 },
             { offset: 1, color: "#587234", opacity: 0.7 },
           ],
         },

@@ -11,6 +11,7 @@ import {
   svgStyle,
 } from "./svg-tools.js";
 import { svgToPng } from "./util.js";
+import { C_1F2937, C_6B7280, C_FFFFFF } from '../tokens/colors.js';
 
 let lucide = null;
 const loadIcons = async () =>
@@ -381,11 +382,11 @@ export function createIconFeatures(ctx) {
   }
 
   const STYLES = [
-    ["Dark line", { stroke: "#1F2937", fill: "none", strokeWidth: 2 }],
+    ["Dark line", { stroke: C_1F2937, fill: "none", strokeWidth: 2 }],
     ["Accent line", { stroke: "accent", fill: "none", strokeWidth: 2 }],
     ["Bold line", { stroke: "#111827", fill: "none", strokeWidth: 3 }],
-    ["Light line", { stroke: "#6B7280", fill: "none", strokeWidth: 1.25 }],
-    ["Accent fill", { stroke: "#FFFFFF", fill: "accent", strokeWidth: 1.5 }],
+    ["Light line", { stroke: C_6B7280, fill: "none", strokeWidth: 1.25 }],
+    ["Accent fill", { stroke: C_FFFFFF, fill: "accent", strokeWidth: 1.5 }],
     ["Tinted", { stroke: "accent", fill: "tint", strokeWidth: 2 }],
   ];
   const resolveStyle = (style) => {

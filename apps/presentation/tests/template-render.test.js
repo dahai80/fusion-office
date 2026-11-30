@@ -3,6 +3,7 @@ import { strFromU8, strToU8, unzipSync } from "fflate";
 import { P, parseDeck } from "../src/model.js";
 import { renderSlideToSvg } from "../lib/pptx-preview/src/index.ts";
 import { createMappedColorDeck } from "./fixtures.js";
+import { C_FEDCBA } from '../src/tokens/colors.js';
 
 const render = (pres, options = {}) =>
   renderSlideToSvg(pres, P.getSlides(pres)[0], {
@@ -77,11 +78,11 @@ describe("template rendering", () => {
     const original = render(c.pres);
     const layoutBytes = c.layoutPart.data;
     const masterBytes = c.masterPart.data;
-    P.setPresentationTheme(c.pres, { light1: "#123456", dark1: "#FEDCBA" });
+    P.setPresentationTheme(c.pres, { light1: "#123456", dark1: C_FEDCBA });
     const changed = render(c.pres);
     expect(changed).not.toBe(original);
     expect(changed).toContain("#123456");
-    expect(changed).toContain("#FEDCBA");
+    expect(changed).toContain(C_FEDCBA);
     expect(c.layoutPart.data).toBe(layoutBytes);
     expect(c.masterPart.data).toBe(masterBytes);
     expect(render(c.pres, { resolveFontFamily: () => "FirstFace" })).toContain(

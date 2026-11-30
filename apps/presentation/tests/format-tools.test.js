@@ -32,6 +32,7 @@ import { MATRIX_ROWS, matrixStyleChoices } from "../src/format/styles.js";
 import { area, polygonsArea } from "../src/format/polygon-boolean.js";
 import { flattenGeometry } from "../src/format/geometry-flatten.js";
 import { renderSlideToSvg } from "../lib/pptx-preview/src/index.ts";
+import { C_EEEEEE, C_FF0000, C_FFFFFF } from '../src/tokens/colors.js';
 
 const PNG = Uint8Array.from(
   atob(
@@ -74,7 +75,7 @@ describe("bullets and numbering", () => {
       kind: "bullet",
       char: arrow,
       font: null,
-      color: "#FF0000",
+      color: C_FF0000,
       sizePct: 1.25,
     });
     applyListStyle(P, s, [2], {
@@ -89,7 +90,7 @@ describe("bullets and numbering", () => {
       startAt: 4,
     });
     expect(P.getParagraphBulletFormat(s, 1)).toMatchObject({
-      color: "#FF0000",
+      color: C_FF0000,
       sizePct: 1.25,
     });
     const svg = renderSlideToSvg(pres, slide, { textLayout: "svg" });
@@ -165,7 +166,7 @@ describe("pictures", () => {
     const theme = P.getPresentationTheme(deck().pres);
     const presets = recolorPresets(theme);
     expect(presets.filter(([, p]) => p.kind === "duotone")).toHaveLength(13);
-    expect(shade("#808080", 1)).toBe("#FFFFFF");
+    expect(shade("#808080", 1)).toBe(C_FFFFFF);
     expect(shade("#808080", -1)).toBe("#000000");
   });
 
@@ -290,14 +291,14 @@ describe("effects and styles", () => {
       P.setShapePatternFill(s, {
         preset,
         foreground: "#000000",
-        background: "#FFFFFF",
+        background: C_FFFFFF,
       });
     expect(P.getShapePatternFill(pres, s).preset).toBe(PATTERNS.at(-1));
   });
 
   it("takes the slide background out of a picture of copied objects", () => {
     const svg =
-      '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="#EEEEEE"/><circle r="2"/></svg>';
+      '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10" fill="' + C_EEEEEE + '"/><circle r="2"/></svg>';
     const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     const out = decodeURIComponent(withoutBackground(url).split(",")[1]);
     expect(out).not.toContain("<rect");

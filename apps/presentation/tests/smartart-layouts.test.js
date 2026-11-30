@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { P, createDeck } from "../src/model.js";
 import { renderSlideToSvg } from "../lib/pptx-preview/src/index.ts";
 import { parseXml } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_AABBCC, C_DDEEFF, C_FFFFFF } from '../src/tokens/colors.js';
 
 const render = (pres, slide) =>
   renderSlideToSvg(pres, slide, {
@@ -89,12 +90,12 @@ describe("SmartArt layout catalog", () => {
           "#112233",
           "#445566",
           "#778899",
-          "#AABBCC",
-          "#DDEEFF",
+          C_AABBCC,
+          C_DDEEFF,
           "#123456",
         ],
         dk1: "#000000",
-        lt1: "#FFFFFF",
+        lt1: C_FFFFFF,
       },
     });
     expect(labelled).toContain(">Plan<");

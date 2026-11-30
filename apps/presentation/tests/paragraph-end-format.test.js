@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { P, createDeck, parseDeck } from "../src/model.js";
 import { renderSlideToSvg } from "../lib/pptx-preview/src/index.ts";
 import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate";
+import { C_00AA00, C_FF0000, C_FFFFFF } from '../src/tokens/colors.js';
 const rpr = (tag, size, font, color, attrs = "") =>
   `<a:${tag} sz="${size * 100}" ${attrs}><a:solidFill><a:srgbClr val="${color}"/></a:solidFill><a:latin typeface="${font}"/></a:${tag}>`;
 const defaults = rpr("defRPr", 17, "Arial", "336699", 'lang="de-DE"');
@@ -57,7 +58,7 @@ describe("paragraph end character formatting", () => {
       }
       const svg = renderSlideToSvg(p, s, { textLayout: "svg" });
       expect(svg).not.toContain("Courier New");
-      expect(svg).not.toContain("#FF0000");
+      expect(svg).not.toContain(C_FF0000);
     },
   );
   it("uses the same existing-text cascade for fields and for runs preceding a trailing break", async () => {
@@ -83,7 +84,7 @@ describe("paragraph end character formatting", () => {
     expect(P.getShapeRunFormatEffective(p, shape, 0, 0)).toMatchObject({
       size: 39,
       font: "Courier New",
-      color: "#FF0000",
+      color: C_FF0000,
       language: "ja-JP",
       bold: true,
       italic: true,
@@ -96,7 +97,7 @@ describe("paragraph end character formatting", () => {
       ),
     );
     const reload = await parseDeck(zipSync(files));
-    P.setPresentationTheme(reload, { accent1: "#FFFFFF" });
+    P.setPresentationTheme(reload, { accent1: C_FFFFFF });
     expect(
       P.getShapeRunFormatEffective(
         reload,
@@ -114,7 +115,7 @@ describe("paragraph end character formatting", () => {
     expect(P.getShapeRunFormatEffective(p, shape, 0, 1)).toMatchObject({
       size: 25,
       font: "Georgia",
-      color: "#00AA00",
+      color: C_00AA00,
       bold: false,
       language: "de-DE",
     });
@@ -133,7 +134,7 @@ describe("paragraph end character formatting", () => {
       expect(P.getShapeRunFormatEffective(reload, copy, 0, 1)).toMatchObject({
         size: 25,
         font: "Georgia",
-        color: "#00AA00",
+        color: C_00AA00,
         bold: false,
       });
       const files = unzipSync(await P.savePresentation(reload));

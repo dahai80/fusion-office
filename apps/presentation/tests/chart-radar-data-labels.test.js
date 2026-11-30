@@ -21,6 +21,7 @@ import {
   withRadarPointLabels,
 } from "./chart-radar-data-label-fixture.js";
 import { chartRenderingView } from "../lib/pptx/src/api/fn/charts.ts";
+import { C_2468AC, C_E85239 } from '../src/tokens/colors.js';
 
 const attr = (e, name) => getAttrValue(e, qname("", name, ""));
 function view(p, slide) {
@@ -168,7 +169,7 @@ describe("native automatic radar data labels", () => {
                 {
                   name: "Signal",
                   values: [2, 4, 6, 8],
-                  color: "#E85239",
+                  color: C_E85239,
                   dataLabels: labels,
                 },
               ],
@@ -463,14 +464,14 @@ describe("native automatic radar data labels", () => {
                     valueAxis.min +
                     (0.2 + i * 0.16) * (valueAxis.max - valueAxis.min),
                 ),
-                color: "#E85239",
+                color: C_E85239,
               },
             ],
           }),
           rendered = view(f.p, f.slide),
           polygon = rendered.elements.find(
             (e) =>
-              e.name.localName === "polygon" && attr(e, "stroke") === "#E85239",
+              e.name.localName === "polygon" && attr(e, "stroke") === C_E85239,
           ),
           points = attr(polygon, "points")
             .split(" ")
@@ -478,7 +479,7 @@ describe("native automatic radar data labels", () => {
           center = rendered.elements.find(
             (e) =>
               e.name.localName === "text" &&
-              attr(e, "fill") === "#2468AC" &&
+              attr(e, "fill") === C_2468AC &&
               text(e) === String(valueAxis.min),
           ),
           radius = (+attr(center, "y") - points[0][1]) * 5,

@@ -1,5 +1,6 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { P, createDeck } from "../src/model.js";
+import { C_1267B2, C_FFFF00, C_FFFFFF } from '../src/tokens/colors.js';
 
 export async function strokeOpacityDeck({
   transforms = '<a:alpha val="50000"/>',
@@ -7,14 +8,14 @@ export async function strokeOpacityDeck({
   kind = "shape",
   preset = "rect",
   level = "slide",
-  fill = "#FFFF00",
+  fill = C_FFFF00,
   arrows = false,
   localLine = null,
   text = "",
 } = {}) {
   const p = createDeck("blank"),
     s = P.getSlides(p)[0];
-  P.setSlideBackground(s, "#FFFFFF");
+  P.setSlideBackground(s, C_FFFFFF);
   const bounds = {
     x: P.inches(1),
     y: P.inches(1),
@@ -36,7 +37,7 @@ export async function strokeOpacityDeck({
     sh = P.addSlideLine(s, {
       from: { x: bounds.x, y: bounds.y },
       to: { x: P.inches(5), y: bounds.y + bounds.h },
-      color: "#1267B2",
+      color: C_1267B2,
       widthEmu: P.pt(8),
     });
   else
@@ -44,7 +45,7 @@ export async function strokeOpacityDeck({
   if (kind === "shape") {
     P.setShapeFill(sh, fill);
   }
-  P.setShapeStroke(sh, { color: "#1267B2", widthEmu: P.pt(8) });
+  P.setShapeStroke(sh, { color: C_1267B2, widthEmu: P.pt(8) });
   const files = unzipSync(await P.savePresentation(p)),
     slide = P.getSlidePartName(s).slice(1),
     layout = P.getSlideLayoutPartName(P.getSlideLayout(s)).slice(1),

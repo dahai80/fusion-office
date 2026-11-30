@@ -7,6 +7,7 @@ import {
   firstChildElement,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_C593DB, C_E85239 } from '../src/tokens/colors.js';
 const child = (e, n, ns = NS.dml) => firstChildElement(e, qname("", n, ns));
 const node = (s) =>
   parseXml(
@@ -43,7 +44,7 @@ export function chartAreaPaintDeck({
       chartStyleVariant: variant,
       legend: undefined,
       ...(["pie", "doughnut"].includes(spec.kind)
-        ? { series: [{ name: "Values", values: [2, 4], color: "#E85239" }] }
+        ? { series: [{ name: "Values", values: [2, 4], color: C_E85239 }] }
         : {}),
       ...spec,
     }),
@@ -131,7 +132,7 @@ export function chartAreaPaintDeck({
       });
     pkg.setRels(owner, rels);
   }
-  P.setSlideBackground(f.slide, "#C593DB");
+  P.setSlideBackground(f.slide, C_C593DB);
   return f;
 }
 

@@ -55,6 +55,7 @@ import {
   type TableCellBorders,
   type TableCellParagraph,
 } from "./tables.ts";
+import { C_FFFFFF } from '../../../../../src/tokens/colors.js';
 
 const child = (
   el: XmlElement | null | undefined,
@@ -399,7 +400,7 @@ export const getTableStyleResolver = (
           kind: "pattern",
           preset: value(el, "prst") ?? "pct5",
           foreground: css(fg, "#000000"),
-          background: css(bg, "#FFFFFF"),
+          background: css(bg, C_FFFFFF),
           ...(fg && fg.opacity !== 1 ? { foregroundOpacity: fg.opacity } : {}),
           ...(bg && bg.opacity !== 1 ? { backgroundOpacity: bg.opacity } : {}),
         };

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { P, createDeck, parseDeck, preview } from "../src/model.js";
+import { C_1267B2 } from '../src/tokens/colors.js';
 
 const solid = '<a:solidFill><a:srgbClr val="1267B2"/></a:solidFill>';
 const line = (width, fill = solid) =>
@@ -104,7 +105,7 @@ describe("independent outline width inheritance", () => {
       before = unzipSync(await P.savePresentation(f.pres));
     expect(P.getShapeStrokeEffective(f.pres, f.shape)).toMatchObject({
       kind: "solid",
-      color: "#1267B2",
+      color: C_1267B2,
     });
     expect(P.getShapeStrokeEffective(f.pres, f.shape).widthEmu).toBe(width);
     const svg = preview(f.pres, f.slide);
@@ -133,7 +134,7 @@ describe("independent outline width inheritance", () => {
     });
     expect(P.getShapeStrokeEffective(f.pres, f.shape)).toEqual({
       kind: "solid",
-      color: "#1267B2",
+      color: C_1267B2,
       widthEmu: 25400,
     });
   });

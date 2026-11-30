@@ -10,6 +10,7 @@ import { presetGeometryFixture } from "./preset-geometry-fixture.js";
 import { strFromU8, unzipSync } from "fflate";
 import native from "./data/preset-geometry-native.json";
 import { resolveGeometryArc } from "../lib/pptx/src/internal/drawingml/geometry-arc.ts";
+import { C_264D73, C_33669A, C_4080C0, C_6699CD, C_734D26, C_80C040, C_8CB3D9, C_9A6633, C_C04080, C_C08040, C_CD9966, C_D9B38C, C_F0A060 } from '../src/tokens/colors.js';
 
 const av = (s) => parseXml(`<a:avLst xmlns:a="${NS.dml}">${s}</a:avLst>`).root;
 const resolve = (name, w, h, s = "") => parsePresetGeometry(name, w, h, av(s));
@@ -332,9 +333,9 @@ describe("canonical DrawingML presets", () => {
       });
     P.setShapeGradientFill(sh, {
       stops: [
-        { offset: 0, color: "#4080C0" },
+        { offset: 0, color: C_4080C0 },
         { offset: 0.5, color: "#904080" },
-        { offset: 1, color: "#F0A060" },
+        { offset: 1, color: C_F0A060 },
       ],
       angleDeg: 0,
     });
@@ -345,10 +346,10 @@ describe("canonical DrawingML presets", () => {
   it.each(
     ["horz", "sphere"].flatMap((pattern) =>
       [
-        ["lighten", "#8cb3d9", "#d9b38c"],
-        ["darken", "#264d73", "#734d26"],
-        ["lightenLess", "#6699cd", "#cd9966"],
-        ["darkenLess", "#33669a", "#9a6633"],
+        ["lighten", C_8CB3D9, C_D9B38C],
+        ["darken", C_264D73, C_734D26],
+        ["lightenLess", C_6699CD, C_CD9966],
+        ["darkenLess", C_33669A, C_9A6633],
       ].map(([mode, foreground, background]) => ({
         pattern,
         mode,
@@ -368,8 +369,8 @@ describe("canonical DrawingML presets", () => {
       );
       P.setShapePatternFill(P.getSlideShapes(P.getSlides(p)[0])[0], {
         preset: pattern,
-        foreground: "#4080C0",
-        background: "#C08040",
+        foreground: C_4080C0,
+        background: C_C08040,
       });
       const output = svg(p);
       expect(output).not.toContain("feComponentTransfer");
@@ -409,14 +410,14 @@ describe("canonical DrawingML presets", () => {
     });
     for (const stops of [
       [
-        { offset: 0, color: "#4080C0", opacity: 0.5 },
-        { offset: 1, color: "#F0A060", opacity: 0.5 },
+        { offset: 0, color: C_4080C0, opacity: 0.5 },
+        { offset: 1, color: C_F0A060, opacity: 0.5 },
       ],
       [
-        { offset: 0, color: "#4080C0", opacity: 1 },
-        { offset: 0.3, color: "#80C040", opacity: 0.3 },
-        { offset: 0.7, color: "#C04080", opacity: 0.7 },
-        { offset: 1, color: "#F0A060", opacity: 0.2 },
+        { offset: 0, color: C_4080C0, opacity: 1 },
+        { offset: 0.3, color: C_80C040, opacity: 0.3 },
+        { offset: 0.7, color: C_C04080, opacity: 0.7 },
+        { offset: 1, color: C_F0A060, opacity: 0.2 },
       ],
     ]) {
       P.setShapeGradientFill(sh, { stops, angleDeg: 0 });

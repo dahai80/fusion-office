@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { gradientPowerTransfer } from "../lib/pptx-preview/src/gradient-power.ts";
+import { C_00FF00, C_ABCDEF, C_C09030, C_bad } from '../src/tokens/colors.js';
 
 const stop = (offset, color, opacity) => ({ offset, color, opacity });
 const a = stop(0, "#204080", 0.25);
-const b = stop(1, "#C09030", 0.75);
+const b = stop(1, C_C09030, 0.75);
 
 describe("two-stop gradient power interpolation", () => {
   it("preserves straight RGB, linear alpha and mixed channel directions", () => {
@@ -55,9 +56,9 @@ describe("two-stop gradient power interpolation", () => {
   it("compares resolved colors case-insensitively and omitted opacity as one", () => {
     expect(
       gradientPowerTransfer([
-        stop(0, "#abcdef"),
+        stop(0, C_ABCDEF),
         stop(0.3, "#123456", 0.2),
-        stop(1, "#ABCDEF", 1),
+        stop(1, C_ABCDEF, 1),
       ]),
     ).not.toBeNull();
   });
@@ -69,9 +70,9 @@ describe("two-stop gradient power interpolation", () => {
     [a, { ...b, offset: 0 }, { ...a, offset: 1 }],
     [a, b, { ...a, offset: 1 }],
     [a, { ...b, offset: 0.37 }, { ...a, offset: 1, opacity: 0.6 }],
-    [a, { ...b, offset: 0.37 }, stop(1, "#00FF00", 0.25)],
+    [a, { ...b, offset: 0.37 }, stop(1, C_00FF00, 0.25)],
     [a, { ...b, offset: 0.37 }, { ...b, offset: 0.7 }, { ...a, offset: 1 }],
-    [{ ...a, color: "#bad" }, b],
+    [{ ...a, color: C_bad }, b],
     [{ ...a, opacity: NaN }, b],
     [{ ...a, opacity: -0.1 }, b],
     [{ ...a, opacity: 1.1 }, b],

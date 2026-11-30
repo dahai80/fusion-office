@@ -12,11 +12,12 @@ import {
   walkElements,
   getAttrValue,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_23916F, C_5438A8, C_A37511, C_B63874, C_ECD8B0, C_FEFBF4, C_FF0000 } from '../src/tokens/colors.js';
 const child = (e, n, ns = NS.chart) => firstChildElement(e, qname("", n, ns));
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const kinds = ["bar", "column", "line", "area", "pie", "doughnut"];
-const fill = "#ECD8B0",
-  stroke = "#5438A8";
+const fill = C_ECD8B0,
+  stroke = C_5438A8;
 function fixture(kind = "column", legend = {}, extra = {}) {
   const p = createDeck("blank"),
     slide = P.getSlides(p)[0],
@@ -28,7 +29,7 @@ function fixture(kind = "column", legend = {}, extra = {}) {
       spec: {
         kind,
         categories: ["Alpha", "Beta", "Gamma"],
-        series: [{ name: "Units", values: [4, 2, 7], color: "#23916F" }],
+        series: [{ name: "Units", values: [4, 2, 7], color: C_23916F }],
         legend: { position: "b", ...legend },
         ...extra,
       },
@@ -324,8 +325,8 @@ describe("native legend background and outline paint", () => {
             {
               name: "Units",
               values: [1, 2, 3],
-              color: "#23916F",
-              lineColor: "#B63874",
+              color: C_23916F,
+              lineColor: C_B63874,
               lineWidthEmu: 285750,
             },
           ],
@@ -333,7 +334,7 @@ describe("native legend background and outline paint", () => {
       );
       const r = rendered(f),
         box = backdrop(r),
-        key = r.filter((e) => attr(e, "stroke") === "#B63874").at(-1),
+        key = r.filter((e) => attr(e, "stroke") === C_B63874).at(-1),
         half = Number(attr(box, "stroke-width")) / 2;
       const left = Number(attr(box, "x")) + half,
         right = Number(attr(box, "x")) + Number(attr(box, "width")) - half,
@@ -345,7 +346,7 @@ describe("native legend background and outline paint", () => {
       expect(width).toBeCloseTo(4 / 3, 10);
       expect(
         r
-          .filter((e) => attr(e, "stroke") === "#B63874")
+          .filter((e) => attr(e, "stroke") === C_B63874)
           .slice(0, -1)
           .every((e) => +attr(e, "stroke-width") === 30),
       ).toBe(true);
@@ -369,7 +370,7 @@ describe("native legend background and outline paint", () => {
       {
         fill,
         strokeColor: stroke,
-        textStyle: { font: "Arial", sizePt: 11, color: "#A37511" },
+        textStyle: { font: "Arial", sizePt: 11, color: C_A37511 },
       },
       {
         series: [
@@ -384,7 +385,7 @@ describe("native legend background and outline paint", () => {
     const r = rendered(f),
       box = backdrop(r),
       texts = r.filter(
-        (e) => e.name.localName === "text" && attr(e, "fill") === "#A37511",
+        (e) => e.name.localName === "text" && attr(e, "fill") === C_A37511,
       );
     expect(texts.length).toBeGreaterThan(2);
     for (const text of texts)
@@ -482,8 +483,8 @@ describe("native legend background and outline paint", () => {
       '<a:solidFill><a:prstClr val="red"/></a:solidFill><a:ln><a:solidFill><a:srgbClr val="123456"><a:inv/></a:srgbClr></a:solidFill></a:ln>',
     );
     expect(paints(P.getShapeChartSpec(f.shape))).toEqual([
-      "#FF0000",
-      "#FEFBF4",
+      C_FF0000,
+      C_FEFBF4,
       undefined,
     ]);
   });

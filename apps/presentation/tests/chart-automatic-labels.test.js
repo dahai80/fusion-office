@@ -11,8 +11,9 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
-const labelColors = ["#123ABC", "#7B1269"],
-  seriesColors = ["#E85239", "#2F8541"],
+import { C_123ABC, C_2F8541, C_7B1269, C_E85239, C_ECF5E9 } from '../src/tokens/colors.js';
+const labelColors = [C_123ABC, C_7B1269],
+  seriesColors = [C_E85239, C_2F8541],
   attr = (e, n) => getAttrValue(e, qname("", n, ""));
 function fixture(kind, options = {}) {
   return chartLegendLayoutDeck({
@@ -50,7 +51,7 @@ function paint(f) {
     elements = [];
   walkElements(parseXml(svg).root, (e) => elements.push(e));
   const plot = elements.find(
-    (e) => e.name.localName === "rect" && attr(e, "fill") === "#ECF5E9",
+    (e) => e.name.localName === "rect" && attr(e, "fill") === C_ECF5E9,
   );
   return {
     svg,

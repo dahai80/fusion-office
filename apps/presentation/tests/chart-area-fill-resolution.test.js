@@ -18,6 +18,7 @@ import {
   qname,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_182D73, C_316A98, C_B4E57D, C_FFFFFF } from '../src/tokens/colors.js';
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const paint = (f) => chartRenderingView(f.shape).areaPaint;
 function backdrop(f) {
@@ -45,12 +46,12 @@ for (const variant of [undefined, "office2010"])
           ? { kind: "none" }
           : {
               kind: "solid",
-              color: style <= 40 ? "#FFFFFF" : "#000000",
+              color: style <= 40 ? C_FFFFFF : "#000000",
               opacity: 1,
             },
       );
       expect(attr(backdrop(f), "fill")).toBe(
-        style <= 32 ? "none" : style <= 40 ? "#FFFFFF" : "#000000",
+        style <= 32 ? "none" : style <= 40 ? C_FFFFFF : "#000000",
       );
       expect(P.getShapeChartSpec(f.shape)).toEqual(spec);
       expect(spec.chartAreaFill).toBeUndefined();
@@ -81,7 +82,7 @@ for (const themeOwner of ["layout", "slide", "chart"])
           return;
         }
         expect(p.kind).toBe(kind);
-        const color = style === 33 ? "#B4E57D" : "#182D73";
+        const color = style === 33 ? C_B4E57D : C_182D73;
         if (kind === "solid") {
           expect(p).toEqual({ kind, color, opacity: 0.25 });
           expect(attr(backdrop(f), "fill-opacity")).toBe("0.25");
@@ -116,7 +117,7 @@ for (const style of [2, 33, 41])
         p = paint(f);
       expect(p.kind).toBe(kind);
       if (kind === "solid")
-        expect(p).toEqual({ kind, color: "#316A98", opacity: 0.4 });
+        expect(p).toEqual({ kind, color: C_316A98, opacity: 0.4 });
     });
 for (const style of [2, 33, 41])
   for (const kind of ["column", "pie"])
@@ -129,7 +130,7 @@ for (const style of [2, 33, 41])
         96, 96, 672, 384,
       ]);
       expect(attr(e, "fill")).toBe(
-        style === 2 ? "none" : style === 33 ? "#FFFFFF" : "#000000",
+        style === 2 ? "none" : style === 33 ? C_FFFFFF : "#000000",
       );
     });
 for (const themeFill of [areaGradient, areaPattern])

@@ -1,6 +1,7 @@
 import { P, parseDeck } from "../src/model.js";
 import { createGeometryDeck, presetGeometry } from "./geometry-fixture.js";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
+import { C_1267B2 } from '../src/tokens/colors.js';
 
 export async function zeroAxisFixture({
   axis = "horizontal",
@@ -38,7 +39,7 @@ export async function zeroAxisFixture({
     sh = P.getSlideShapes(s)[0];
   P.setShapeNoFill(sh);
   if (stroke) {
-    P.setShapeStroke(sh, { color: "#1267B2", widthEmu: P.pt(3) });
+    P.setShapeStroke(sh, { color: C_1267B2, widthEmu: P.pt(3) });
     P.setShapeStrokeCap(sh, "flat");
     P.setShapeStrokeArrow(sh, "tail", { type: "triangle" });
   } else P.setShapeNoStroke(sh);

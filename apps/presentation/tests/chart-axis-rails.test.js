@@ -18,6 +18,7 @@ import {
   qname,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_ECF5E9, C_FAEDD6 } from '../src/tokens/colors.js';
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const num = (e, n) => Number(attr(e, n));
 const measure = (text, font) => ({
@@ -33,7 +34,7 @@ function geometry(p, slide, kind) {
     (e) => nodes.push(e),
   );
   const box = nodes.find(
-    (e) => e.name.localName === "rect" && attr(e, "fill") === "#ECF5E9",
+    (e) => e.name.localName === "rect" && attr(e, "fill") === C_ECF5E9,
   );
   const coord = kind === "bar" ? "x" : "y";
   const origin = num(box, coord),
@@ -339,12 +340,12 @@ for (const [kind, position] of [
       { shape: f.shape, spec },
       {
         ...spec,
-        legend: { position, fill: "#FAEDD6", textStyle: { sizePt: 12 } },
+        legend: { position, fill: C_FAEDD6, textStyle: { sizePt: 12 } },
       },
     );
     const nodes = paintedNodes(f),
       legend = nodes.find(
-        (n) => n.e.name.localName === "rect" && attr(n.e, "fill") === "#FAEDD6",
+        (n) => n.e.name.localName === "rect" && attr(n.e, "fill") === C_FAEDD6,
       );
     expect(legend).toBeDefined();
     const labels = nodes.filter(

@@ -4,6 +4,15 @@
 import { test, expect } from "@playwright/test";
 import { installGatewayMock } from "./gateway-mock.js";
 import { addText, inspector, themeDialog } from "./editor-commands.js";
+import { C_00CC66, C_C00000 } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_00CC66, C_C00000 });
+});
 
 const PUTER = (() => {
   const stub =
@@ -431,7 +440,7 @@ test("the layout and style tools move, reorder, format, recolor and restyle", as
           ids: [alphaId],
           bold: true,
           size: 36,
-          color: "#C00000",
+          color: C_C00000,
         },
       },
     ],
@@ -468,7 +477,7 @@ test("the layout and style tools move, reorder, format, recolor and restyle", as
         name: "style_objects",
         args: {
           ids: [alphaId],
-          fill: "#00CC66",
+          fill: C_00CC66,
           outline_color: "#112233",
           outline_width: 3,
         },
@@ -481,7 +490,7 @@ test("the layout and style tools move, reorder, format, recolor and restyle", as
   await inspector(page);
   await expect(
     page.locator('input[aria-label="Fill color"]').first(),
-  ).toHaveValue("#00cc66");
+  ).toHaveValue(C_00CC66.toLowerCase());
   await expect(
     page.locator('input[aria-label="Border color"]').first(),
   ).toHaveValue("#112233");

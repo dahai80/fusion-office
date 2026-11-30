@@ -8,10 +8,11 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_2672A6, C_4B5563, C_9152BD, C_9CA3AF, C_A3472B, C_E58325, C_FFFFFF } from '../src/tokens/colors.js';
 
-const color = "#2672A6",
-  axisColor = "#9152BD",
-  categoryColor = "#A3472B";
+const color = C_2672A6,
+  axisColor = C_9152BD,
+  categoryColor = C_A3472B;
 const attr = (e, name) => getAttrValue(e, qname("", name, ""));
 const text = (e) =>
   e.children
@@ -77,7 +78,7 @@ function geometry(r) {
       ["rect", "path", "circle"].includes(e.name.localName) &&
       ([attr(e, "fill"), attr(e, "stroke")].includes(color) ||
         (e.name.localName === "rect" &&
-          attr(e, "fill") === "#FFFFFF" &&
+          attr(e, "fill") === C_FFFFFF &&
           attr(e, "stroke") === "#000000")),
   );
 }
@@ -258,7 +259,7 @@ describe("native value-axis direction and crossing projection", () => {
               name: "Secondary",
               chartKind: "line",
               secondaryAxis: true,
-              color: "#E58325",
+              color: C_E58325,
               values: [20, 50, 80],
             },
           ],
@@ -275,7 +276,7 @@ describe("native value-axis direction and crossing projection", () => {
         const path = (r) =>
             r.elements.find(
               (e) =>
-                e.name.localName === "path" && attr(e, "stroke") === "#E58325",
+                e.name.localName === "path" && attr(e, "stroke") === C_E58325,
             ),
           points = (e) =>
             [...attr(e, "d").matchAll(/[-+]?\d+(?:\.\d+)?/g)].map((m) =>
@@ -472,7 +473,7 @@ describe("native value-axis direction and crossing projection", () => {
             smooth: true,
             markerSymbol: "circle",
           },
-          { name: "Prior", color: "#E58325", values: [2, 6, 4] },
+          { name: "Prior", color: C_E58325, values: [2, 6, 4] },
         ],
       }),
       before = render(f);
@@ -483,7 +484,7 @@ describe("native value-axis direction and crossing projection", () => {
         r.elements.filter(
           (e) =>
             e.name.localName === "line" &&
-            ["#9CA3AF", "#4B5563"].includes(attr(e, "stroke")),
+            [C_9CA3AF, C_4B5563].includes(attr(e, "stroke")),
         ),
       a = guides(before),
       b = guides(after);

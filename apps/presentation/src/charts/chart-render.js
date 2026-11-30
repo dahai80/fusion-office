@@ -2,6 +2,7 @@
 // slide that takes the deck's theme colours and fonts, and rendered by the
 // same renderer as the slides, so previews match what will be inserted.
 import { P, createDeck, preview } from "../model.js";
+import { C_FFFFFF } from '../tokens/colors.js';
 
 const THEME_SLOTS = [
   "dark1",
@@ -34,7 +35,7 @@ export function chartImage(
     P.setSlideSize(pres, { width, height });
     const slide = P.getSlides(pres)[0];
     for (const shape of [...P.getSlideShapes(slide)]) P.removeShape(shape);
-    P.setSlideBackground(slide, "#FFFFFF");
+    P.setSlideBackground(slide, C_FFFFFF);
     if (theme) {
       const colors = {};
       for (const slot of THEME_SLOTS)

@@ -11,6 +11,7 @@ import {
   nextId,
 } from "../export/modal.js";
 import { showPrefs } from "./prefs.js";
+import { C_E81224, C_FF0000 } from '../tokens/colors.js';
 
 function colorField(label, value) {
   const id = nextId("show-color");
@@ -18,7 +19,7 @@ function colorField(label, value) {
     type: "color",
     id,
     class: "show-color-input",
-    value: value || "#FF0000",
+    value: value || C_FF0000,
   });
   return {
     wrap: el(
@@ -71,10 +72,10 @@ export function openSetUpShowDialog(ctx) {
     "Show media controls",
     setup.showMediaControls,
   );
-  const pen = colorField("Pen color", setup.penColor || "#E81224");
+  const pen = colorField("Pen color", setup.penColor || C_E81224);
   const laser = colorField(
     "Laser pointer color",
-    setup.laserColor || "#FF0000",
+    setup.laserColor || C_FF0000,
   );
 
   const sel = setup.selection;

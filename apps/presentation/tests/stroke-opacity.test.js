@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { unzipSync, strFromU8 } from "fflate";
 import { P, createDeck, parseDeck, preview } from "../src/model.js";
 import { strokeOpacityDeck } from "./stroke-opacity-fixture.js";
+import { C_1267B2 } from '../src/tokens/colors.js';
 const open = async (options) => {
   const p = await parseDeck(await strokeOpacityDeck(options)),
     s = P.getSlides(p)[0];
@@ -55,7 +56,7 @@ describe("solid outline transparency", () => {
       expect(P.getShapeStroke(sh)).toEqual({ kind: "inherit" });
       expect(P.getShapeStrokeEffective(p, sh)).toEqual({
         kind: "solid",
-        color: "#1267B2",
+        color: C_1267B2,
         widthEmu: 101600,
         opacity: 0.5,
       });

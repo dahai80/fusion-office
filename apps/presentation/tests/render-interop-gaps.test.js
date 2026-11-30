@@ -12,6 +12,7 @@ import {
   autoBubbleScale,
   autoValueScale,
 } from "../lib/pptx-preview/src/chart-scale.ts";
+import { C_00B050, C_7030A0, C_fff } from '../src/tokens/colors.js';
 
 const IN = (v) => Math.round(v * 914400);
 const chartDeck = (spec) => {
@@ -195,8 +196,8 @@ describe("outlines and reflections", () => {
       P.setShapeStroke(s, { color: "#000000", widthEmu: 50800 });
       P.setShapeLineGradient(s, {
         stops: [
-          { offset: 0, color: "#00B050" },
-          { offset: 1, color: "#7030A0" },
+          { offset: 0, color: C_00B050 },
+          { offset: 1, color: C_7030A0 },
         ],
         angleDeg: 0,
       });
@@ -233,7 +234,7 @@ describe("outlines and reflections", () => {
     // The fade starts opaque at the contact edge (the shape's bottom).
     const bottom = (IN(1) + IN(1.5)) / 9525;
     const grad = new RegExp(
-      `<linearGradient id="[^"]+" gradientUnits="userSpaceOnUse" x1="0" y1="${bottom.toFixed(2)}"[^>]*><stop offset="0" stop-color="#fff" stop-opacity="0.500"/><stop offset="0.500" stop-color="#fff" stop-opacity="0.00\\d"/>`,
+      `<linearGradient id="[^"]+" gradientUnits="userSpaceOnUse" x1="0" y1="${bottom.toFixed(2)}"[^>]*><stop offset="0" stop-color="${C_fff}" stop-opacity="0.500"/><stop offset="0.500" stop-color="${C_fff}" stop-opacity="0.00\\d"/>`,
     );
     expect(svg).toMatch(grad);
   });

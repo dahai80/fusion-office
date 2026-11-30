@@ -188,10 +188,10 @@ export class PdfWriter {
     this.catalog = this.#reserve();
     this.pageTree = this.#reserve();
     this.fontObjects = {
-      F1: this.#add(
+      F1: this.#appendRaw(
         "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
       ),
-      F2: this.#add(
+      F2: this.#appendRaw(
         "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
       ),
     };
@@ -205,13 +205,13 @@ export class PdfWriter {
       typeof c === "string" ? latin(c) : c,
     );
   }
-  #add(...chunks) {
+  #appendRaw(...chunks) {
     const n = this.#reserve();
     this.#set(n, ...chunks);
     return n;
   }
   #stream(dict, data) {
-    return this.#add(
+    return this.#appendRaw(
       `<< ${dict} /Length ${data.length} >>\nstream\n`,
       data,
       "\nendstream",
@@ -286,7 +286,7 @@ export class PdfWriter {
         .map((name) => `/${name} ${this.images.get(name)} 0 R`)
         .join(" ");
       pageObjects.push(
-        this.#add(
+        this.#appendRaw(
           `<< /Type /Page /Parent ${this.pageTree} 0 R /MediaBox [0 0 ${num(page.width)} ${num(page.height)}] /Resources << /ProcSet [/PDF /Text /ImageB /ImageC] /Font << ${fonts} >> /XObject << ${images} >> >> /Contents ${contents} 0 R >>`,
         ),
       );
@@ -334,7 +334,7 @@ export class PdfWriter {
       .filter(([, v]) => v)
       .map(([k, v]) => `/${k} ${pdfTextString(v)}`);
     fields.push(`/CreationDate (${pdfDate(info.date || new Date())})`);
-    const infoObject = this.#add(`<< ${fields.join(" ")} >>`);
+    const infoObject = this.#appendRaw(`<< ${fields.join(" ")} >>`);
 
     const chunks = [latin("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")];
     let offset = chunks[0].length;

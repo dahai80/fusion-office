@@ -7,7 +7,8 @@ import {
   firstChildElement,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
-export const inversionColors = ["#E85239", "#316BB0"];
+import { C_316BB0, C_E85239, C_ECF5E9, C_F4F0E8 } from '../src/tokens/colors.js';
+export const inversionColors = [C_E85239, C_316BB0];
 export function chartInversionDeck({
   kind = "bar",
   grouping = "clustered",
@@ -53,9 +54,9 @@ export function chartInversionDeck({
       categoryAxisLabelRotationDeg: 0,
       valueAxisLabelRotationDeg: 0,
       valueAxisMajorGridlines: false,
-      plotAreaFill: "#ECF5E9",
+      plotAreaFill: C_ECF5E9,
       plotAreaStrokeColor: null,
-      chartAreaFill: "#F4F0E8",
+      chartAreaFill: C_F4F0E8,
       chartAreaStrokeColor: null,
       ...options,
     },

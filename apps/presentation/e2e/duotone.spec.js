@@ -4,6 +4,15 @@ import {
   colorXml,
   duotoneSamples,
 } from "../tests/duotone-fixture.js";
+import { C_E0A030 } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_E0A030 });
+});
 const pairs = [
   ["204080", "E0A030"],
   ["FF8000", "0040C0"],
@@ -148,6 +157,6 @@ test("duotone pictures retain colors and effects through clipboard and .pptx dow
   for (const sh of shapes)
     expect(P.getShapeImageDuotone(p, sh)).toEqual({
       firstColor: "#204080",
-      secondColor: "#E0A030",
+      secondColor: C_E0A030,
     });
 });

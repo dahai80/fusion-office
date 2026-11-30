@@ -12,9 +12,10 @@ import {
   chartRoot,
   workbook,
 } from "./chart-copy-fixture.js";
+import { C_B63874, C_E85239, C_FFF0D1 } from '../src/tokens/colors.js';
 
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
-const outline = "#B63874";
+const outline = C_B63874;
 function fixture({
   kind = "column",
   sizePt = 18,
@@ -26,12 +27,12 @@ function fixture({
   return chartLegendLayoutDeck({
     kind,
     sizePt,
-    legend: { position, textStyle: { font, sizePt }, fill: "#FFF0D1" },
+    legend: { position, textStyle: { font, sizePt }, fill: C_FFF0D1 },
     series: [
       {
         name: "Units",
         values: [1, 2, 4, 3],
-        color: "#E85239",
+        color: C_E85239,
         lineColor: outline,
         lineWidthEmu: widthPt * 12700,
         markerSymbol: "none",
@@ -126,7 +127,7 @@ describe("native legend series outline caps", () => {
       it(`${position} ${kind} shares its capped outline with measurement`, () => {
         const f = fixture({ position, kind, sizePt: 4 });
         const r = expectWidths(f, 1),
-          box = r.nodes.find((e) => attr(e, "fill") === "#FFF0D1");
+          box = r.nodes.find((e) => attr(e, "fill") === C_FFF0D1);
         expect(+attr(box, "height")).toBeLessThan(20);
       });
 

@@ -26,6 +26,7 @@ import {
 } from "../lib/pptx/src/internal/opc/index.ts";
 import { LEGACY_IDS, paletteEntries } from "./themes/catalog.js";
 import { applyTheme as applyCatalogTheme } from "./themes/engine.js";
+import { C_15284B, C_18222B, C_245CE0, C_2C3B45, C_315C48, C_44251F, C_62685E, C_76594E, C_AD4930, C_B9D8A0, C_BCC8CA, C_DBE5FA, C_DCE5DA, C_EFD8CC, C_F0F4FC, C_F1F5EE, C_F5F3EE, C_FCF1EB, C_FFFFFF } from './tokens/colors.js';
 const measureText = createTextMeasurer();
 export { P };
 export const MIME =
@@ -33,42 +34,42 @@ export const MIME =
 export const THEMES = {
   studio: {
     name: "Studio",
-    bg: "#f5f3ee",
+    bg: C_F5F3EE,
     ink: "#202420",
-    accent: "#315c48",
-    muted: "#62685e",
-    panel: "#dce5da",
+    accent: C_315C48,
+    muted: C_62685E,
+    panel: C_DCE5DA,
   },
   cobalt: {
     name: "Cobalt",
-    bg: "#f0f4fc",
-    ink: "#15284b",
-    accent: "#245ce0",
+    bg: C_F0F4FC,
+    ink: C_15284B,
+    accent: C_245CE0,
     muted: "#506581",
-    panel: "#dbe5fa",
+    panel: C_DBE5FA,
   },
   clay: {
     name: "Clay",
-    bg: "#fcf1eb",
-    ink: "#44251f",
-    accent: "#ad4930",
-    muted: "#76594e",
-    panel: "#efd8cc",
+    bg: C_FCF1EB,
+    ink: C_44251F,
+    accent: C_AD4930,
+    muted: C_76594E,
+    panel: C_EFD8CC,
   },
   midnight: {
     name: "Midnight",
-    bg: "#18222b",
-    ink: "#f1f5ee",
-    accent: "#b9d8a0",
-    muted: "#bcc8ca",
-    panel: "#2c3b45",
+    bg: C_18222B,
+    ink: C_F1F5EE,
+    accent: C_B9D8A0,
+    muted: C_BCC8CA,
+    panel: C_2C3B45,
   },
 };
 // The themes beyond the original four join them, each with the palette of
 // its first variant, so every theme can start a deck.
 Object.assign(THEMES, paletteEntries());
 export const sectionTextColor = (theme) =>
-  THEMES[theme]?.onAccent ?? (theme === "midnight" ? "#18222b" : "#ffffff");
+  THEMES[theme]?.onAccent ?? (theme === "midnight" ? C_18222B : C_FFFFFF);
 // A theme with a master of its own design (not one of the original four):
 // its starter slides show the master's background and use its fonts.
 const designedTheme = (theme) => !!THEMES[theme] && !LEGACY_IDS.has(theme);

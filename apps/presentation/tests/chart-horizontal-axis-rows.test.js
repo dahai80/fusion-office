@@ -9,6 +9,7 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_E85239, C_ECF5E9 } from '../src/tokens/colors.js';
 
 // Independent native PDF plot insets in points; fonts were read from the
 // PDF's embedded font metadata. These are layout bounds, not glyph baselines.
@@ -61,7 +62,7 @@ function horizontalAxisRowFixture(kind, cfg, sizePt, high, mark = "none") {
       kind,
       textStyle: { font: "Arial", sizePt: sizePt === 12 ? 32 : 9 },
       categories: ["A", "B", "C", "D"],
-      series: [{ name: "First", values: [2, 4, 3, 5], color: "#E85239" }],
+      series: [{ name: "First", values: [2, 4, 3, 5], color: C_E85239 }],
       categoryAxisLabelStyle: { font: cfg.font, sizePt, color: "#604020" },
       valueAxisLabelStyle: { font: cfg.font, sizePt, color: "#604020" },
       categoryAxisLabelRotationDeg: 0,
@@ -78,7 +79,7 @@ function horizontalAxisRowFixture(kind, cfg, sizePt, high, mark = "none") {
       categoryAxisMinorTickMark: "none",
       valueAxisMinorTickMark: "none",
       valueAxisMajorGridlines: false,
-      plotAreaFill: "#ECF5E9",
+      plotAreaFill: C_ECF5E9,
       chartAreaStrokeColor: null,
     },
   });
@@ -89,7 +90,7 @@ function geometry(p, slide, cfg) {
     nodes = [];
   walkElements(parseXml(svg).root, (e) => nodes.push(e));
   const plot = nodes.find(
-    (e) => e.name.localName === "rect" && attr(e, "fill") === "#ECF5E9",
+    (e) => e.name.localName === "rect" && attr(e, "fill") === C_ECF5E9,
   );
   return {
     svg,

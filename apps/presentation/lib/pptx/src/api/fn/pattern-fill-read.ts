@@ -6,6 +6,7 @@ import {
   getAttrValue,
   qname,
 } from "../../internal/xml/index.ts";
+import { C_FFFFFF } from '../../../../../src/tokens/colors.js';
 
 /** Resolved pattern channels. Omitted opacity means opaque, as for solid fills. */
 export interface PatternFillData {
@@ -32,7 +33,7 @@ export const readPatternFill = (
     return { color: fallback, opacity: 1 };
   };
   const fg = channel("fgClr", "#000000"),
-    bg = channel("bgClr", "#FFFFFF");
+    bg = channel("bgClr", C_FFFFFF);
   return {
     // MS-OI29500 20.1.8: the hard-coded pattern default is pct5.
     preset: getAttrValue(fill, qname("", "prst", "")) ?? "pct5",

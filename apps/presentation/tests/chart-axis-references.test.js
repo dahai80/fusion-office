@@ -10,6 +10,7 @@ import {
   qname,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_376AB2, C_8263BF, C_A2307B } from '../src/tokens/colors.js';
 const child = (e, name) => firstChildElement(e, qname("", name, NS.chart));
 function fixture(kind = "column") {
   const p = createDeck("blank"),
@@ -23,7 +24,7 @@ function fixture(kind = "column") {
         kind,
         categories: ["North", "South", "West"],
         series: [
-          { name: "Primary", values: [4, 9, -2], color: "#376AB2" },
+          { name: "Primary", values: [4, 9, -2], color: C_376AB2 },
           {
             name: "Secondary",
             values: [40, 90, 20],
@@ -41,7 +42,7 @@ function fixture(kind = "column") {
         },
         valueAxisTitle: "Primary units",
         valueAxisTitleStyle: { bold: true },
-        valueAxisLabelStyle: { color: "#A2307B", sizePt: 13 },
+        valueAxisLabelStyle: { color: C_A2307B, sizePt: 13 },
         valueAxisHidden: false,
         valueAxisOrientation: "maxMin",
         valueAxisCrosses: { at: 3 },
@@ -51,7 +52,7 @@ function fixture(kind = "column") {
         valueAxisMajorGridlines: true,
         valueAxisMinorGridlines: true,
         valueAxisLineColor: null,
-        valueAxisMajorGridlineColor: "#8263BF",
+        valueAxisMajorGridlineColor: C_8263BF,
         valueAxisMinorGridlineColor: null,
         valueAxisLabelRotationDeg: 17,
         categoryAxisLabelRotationDeg: 0,

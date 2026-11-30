@@ -27,6 +27,7 @@ import {
   encode,
   decode,
 } from "./diagram-layout-properties-fixture.js";
+import { C_2468AC, C_D0263E } from '../src/tokens/colors.js';
 
 const child = (e, name, ns = NS.dml) =>
   firstChildElement(e, qname("", name, ns));
@@ -199,7 +200,7 @@ describe("SmartArt layout shape-property extensions", () => {
     expect(child(line, "round")).toBeNull();
     expect(P.getShapeStrokeDash(s)).toBe("dashDot");
     expect(P.getShapeStrokeWidth(s)).toBe(108000);
-    expect(P.getShapeStrokeColor(s)).toBe("#2468AC");
+    expect(P.getShapeStrokeColor(s)).toBe(C_2468AC);
     expect(line.attrs.find((a) => a.name.localName === "cap").value).toBe(
       "rnd",
     );
@@ -249,7 +250,7 @@ describe("SmartArt layout shape-property extensions", () => {
       expect(child(child(properties(s), "ln"), "noFill")).not.toBeNull();
     }
     expect(svg(p)).not.toContain("data-pptx-diagram-issues");
-    expect(svg(p)).not.toContain('stroke="#D0263E"');
+    expect(svg(p)).not.toContain('stroke="' + C_D0263E + '"');
   });
 
   it("retains layout image ownership through semantic rendering, export and two-way transfer", async () => {

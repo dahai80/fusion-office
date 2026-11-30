@@ -1,4 +1,5 @@
 import { chartSeriesOpacityDeck } from "./chart-series-opacity-fixture.js";
+import { C_316BB0, C_E85239 } from '../src/tokens/colors.js';
 
 // Keep negative bars inside explicit bounds so native outline checks cannot
 // accidentally pass because a bar was clipped outside the plot.
@@ -19,13 +20,13 @@ export function chartZeroFillInversionDeck({
       {
         name: "Signed",
         values: [-2, 4, -3],
-        color: "#E85239",
+        color: C_E85239,
         negativeColor,
         invertIfNegative: true,
         ...(outline === "none"
           ? { lineColor: null }
           : outline === "blue"
-            ? { lineColor: "#316BB0", lineWidthEmu: 50800 }
+            ? { lineColor: C_316BB0, lineWidthEmu: 50800 }
             : {}),
       },
     ],

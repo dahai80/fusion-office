@@ -5,6 +5,15 @@ import {
   strokeJoinFixture,
   strokeJoinEdgeFixture,
 } from "../tests/stroke-join-fixture.js";
+import { C_1267B2 } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_1267B2 });
+});
 async function start(page) {
   await page.route("/puter-sdk.js", (r) =>
     r.fulfill({
@@ -37,7 +46,7 @@ async function styles(page, selector = ".slide-image") {
       await (await fetch(img.src)).text(),
       "image/svg+xml",
     );
-    return [...doc.querySelectorAll('[stroke="#1267B2"]')].map((el) => ({
+    return [...doc.querySelectorAll('[stroke="' + C_1267B2 + '"]')].map((el) => ({
       join: el.getAttribute("stroke-linejoin"),
       limit: el.getAttribute("stroke-miterlimit"),
     }));

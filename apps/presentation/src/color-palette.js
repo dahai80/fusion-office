@@ -4,6 +4,7 @@
 // written as references to the theme with luminance modifiers, so they
 // follow a later change of theme.
 import { el, closeMenu } from "./ui.js";
+import { C_0070C0, C_00B050, C_00B0F0, C_7030A0, C_92D050, C_C00000, C_FF0000, C_FFC000, C_FFFF00 } from './tokens/colors.js';
 
 const THEME_SLOTS = [
   ["bg1", "light1", "Background 1"],
@@ -18,16 +19,16 @@ const THEME_SLOTS = [
   ["accent6", "accent6", "Accent 6"],
 ];
 export const STANDARD_COLORS = [
-  ["#C00000", "Dark Red"],
-  ["#FF0000", "Red"],
-  ["#FFC000", "Orange"],
-  ["#FFFF00", "Yellow"],
-  ["#92D050", "Light Green"],
-  ["#00B050", "Green"],
-  ["#00B0F0", "Light Blue"],
-  ["#0070C0", "Blue"],
+  [C_C00000, "Dark Red"],
+  [C_FF0000, "Red"],
+  [C_FFC000, "Orange"],
+  [C_FFFF00, "Yellow"],
+  [C_92D050, "Light Green"],
+  [C_00B050, "Green"],
+  [C_00B0F0, "Light Blue"],
+  [C_0070C0, "Blue"],
   ["#002060", "Dark Blue"],
-  ["#7030A0", "Purple"],
+  [C_7030A0, "Purple"],
 ];
 
 const hexToRgb = (hex) => {

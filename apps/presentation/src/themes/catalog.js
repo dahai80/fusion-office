@@ -16,6 +16,7 @@ import {
   vrule,
 } from "./design.js";
 import { schemeFrom } from "./theme-xml.js";
+import { C_00798C, C_00A6A6, C_0563C1, C_0B1F27, C_0B6E99, C_0D1024, C_0E1A33, C_0F1A26, C_0F2A4A, C_0F6B75, C_0F7C8C, C_10232A, C_111A14, C_120F1E, C_121B24, C_122A44, C_138A96, C_141A28, C_14303A, C_15111F, C_15171C, C_15284B, C_16191B, C_161B22, C_16323A, C_16A3A3, C_17271F, C_172A3A, C_18181B, C_181A2A, C_18222B, C_191D3D, C_19A5B8, C_1A1210, C_1A1714, C_1A1A24, C_1A1F1B, C_1A2030, C_1A2B3D, C_1A2E29, C_1A7BC0, C_1A9BB0, C_1B1B1D, C_1B1F3A, C_1B2533, C_1B2A22, C_1B2A3A, C_1C232B, C_1C2533, C_1C2833, C_1C74B8, C_1D1016, C_1D1A12, C_1D2433, C_1D2A1F, C_1D2B21, C_1D2B38, C_1D2B3A, C_1D2F55, C_1D3F63, C_1D4573, C_1D5F9A, C_1E1F22, C_1E2124, C_1E2224, C_1E252B, C_1F1729, C_1F1F2E, C_1F251F, C_1F2A1F, C_1F2A33, C_1F2A36, C_1F2C39, C_1F3550, C_1F3864, C_1F3A42, C_1F5C45, C_1F5F7A, C_1F5FA6, C_1F6F8B, C_1F7AC2, C_1F8A63, C_20A39E, C_221C38, C_22262A, C_22301A, C_22303A, C_23262E, C_232A26, C_23463F, C_241D33, C_24201E, C_245CE0, C_25303A, C_26261F, C_262A42, C_262B2E, C_26B5A6, C_27272B, C_29335C, C_2A1915, C_2A1A14, C_2A1D20, C_2A201C, C_2A2220, C_2A2230, C_2A241C, C_2A2533, C_2A2A2A, C_2A2A3A, C_2A6F97, C_2A9D8F, C_2AA876, C_2B2219, C_2B2330, C_2B2420, C_2B2620, C_2B2622, C_2B6CB0, C_2C2722, C_2C2A27, C_2C3740, C_2C3B45, C_2D1B2E, C_2D2233, C_2D352F, C_2D4A8A, C_2E2410, C_2E241F, C_2E2A33, C_2E3236, C_2E4057, C_2E7F93, C_2E8FA3, C_2E9E5B, C_2EA39B, C_2EE6C9, C_2F2427, C_2F5F8F, C_2F6F8F, C_2F6F9A, C_2F6FB0, C_2F7A52, C_2F7AA0, C_2F7F99, C_2F7F9A, C_2F8F6F, C_30211B, C_302B1E, C_30638E, C_315C48, C_33201C, C_33261A, C_33264A, C_33302E, C_34363B, C_35302D, C_38A169, C_39C3C6, C_39D0C0, C_3A1518, C_3A2230, C_3A2620, C_3A6F9A, C_3A7A9A, C_3A7FA8, C_3A8A3E, C_3A8FB7, C_3B66B5, C_3BB4C1, C_3C6670, C_3C7A5F, C_3D1F18, C_3D6370, C_3D7DD8, C_3E5A6E, C_3E5A7A, C_3E6A8E, C_3E7FAE, C_3EC1D3, C_3F2526, C_3F51B5, C_3F5F8A, C_3F5F8F, C_3F6B5A, C_3F6F6A, C_3F6F8F, C_3F7A3A, C_3F7A6A, C_3F7F5F, C_3F7F8F, C_3F7F9C, C_3F8A4F, C_3F8A7A, C_3F8F8A, C_3F8FB0, C_3F9E8F, C_3FA58F, C_3FC6C6, C_3FE0D0, C_41B3A3, C_42788F, C_44251F, C_44291F, C_44546A, C_4472C4, C_457B9D, C_46807A, C_4A5562, C_4A5A73, C_4A5D70, C_4A6278, C_4A6478, C_4A6B60, C_4A6FA5, C_4A7A5E, C_4A7A6A, C_4A7AA8, C_4A8296, C_4A86C7, C_4A8FA8, C_4A8FC7, C_4A90A8, C_4AA37D, C_4AA3A3, C_4B4FD1, C_4B5468, C_4B566E, C_4B5F73, C_4C5378, C_4C6155, C_4C9A6A, C_4CC9FF, C_4D5D68, C_4D628A, C_4D7AA0, C_4E5D73, C_4E5E4A, C_4F5A60, C_4F5A7A, C_4F6352, C_4F6378, C_4F6AA8, C_4F6B86, C_4F6E5A, C_4F6F8F, C_4F7A5A, C_4F7A8A, C_4F7FA3, C_4F8A3A, C_4F8A7A, C_4FB0C6, C_4FC0AD, C_4FD0D8, C_4FD1C5, C_50677F, C_55665B, C_55666F, C_565D64, C_56645C, C_577A6A, C_5A4A6A, C_5A548F, C_5A6773, C_5A6878, C_5A6E46, C_5A6F8A, C_5A7389, C_5A7F8A, C_5A7FD0, C_5A86C0, C_5A8A5A, C_5A8A9A, C_5A9A6A, C_5B3CC4, C_5B6AA8, C_5B7FBF, C_5B7FC7, C_5B8A6E, C_5B9BD5, C_5BB5A2, C_5C5248, C_5C946E, C_5C9E3F, C_5D4E60, C_5D6DBD, C_5D8A6E, C_5D8AA8, C_5E5A55, C_5E6F8F, C_5F7A99, C_5F7F3F, C_5F86D6, C_5F8A3F, C_5F8A6E, C_5FB3D6, C_5FBF8F, C_5FD3B8, C_5FD3FF, C_625A70, C_62624F, C_62685E, C_63A35C, C_669BBC, C_66A182, C_6A3D6E, C_6A4C7C, C_6A4C93, C_6A4F8F, C_6A4FA0, C_6A574D, C_6A5A48, C_6A5A4E, C_6A5A50, C_6A5A55, C_6A5A70, C_6A5A98, C_6A5AA0, C_6A5D85, C_6A6155, C_6A6476, C_6A64A8, C_6A6A50, C_6A6AA8, C_6A7A4A, C_6A8AA0, C_6A8F8A, C_6AA84F, C_6AB0A0, C_6B5222, C_6B5257, C_6B5FA3, C_6B625A, C_6B8299, C_6B8E6B, C_6BE38C, C_6C5B9E, C_6C63B5, C_6D4F7B, C_6D5A7E, C_6D6A9C, C_6D8F7A, C_6E1F2F, C_6E4A5E, C_6E4FD0, C_6E5044, C_6E5470, C_6E5A72, C_6E5A8F, C_6E5A90, C_6E5E3A, C_6E6252, C_6E6A4A, C_6E6A63, C_6E7F55, C_6E8B5D, C_6EA8FE, C_6EC3E8, C_6F58C9, C_6F5FB0, C_6F8296, C_6F8A3A, C_6F8F5A, C_6F8F7A, C_6F9BFF, C_6FA8FF, C_6FB0FF, C_6FB3A4, C_6FBF4E, C_6FC0E0, C_6FD1B0, C_6FD3C2, C_6FD8C8, C_70AD47, C_73595F, C_735E48, C_76594E, C_7A2E22, C_7A3A3E, C_7A3F5E, C_7A4F6A, C_7A4F6E, C_7A4FD6, C_7A5144, C_7A5A5C, C_7A5A6E, C_7A5A8A, C_7A5A8F, C_7A5EA8, C_7A63A8, C_7A6A8A, C_7A6AA0, C_7A6AA8, C_7A6AB8, C_7A848E, C_7A8A5A, C_7A8A7A, C_7A8A99, C_7AA0C0, C_7AA6D9, C_7AA7FF, C_7B5EA8, C_7C5C8F, C_7C80FF, C_7CC4A8, C_7D5BA6, C_7D6BA6, C_7D8A99, C_7D8EA0, C_7DD3A8, C_7F5AA0, C_7F8C6A, C_7F9CFF, C_7FA6D6, C_7FB0F0, C_7FB8FF, C_7FC4D8, C_7FC8C0, C_7FD0E8, C_7FD1A8, C_7FD1C8, C_7FD6FF, C_7FD8FF, C_7FE0C3, C_7FE0FF, C_805AD5, C_86A8EF, C_86B3A0, C_86B8C8, C_8A3B22, C_8A3F1F, C_8A3F3F, C_8A4A4A, C_8A5A6E, C_8A5A7A, C_8A5AA8, C_8A5BA8, C_8A5CC2, C_8A6A2F, C_8A6A5A, C_8A6A9A, C_8A6AA0, C_8A6E6E, C_8A6FA0, C_8A7A5A, C_8A7A60, C_8A7A6A, C_8A7A70, C_8A7F4E, C_8A8576, C_8A8A4E, C_8A8A6A, C_8A8F4E, C_8A8F99, C_8A8FB5, C_8A939C, C_8A98A0, C_8A9A3A, C_8A9A4E, C_8A9CFF, C_8AA0B8, C_8AA6C8, C_8AB8D0, C_8AB8FF, C_8AC0E0, C_8AD9D2, C_8AE07A, C_8BC34A, C_8BC78B, C_8C3A26, C_8C3B2E, C_8C5383, C_8C5A7A, C_8C7A5B, C_8CC4FF, C_8CCAF0, C_8CD0F0, C_8D5BA8, C_8E5AA8, C_8E7CC3, C_8EA2D0, C_8EE0F0, C_8F3D24, C_8F4B4B, C_8F5AD0, C_8F6BFF, C_8F6ED5, C_8F7F6A, C_8F8A5A, C_8F8FA8, C_8FA8E0, C_8FB0FF, C_8FB2FF, C_8FB3A3, C_8FB59A, C_8FB6C8, C_8FB82A, C_8FB8F0, C_8FC0C8, C_8FC7A4, C_8FC8F0, C_8FC9E8, C_8FD08A, C_8FD0E8, C_8FD0F0, C_8FD0FF, C_8FD18F, C_8FE0A8, C_8FE0FF, C_954F72, C_9A031E, C_9A3F22, C_9A4A3A, C_9A4F9F, C_9A7DC8, C_9A8A72, C_9A8A8A, C_9A8AD0, C_9AAB6A, C_9AB0E0, C_9AD07A, C_9AD0D8, C_9AE66E, C_9B4A5D, C_9B7BEA, C_9BE39B, C_9CB4FF, C_9CB8F0, C_9CC49A, C_9CC6FF, C_9DA0FF, C_9DB4D6, C_9DC0FF, C_9FC3E6, C_9FC7CF, C_9FD4E8, C_A08068, C_A08070, C_A08A4E, C_A08A5A, C_A08A7A, C_A0B0C8, C_A0B0FF, C_A0E0B0, C_A2401A, C_A274FF, C_A27A8A, C_A3445A, C_A3492F, C_A3664F, C_A3B545, C_A3C48A, C_A5A5A5, C_A5B6C8, C_A65555, C_A6AAD0, C_A7BBA5, C_A8452F, C_A8483C, C_A8553D, C_A8576E, C_A8763E, C_A8ACD6, C_A8AFB6, C_A8B4D0, C_A8B8C4, C_A8C088, C_A8C686, C_A8C890, C_A998E0, C_A9AFBB, C_A9B4BF, C_A9B8C6, C_A9BDE6, C_AAB2B7, C_AB92E0, C_AD4930, C_B04A4A, C_B04A5A, C_B0573A, C_B07A5A, C_B0B0B8, C_B0B6E8, C_B0BBA9, C_B0BEC8, C_B2A8D6, C_B2CFCF, C_B3262E, C_B3502A, C_B38A3E, C_B39DDB, C_B49AFF, C_B4A0D8, C_B4A6E8, C_B4C0B4, C_B5473D, C_B5476B, C_B5541F, C_B5543F, C_B5573F, C_B5574A, C_B5653F, C_B6A6E0, C_B6A8DC, C_B6B3C4, C_B6E33D, C_B7BAC0, C_B7E07A, C_B8573F, C_B85A7A, C_B8735C, C_B8862B, C_B88A3A, C_B8A0FF, C_B8A8F0, C_B8AED0, C_B8AFA8, C_B8B08A, C_B8B4AE, C_B8C08A, C_B8C0A0, C_B8C0E0, C_B98CF0, C_B99AC6, C_B9A2FF, C_B9D8A0, C_BC4B51, C_BCC8CA, C_BDB5A8, C_C0532F, C_C08A4B, C_C08B2C, C_C0A050, C_C0A8FF, C_C0B0F0, C_C0C8D0, C_C24E1B, C_C2504F, C_C2603A, C_C2692A, C_C2ADFF, C_C2AEF0, C_C2B8E8, C_C2BBB3, C_C3A0FF, C_C3A6F7, C_C44536, C_C45A4A, C_C49BFF, C_C4A265, C_C4A6F0, C_C4A8F0, C_C4B8A8, C_C58CF0, C_C5A0C8, C_C6B2FF, C_C6B8EC, C_C75F7A, C_C76F8F, C_C79AC0, C_C79AD0, C_C8504E, C_C8553D, C_C8A0FF, C_C8A8FF, C_C8B0F0, C_C8B4F0, C_C8B8A0, C_C8B8F5, C_C8B8FF, C_C8BCD6, C_C8BFA5, C_C8C08A, C_C8C0B0, C_C8C48A, C_C8C8A0, C_C8D8E8, C_C97B63, C_C9873B, C_C98A2B, C_C98A3A, C_C98B2E, C_C98C2E, C_C98F4A, C_C9A03E, C_C9A227, C_C9AED4, C_C9B0F5, C_C9B6F0, C_CDB4A8, C_D0573F, C_D08AA8, C_D0A0C0, C_D0A0C8, C_D0A8C8, C_D0A8E8, C_D0A8FF, C_D0B0D8, C_D0B0FF, C_D0B2BE, C_D0B4FF, C_D0B8F5, C_D0C090, C_D1495B, C_D29BF0, C_D4547A, C_D4B0CC, C_D4B170, C_D4B4FF, C_D5E6D8, C_D6457D, C_D6E07A, C_D6F0E5, C_D7EEF0, C_D84C6A, C_D8A0E8, C_D8A344, C_D8B0F0, C_D8B8E0, C_D8B8FF, C_D9485F, C_D9534F, C_D9644A, C_D98E4A, C_D9921F, C_D99A2B, C_D99A3E, C_D9A03A, C_D9A441, C_D9B8AA, C_D9CBB0, C_D9EAF7, C_D9ECF6, C_DBE5FA, C_DCE5DA, C_DCECEE, C_DDE8F3, C_DFE5E3, C_DFE8EC, C_E0457B, C_E05297, C_E06C75, C_E07A4A, C_E07A6A, C_E07A8F, C_E08A2B, C_E08A7A, C_E0915E, C_E0A24A, C_E0A43A, C_E0A78C, C_E0A8FF, C_E0B0E0, C_E0B0F0, C_E0B23C, C_E0B65C, C_E0B8D8, C_E0B8F0, C_E0C48A, C_E2552C, C_E2574C, C_E2735C, C_E2913A, C_E2A03F, C_E36414, C_E39A86, C_E3A23B, C_E3A33A, C_E3E9EF, C_E3EEF8, C_E4572E, C_E4E9F0, C_E4EBE6, C_E53E3E, C_E58A62, C_E5EEF6, C_E63946, C_E6789A, C_E6B43C, C_E6EAEE, C_E6EFE9, C_E7E6E6, C_E7ECF2, C_E8492A, C_E86A5C, C_E89A8C, C_E8A13A, C_E8A33D, C_E8A54A, C_E8A84A, C_E8B04A, C_E8B866, C_E8C870, C_E8D07A, C_E8EEF4, C_E8EFE3, C_E94F64, C_E98A8A, C_E98AFF, C_E9C46A, C_E9E4DA, C_E9ECEF, C_E9EDF3, C_E9EEF3, C_EADFCB, C_EADFCD, C_EAEEE0, C_EAF6F7, C_EBEDEE, C_ECEEF0, C_ECEEF2, C_ECEEFA, C_ED7D31, C_EDAE49, C_EDF0F5, C_EDF1F5, C_EDF2EA, C_EEEEF6, C_EEF0FF, C_EEF1F2, C_EEF1F8, C_EEF2EC, C_EEF2F4, C_EEF3F8, C_EEF3FC, C_EEF5DC, C_EEF7F6, C_EF8A3A, C_EFD8CC, C_EFD9C6, C_EFE7EA, C_EFE8DC, C_EFE9DF, C_EFE9F6, C_EFEBE8, C_EFEFF2, C_F05A7E, C_F06A4A, C_F07B4F, C_F07C3C, C_F07F6A, C_F08D7E, C_F0A080, C_F0A481, C_F0A530, C_F0A85A, C_F0B44A, C_F0B866, C_F0C070, C_F0D080, C_F0D3C4, C_F0EBE2, C_F0EEEB, C_F0F0EF, C_F0F0F0, C_F0F4F8, C_F0F4FC, C_F1DFDD, C_F1ECE4, C_F1EEF6, C_F1F5EE, C_F1F6F1, C_F28F3B, C_F28F9C, C_F2919A, C_F29E4C, C_F2A541, C_F2A65A, C_F2A900, C_F2A93B, C_F2B84B, C_F2B880, C_F2C14E, C_F2C46D, C_F2C879, C_F2E9E6, C_F2EBE8, C_F2ECE4, C_F2F0EC, C_F2F0F5, C_F2F2F2, C_F2F5EF, C_F2F7FC, C_F2F8FD, C_F3A712, C_F3DCDC, C_F3E3E2, C_F3E9DA, C_F3EBE4, C_F3EFE7, C_F3F0FF, C_F3F3E6, C_F4A259, C_F4A261, C_F4D03F, C_F4E8DC, C_F4F1FA, C_F4F6F8, C_F5B971, C_F5C46B, C_F5F0F8, C_F5F3EE, C_F6AA1C, C_F6AD55, C_F6C35C, C_F6C453, C_F6EAF1, C_F6F7F3, C_F6FBFB, C_F6FCF9, C_F7B32B, C_F7B538, C_F7E4D8, C_F7E6CC, C_F7E8E6, C_F7EDE6, C_F7F1E6, C_F7F3E8, C_F7F9FA, C_F7F9FC, C_F7FBFD, C_F8ECE6, C_F8ECEF, C_F8F6F1, C_F8FAF8, C_F8FAFC, C_F9A03F, C_F9FAFB, C_FAFCF7, C_FBE7DF, C_FBEEE6, C_FBF1D6, C_FBF6EE, C_FBF8F2, C_FBF8F5, C_FBFAF4, C_FBFCFD, C_FBFDF5, C_FBFDFB, C_FBFDFF, C_FCF1EB, C_FCF3EA, C_FCF6F5, C_FCFAFF, C_FDE8E0, C_FDF3F2, C_FDFBF7, C_FDFCFF, C_FDFDFC, C_FF5C8A, C_FF6A3D, C_FF6B6B, C_FF6FA0, C_FF6FA5, C_FF7A45, C_FF7A8A, C_FF7B54, C_FF7F50, C_FF8A3D, C_FF8A7A, C_FF8A8A, C_FF8A9A, C_FF8C69, C_FF8C6B, C_FF8F9A, C_FF8FB1, C_FF9AC5, C_FFA0B8, C_FFB259, C_FFB27A, C_FFB36B, C_FFB86B, C_FFC000, C_FFC04D, C_FFC23D, C_FFC56B, C_FFC76B, C_FFC86B, C_FFC93C, C_FFD166, C_FFD56B, C_FFE08A, C_FFF8F2, C_FFF9F6, C_FFFAF2, C_FFFAF5, C_FFFAF7, C_FFFAFC, C_FFFBF8, C_FFFCF9, C_FFFCFA, C_FFFDF6, C_FFFDF8, C_FFFDFB, C_FFFFF9, C_FFFFFF } from '../tokens/colors.js';
 
 const v = (name, colors, more = {}) => ({
   name,
@@ -92,19 +93,19 @@ export const CATALOG = [
     variants: [
       v(
         "Paper",
-        "#000000 #ffffff #44546a #e7e6e6 #4472c4 #ed7d31 #a5a5a5 #ffc000 #5b9bd5 #70ad47 #0563c1 #954f72",
+        "#000000 " + C_FFFFFF + " " + C_44546A + " " + C_E7E6E6 + " " + C_4472C4 + " " + C_ED7D31 + " " + C_A5A5A5 + " " + C_FFC000 + " " + C_5B9BD5 + " " + C_70AD47 + " " + C_0563C1 + " " + C_954F72,
       ),
       v(
         "Paper Warm",
-        "#2b2622 #fffdf8 #5c5248 #efe9df #b0573a #d9a441 #6b8e6b #7d6ba6 #3f7f9c #c76f8f #8f3d24 #6d4f7b",
+        C_2B2622 + " " + C_FFFDF8 + " " + C_5C5248 + " " + C_EFE9DF + " " + C_B0573A + " " + C_D9A441 + " " + C_6B8E6B + " " + C_7D6BA6 + " " + C_3F7F9C + " " + C_C76F8F + " " + C_8F3D24 + " " + C_6D4F7B,
       ),
       v(
         "Paper Cool",
-        "#1c2833 #f8fafc #4a5d70 #e3e9ef #2f6fb0 #2ea39b #e2a03f #c8504e #6c63b5 #7a8a99 #2f6fb0 #6c63b5",
+        C_1C2833 + " " + C_F8FAFC + " " + C_4A5D70 + " " + C_E3E9EF + " " + C_2F6FB0 + " " + C_2EA39B + " " + C_E2A03F + " " + C_C8504E + " " + C_6C63B5 + " " + C_7A8A99 + " " + C_2F6FB0 + " " + C_6C63B5,
       ),
       v(
         "Paper Ink",
-        "#1e1f22 #f2f2f2 #34363b #b7bac0 #6ea8fe #f6c35c #7dd3a8 #f08d7e #c3a6f7 #8fc9e8 #8ab8ff #c9b0f5",
+        C_1E1F22 + " " + C_F2F2F2 + " " + C_34363B + " " + C_B7BAC0 + " " + C_6EA8FE + " " + C_F6C35C + " " + C_7DD3A8 + " " + C_F08D7E + " " + C_C3A6F7 + " " + C_8FC9E8 + " " + C_8AB8FF + " " + C_C9B0F5,
         { dark: true },
       ),
     ],
@@ -112,79 +113,79 @@ export const CATALOG = [
   legacy("studio", "Studio", [
     v(
       "Studio",
-      "#202420 #f5f3ee #62685e #dce5da #315c48 #c9873b #6d8f7a #a8553d #4f6f8f #8a7f4e #2f6f8f #6d5a7e",
+      "#202420 " + C_F5F3EE + " " + C_62685E + " " + C_DCE5DA + " " + C_315C48 + " " + C_C9873B + " " + C_6D8F7A + " " + C_A8553D + " " + C_4F6F8F + " " + C_8A7F4E + " " + C_2F6F8F + " " + C_6D5A7E,
     ),
     v(
       "Studio Sand",
-      "#2a241c #f7f1e6 #6e6252 #eadfcb #8a6a2f #3f6b5a #b5653f #5e6f8f #a08a4e #7a5a6e #6b5222 #5a4a6a",
+      C_2A241C + " " + C_F7F1E6 + " " + C_6E6252 + " " + C_EADFCB + " " + C_8A6A2F + " " + C_3F6B5A + " " + C_B5653F + " " + C_5E6F8F + " " + C_A08A4E + " " + C_7A5A6E + " " + C_6B5222 + " " + C_5A4A6A,
     ),
     v(
       "Studio Fern",
-      "#1b2a22 #f1f6f1 #55665b #d5e6d8 #2f7a52 #d9a03a #4a8fa8 #b8573f #7a6aa8 #8a9a4e #2f7a52 #6a5a98",
+      C_1B2A22 + " " + C_F1F6F1 + " " + C_55665B + " " + C_D5E6D8 + " " + C_2F7A52 + " " + C_D9A03A + " " + C_4A8FA8 + " " + C_B8573F + " " + C_7A6AA8 + " " + C_8A9A4E + " " + C_2F7A52 + " " + C_6A5A98,
     ),
     v(
       "Studio Night",
-      "#1a1f1b #eef2ec #2d352f #b4c0b4 #8fc7a4 #e8b866 #8ab8d0 #e39a86 #b6a8dc #c8c48a #9fd4e8 #c6b8ec",
+      C_1A1F1B + " " + C_EEF2EC + " " + C_2D352F + " " + C_B4C0B4 + " " + C_8FC7A4 + " " + C_E8B866 + " " + C_8AB8D0 + " " + C_E39A86 + " " + C_B6A8DC + " " + C_C8C48A + " " + C_9FD4E8 + " " + C_C6B8EC,
       { dark: true },
     ),
   ]),
   legacy("cobalt", "Cobalt", [
     v(
       "Cobalt",
-      "#15284b #f0f4fc #506581 #dbe5fa #245ce0 #f0a530 #16a3a3 #7a4fd6 #e2574c #5f7a99 #245ce0 #7a4fd6",
+      C_15284B + " " + C_F0F4FC + " #506581 " + C_DBE5FA + " " + C_245CE0 + " " + C_F0A530 + " " + C_16A3A3 + " " + C_7A4FD6 + " " + C_E2574C + " " + C_5F7A99 + " " + C_245CE0 + " " + C_7A4FD6,
     ),
     v(
       "Cobalt Sky",
-      "#122a44 #f2f8fd #4f6b86 #d9eaf7 #1f7ac2 #ef8a3a #2aa876 #8f5ad0 #d84c6a #6b8299 #1f7ac2 #8f5ad0",
+      C_122A44 + " " + C_F2F8FD + " " + C_4F6B86 + " " + C_D9EAF7 + " " + C_1F7AC2 + " " + C_EF8A3A + " " + C_2AA876 + " " + C_8F5AD0 + " " + C_D84C6A + " " + C_6B8299 + " " + C_1F7AC2 + " " + C_8F5AD0,
     ),
     v(
       "Cobalt Ice",
-      "#1b2533 #f7f9fc #5a6878 #e4e9f0 #3b66b5 #19a5b8 #e0b23c #b5476b #6f58c9 #7d8a99 #3b66b5 #6f58c9",
+      C_1B2533 + " " + C_F7F9FC + " " + C_5A6878 + " " + C_E4E9F0 + " " + C_3B66B5 + " " + C_19A5B8 + " " + C_E0B23C + " " + C_B5476B + " " + C_6F58C9 + " " + C_7D8A99 + " " + C_3B66B5 + " " + C_6F58C9,
     ),
     v(
       "Cobalt Deep",
-      "#0e1a33 #eef3fc #1d2f55 #a9bde6 #6f9bff #ffc04d #4fd1c5 #b49aff #ff8a7a #9db4d6 #8fb2ff #c2adff",
+      C_0E1A33 + " " + C_EEF3FC + " " + C_1D2F55 + " " + C_A9BDE6 + " " + C_6F9BFF + " " + C_FFC04D + " " + C_4FD1C5 + " " + C_B49AFF + " " + C_FF8A7A + " " + C_9DB4D6 + " " + C_8FB2FF + " " + C_C2ADFF,
       { dark: true },
     ),
   ]),
   legacy("clay", "Clay", [
     v(
       "Clay",
-      "#44251f #fcf1eb #76594e #efd8cc #ad4930 #d99a3e #6e8b5d #8c5a7a #4f7a8a #b8735c #8c3a26 #6e4a5e",
+      C_44251F + " " + C_FCF1EB + " " + C_76594E + " " + C_EFD8CC + " " + C_AD4930 + " " + C_D99A3E + " " + C_6E8B5D + " " + C_8C5A7A + " " + C_4F7A8A + " " + C_B8735C + " " + C_8C3A26 + " " + C_6E4A5E,
     ),
     v(
       "Clay Terracotta",
-      "#3d1f18 #fbeee6 #7a5144 #f0d3c4 #c0532f #e0a24a #5f8a6e #7c5c8f #42788f #a3664f #9a3f22 #6a4c7c",
+      C_3D1F18 + " " + C_FBEEE6 + " " + C_7A5144 + " " + C_F0D3C4 + " " + C_C0532F + " " + C_E0A24A + " " + C_5F8A6E + " " + C_7C5C8F + " " + C_42788F + " " + C_A3664F + " " + C_9A3F22 + " " + C_6A4C7C,
     ),
     v(
       "Clay Blush",
-      "#3f2526 #fdf3f2 #7a5a5c #f3dcdc #b04a5a #d98e4a #6f8f7a #6a64a8 #4a8296 #b07a5a #933848 #5a548f",
+      C_3F2526 + " " + C_FDF3F2 + " " + C_7A5A5C + " " + C_F3DCDC + " " + C_B04A5A + " " + C_D98E4A + " " + C_6F8F7A + " " + C_6A64A8 + " " + C_4A8296 + " " + C_B07A5A + " #933848 " + C_5A548F,
     ),
     v(
       "Clay Kiln",
-      "#2a1915 #f8ece6 #44291f #d9b8aa #e58a62 #f2c46d #9cc49a #c79ac0 #86b8c8 #e0a78c #f0a481 #d4b0cc",
+      C_2A1915 + " " + C_F8ECE6 + " " + C_44291F + " " + C_D9B8AA + " " + C_E58A62 + " " + C_F2C46D + " " + C_9CC49A + " " + C_C79AC0 + " " + C_86B8C8 + " " + C_E0A78C + " " + C_F0A481 + " " + C_D4B0CC,
       { dark: true },
     ),
   ]),
   legacy("midnight", "Midnight", [
     v(
       "Midnight",
-      "#18222b #f1f5ee #2c3b45 #bcc8ca #b9d8a0 #f2c879 #7fc4d8 #e89a8c #b6a6e0 #8fb3a3 #8fd0e8 #c9b6f0",
+      C_18222B + " " + C_F1F5EE + " " + C_2C3B45 + " " + C_BCC8CA + " " + C_B9D8A0 + " " + C_F2C879 + " " + C_7FC4D8 + " " + C_E89A8C + " " + C_B6A6E0 + " " + C_8FB3A3 + " " + C_8FD0E8 + " " + C_C9B6F0,
       { dark: true },
     ),
     v(
       "Midnight Teal",
-      "#10232a #eef7f6 #1f3a42 #b2cfcf #6fd3c2 #f5b971 #8fb8f0 #f28f9c #c4a8f0 #a8c890 #8ee0f0 #d0b8f5",
+      C_10232A + " " + C_EEF7F6 + " " + C_1F3A42 + " " + C_B2CFCF + " " + C_6FD3C2 + " " + C_F5B971 + " " + C_8FB8F0 + " " + C_F28F9C + " " + C_C4A8F0 + " " + C_A8C890 + " " + C_8EE0F0 + " " + C_D0B8F5,
       { dark: true },
     ),
     v(
       "Midnight Plum",
-      "#1f1729 #f5f0f8 #33264a #c8bcd6 #d29bf0 #f5c46b #7fd1c8 #f2919a #9cb8f0 #c8c08a #b8a0ff #e0b0f0",
+      C_1F1729 + " " + C_F5F0F8 + " " + C_33264A + " " + C_C8BCD6 + " " + C_D29BF0 + " " + C_F5C46B + " " + C_7FD1C8 + " " + C_F2919A + " " + C_9CB8F0 + " " + C_C8C08A + " " + C_B8A0FF + " " + C_E0B0F0,
       { dark: true },
     ),
     v(
       "Midnight Dawn",
-      "#22303a #f6f7f3 #4d5d68 #dfe5e3 #3c7a5f #c9873b #4f7fa3 #b5574a #7a63a8 #8a8a4e #3a6f9a #6e5a90",
+      C_22303A + " " + C_F6F7F3 + " " + C_4D5D68 + " " + C_DFE5E3 + " " + C_3C7A5F + " " + C_C9873B + " " + C_4F7FA3 + " " + C_B5574A + " " + C_7A63A8 + " " + C_8A8A4E + " " + C_3A6F9A + " " + C_6E5A90,
     ),
   ]),
   {
@@ -225,19 +226,19 @@ export const CATALOG = [
     variants: [
       v(
         "Meridian",
-        "#1f2a36 #ffffff #44546a #e9eef3 #1f5f7a #f2a541 #4aa37d #c8553d #6c5b9e #2e4057 #1f6f8b #6c5b9e",
+        C_1F2A36 + " " + C_FFFFFF + " " + C_44546A + " " + C_E9EEF3 + " " + C_1F5F7A + " " + C_F2A541 + " " + C_4AA37D + " " + C_C8553D + " " + C_6C5B9E + " " + C_2E4057 + " " + C_1F6F8B + " " + C_6C5B9E,
       ),
       v(
         "Meridian Dusk",
-        "#2b2330 #fbf8f5 #5d4e60 #efe7ea #6a3d6e #e8a13a #3f8f8a #c45a4a #4a6fa5 #8c7a5b #6a3d6e #4a6fa5",
+        C_2B2330 + " " + C_FBF8F5 + " " + C_5D4E60 + " " + C_EFE7EA + " " + C_6A3D6E + " " + C_E8A13A + " " + C_3F8F8A + " " + C_C45A4A + " " + C_4A6FA5 + " " + C_8C7A5B + " " + C_6A3D6E + " " + C_4A6FA5,
       ),
       v(
         "Meridian Coast",
-        "#14303a #f6fbfb #3d6370 #dcecee #0f6b75 #f07b4f #e6b43c #5b7fbf #8a5ba8 #4c9a6a #0f6b75 #8a5ba8",
+        C_14303A + " " + C_F6FBFB + " " + C_3D6370 + " " + C_DCECEE + " " + C_0F6B75 + " " + C_F07B4F + " " + C_E6B43C + " " + C_5B7FBF + " " + C_8A5BA8 + " " + C_4C9A6A + " " + C_0F6B75 + " " + C_8A5BA8,
       ),
       v(
         "Meridian Night",
-        "#121b24 #f0f4f8 #1f2c39 #a9b8c6 #3f8fb0 #f2a541 #5fbf8f #e2735c #9a8ad0 #7aa0c0 #6fc0e0 #b8a8f0",
+        C_121B24 + " " + C_F0F4F8 + " " + C_1F2C39 + " " + C_A9B8C6 + " " + C_3F8FB0 + " " + C_F2A541 + " " + C_5FBF8F + " " + C_E2735C + " " + C_9A8AD0 + " " + C_7AA0C0 + " " + C_6FC0E0 + " " + C_B8A8F0,
         { dark: true },
       ),
     ],
@@ -282,19 +283,19 @@ export const CATALOG = [
     variants: [
       v(
         "Atlas",
-        "#1d2433 #ffffff #4b5468 #edf0f5 #2d4a8a #e0a43a #3f9e8f #c2504f #7a5ea8 #5a7389 #2d4a8a #7a5ea8",
+        C_1D2433 + " " + C_FFFFFF + " " + C_4B5468 + " " + C_EDF0F5 + " " + C_2D4A8A + " " + C_E0A43A + " " + C_3F9E8F + " " + C_C2504F + " " + C_7A5EA8 + " " + C_5A7389 + " " + C_2D4A8A + " " + C_7A5EA8,
       ),
       v(
         "Atlas Rust",
-        "#2a201c #fffcf9 #6a574d #f3ebe4 #8a3b22 #d9a441 #46807a #5b6aa8 #a8576e #8f8a5a #8a3b22 #5b6aa8",
+        C_2A201C + " " + C_FFFCF9 + " " + C_6A574D + " " + C_F3EBE4 + " " + C_8A3B22 + " " + C_D9A441 + " " + C_46807A + " " + C_5B6AA8 + " " + C_A8576E + " " + C_8F8A5A + " " + C_8A3B22 + " " + C_5B6AA8,
       ),
       v(
         "Atlas Pine",
-        "#17271f #fbfdfb #4c6155 #e6efe9 #1f5c45 #e3a23b #3e7fae #b5543f #8a6aa0 #6f8f5a #1f5c45 #8a6aa0",
+        C_17271F + " " + C_FBFDFB + " " + C_4C6155 + " " + C_E6EFE9 + " " + C_1F5C45 + " " + C_E3A23B + " " + C_3E7FAE + " " + C_B5543F + " " + C_8A6AA0 + " " + C_6F8F5A + " " + C_1F5C45 + " " + C_8A6AA0,
       ),
       v(
         "Atlas Graphite",
-        "#15171c #eceef2 #23262e #a9afbb #5f86d6 #f0b44a #4fc0ad #e07a6a #ab92e0 #8aa0b8 #86a8ef #c2aef0",
+        C_15171C + " " + C_ECEEF2 + " " + C_23262E + " " + C_A9AFBB + " " + C_5F86D6 + " " + C_F0B44A + " " + C_4FC0AD + " " + C_E07A6A + " " + C_AB92E0 + " " + C_8AA0B8 + " " + C_86A8EF + " " + C_C2AEF0,
         { dark: true },
       ),
     ],
@@ -340,19 +341,19 @@ export const CATALOG = [
     variants: [
       v(
         "Gallery",
-        "#262321 #fbf8f2 #6b625a #efe8dc #8c3b2e #b38a3e #4f6e5a #3e5a7a #7a4f6e #8a7a5a #8c3b2e #4f5a7a",
+        "#262321 " + C_FBF8F2 + " " + C_6B625A + " " + C_EFE8DC + " " + C_8C3B2E + " " + C_B38A3E + " " + C_4F6E5A + " " + C_3E5A7A + " " + C_7A4F6E + " " + C_8A7A5A + " " + C_8C3B2E + " " + C_4F5A7A,
       ),
       v(
         "Gallery Linen",
-        "#2c2a27 #f8f6f1 #6e6a63 #e9e4da #4a5a73 #a8763e #6e7f55 #8f4b4b #6a5d85 #8a8576 #4a5a73 #6a5d85",
+        C_2C2A27 + " " + C_F8F6F1 + " " + C_6E6A63 + " " + C_E9E4DA + " " + C_4A5A73 + " " + C_A8763E + " " + C_6E7F55 + " " + C_8F4B4B + " " + C_6A5D85 + " " + C_8A8576 + " " + C_4A5A73 + " " + C_6A5D85,
       ),
       v(
         "Gallery Rose",
-        "#2f2427 #fcf6f5 #73595f #f3e3e2 #9b4a5d #c08a4b #577a6a #4d628a #8a6fa0 #a08a7a #9b4a5d #4d628a",
+        C_2F2427 + " " + C_FCF6F5 + " " + C_73595F + " " + C_F3E3E2 + " " + C_9B4A5D + " " + C_C08A4B + " " + C_577A6A + " " + C_4D628A + " " + C_8A6FA0 + " " + C_A08A7A + " " + C_9B4A5D + " " + C_4D628A,
       ),
       v(
         "Gallery Noir",
-        "#141414 #f3efe7 #262422 #bdb5a8 #d4b170 #c97b63 #8fb59a #8aa6c8 #b99ac6 #d9cbb0 #e0c48a #c9aed4",
+        "#141414 " + C_F3EFE7 + " #262422 " + C_BDB5A8 + " " + C_D4B170 + " " + C_C97B63 + " " + C_8FB59A + " " + C_8AA6C8 + " " + C_B99AC6 + " " + C_D9CBB0 + " " + C_E0C48A + " " + C_C9AED4,
         { dark: true },
       ),
     ],
@@ -454,21 +455,21 @@ export const CATALOG = [
     variants: [
       v(
         "Signal",
-        "#101418 #f4f6f8 #1c232b #a9b4bf #ff6a3d #ffc93c #3ec1d3 #9b7bea #6be38c #ff8fb1 #5fd3ff #b9a2ff",
+        "#101418 " + C_F4F6F8 + " " + C_1C232B + " " + C_A9B4BF + " " + C_FF6A3D + " " + C_FFC93C + " " + C_3EC1D3 + " " + C_9B7BEA + " " + C_6BE38C + " " + C_FF8FB1 + " " + C_5FD3FF + " " + C_B9A2FF,
         { dark: true },
       ),
       v(
         "Signal Lime",
-        "#121512 #f2f5ef #1f251f #b0bba9 #b6e33d #ff7a45 #3fc6c6 #c58cf0 #f4d03f #7aa7ff #8fe0ff #d0a8ff",
+        "#121512 " + C_F2F5EF + " " + C_1F251F + " " + C_B0BBA9 + " " + C_B6E33D + " " + C_FF7A45 + " " + C_3FC6C6 + " " + C_C58CF0 + " " + C_F4D03F + " " + C_7AA7FF + " " + C_8FE0FF + " " + C_D0A8FF,
         { dark: true },
       ),
       v(
         "Signal Day",
-        "#161b22 #ffffff #4a5562 #edf1f5 #e8492a #f2a900 #1a9bb0 #6e4fd0 #2e9e5b #d6457d #1a7bc0 #6e4fd0",
+        C_161B22 + " " + C_FFFFFF + " " + C_4A5562 + " " + C_EDF1F5 + " " + C_E8492A + " " + C_F2A900 + " " + C_1A9BB0 + " " + C_6E4FD0 + " " + C_2E9E5B + " " + C_D6457D + " " + C_1A7BC0 + " " + C_6E4FD0,
       ),
       v(
         "Signal Violet",
-        "#15111f #f4f1fa #241d33 #b8aed0 #a274ff #ff6fa0 #39d0c0 #ffc04d #6fa8ff #8ae07a #9dc0ff #d4b4ff",
+        C_15111F + " " + C_F4F1FA + " " + C_241D33 + " " + C_B8AED0 + " " + C_A274FF + " " + C_FF6FA0 + " " + C_39D0C0 + " " + C_FFC04D + " " + C_6FA8FF + " " + C_8AE07A + " " + C_9DC0FF + " " + C_D4B4FF,
         { dark: true },
       ),
     ],
@@ -534,19 +535,19 @@ export const CATALOG = [
     variants: [
       v(
         "Lagoon",
-        "#16323a #f6fbfb #3c6670 #d7eef0 #138a96 #41b3a3 #f2a65a #5b7fc7 #e06c75 #8e7cc3 #138a96 #5b7fc7",
+        C_16323A + " " + C_F6FBFB + " " + C_3C6670 + " " + C_D7EEF0 + " " + C_138A96 + " " + C_41B3A3 + " " + C_F2A65A + " " + C_5B7FC7 + " " + C_E06C75 + " " + C_8E7CC3 + " " + C_138A96 + " " + C_5B7FC7,
       ),
       v(
         "Lagoon Reef",
-        "#1d2b38 #f7fbfd #4a6478 #d9ecf6 #1c74b8 #26b5a6 #ff8c69 #f2c14e #8f6ed5 #63a35c #1c74b8 #8f6ed5",
+        C_1D2B38 + " " + C_F7FBFD + " " + C_4A6478 + " " + C_D9ECF6 + " " + C_1C74B8 + " " + C_26B5A6 + " " + C_FF8C69 + " " + C_F2C14E + " " + C_8F6ED5 + " " + C_63A35C + " " + C_1C74B8 + " " + C_8F6ED5,
       ),
       v(
         "Lagoon Mint",
-        "#1a2e29 #f6fcf9 #4a6b60 #d6f0e5 #1f8a63 #5bb5a2 #e8a54a #4a86c7 #c75f7a #8a8f4e #1f8a63 #4a86c7",
+        C_1A2E29 + " " + C_F6FCF9 + " " + C_4A6B60 + " " + C_D6F0E5 + " " + C_1F8A63 + " " + C_5BB5A2 + " " + C_E8A54A + " " + C_4A86C7 + " " + C_C75F7A + " " + C_8A8F4E + " " + C_1F8A63 + " " + C_4A86C7,
       ),
       v(
         "Lagoon Deep",
-        "#0b1f27 #eaf6f7 #133542 #9fc7cf #39c3c6 #7fe0c3 #ffb27a #8fb0ff #ff8f9a #c0a8ff #7fe0ff #c8b8ff",
+        C_0B1F27 + " " + C_EAF6F7 + " #133542 " + C_9FC7CF + " " + C_39C3C6 + " " + C_7FE0C3 + " " + C_FFB27A + " " + C_8FB0FF + " " + C_FF8F9A + " " + C_C0A8FF + " " + C_7FE0FF + " " + C_C8B8FF,
         { dark: true },
       ),
     ],
@@ -590,20 +591,20 @@ export const CATALOG = [
     variants: [
       v(
         "Orbit",
-        "#1b1f3a #ffffff #4c5378 #eceefa #4b4fd1 #00a6a6 #ff8a3d #e0457b #6fbf4e #8a8fb5 #4b4fd1 #e0457b",
+        C_1B1F3A + " " + C_FFFFFF + " " + C_4C5378 + " " + C_ECEEFA + " " + C_4B4FD1 + " " + C_00A6A6 + " " + C_FF8A3D + " " + C_E0457B + " " + C_6FBF4E + " " + C_8A8FB5 + " " + C_4B4FD1 + " " + C_E0457B,
       ),
       v(
         "Orbit Sunset",
-        "#2d1b2e #fff9f6 #6e5470 #f7e8e6 #d9485f #f29e4c #4a8fc7 #7b5ea8 #3fa58f #c0a050 #d9485f #7b5ea8",
+        C_2D1B2E + " " + C_FFF9F6 + " " + C_6E5470 + " " + C_F7E8E6 + " " + C_D9485F + " " + C_F29E4C + " " + C_4A8FC7 + " " + C_7B5EA8 + " " + C_3FA58F + " " + C_C0A050 + " " + C_D9485F + " " + C_7B5EA8,
       ),
       v(
         "Orbit Space",
-        "#0d1024 #eef0ff #191d3d #a8acd6 #7c80ff #3fe0d0 #ffb259 #ff6fa5 #9ae66e #b0b6e8 #9da0ff #ff9ac5",
+        C_0D1024 + " " + C_EEF0FF + " " + C_191D3D + " " + C_A8ACD6 + " " + C_7C80FF + " " + C_3FE0D0 + " " + C_FFB259 + " " + C_FF6FA5 + " " + C_9AE66E + " " + C_B0B6E8 + " " + C_9DA0FF + " " + C_FF9AC5,
         { dark: true },
       ),
       v(
         "Orbit Moss",
-        "#1d2a1f #fafcf7 #4f6352 #e8efe3 #4f8a3a #c9a227 #3a7fa8 #b5573f #7f5aa0 #6a8f8a #4f8a3a #7f5aa0",
+        C_1D2A1F + " " + C_FAFCF7 + " " + C_4F6352 + " " + C_E8EFE3 + " " + C_4F8A3A + " " + C_C9A227 + " " + C_3A7FA8 + " " + C_B5573F + " " + C_7F5AA0 + " " + C_6A8F8A + " " + C_4F8A3A + " " + C_7F5AA0,
       ),
     ],
   },
@@ -652,19 +653,19 @@ export const CATALOG = [
     variants: [
       v(
         "Ledger",
-        "#1e2224 #ffffff #4f5a60 #eef1f2 #23463f #b8862b #4d7aa0 #a8483c #6e5a8f #7f8c6a #23463f #6e5a8f",
+        C_1E2224 + " " + C_FFFFFF + " " + C_4F5A60 + " " + C_EEF1F2 + " " + C_23463F + " " + C_B8862B + " " + C_4D7AA0 + " " + C_A8483C + " " + C_6E5A8F + " " + C_7F8C6A + " " + C_23463F + " " + C_6E5A8F,
       ),
       v(
         "Ledger Navy",
-        "#1a2030 #fdfdfc #4b566e #e9edf3 #1f3864 #c08b2c #3f8a7a #a3445a #6a5aa0 #8a8f99 #1f3864 #6a5aa0",
+        C_1A2030 + " " + C_FDFDFC + " " + C_4B566E + " " + C_E9EDF3 + " " + C_1F3864 + " " + C_C08B2C + " " + C_3F8A7A + " " + C_A3445A + " " + C_6A5AA0 + " " + C_8A8F99 + " " + C_1F3864 + " " + C_6A5AA0,
       ),
       v(
         "Ledger Burgundy",
-        "#2a1d20 #fffdfb #6b5257 #f2e9e6 #6e1f2f #b88a3a #4a7a6a #3f5f8f #7a5a8a #8f7f6a #6e1f2f #3f5f8f",
+        C_2A1D20 + " " + C_FFFDFB + " " + C_6B5257 + " " + C_F2E9E6 + " " + C_6E1F2F + " " + C_B88A3A + " " + C_4A7A6A + " " + C_3F5F8F + " " + C_7A5A8A + " " + C_8F7F6A + " " + C_6E1F2F + " " + C_3F5F8F,
       ),
       v(
         "Ledger Carbon",
-        "#16191b #ebedee #262b2e #aab2b7 #6fb3a4 #e0b65c #7fa6d6 #e08a7a #b4a0d8 #b8c08a #8fc8f0 #c8b4f0",
+        C_16191B + " " + C_EBEDEE + " " + C_262B2E + " " + C_AAB2B7 + " " + C_6FB3A4 + " " + C_E0B65C + " " + C_7FA6D6 + " " + C_E08A7A + " " + C_B4A0D8 + " " + C_B8C08A + " " + C_8FC8F0 + " " + C_C8B4F0,
         { dark: true },
       ),
     ],
@@ -756,19 +757,19 @@ export const CATALOG = [
     variants: [
       v(
         "Kite",
-        "#232323 #ffffff #555555 #f0f0ef #e4572e #29335c #f3a712 #669bbc #a8c686 #8c5383 #29335c #8c5383",
+        "#232323 " + C_FFFFFF + " #555555 " + C_F0F0EF + " " + C_E4572E + " " + C_29335C + " " + C_F3A712 + " " + C_669BBC + " " + C_A8C686 + " " + C_8C5383 + " " + C_29335C + " " + C_8C5383,
       ),
       v(
         "Kite Harbor",
-        "#1c2533 #fbfcfd #4e5d73 #e7ecf2 #2a6f97 #f28f3b #c8553d #5c946e #f6c453 #6a4c93 #2a6f97 #6a4c93",
+        C_1C2533 + " " + C_FBFCFD + " " + C_4E5D73 + " " + C_E7ECF2 + " " + C_2A6F97 + " " + C_F28F3B + " " + C_C8553D + " " + C_5C946E + " " + C_F6C453 + " " + C_6A4C93 + " " + C_2A6F97 + " " + C_6A4C93,
       ),
       v(
         "Kite Candy",
-        "#2a2230 #fffafc #6a5a70 #f6eaf1 #e05297 #3bb4c1 #f9a03f #7d5ba6 #8bc34a #3f51b5 #3f51b5 #7d5ba6",
+        C_2A2230 + " " + C_FFFAFC + " " + C_6A5A70 + " " + C_F6EAF1 + " " + C_E05297 + " " + C_3BB4C1 + " " + C_F9A03F + " " + C_7D5BA6 + " " + C_8BC34A + " " + C_3F51B5 + " " + C_3F51B5 + " " + C_7D5BA6,
       ),
       v(
         "Kite Dusk",
-        "#1a1a24 #f2f0f5 #2a2a3a #b6b3c4 #ff7b54 #ffd56b #7fb8ff #b7e07a #e98aff #8ad9d2 #9cc6ff #e0a8ff",
+        C_1A1A24 + " " + C_F2F0F5 + " " + C_2A2A3A + " " + C_B6B3C4 + " " + C_FF7B54 + " " + C_FFD56B + " " + C_7FB8FF + " " + C_B7E07A + " " + C_E98AFF + " " + C_8AD9D2 + " " + C_9CC6FF + " " + C_E0A8FF,
         { dark: true },
       ),
     ],
@@ -853,19 +854,19 @@ export const CATALOG = [
     variants: [
       v(
         "Prism",
-        "#1f1f2e #ffffff #545470 #eeeef6 #5b3cc4 #e94f64 #f7b538 #20a39e #3d7dd8 #8f8fa8 #3d7dd8 #5b3cc4",
+        C_1F1F2E + " " + C_FFFFFF + " #545470 " + C_EEEEF6 + " " + C_5B3CC4 + " " + C_E94F64 + " " + C_F7B538 + " " + C_20A39E + " " + C_3D7DD8 + " " + C_8F8FA8 + " " + C_3D7DD8 + " " + C_5B3CC4,
       ),
       v(
         "Prism Citrus",
-        "#26261f #fffff9 #62624f #f3f3e6 #e36414 #f6aa1c #3a8a3e #0f7c8c #9a031e #6a6a50 #0f7c8c #9a031e",
+        C_26261F + " " + C_FFFFF9 + " " + C_62624F + " " + C_F3F3E6 + " " + C_E36414 + " " + C_F6AA1C + " " + C_3A8A3E + " " + C_0F7C8C + " " + C_9A031E + " " + C_6A6A50 + " " + C_0F7C8C + " " + C_9A031E,
       ),
       v(
         "Prism Ocean",
-        "#172a3a #fbfdff #4a6278 #e5eef6 #0b6e99 #00a6a6 #f4a259 #5d6dbd #bc4b51 #7d8ea0 #0b6e99 #5d6dbd",
+        C_172A3A + " " + C_FBFDFF + " " + C_4A6278 + " " + C_E5EEF6 + " " + C_0B6E99 + " " + C_00A6A6 + " " + C_F4A259 + " " + C_5D6DBD + " " + C_BC4B51 + " " + C_7D8EA0 + " " + C_0B6E99 + " " + C_5D6DBD,
       ),
       v(
         "Prism Neon",
-        "#120f1e #f3f0ff #221c38 #b2a8d6 #8f6bff #ff5c8a #ffd166 #2ee6c9 #4cc9ff #c2b8e8 #7fd6ff #c6b2ff",
+        C_120F1E + " " + C_F3F0FF + " " + C_221C38 + " " + C_B2A8D6 + " " + C_8F6BFF + " " + C_FF5C8A + " " + C_FFD166 + " " + C_2EE6C9 + " " + C_4CC9FF + " " + C_C2B8E8 + " " + C_7FD6FF + " " + C_C6B2FF,
         { dark: true },
       ),
     ],
@@ -916,19 +917,19 @@ export const CATALOG = [
     variants: [
       v(
         "Harbor",
-        "#1b2a3a #ffffff #4b5f73 #e8eef4 #1d3f63 #e2913a #3f8f8a #b5473d #6b5fa3 #7a8a99 #1d5f9a #6b5fa3",
+        C_1B2A3A + " " + C_FFFFFF + " " + C_4B5F73 + " " + C_E8EEF4 + " " + C_1D3F63 + " " + C_E2913A + " " + C_3F8F8A + " " + C_B5473D + " " + C_6B5FA3 + " " + C_7A8A99 + " " + C_1D5F9A + " " + C_6B5FA3,
       ),
       v(
         "Harbor Fog",
-        "#25303a #f9fafb #5a6773 #e6eaee #3e5a6e #c98f4a #5d8a6e #a65555 #6d6a9c #8a939c #3e6a8e #6d6a9c",
+        C_25303A + " " + C_F9FAFB + " " + C_5A6773 + " " + C_E6EAEE + " " + C_3E5A6E + " " + C_C98F4A + " " + C_5D8A6E + " " + C_A65555 + " " + C_6D6A9C + " " + C_8A939C + " " + C_3E6A8E + " " + C_6D6A9C,
       ),
       v(
         "Harbor Brick",
-        "#2a2220 #fffcfa #6a5a55 #f2ebe8 #7a2e22 #3f6f8f #d9a441 #4f7a5a #7a5a8f #8a7a70 #3f6f8f #7a5a8f",
+        C_2A2220 + " " + C_FFFCFA + " " + C_6A5A55 + " " + C_F2EBE8 + " " + C_7A2E22 + " " + C_3F6F8F + " " + C_D9A441 + " " + C_4F7A5A + " " + C_7A5A8F + " " + C_8A7A70 + " " + C_3F6F8F + " " + C_7A5A8F,
       ),
       v(
         "Harbor Lights",
-        "#0f1a26 #eef3f8 #1a2b3d #a5b6c8 #f0a85a #5fb3d6 #7fd1a8 #e98a8a #b4a6e8 #c8c8a0 #8ccaf0 #c8b8f5",
+        C_0F1A26 + " " + C_EEF3F8 + " " + C_1A2B3D + " " + C_A5B6C8 + " " + C_F0A85A + " " + C_5FB3D6 + " " + C_7FD1A8 + " " + C_E98A8A + " " + C_B4A6E8 + " " + C_C8C8A0 + " " + C_8CCAF0 + " " + C_C8B8F5,
         { dark: true },
       ),
     ],
@@ -973,22 +974,22 @@ export const CATALOG = [
     variants: [
       v(
         "Ember",
-        "#1a1210 #f7ede6 #3a2620 #cdb4a8 #f07c3c #ffc56b #d9534f #8fb6c8 #c79ad0 #a3c48a #ffb27a #e0b0e0",
+        C_1A1210 + " " + C_F7EDE6 + " " + C_3A2620 + " " + C_CDB4A8 + " " + C_F07C3C + " " + C_FFC56B + " " + C_D9534F + " " + C_8FB6C8 + " " + C_C79AD0 + " " + C_A3C48A + " " + C_FFB27A + " " + C_E0B0E0,
         { dark: true },
       ),
       v(
         "Ember Rose",
-        "#1d1016 #f8ecef #3a2230 #d0b2be #f05a7e #ffb36b #b98cf0 #7fc8c0 #f0d080 #9ab0e0 #ffa0b8 #c8a8ff",
+        C_1D1016 + " " + C_F8ECEF + " " + C_3A2230 + " " + C_D0B2BE + " " + C_F05A7E + " " + C_FFB36B + " " + C_B98CF0 + " " + C_7FC8C0 + " " + C_F0D080 + " " + C_9AB0E0 + " " + C_FFA0B8 + " " + C_C8A8FF,
         { dark: true },
       ),
       v(
         "Ember Ash",
-        "#1b1b1d #f0eeeb #33302e #c2bbb3 #e8a33d #d9644a #86b3a0 #8ea2d0 #c5a0c8 #b8b08a #f0c070 #d0b0d8",
+        C_1B1B1D + " " + C_F0EEEB + " " + C_33302E + " " + C_C2BBB3 + " " + C_E8A33D + " " + C_D9644A + " " + C_86B3A0 + " " + C_8EA2D0 + " " + C_C5A0C8 + " " + C_B8B08A + " " + C_F0C070 + " " + C_D0B0D8,
         { dark: true },
       ),
       v(
         "Ember Daylight",
-        "#2a1a14 #fff8f2 #6e5044 #f7e4d8 #c24e1b #e3a33a #7a3f5e #3f7f8f #5f8a3f #8a6a5a #a2401a #7a3f5e",
+        C_2A1A14 + " " + C_FFF8F2 + " " + C_6E5044 + " " + C_F7E4D8 + " " + C_C24E1B + " " + C_E3A33A + " " + C_7A3F5E + " " + C_3F7F8F + " " + C_5F8A3F + " " + C_8A6A5A + " " + C_A2401A + " " + C_7A3F5E,
       ),
     ],
   },
@@ -1047,19 +1048,19 @@ export const CATALOG = [
     variants: [
       v(
         "Grove",
-        "#1f2a1f #fbfaf4 #4e5e4a #eaeee0 #3f7a3a #a3b545 #c98b2e #5d8aa8 #8a5a7a #6e6a4a #3f7a3a #8a5a7a",
+        C_1F2A1F + " " + C_FBFAF4 + " " + C_4E5E4A + " " + C_EAEEE0 + " " + C_3F7A3A + " " + C_A3B545 + " " + C_C98B2E + " " + C_5D8AA8 + " " + C_8A5A7A + " " + C_6E6A4A + " " + C_3F7A3A + " " + C_8A5A7A,
       ),
       v(
         "Grove Autumn",
-        "#2b2219 #fffaf2 #6a5a48 #f3e9da #b5541f #d99a2b #6f8a3a #8a3f3f #5a6f8a #8a7a5a #8a3f1f #5a6f8a",
+        C_2B2219 + " " + C_FFFAF2 + " " + C_6A5A48 + " " + C_F3E9DA + " " + C_B5541F + " " + C_D99A2B + " " + C_6F8A3A + " " + C_8A3F3F + " " + C_5A6F8A + " " + C_8A7A5A + " " + C_8A3F1F + " " + C_5A6F8A,
       ),
       v(
         "Grove Sage",
-        "#232a26 #f8faf8 #56645c #e4ebe6 #5b8a6e #9aab6a #c4a265 #6a8aa0 #a27a8a #7a8a7a #4a7a5e #7a6a8a",
+        C_232A26 + " " + C_F8FAF8 + " " + C_56645C + " " + C_E4EBE6 + " " + C_5B8A6E + " " + C_9AAB6A + " " + C_C4A265 + " " + C_6A8AA0 + " " + C_A27A8A + " " + C_7A8A7A + " " + C_4A7A5E + " " + C_7A6A8A,
       ),
       v(
         "Grove Night",
-        "#111a14 #edf2ea #1d2b21 #a7bba5 #8fd08a #d6e07a #f0b866 #8ac0e0 #d0a0c8 #b8c0a0 #a0e0b0 #d8b8e0",
+        C_111A14 + " " + C_EDF2EA + " " + C_1D2B21 + " " + C_A7BBA5 + " " + C_8FD08A + " " + C_D6E07A + " " + C_F0B866 + " " + C_8AC0E0 + " " + C_D0A0C8 + " " + C_B8C0A0 + " " + C_A0E0B0 + " " + C_D8B8E0,
         { dark: true },
       ),
     ],
@@ -1094,21 +1095,21 @@ export const CATALOG = [
     variants: [
       v(
         "Blueprint",
-        "#0f2a4a #f2f7fc #1d4573 #9fc3e6 #ffd166 #7fd8ff #ff8c6b #9be39b #d0a8ff #c8d8e8 #7fd8ff #d0a8ff",
+        C_0F2A4A + " " + C_F2F7FC + " " + C_1D4573 + " " + C_9FC3E6 + " " + C_FFD166 + " " + C_7FD8FF + " " + C_FF8C6B + " " + C_9BE39B + " " + C_D0A8FF + " " + C_C8D8E8 + " " + C_7FD8FF + " " + C_D0A8FF,
         { dark: true },
       ),
       v(
         "Blueprint Paper",
-        "#1f3550 #fbfdff #50677f #dde8f3 #1f5fa6 #e08a2b #2f8f6f #b04a4a #6a4fa0 #6f8296 #1f5fa6 #6a4fa0",
+        C_1F3550 + " " + C_FBFDFF + " " + C_50677F + " " + C_DDE8F3 + " " + C_1F5FA6 + " " + C_E08A2B + " " + C_2F8F6F + " " + C_B04A4A + " " + C_6A4FA0 + " " + C_6F8296 + " " + C_1F5FA6 + " " + C_6A4FA0,
       ),
       v(
         "Blueprint Slate",
-        "#1e252b #eef2f4 #2c3740 #a8b8c4 #f2b84b #6ec3e8 #f07f6a #8fd18f #c4a6f0 #b0bec8 #8cd0f0 #c8b0f0",
+        C_1E252B + " " + C_EEF2F4 + " " + C_2C3740 + " " + C_A8B8C4 + " " + C_F2B84B + " " + C_6EC3E8 + " " + C_F07F6A + " " + C_8FD18F + " " + C_C4A6F0 + " " + C_B0BEC8 + " " + C_8CD0F0 + " " + C_C8B0F0,
         { dark: true },
       ),
       v(
         "Blueprint Red",
-        "#3a1518 #fcf6f5 #7a3a3e #f1dfdd #b3262e #2f5f8f #c98a2b #3f7f5f #6a4f8f #8a6e6e #2f5f8f #6a4f8f",
+        C_3A1518 + " " + C_FCF6F5 + " " + C_7A3A3E + " " + C_F1DFDD + " " + C_B3262E + " " + C_2F5F8F + " " + C_C98A2B + " " + C_3F7F5F + " " + C_6A4F8F + " " + C_8A6E6E + " " + C_2F5F8F + " " + C_6A4F8F,
       ),
     ],
   },
@@ -1160,19 +1161,19 @@ export const CATALOG = [
     variants: [
       v(
         "Mosaic",
-        "#202020 #ffffff #505050 #f0f0f0 #e63946 #f4a261 #e9c46a #2a9d8f #457b9d #8d5ba8 #457b9d #8d5ba8",
+        "#202020 " + C_FFFFFF + " #505050 " + C_F0F0F0 + " " + C_E63946 + " " + C_F4A261 + " " + C_E9C46A + " " + C_2A9D8F + " " + C_457B9D + " " + C_8D5BA8 + " " + C_457B9D + " " + C_8D5BA8,
       ),
       v(
         "Mosaic Pastel",
-        "#2e2a33 #fdfcff #6a6476 #f1eef6 #e07a8f #f2b880 #e8d07a #7cc4a8 #7aa6d9 #b39ddb #5a86c0 #9a7dc8",
+        C_2E2A33 + " " + C_FDFCFF + " " + C_6A6476 + " " + C_F1EEF6 + " " + C_E07A8F + " " + C_F2B880 + " " + C_E8D07A + " " + C_7CC4A8 + " " + C_7AA6D9 + " " + C_B39DDB + " " + C_5A86C0 + " " + C_9A7DC8,
       ),
       v(
         "Mosaic Earth",
-        "#2b2620 #fdfbf7 #6a6155 #f0ebe2 #a3492f #c98c2e #8a9a3a #3f7a6a #3f5f8a #7a4f6a #3f5f8a #7a4f6a",
+        C_2B2620 + " " + C_FDFBF7 + " " + C_6A6155 + " " + C_F0EBE2 + " " + C_A3492F + " " + C_C98C2E + " " + C_8A9A3A + " " + C_3F7A6A + " " + C_3F5F8A + " " + C_7A4F6A + " " + C_3F5F8A + " " + C_7A4F6A,
       ),
       v(
         "Mosaic Night",
-        "#161618 #efeff2 #262629 #b0b0b8 #ff6b6b #ffb86b #ffe08a #5fd3b8 #6fb0ff #c49bff #8cc4ff #d0b0ff",
+        "#161618 " + C_EFEFF2 + " #262629 " + C_B0B0B8 + " " + C_FF6B6B + " " + C_FFB86B + " " + C_FFE08A + " " + C_5FD3B8 + " " + C_6FB0FF + " " + C_C49BFF + " " + C_8CC4FF + " " + C_D0B0FF,
         { dark: true },
       ),
     ],
@@ -1225,19 +1226,19 @@ export const CATALOG = [
     variants: [
       v(
         "Sunbeam",
-        "#2e2410 #fffdf6 #6e5e3a #fbf1d6 #f2a900 #e2552c #3a8fb7 #5c9e3f #9a4f9f #a08a5a #2f7aa0 #9a4f9f",
+        C_2E2410 + " " + C_FFFDF6 + " " + C_6E5E3A + " " + C_FBF1D6 + " " + C_F2A900 + " " + C_E2552C + " " + C_3A8FB7 + " " + C_5C9E3F + " " + C_9A4F9F + " " + C_A08A5A + " " + C_2F7AA0 + " " + C_9A4F9F,
       ),
       v(
         "Sunbeam Coral",
-        "#33201c #fffaf7 #735048 #fde8e0 #f06a4a #f7b32b #2e8fa3 #6aa84f #8e5aa8 #a08070 #2e7f93 #8e5aa8",
+        C_33201C + " " + C_FFFAF7 + " #735048 " + C_FDE8E0 + " " + C_F06A4A + " " + C_F7B32B + " " + C_2E8FA3 + " " + C_6AA84F + " " + C_8E5AA8 + " " + C_A08070 + " " + C_2E7F93 + " " + C_8E5AA8,
       ),
       v(
         "Sunbeam Meadow",
-        "#22301a #fbfdf5 #5a6e46 #eef5dc #8fb82a #f2a93b #3f8fb0 #d0573f #8a5aa8 #7a8a5a #2f7f9a #8a5aa8",
+        C_22301A + " " + C_FBFDF5 + " " + C_5A6E46 + " " + C_EEF5DC + " " + C_8FB82A + " " + C_F2A93B + " " + C_3F8FB0 + " " + C_D0573F + " " + C_8A5AA8 + " " + C_7A8A5A + " " + C_2F7F9A + " " + C_8A5AA8,
       ),
       v(
         "Sunbeam Dusk",
-        "#1d1a12 #f7f3e8 #302b1e #c8bfa5 #ffc23d #ff7f50 #6fc0e0 #9ad07a #d8a0e8 #d0c090 #8fd0f0 #e0b8f0",
+        C_1D1A12 + " " + C_F7F3E8 + " " + C_302B1E + " " + C_C8BFA5 + " " + C_FFC23D + " " + C_FF7F50 + " " + C_6FC0E0 + " " + C_9AD07A + " " + C_D8A0E8 + " " + C_D0C090 + " " + C_8FD0F0 + " " + C_E0B8F0,
         { dark: true },
       ),
     ],
@@ -1283,21 +1284,21 @@ export const CATALOG = [
     variants: [
       v(
         "Slate",
-        "#1e2124 #eceef0 #2e3236 #a8afb6 #4fb0c6 #f2b84b #e86a5c #8bc78b #a998e0 #c0c8d0 #7fd0e8 #c0b0f0",
+        C_1E2124 + " " + C_ECEEF0 + " " + C_2E3236 + " " + C_A8AFB6 + " " + C_4FB0C6 + " " + C_F2B84B + " " + C_E86A5C + " " + C_8BC78B + " " + C_A998E0 + " " + C_C0C8D0 + " " + C_7FD0E8 + " " + C_C0B0F0,
         { dark: true },
       ),
       v(
         "Slate Warm",
-        "#24201e #efebe8 #35302d #b8afa8 #e07a4a #f2c14e #6ab0a0 #8fa8e0 #d08aa8 #c8c0b0 #f0a080 #d0a8c8",
+        C_24201E + " " + C_EFEBE8 + " " + C_35302D + " " + C_B8AFA8 + " " + C_E07A4A + " " + C_F2C14E + " " + C_6AB0A0 + " " + C_8FA8E0 + " " + C_D08AA8 + " " + C_C8C0B0 + " " + C_F0A080 + " " + C_D0A8C8,
         { dark: true },
       ),
       v(
         "Slate Light",
-        "#22262a #ffffff #565d64 #e9ecef #2f7f99 #d9921f #c44536 #3f8a4f #6f5fb0 #7a848e #2f7f99 #6f5fb0",
+        C_22262A + " " + C_FFFFFF + " " + C_565D64 + " " + C_E9ECEF + " " + C_2F7F99 + " " + C_D9921F + " " + C_C44536 + " " + C_3F8A4F + " " + C_6F5FB0 + " " + C_7A848E + " " + C_2F7F99 + " " + C_6F5FB0,
       ),
       v(
         "Slate Indigo",
-        "#181a2a #eceefa #262a42 #a6aad0 #8a9cff #ffc86b #6fd8c8 #ff8a9a #c8a0ff #b8c0e0 #a0b0ff #d8b8ff",
+        C_181A2A + " " + C_ECEEFA + " " + C_262A42 + " " + C_A6AAD0 + " " + C_8A9CFF + " " + C_FFC86B + " " + C_6FD8C8 + " " + C_FF8A9A + " " + C_C8A0FF + " " + C_B8C0E0 + " " + C_A0B0FF + " " + C_D8B8FF,
         { dark: true },
       ),
     ],
@@ -1337,19 +1338,19 @@ export const CATALOG = [
     variants: [
       v(
         "Fresco",
-        "#2b2420 #fbf6ee #6a5a4e #eadfcd #a8452f #5a7f8a #c9a03e #6a7a4a #8a5a6e #9a8a72 #5a7f8a #8a5a6e",
+        C_2B2420 + " " + C_FBF6EE + " " + C_6A5A4E + " " + C_EADFCD + " " + C_A8452F + " " + C_5A7F8A + " " + C_C9A03E + " " + C_6A7A4A + " " + C_8A5A6E + " " + C_9A8A72 + " " + C_5A7F8A + " " + C_8A5A6E,
       ),
       v(
         "Fresco Terra",
-        "#30211b #fcf3ea #725445 #efd9c6 #b3502a #3f6f6a #d8a344 #7a5a8a #5f7f3f #a08068 #3f6f6a #7a5a8a",
+        C_30211B + " " + C_FCF3EA + " #725445 " + C_EFD9C6 + " " + C_B3502A + " " + C_3F6F6A + " " + C_D8A344 + " " + C_7A5A8A + " " + C_5F7F3F + " " + C_A08068 + " " + C_3F6F6A + " " + C_7A5A8A,
       ),
       v(
         "Fresco Azure",
-        "#1f2a33 #f7f9fa #55666f #dfe8ec #2f6f9a #c98a3a #8a4a4a #5a8a5a #7a6aa0 #8a98a0 #2f6f9a #7a6aa0",
+        C_1F2A33 + " " + C_F7F9FA + " " + C_55666F + " " + C_DFE8EC + " " + C_2F6F9A + " " + C_C98A3A + " " + C_8A4A4A + " " + C_5A8A5A + " " + C_7A6AA0 + " " + C_8A98A0 + " " + C_2F6F9A + " " + C_7A6AA0,
       ),
       v(
         "Fresco Night",
-        "#1a1714 #f2ece4 #2c2722 #c4b8a8 #e0915e #8fc0c8 #e8c870 #a8c088 #d0a0c0 #c8b8a0 #9ad0d8 #e0b8d8",
+        C_1A1714 + " " + C_F2ECE4 + " " + C_2C2722 + " " + C_C4B8A8 + " " + C_E0915E + " " + C_8FC0C8 + " " + C_E8C870 + " " + C_A8C088 + " " + C_D0A0C0 + " " + C_C8B8A0 + " " + C_9AD0D8 + " " + C_E0B8D8,
         { dark: true },
       ),
     ],
@@ -1403,19 +1404,19 @@ export const CATALOG = [
     variants: [
       v(
         "Canvas",
-        "#2a2a2a #fdfbf7 #5e5a55 #f1ece4 #d1495b #edae49 #00798c #30638e #66a182 #8a6a9a #00798c #8a6a9a",
+        C_2A2A2A + " " + C_FDFBF7 + " " + C_5E5A55 + " " + C_F1ECE4 + " " + C_D1495B + " " + C_EDAE49 + " " + C_00798C + " " + C_30638E + " " + C_66A182 + " " + C_8A6A9A + " " + C_00798C + " " + C_8A6A9A,
       ),
       v(
         "Canvas Lilac",
-        "#2a2533 #fcfaff #625a70 #efe9f6 #8a5cc2 #e6789a #4aa3a3 #e8a84a #5a7fd0 #8a8a6a #5a7fd0 #8a5cc2",
+        C_2A2533 + " " + C_FCFAFF + " " + C_625A70 + " " + C_EFE9F6 + " " + C_8A5CC2 + " " + C_E6789A + " " + C_4AA3A3 + " " + C_E8A84A + " " + C_5A7FD0 + " " + C_8A8A6A + " " + C_5A7FD0 + " " + C_8A5CC2,
       ),
       v(
         "Canvas Clay",
-        "#2e241f #fffaf5 #6a5a50 #f4e8dc #c2603a #e8b04a #4f8a7a #6a6aa8 #b85a7a #8a7a60 #4f6aa8 #b85a7a",
+        C_2E241F + " " + C_FFFAF5 + " " + C_6A5A50 + " " + C_F4E8DC + " " + C_C2603A + " " + C_E8B04A + " " + C_4F8A7A + " " + C_6A6AA8 + " " + C_B85A7A + " " + C_8A7A60 + " " + C_4F6AA8 + " " + C_B85A7A,
       ),
       v(
         "Canvas Ink",
-        "#18181b #f2f0ec #27272b #b8b4ae #ff7a8a #ffc76b #4fd0d8 #7fb0f0 #8fe0a8 #d0a8e8 #8fd0ff #d8b0f0",
+        C_18181B + " " + C_F2F0EC + " " + C_27272B + " " + C_B8B4AE + " " + C_FF7A8A + " " + C_FFC76B + " " + C_4FD0D8 + " " + C_7FB0F0 + " " + C_8FE0A8 + " " + C_D0A8E8 + " " + C_8FD0FF + " " + C_D8B0F0,
         { dark: true },
       ),
     ],
@@ -1462,19 +1463,19 @@ export const CATALOG = [
     variants: [
       v(
         "Horizon",
-        "#1d2b3a #ffffff #4f6378 #e3eef8 #2b6cb0 #f6ad55 #38a169 #e53e3e #805ad5 #718096 #2b6cb0 #805ad5",
+        C_1D2B3A + " " + C_FFFFFF + " " + C_4F6378 + " " + C_E3EEF8 + " " + C_2B6CB0 + " " + C_F6AD55 + " " + C_38A169 + " " + C_E53E3E + " " + C_805AD5 + " #718096 " + C_2B6CB0 + " " + C_805AD5,
       ),
       v(
         "Horizon Dawn",
-        "#2d2233 #fffbf8 #6e5a72 #fbe7df #d4547a #f2a65a #4a90a8 #7a6ab8 #5a9a6a #9a8a8a #4a7aa8 #7a6ab8",
+        C_2D2233 + " " + C_FFFBF8 + " " + C_6E5A72 + " " + C_FBE7DF + " " + C_D4547A + " " + C_F2A65A + " " + C_4A90A8 + " " + C_7A6AB8 + " " + C_5A9A6A + " " + C_9A8A8A + " " + C_4A7AA8 + " " + C_7A6AB8,
       ),
       v(
         "Horizon Desert",
-        "#33261a #fffaf2 #735e48 #f7e6cc #c2692a #d9a03a #5a8a9a #9a4a3a #6a7a4a #8a7a6a #3a7a9a #7a5a8a",
+        C_33261A + " " + C_FFFAF2 + " " + C_735E48 + " " + C_F7E6CC + " " + C_C2692A + " " + C_D9A03A + " " + C_5A8A9A + " " + C_9A4A3A + " " + C_6A7A4A + " " + C_8A7A6A + " " + C_3A7A9A + " " + C_7A5A8A,
       ),
       v(
         "Horizon Dusk",
-        "#141a28 #eef1f8 #223050 #a8b4d0 #7f9cff #ffb36b #6fd1b0 #ff8a8a #c3a0ff #a0b0c8 #9cb4ff #d0b4ff",
+        C_141A28 + " " + C_EEF1F8 + " #223050 " + C_A8B4D0 + " " + C_7F9CFF + " " + C_FFB36B + " " + C_6FD1B0 + " " + C_FF8A8A + " " + C_C3A0FF + " " + C_A0B0C8 + " " + C_9CB4FF + " " + C_D0B4FF,
         { dark: true },
       ),
     ],
@@ -1515,9 +1516,9 @@ export function paletteOf(colors, dark, name = "") {
   // Text on the accent: white or the palette's dark color, whichever reads
   // (white first), else black.
   const onAccent =
-    ["#ffffff", darkest, "#000000"].find((c) => contrast(accent, c) >= 4.5) ??
-    (contrast(accent, "#ffffff") >= contrast(accent, darkest)
-      ? "#ffffff"
+    [C_FFFFFF, darkest, "#000000"].find((c) => contrast(accent, c) >= 4.5) ??
+    (contrast(accent, C_FFFFFF) >= contrast(accent, darkest)
+      ? C_FFFFFF
       : darkest);
   return { name, bg, ink, accent, muted, panel, onAccent };
 }

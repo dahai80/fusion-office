@@ -12,10 +12,11 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_123ABC, C_2F8541, C_7B1269, C_9CA3AF, C_A3472B, C_E85239, C_ECF5E9 } from '../src/tokens/colors.js';
 
-const colors = ["#E85239", "#2F8541"],
-  labels = ["#123ABC", "#7B1269"],
-  catColor = "#A3472B";
+const colors = [C_E85239, C_2F8541],
+  labels = [C_123ABC, C_7B1269],
+  catColor = C_A3472B;
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const text = (e) =>
   e.children
@@ -61,7 +62,7 @@ function paint(f) {
     );
   walkElements(parseXml(svg).root, (e) => elements.push(e));
   const plot = elements.find(
-    (e) => e.name.localName === "rect" && attr(e, "fill") === "#ECF5E9",
+    (e) => e.name.localName === "rect" && attr(e, "fill") === C_ECF5E9,
   );
   return {
     svg,
@@ -389,7 +390,7 @@ describe("category-axis crossing fill geometry (native reference)", () => {
         const guides = (r) =>
             r.elements.filter(
               (e) =>
-                e.name.localName === "line" && attr(e, "stroke") === "#9CA3AF",
+                e.name.localName === "line" && attr(e, "stroke") === C_9CA3AF,
             ),
           paths = (r) =>
             r.elements.filter(

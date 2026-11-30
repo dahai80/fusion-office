@@ -7,6 +7,7 @@ import {
   resolveDrawingOpacity,
 } from "../lib/pptx/src/api/fn/shape-color.ts";
 import { createTransformedBackgroundDeck } from "./fixtures.js";
+import { C_00FF00, C_CCCCCC, C_EDE0E8, C_FFFFFF } from '../src/tokens/colors.js';
 
 const svgOf = (pres, slide = P.getSlides(pres)[0]) => {
   const uri = preview(pres, slide);
@@ -59,14 +60,14 @@ describe("transformed solid backgrounds", () => {
             ? P.getSlideLayoutBackground(layout, context)
             : P.getSlideMasterBackground(pres, layout, context);
       expect(read()).toEqual({ kind: "solid", color: "scheme:accent5" });
-      expect(read(context)).toEqual({ kind: "solid", color: "#EDE0E8" });
-      expect(svgOf(pres)).toMatch(/<rect[^>]+fill="#EDE0E8"/);
+      expect(read(context)).toEqual({ kind: "solid", color: C_EDE0E8 });
+      expect(svgOf(pres)).toMatch(new RegExp("<rect[^>]+fill=\"" + C_EDE0E8 + "\""));
       expect(unzipSync(await P.savePresentation(pres))).toEqual(before);
       const duplicate = P.duplicateSlide(pres, slide);
-      expect(svgOf(pres, duplicate)).toMatch(/<rect[^>]+fill="#EDE0E8"/);
+      expect(svgOf(pres, duplicate)).toMatch(new RegExp("<rect[^>]+fill=\"" + C_EDE0E8 + "\""));
       const restored = await parseDeck(await P.savePresentation(pres));
       for (const s of P.getSlides(restored))
-        expect(svgOf(restored, s)).toContain('fill="#EDE0E8"');
+        expect(svgOf(restored, s)).toContain('fill="' + C_EDE0E8 + '"');
     },
   );
 
@@ -84,10 +85,10 @@ describe("transformed solid backgrounds", () => {
         theme: P.getPresentationTheme(pres),
         clrMap: { accent1: "accent5" },
       }),
-    ).toEqual({ kind: "solid", color: "#EDE0E8", opacity: 0.5 });
+    ).toEqual({ kind: "solid", color: C_EDE0E8, opacity: 0.5 });
     const svg = svgOf(pres);
     expect(svg).toMatch(
-      /<rect[^>]+fill="#FFFFFF"\/><rect[^>]+fill-opacity="0.5"/,
+      new RegExp("<rect[^>]+fill=\"" + C_FFFFFF + "\"/><rect[^>]+fill-opacity=\"0.5\""),
     );
   });
 
@@ -95,7 +96,7 @@ describe("transformed solid backgrounds", () => {
     const pres = await parseDeck(await createTransformedBackgroundDeck());
     P.setSlideBackground(P.getSlides(pres)[0], "#123456");
     expect(svgOf(pres)).toContain('fill="#123456"');
-    expect(svgOf(pres)).not.toContain('fill="#EDE0E8"');
+    expect(svgOf(pres)).not.toContain('fill="' + C_EDE0E8 + '"');
   });
 });
 
@@ -105,7 +106,7 @@ describe("DrawingML transform units and opacity", () => {
     (value) => {
       expect(
         resolveDrawingColor(colorElement(`<a:lumOff val="${value}"/>`), null),
-      ).toBe("#CCCCCC");
+      ).toBe(C_CCCCCC);
     },
   );
   it("keeps small integer percentages and angles in their specified units", () => {
@@ -117,7 +118,7 @@ describe("DrawingML transform units and opacity", () => {
         colorElement('<a:hueOff val="7200000"/>', "FF0000"),
         null,
       ),
-    ).toBe("#00FF00");
+    ).toBe(C_00FF00);
   });
   it("applies alpha operations in order with per-operation clamping", () => {
     expect(

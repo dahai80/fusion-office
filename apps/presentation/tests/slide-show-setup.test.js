@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { P, createDeck, parseDeck } from "../src/model.js";
 import { INTERNAL_PACKAGE } from "../lib/pptx/src/api/_internal-symbols.ts";
 import { partName } from "../lib/pptx/src/internal/opc/index.ts";
+import { C_0000FF, C_00FF00, C_FF0000 } from '../src/tokens/colors.js';
 
 const decode = (bytes) => new TextDecoder().decode(bytes);
 const presProps = (pres) =>
@@ -33,8 +34,8 @@ describe("slide show setup", () => {
       showNarration: false,
       showAnimation: false,
       useTimings: true,
-      penColor: "#00ff00",
-      laserColor: "#0000FF",
+      penColor: C_00FF00,
+      laserColor: C_0000FF,
       showMediaControls: false,
       selection: { kind: "range", start: 2, end: 3 },
     });
@@ -50,8 +51,8 @@ describe("slide show setup", () => {
       loop: true,
       showNarration: false,
       showAnimation: false,
-      penColor: "#00FF00",
-      laserColor: "#0000FF",
+      penColor: C_00FF00,
+      laserColor: C_0000FF,
       showMediaControls: false,
       selection: { kind: "range", start: 2, end: 3 },
     });
@@ -62,7 +63,7 @@ describe("slide show setup", () => {
       end: 3,
     });
     expect(P.getSlideShowLaserColor(again)).toEqual({
-      color: "#0000FF",
+      color: C_0000FF,
       opacity: 1,
     });
     expect(P.getSlideShowTimingOptions(again)).toEqual({
@@ -73,13 +74,13 @@ describe("slide show setup", () => {
 
   it("changes only what it is given and keeps the rest", () => {
     const pres = deck();
-    P.setSlideShowSetup(pres, { penColor: "#FF0000", loop: true });
+    P.setSlideShowSetup(pres, { penColor: C_FF0000, loop: true });
     P.setSlideShowSetup(pres, { showType: "browse", showScrollbar: false });
     const setup = P.getSlideShowSetup(pres);
     expect(setup).toMatchObject({
       showType: "browse",
       showScrollbar: false,
-      penColor: "#FF0000",
+      penColor: C_FF0000,
       loop: true,
     });
     P.setSlideShowSetup(pres, { penColor: null, useTimings: false });

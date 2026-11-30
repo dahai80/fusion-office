@@ -7,6 +7,7 @@ import {
   serializeXml,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_2468AC, C_AF2568, C_E85239 } from '../src/tokens/colors.js';
 
 // Native reference controls use the same formats for axes and data labels.
 export const fixedNumberFormats = [
@@ -73,19 +74,19 @@ export function chartFixedNumberDeck({
       numberFormat: format,
       numberFormatSourceLinked: linked,
     },
-    valueAxisLabelStyle: { font: "Arial", sizePt: 12, color: "#2468AC" },
+    valueAxisLabelStyle: { font: "Arial", sizePt: 12, color: C_2468AC },
     dataLabels: {
       showValue: true,
       numberFormat: format,
       numberFormatSourceLinked: linked,
-      textStyle: { font: "Arial", sizePt: 12, color: "#AF2568" },
+      textStyle: { font: "Arial", sizePt: 12, color: C_AF2568 },
     },
     series: [
       {
         name: "Amount",
         values: [-12345.6, 0, 12345.6, 17500],
         numberFormat: linked ? source : format,
-        color: "#E85239",
+        color: C_E85239,
       },
     ],
   };

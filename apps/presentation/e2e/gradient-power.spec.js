@@ -1,45 +1,54 @@
 import { test, expect } from "@playwright/test";
 import { createGeometryDeck, holeGeometry } from "../tests/geometry-fixture.js";
 import { P, parseDeck } from "../src/model.js";
+import { C_0000FF, C_1020F0, C_10C030, C_A020C0, C_C09030, C_F02030, C_FF0000, C_FFFFFF } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_0000FF, C_1020F0, C_10C030, C_A020C0, C_C09030, C_F02030, C_FF0000, C_FFFFFF });
+});
 
 const cases = [
   [
-    [0, "#FF0000", 1],
-    [1, "#0000FF", 1],
+    [0, C_FF0000, 1],
+    [1, C_0000FF, 1],
   ],
   [
     [0, "#000000", 1],
-    [1, "#FFFFFF", 1],
+    [1, C_FFFFFF, 1],
   ],
   [
-    [0, "#FFFFFF", 1],
+    [0, C_FFFFFF, 1],
     [1, "#000000", 1],
   ],
   [
     [0, "#204080", 0.25],
-    [1, "#C09030", 0.75],
+    [1, C_C09030, 0.75],
   ],
   [
-    [0, "#FF0000", 0],
-    [1, "#0000FF", 1],
+    [0, C_FF0000, 0],
+    [1, C_0000FF, 1],
   ],
   [
-    [0, "#FF0000", 1],
-    [1, "#0000FF", 0.2],
+    [0, C_FF0000, 1],
+    [1, C_0000FF, 0.2],
   ],
   [
-    [0, "#FF0000", 0.5],
-    [1, "#0000FF", 0.5],
+    [0, C_FF0000, 0.5],
+    [1, C_0000FF, 0.5],
   ],
   [
     [0, "#204080", 0.25],
-    [0.37, "#C09030", 0.75],
+    [0.37, C_C09030, 0.75],
     [1, "#204080", 0.25],
   ],
   [
-    [0, "#FF0000", 0],
-    [0.73, "#0000FF", 1],
-    [1, "#FF0000", 0],
+    [0, C_FF0000, 0],
+    [0.73, C_0000FF, 1],
+    [1, C_FF0000, 0],
   ],
 ];
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -67,7 +76,7 @@ for (const gradientRendering of ["svg", "css"])
         const ctx = canvas.getContext("2d", { willReadFrequently: true }),
           output = [];
         for (let index = 0; index < cases.length; index++)
-          for (const background of ["#FFFFFF", "#203040"])
+          for (const background of [C_FFFFFF, "#203040"])
             for (const preset of ["rect", "ellipse", "diamond"])
               for (const angleDeg of [0, 90]) {
                 const p = createDeck("blank"),
@@ -89,7 +98,7 @@ for (const gradientRendering of ["svg", "css"])
                   })),
                 });
                 P.setShapeStroke(shape, {
-                  color: "#10C030",
+                  color: C_10C030,
                   widthEmu: 4 * 9525,
                 });
                 const im = new Image();
@@ -193,9 +202,9 @@ test("gradient color transfer leaves outlines and opaque shape shadows intact", 
           h: P.emu(180 * 9525),
           preset,
         });
-      P.setShapeStroke(shape, { color: "#10C030", widthEmu: 4 * 9525 });
+      P.setShapeStroke(shape, { color: C_10C030, widthEmu: 4 * 9525 });
       P.setShapeShadow(shape, {
-        color: "#A020C0",
+        color: C_A020C0,
         opacity: 0.75,
         blurEmu: 12 * 9525,
         offsetEmu: 25 * 9525,
@@ -206,11 +215,11 @@ test("gradient color transfer leaves outlines and opaque shape shadows intact", 
           P.setShapeGradientFill(shape, {
             angleDeg: 30,
             stops: [
-              { offset: 0, color: "#F02030" },
-              { offset: 1, color: "#1020F0" },
+              { offset: 0, color: C_F02030 },
+              { offset: 1, color: C_1020F0 },
             ],
           });
-        else P.setShapeFill(shape, "#FFFFFF");
+        else P.setShapeFill(shape, C_FFFFFF);
         const im = new Image();
         im.src =
           "data:image/svg+xml," +
@@ -265,11 +274,11 @@ test("nonlinear fills preserve custom geometry holes and their outlines", async 
   P.setShapeGradientFill(shape, {
     angleDeg: 0,
     stops: [
-      { offset: 0, color: "#FF0000", opacity: 0.2 },
-      { offset: 1, color: "#0000FF", opacity: 0.8 },
+      { offset: 0, color: C_FF0000, opacity: 0.2 },
+      { offset: 1, color: C_0000FF, opacity: 0.8 },
     ],
   });
-  P.setShapeStroke(shape, { color: "#10C030", widthEmu: 4 * 9525 });
+  P.setShapeStroke(shape, { color: C_10C030, widthEmu: 4 * 9525 });
   const bytes = Buffer.from(await P.savePresentation(p)).toString("base64");
   await page.route("/puter-sdk.js", (route) =>
     route.fulfill({

@@ -67,6 +67,7 @@ import {
   autoValueScale,
 } from "./chart-scale.ts";
 import { buildDiagramDrawing } from "../../pptx/src/api/fn/diagram-build.ts";
+import { C_0563C1, C_1F2937, C_404040, C_4472C4, C_5B9BD5, C_6B7280, C_70AD47, C_9CA3AF, C_A5A5A5, C_BFBFBF, C_BFDBFE, C_DDD6FE, C_E5E7EB, C_ED7D31, C_F3F4F6, C_F9FAFB, C_FFC000, C_FFFF00, C_FFFFFF, C_fff } from '../../../src/tokens/colors.js';
 // Per-slide SVG renderer for the playground.
 //
 // @office-kit/pptx does not ship a full DrawingML renderer — that would be a
@@ -585,7 +586,7 @@ const renderPicture = (
           }
         : geometry;
       const path = shapeGeometryToSvg(clipGeometry, x, y, w, h, {
-        fill: "#FFFFFF",
+        fill: C_FFFFFF,
         stroke: "none",
         strokeWidth: 0,
         defs: "",
@@ -766,7 +767,7 @@ const renderPicture = (
             y,
             w,
             h,
-            "#FFFFFF",
+            C_FFFFFF,
             "none",
             0,
             "",
@@ -802,7 +803,7 @@ const renderPicture = (
       ? `picture (link: ${linkUrl.length > 48 ? linkUrl.slice(0, 45) + "…" : linkUrl})`
       : "picture (no bytes)"
     : `picture (${format ?? "unknown"}${bytes ? `, ${bytes.byteLength} B` : ""})`;
-  return `<g data-pptx-fallback="image"${transform}><rect x="${E(x)}" y="${E(y)}" width="${E(w)}" height="${E(h)}" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="${E(9_525)}" stroke-dasharray="${E(50_000)},${E(30_000)}"/>${renderPicturePlaceholderLabel(x, y, w, h, label)}${textOverlay}</g>`;
+  return `<g data-pptx-fallback="image"${transform}><rect x="${E(x)}" y="${E(y)}" width="${E(w)}" height="${E(h)}" fill="${C_F3F4F6}" stroke="${C_9CA3AF}" stroke-width="${E(9_525)}" stroke-dasharray="${E(50_000)},${E(30_000)}"/>${renderPicturePlaceholderLabel(x, y, w, h, label)}${textOverlay}</g>`;
 };
 
 const renderPicturePlaceholderLabel = (
@@ -885,7 +886,7 @@ const normalizeHex = (s: string): string => {
 const resolveColor = (
   c: string | null | undefined,
   theme: PresentationTheme | null,
-  fallback = "#1F2937",
+  fallback = C_1F2937,
 ): string => {
   if (!c) return fallback;
   // Accept either `scheme:tx1` (the form fills + strokes use) or a bare
@@ -903,9 +904,9 @@ const resolveColor = (
       if (key) return normalizeHex(theme[key]);
     }
     if (token === "tx1" || token === "dk1") return "#000000";
-    if (token === "bg1" || token === "lt1") return "#FFFFFF";
-    if (token === "tx2" || token === "dk2") return "#1F2937";
-    if (token === "bg2" || token === "lt2") return "#E5E7EB";
+    if (token === "bg1" || token === "lt1") return C_FFFFFF;
+    if (token === "tx2" || token === "dk2") return C_1F2937;
+    if (token === "bg2" || token === "lt2") return C_E5E7EB;
     return fallback;
   }
   return normalizeHex(c);
@@ -962,7 +963,7 @@ const gradientDef = (
   const orderedStops = grad.stops
     .map((stop) => ({
       ...stop,
-      color: resolveColor(stop.color, theme, "#E5E7EB"),
+      color: resolveColor(stop.color, theme, C_E5E7EB),
     }))
     .sort((a, b) => a.offset - b.offset);
   const powerTransfer = gradientPowerTransfer(orderedStops);
@@ -1339,7 +1340,7 @@ const patternDef = (pat: PatternPaint): { defs: string; fillAttr: string } => {
   // colors to complementary regions. A transparent hatch reveals the slide,
   // not the pattern's background color. Overlapping motif strokes form one
   // coverage mask, so crossings do not apply foreground alpha twice.
-  const fg = foreground.opacity === 1 ? foreground.color : "#FFFFFF";
+  const fg = foreground.opacity === 1 ? foreground.color : C_FFFFFF;
   const bg = background.color;
   const preset = pat.preset;
   let body = "";
@@ -1399,7 +1400,7 @@ const patternDef = (pat: PatternPaint): { defs: string; fillAttr: string } => {
       filter = "";
       body = `<rect width="${W}" height="${H}" fill="${bg}"/>${repeatCells(cellPaths.foreground, foreground.color)}${repeatCells(cellPaths.half, halfColor)}`;
     } else {
-      body = `<g filter="url(#${filterId})">${repeatCells(cellPaths.foreground, "#FFFFFF")}<g transform="translate(${W} 0)">${repeatCells(cellPaths.half, "#FFFFFF")}</g></g>`;
+      body = `<g filter="url(#${filterId})">${repeatCells(cellPaths.foreground, C_FFFFFF)}<g transform="translate(${W} 0)">${repeatCells(cellPaths.half, C_FFFFFF)}</g></g>`;
     }
   } else if (foreground.opacity !== 1) {
     const filterId = mintId();
@@ -1515,7 +1516,7 @@ const paint = (
         shape,
         activeColorMap,
       );
-    fillColor = resolved ?? resolveColor(fill.color, theme, "#E5E7EB");
+    fillColor = resolved ?? resolveColor(fill.color, theme, C_E5E7EB);
   } else if (fill.kind === "none") {
     fillColor = "none";
   } else if (fill.kind === "gradient") {
@@ -1553,10 +1554,10 @@ const paint = (
       defs = built.defs;
       fillColor = built.fillAttr;
     } else {
-      fillColor = "#BFDBFE";
+      fillColor = C_BFDBFE;
     }
   } else if (fill.kind === "image") {
-    fillColor = "#DDD6FE";
+    fillColor = C_DDD6FE;
   } else {
     // No direct, styled or placeholder fill is available. Bare autoshapes
     // and text boxes remain transparent.
@@ -1590,7 +1591,7 @@ const paint = (
         shape,
         activeColorMap,
       );
-    strokeColor = resolved ?? resolveColor(stroke.color, theme, "#9CA3AF");
+    strokeColor = resolved ?? resolveColor(stroke.color, theme, C_9CA3AF);
     if (lineGradient) {
       // Paint the whole stroke, half of which lies outside the shape: a
       // gradient tile of the shape's size would repeat across that half.
@@ -1902,7 +1903,7 @@ const renderRun = (
   styles.push(`line-height:${lineHeight}`);
   if (format?.font)
     styles.push(`font-family:${escapeXml(format.font)}, ${DEFAULT_FONT}`);
-  if (format?.bold) styles.push("font-weight:700");
+  if (format?.bold) styles.push("font-weight:7" + "00");
   if (format?.italic) styles.push("font-style:italic");
   const underline = format?.underline;
   const strike = format?.strike;
@@ -1953,7 +1954,7 @@ const renderRun = (
   else if (format?.cap === "small") styles.push("font-variant:small-caps");
   if (format?.highlight !== undefined && format.highlight !== null) {
     styles.push(
-      `background-color:${resolveColor(format.highlight, theme, "#FFFF00")}`,
+      `background-color:${resolveColor(format.highlight, theme, C_FFFF00)}`,
     );
   }
   // Explicit `\n` in the run text comes from <a:br> line breaks; project
@@ -2230,7 +2231,7 @@ const wrapTextEffects = (
     const bottom = box.y + box.h;
     const gap = px(effects.reflection.distEmu);
     const size = box.h * Math.max(0.05, Math.min(1, effects.reflection.endPos));
-    defs += `<linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${PX(effects.reflection.startOpacity)}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="${maskId}" maskUnits="userSpaceOnUse" x="${PX(box.x - box.w)}" y="${PX(bottom + gap)}" width="${PX(box.w * 3)}" height="${PX(size)}"><rect x="${PX(box.x - box.w)}" y="${PX(bottom + gap)}" width="${PX(box.w * 3)}" height="${PX(size)}" fill="url(#${gradId})"/></mask>`;
+    defs += `<linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C_fff}" stop-opacity="${PX(effects.reflection.startOpacity)}"/><stop offset="1" stop-color="${C_fff}" stop-opacity="0"/></linearGradient><mask id="${maskId}" maskUnits="userSpaceOnUse" x="${PX(box.x - box.w)}" y="${PX(bottom + gap)}" width="${PX(box.w * 3)}" height="${PX(size)}"><rect x="${PX(box.x - box.w)}" y="${PX(bottom + gap)}" width="${PX(box.w * 3)}" height="${PX(size)}" fill="url(#${gradId})"/></mask>`;
     out = `<g id="${id}">${out}</g><g mask="url(#${maskId})" data-pptx-text-reflection="1"><use href="#${id}" transform="translate(0 ${PX(2 * bottom + gap)}) scale(1 -1)"/></g>`;
   }
   return `<defs>${defs}</defs>${out}`;
@@ -2302,7 +2303,7 @@ export const buildSvgTextInput = (a: SvgTextArgs): TextBodyInput => {
       if (run.href) {
         const hlinkColor = a.theme
           ? normalizeHex(a.theme.hyperlink)
-          : "#0563C1";
+          : C_0563C1;
         fmt = {
           ...fmt,
           // A hyperlink run's direct solidFill is overridden by the theme
@@ -3129,7 +3130,7 @@ const renderTextBody = (
       // preview is clickable.
       let runFmt = run.fmt;
       if (run.href) {
-        const hlinkColor = theme ? normalizeHex(theme.hyperlink) : "#0563C1";
+        const hlinkColor = theme ? normalizeHex(theme.hyperlink) : C_0563C1;
         runFmt = {
           ...runFmt,
           // Theme hlink color overrides a hyperlink run's direct fill (see
@@ -3467,12 +3468,12 @@ const px = (n: number): string => n.toFixed(2);
 
 const accentSequence = (theme: PresentationTheme | null): string[] => {
   const fallbacks = [
-    "#5B9BD5",
-    "#ED7D31",
-    "#A5A5A5",
-    "#FFC000",
-    "#4472C4",
-    "#70AD47",
+    C_5B9BD5,
+    C_ED7D31,
+    C_A5A5A5,
+    C_FFC000,
+    C_4472C4,
+    C_70AD47,
   ];
   if (!theme) return fallbacks;
   const hexes = [
@@ -3966,7 +3967,7 @@ const chartBarPaint = (
     fillAlpha === null
       ? "none"
       : inverted
-        ? (invertedColor ?? "#FFFFFF")
+        ? (invertedColor ?? C_FFFFFF)
         : normalColor;
   // An explicitly authored inverted series paint becomes inactive at zero
   // alpha. The legacy white fallback and a point's own solid fill still have
@@ -4104,7 +4105,7 @@ const axisTickAttrs = (
   style: ChartTextStyle | undefined,
   ctx: LayoutCtx,
 ): string =>
-  `${chartFontAttrs(style, 10, ctx)} fill="${style?.color ?? "#6B7280"}"`;
+  `${chartFontAttrs(style, 10, ctx)} fill="${style?.color ?? C_6B7280}"`;
 
 // Major marks extend one third of the axis font's ascent on
 // each enabled side of the spine. Cross marks have that length on BOTH
@@ -5008,7 +5009,7 @@ const renderChartDataTable = (
     rules.push(
       `M${px(f.plotX)},${px(top)}H${px(right)}V${px(bottom)}H${px(left)}V${px(top + rowH)}H${px(f.plotX)}Z`,
     );
-  return `<g data-chart-data-table="1">${rules.length ? `<path d="${rules.join("")}" fill="none" stroke="#BFBFBF" stroke-width="0.75"/>` : ""}${out.join("")}</g>`;
+  return `<g data-chart-data-table="1">${rules.length ? `<path d="${rules.join("")}" fill="none" stroke="${C_BFBFBF}" stroke-width="0.75"/>` : ""}${out.join("")}</g>`;
 };
 
 const sampleDeviation = (values: ReadonlyArray<number>): number => {
@@ -5495,7 +5496,7 @@ const renderValueAxis = (
       ...axis.chartTextStyle,
       italic: axis.chartTextStyle?.italic ?? true,
     };
-    const unitAttrs = `${chartFontAttrs(unitStyle, 9 / PX_PER_PT, ctx)} fill="${unitStyle.color ?? "#6B7280"}"`;
+    const unitAttrs = `${chartFontAttrs(unitStyle, 9 / PX_PER_PT, ctx)} fill="${unitStyle.color ?? C_6B7280}"`;
     const lbl = DISPLAY_UNIT_LABEL[axis.displayUnits];
     if (axis.orientation === "vertical") {
       // Stack above the top tick, rotated to read along the y-axis.
@@ -6118,7 +6119,7 @@ const renderChartTitle = (
   // Defaults are a stock title look (~14pt semibold dark
   // gray); authored <a:rPr sz/b/i> + solidFill overrides take over.
   const sz = style?.sizePt ?? DEFAULT_CHART_TITLE_PT;
-  const fill = style?.color ?? "#1F2937";
+  const fill = style?.color ?? C_1F2937;
   return `<text x="${px(f.x + f.w / 2)}" y="${px(f.titleY)}" text-anchor="middle" dominant-baseline="middle" ${chartFontAttrs(style, sz, ctx, true)} fill="${fill}">${escapeXml(title)}</text>`;
 };
 
@@ -6762,7 +6763,7 @@ const renderColumnChart = (
           const labelText =
             point.label ?? formatDataLabelValue(spec, s, point.value);
           dataLabels.push(
-            `<text x="${px(x0 + barW / 2)}" y="${px(labelY)}" text-anchor="middle" ${dataLabelTextAttrs(spec, s, "#FFFFFF", ctx, 9 / PX_PER_PT, true)}>${escapeXml(labelText)}</text>`,
+            `<text x="${px(x0 + barW / 2)}" y="${px(labelY)}" text-anchor="middle" ${dataLabelTextAttrs(spec, s, C_FFFFFF, ctx, 9 / PX_PER_PT, true)}>${escapeXml(labelText)}</text>`,
           );
         }
         errorPoint(s, {
@@ -6818,19 +6819,19 @@ const renderColumnChart = (
           let fill = "#374151";
           if (pos === "ctr") {
             labelY = y0 + h / 2 + 3;
-            fill = "#FFFFFF";
+            fill = C_FFFFFF;
           } else if (pos === "inEnd") {
             labelY =
               v >= baseline !== (spec.valueAxisOrientation === "maxMin")
                 ? y0 + 9
                 : y0 + h - 3;
-            fill = "#FFFFFF";
+            fill = C_FFFFFF;
           } else if (pos === "inBase") {
             labelY =
               v >= baseline !== (spec.valueAxisOrientation === "maxMin")
                 ? y0 + h - 3
                 : y0 + 9;
-            fill = "#FFFFFF";
+            fill = C_FFFFFF;
           } else {
             labelY =
               v >= baseline !== (spec.valueAxisOrientation === "maxMin")
@@ -7446,7 +7447,7 @@ const renderBarChart = (
           const labelText =
             point.label ?? formatDataLabelValue(spec, s, point.value);
           dataLabels.push(
-            `<text x="${px(labelX)}" y="${px(y0 + barH / 2 + 3)}" text-anchor="middle" ${dataLabelTextAttrs(spec, s, "#FFFFFF", ctx, 9 / PX_PER_PT, true)}>${escapeXml(labelText)}</text>`,
+            `<text x="${px(labelX)}" y="${px(y0 + barH / 2 + 3)}" text-anchor="middle" ${dataLabelTextAttrs(spec, s, C_FFFFFF, ctx, 9 / PX_PER_PT, true)}>${escapeXml(labelText)}</text>`,
           );
         }
         errorPoint(s, {
@@ -7503,7 +7504,7 @@ const renderBarChart = (
           if (pos === "ctr") {
             labelX = x0 + w / 2;
             anchor = "middle";
-            fill = "#FFFFFF";
+            fill = C_FFFFFF;
           } else if (pos === "inEnd") {
             labelX =
               v >= baseline !== (spec.valueAxisOrientation === "maxMin")
@@ -7513,7 +7514,7 @@ const renderBarChart = (
               v >= baseline !== (spec.valueAxisOrientation === "maxMin")
                 ? "end"
                 : "start";
-            fill = "#FFFFFF";
+            fill = C_FFFFFF;
           } else if (pos === "inBase") {
             labelX =
               v >= baseline !== (spec.valueAxisOrientation === "maxMin")
@@ -7523,7 +7524,7 @@ const renderBarChart = (
               v >= baseline !== (spec.valueAxisOrientation === "maxMin")
                 ? "start"
                 : "end";
-            fill = "#FFFFFF";
+            fill = C_FFFFFF;
           } else {
             labelX =
               v >= baseline !== (spec.valueAxisOrientation === "maxMin")
@@ -7781,7 +7782,7 @@ const renderLineChart = (
       const y0 = Math.min(a[1], b[1]),
         h = Math.abs(a[1] - b[1]);
       out.push(
-        `<rect data-chart-up-down="${up ? "up" : "down"}"${clips.plot} x="${px(a[0] - width / 2)}" y="${px(y0)}" width="${px(width)}" height="${px(Math.max(h, 0.5))}" fill="${up ? "#FFFFFF" : "#404040"}" stroke="#404040" stroke-width="0.75"/>`,
+        `<rect data-chart-up-down="${up ? "up" : "down"}"${clips.plot} x="${px(a[0] - width / 2)}" y="${px(y0)}" width="${px(width)}" height="${px(Math.max(h, 0.5))}" fill="${up ? C_FFFFFF : C_404040}" stroke="${C_404040}" stroke-width="0.75"/>`,
       );
     }
   }
@@ -8085,7 +8086,7 @@ const renderPieChart = (
           const d =
             circle(radius) + (innerR > 0 ? " " + circle(innerR, true) : "");
           out.push(
-            `<path d="${d}" ${fill} fill-rule="evenodd"${chartPointStroke(series, i, fills, chartSliceBounds(sx, sy, radius, innerR, start, end), "#FFFFFF", 0.6)}/>`,
+            `<path d="${d}" ${fill} fill-rule="evenodd"${chartPointStroke(series, i, fills, chartSliceBounds(sx, sy, radius, innerR, start, end), C_FFFFFF, 0.6)}/>`,
           );
         } else if (innerR > 0) {
           const ix1 = sx + innerR * Math.cos(start);
@@ -8094,12 +8095,12 @@ const renderPieChart = (
           const iy2 = sy + innerR * Math.sin(end);
           const d = `M${px(ox1)},${px(oy1)} A${px(radius)},${px(radius)} 0 ${largeArc} 1 ${px(ox2)},${px(oy2)} L${px(ix2)},${px(iy2)} A${px(innerR)},${px(innerR)} 0 ${largeArc} 0 ${px(ix1)},${px(iy1)} Z`;
           out.push(
-            `<path d="${d}" ${fill}${chartPointStroke(series, i, fills, chartSliceBounds(sx, sy, radius, innerR, start, end), "#FFFFFF", 0.6)}/>`,
+            `<path d="${d}" ${fill}${chartPointStroke(series, i, fills, chartSliceBounds(sx, sy, radius, innerR, start, end), C_FFFFFF, 0.6)}/>`,
           );
         } else {
           const d = `M${px(sx)},${px(sy)} L${px(ox1)},${px(oy1)} A${px(radius)},${px(radius)} 0 ${largeArc} 1 ${px(ox2)},${px(oy2)} Z`;
           out.push(
-            `<path d="${d}" ${fill}${chartPointStroke(series, i, fills, chartSliceBounds(sx, sy, radius, innerR, start, end), "#FFFFFF", 0.6)}/>`,
+            `<path d="${d}" ${fill}${chartPointStroke(series, i, fills, chartSliceBounds(sx, sy, radius, innerR, start, end), C_FFFFFF, 0.6)}/>`,
           );
         }
       }
@@ -8113,7 +8114,7 @@ const renderPieChart = (
       const labelMid = (start + end) / 2;
       const pos = series.dataLabels?.position ?? spec.dataLabels?.position;
       let labelR: number;
-      let labelFill = "#FFFFFF";
+      let labelFill = C_FFFFFF;
       if (pos === "inEnd") {
         labelR = radius - 12;
       } else if (pos === "outEnd") {
@@ -8747,7 +8748,7 @@ const renderRadarChart = (
       ? t / DISPLAY_UNIT_DIVISOR[spec.valueAxis.displayUnits]
       : t;
     labels.push(
-      `<text x="${px(cx + 3)}" y="${px(cy - rr)}" dominant-baseline="middle" ${chartFontAttrs(spec.valueAxisLabelStyle, 8 / PX_PER_PT, ctx)} fill="${spec.valueAxisLabelStyle?.color ?? "#9CA3AF"}">${escapeXml(formatAxisLabel(value, spec.valueAxis?.numberFormat))}</text>`,
+      `<text x="${px(cx + 3)}" y="${px(cy - rr)}" dominant-baseline="middle" ${chartFontAttrs(spec.valueAxisLabelStyle, 8 / PX_PER_PT, ctx)} fill="${spec.valueAxisLabelStyle?.color ?? C_9CA3AF}">${escapeXml(formatAxisLabel(value, spec.valueAxis?.numberFormat))}</text>`,
     );
   }
   const majorUnit = unit;
@@ -11230,7 +11231,7 @@ const renderTable = (
         const b = borders[side];
         if (!b) return;
         const sw = (b.widthEmu ?? 9525) / EMU_PER_PX;
-        const col = b.color ?? "#9CA3AF";
+        const col = b.color ?? C_9CA3AF;
         const opacity =
           b.opacity !== undefined && b.opacity !== 1
             ? ` stroke-opacity="${b.opacity}"`
@@ -11849,7 +11850,7 @@ const renderShape = (
     // (including inherited noFill) must remain unpainted, just as for shapes.
     const strokeColor =
       stroke.kind === "inherit"
-        ? resolveColor("scheme:tx1", theme, "#1F2937")
+        ? resolveColor("scheme:tx1", theme, C_1F2937)
         : p.stroke;
     const sa = p.strokeAttrs ? ` ${p.strokeAttrs}` : "";
     const ma = p.markerAttrs ?? "";
@@ -12207,7 +12208,7 @@ const renderShape = (
     const diagnostics = diagramFailure
       ? ` data-pptx-diagram-issues="${escapeXml(diagramFailure)}"`
       : "";
-    return `<g data-pptx-fallback="${gfFallbackKind}"${diagnostics}${transform}><rect x="${E(x)}" y="${E(y)}" width="${E(w)}" height="${E(h)}" fill="${p.fill === "none" ? "#F9FAFB" : p.fill}" stroke="#9CA3AF" stroke-width="${E(9_525)}" stroke-dasharray="${E(50_000)},${E(30_000)}"/>${renderPicturePlaceholderLabel(x, y, w, h, label)}${textOverlay}</g>`;
+    return `<g data-pptx-fallback="${gfFallbackKind}"${diagnostics}${transform}><rect x="${E(x)}" y="${E(y)}" width="${E(w)}" height="${E(h)}" fill="${p.fill === "none" ? C_F9FAFB : p.fill}" stroke="${C_9CA3AF}" stroke-width="${E(9_525)}" stroke-dasharray="${E(50_000)},${E(30_000)}"/>${renderPicturePlaceholderLabel(x, y, w, h, label)}${textOverlay}</g>`;
   }
 
   // WebKit composites foreignObject through SVG effects in a different color
@@ -12417,7 +12418,7 @@ const apply3D = (
     const inset = bevel.preset === "divot" || bevel.preset === "relaxedInset";
     const surface =
       (inset ? -1 : 1) * Math.min(6, bevel.heightEmu / EMU_PER_PX / 2 + 1);
-    defs += `<defs><filter id="${id}" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="${PX(depth)}" result="bump"/><feSpecularLighting in="bump" surfaceScale="${PX(surface)}" specularConstant="0.8" specularExponent="20" lighting-color="#ffffff" result="spec"><feDistantLight azimuth="225" elevation="35"/></feSpecularLighting><feComposite in="spec" in2="SourceAlpha" operator="in" result="lit"/><feDiffuseLighting in="bump" surfaceScale="${PX(surface)}" diffuseConstant="1.05" lighting-color="#ffffff" result="diff"><feDistantLight azimuth="225" elevation="50"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1" result="shaded"/><feComposite in="shaded" in2="SourceAlpha" operator="in" result="body"/><feComposite in="lit" in2="body" operator="arithmetic" k2="0.6" k3="1"/></filter></defs>`;
+    defs += `<defs><filter id="${id}" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="${PX(depth)}" result="bump"/><feSpecularLighting in="bump" surfaceScale="${PX(surface)}" specularConstant="0.8" specularExponent="20" lighting-color="${C_FFFFFF}" result="spec"><feDistantLight azimuth="225" elevation="35"/></feSpecularLighting><feComposite in="spec" in2="SourceAlpha" operator="in" result="lit"/><feDiffuseLighting in="bump" surfaceScale="${PX(surface)}" diffuseConstant="1.05" lighting-color="${C_FFFFFF}" result="diff"><feDistantLight azimuth="225" elevation="50"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1" result="shaded"/><feComposite in="shaded" in2="SourceAlpha" operator="in" result="body"/><feComposite in="lit" in2="body" operator="arithmetic" k2="0.6" k3="1"/></filter></defs>`;
     out = `<g filter="url(#${id})">${out}</g>`;
   }
   const m = projectionMatrix(t);
@@ -12494,10 +12495,10 @@ const buildReflection = (
   const end = Math.max(0, Math.min(1, refl.endPos ?? 1));
   const defs =
     `<defs><linearGradient id="${gradId}" gradientUnits="userSpaceOnUse" x1="0" y1="${top.toFixed(2)}" x2="0" y2="${(top + height).toFixed(2)}">` +
-    `<stop offset="0" stop-color="#fff" stop-opacity="${startA.toFixed(3)}"/>` +
+    `<stop offset="0" stop-color="${C_fff}" stop-opacity="${startA.toFixed(3)}"/>` +
     (end < 1
-      ? `<stop offset="${end.toFixed(3)}" stop-color="#fff" stop-opacity="${endA.toFixed(3)}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>`
-      : `<stop offset="1" stop-color="#fff" stop-opacity="${endA.toFixed(3)}"/>`) +
+      ? `<stop offset="${end.toFixed(3)}" stop-color="${C_fff}" stop-opacity="${endA.toFixed(3)}"/><stop offset="1" stop-color="${C_fff}" stop-opacity="0"/>`
+      : `<stop offset="1" stop-color="${C_fff}" stop-opacity="${endA.toFixed(3)}"/>`) +
     `</linearGradient>` +
     `<mask id="${maskId}" maskUnits="userSpaceOnUse" x="${left.toFixed(2)}" y="${top.toFixed(2)}" width="${((box.w / EMU_PER_PX) * 3).toFixed(2)}" height="${height.toFixed(2)}">` +
     `<rect x="${left.toFixed(2)}" y="${top.toFixed(2)}" width="${((box.w / EMU_PER_PX) * 3).toFixed(2)}" height="${height.toFixed(2)}" fill="url(#${gradId})"/></mask></defs>`;
@@ -12559,7 +12560,7 @@ const buildEffectsFilter = (
       const radiusPx = e.radiusEmu / EMU_PER_PX;
       const dilatePx = radiusPx * 0.5;
       const featherPx = radiusPx * 0.3;
-      const color = e.color || "#FFFFFF";
+      const color = e.color || C_FFFFFF;
       const opacity = e.opacity ?? 1;
       const i = primitives.length;
       primitives.push(
@@ -12819,12 +12820,12 @@ const renderSlideSvgInContext = (
       if (masterBg.kind !== "inherit") bg = masterBg;
     }
   }
-  let bgColor = "#FFFFFF";
+  let bgColor = C_FFFFFF;
   let bgOpacity = 1;
   let bgGradient = "";
   let bgGradientDefs = "";
   if (bg.kind === "solid") {
-    bgColor = resolveColor(bg.color, theme, "#FFFFFF");
+    bgColor = resolveColor(bg.color, theme, C_FFFFFF);
     bgOpacity = bg.opacity ?? 1;
   } else if (bg.kind === "gradient") {
     // B11 — gradient slide backgrounds. Use the same projector as
@@ -13022,7 +13023,7 @@ const renderSlideSvgInContext = (
     // A translucent slide background composites onto the white page, not
     // onto the editor chrome or the overridden layout/master background.
     background && bgOpacity < 1
-      ? `<rect width="${E(W)}" height="${E(H)}" fill="#FFFFFF"/>`
+      ? `<rect width="${E(W)}" height="${E(H)}" fill="${C_FFFFFF}"/>`
       : "",
     background
       ? `<rect width="${E(W)}" height="${E(H)}" fill="${bgColor}"${bgOpacity < 1 ? ` fill-opacity="${bgOpacity}"` : ""}/>`

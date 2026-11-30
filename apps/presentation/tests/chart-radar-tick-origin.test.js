@@ -14,6 +14,7 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_2468AC } from '../src/tokens/colors.js';
 
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 function paint(src, n) {
@@ -29,7 +30,7 @@ function paint(src, n) {
   const spine = lines(radarGridColors.value)[0];
   return {
     labels: nodes.filter(
-      (e) => e.name.localName === "text" && attr(e, "fill") === "#2468AC",
+      (e) => e.name.localName === "text" && attr(e, "fill") === C_2468AC,
     ),
     cy: Number(attr(spine, "y1")),
     radius: Number(attr(spine, "y1")) - Number(attr(spine, "y2")),
@@ -150,7 +151,7 @@ describe("radar value-axis minimum is the automatic lattice origin", () => {
             numberFormat: "0.00",
             numberFormatSourceLinked: false,
           },
-          valueAxisLabelStyle: { font: "Arial", sizePt, color: "#2468AC" },
+          valueAxisLabelStyle: { font: "Arial", sizePt, color: C_2468AC },
         });
         P.setShapeSize(f.shape, P.pt(w), P.pt(h));
         const r = paint(preview(f.p, f.slide), 5);

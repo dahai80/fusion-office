@@ -1,6 +1,7 @@
 import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate";
 import { P, parseDeck } from "../src/model.js";
 import { createGeometryDeck, presetGeometry } from "./geometry-fixture.js";
+import { C_40C080 } from '../src/tokens/colors.js';
 
 export async function imagePaintFixture({
   level = "layout",
@@ -48,7 +49,7 @@ export async function imagePaintFixture({
       '<a:extLst><a:ext uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}"><asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="rIdVectorPaint"/></a:ext></a:extLst></a:blip>',
     );
     files["ppt/media/imagePaint.svg"] = strToU8(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="#40C080"/></svg>',
+      '<svg xmlns="http://www.w3.org/2000/svg" width="2" height="2"><rect width="2" height="2" fill="' + C_40C080 + '"/></svg>',
     );
     files["[Content_Types].xml"] = strToU8(
       strFromU8(files["[Content_Types].xml"]).replace(

@@ -3,6 +3,7 @@ import { P, createDeck, parseDeck } from "../src/model.js";
 import { fillOpacityDeck } from "./fill-opacity-fixture.js";
 import { shapeStyleDeck } from "./shape-style-reference-fixture.js";
 import { geometryImage } from "./geometry-fixture.js";
+import { C_FFFFFF } from '../src/tokens/colors.js';
 
 export const patternXml = ({
   foreground = '<a:srgbClr val="ED3719"><a:alpha val="33333"/></a:srgbClr>',
@@ -71,7 +72,7 @@ export async function patternOpacityDeck({
       h: P.inches(2),
       rows: [["Opaque table text"]],
     });
-  } else P.setSlideBackground(slide, "#FFFFFF");
+  } else P.setSlideBackground(slide, C_FFFFFF);
   const files = unzipSync(await P.savePresentation(pres)),
     names = [
       P.getSlidePartName(slide),

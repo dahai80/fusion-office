@@ -21,6 +21,7 @@ import {
   namespaces,
   sourceDeck,
 } from "./diagram-color-copy-fixture.js";
+import { C_35BD68, C_4179B2, C_D91247, C_FF0000 } from '../src/tokens/colors.js';
 
 describe("source colors in copied SmartArt", () => {
   it("retains colors when duplicating within the same slide, even with preservation requested", async () => {
@@ -39,7 +40,7 @@ describe("source colors in copied SmartArt", () => {
       source = P.getSlides(p)[0],
       diagram = readShapeDiagram(frame);
     expect(diagram.drawing).toBeNull();
-    P.setPresentationTheme(p, { accent1: "#FF0000" });
+    P.setPresentationTheme(p, { accent1: C_FF0000 });
     diagram.colors.part.data = encode(
       decode(diagram.colors.part).replaceAll(
         '<a:srgbClr val="FF0000"/>',
@@ -202,8 +203,8 @@ describe("source colors in copied SmartArt", () => {
       const before = unzipSync(await P.savePresentation(pres));
       const target = createDeck("blank");
       P.setPresentationTheme(target, {
-        accent1: "#D91247",
-        accent2: "#35BD68",
+        accent1: C_D91247,
+        accent2: C_35BD68,
       });
       const options = {
         preserveTextFormatting: text,
@@ -278,7 +279,7 @@ describe("source colors in copied SmartArt", () => {
       style.data = encode(
         `<dgm:styleDef ${namespaces}><dgm:styleLbl name="node1"><dgm:style><a:fillRef idx="1">${scheme()}</a:fillRef></dgm:style></dgm:styleLbl></dgm:styleDef>`,
       );
-      P.setPresentationTheme(source, { accent1: "#4179B2" });
+      P.setPresentationTheme(source, { accent1: C_4179B2 });
       const target = createDeck("blank");
       const nativeLayout = P.importSlideTemplate(target, slide);
       const held = P.importSlide(target, slide, nativeLayout);

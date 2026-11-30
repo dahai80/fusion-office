@@ -30,6 +30,7 @@ import {
   presetGeometry,
   triangleGeometry,
 } from "./geometry-fixture.js";
+import { C_2C8A73 } from '../src/tokens/colors.js';
 
 const enc = new TextEncoder(),
   dec = new TextDecoder();
@@ -579,7 +580,7 @@ describe("native source template imports", () => {
         P.getSlideLayoutPartName(layout),
       );
       expect(decodeURIComponent(preview(target, slide))).toContain(
-        'fill="#2C8A73"',
+        'fill="' + C_2C8A73 + '"',
       );
     }
     expect(preview(target, imported)).toBe(sourceUri);

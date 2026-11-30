@@ -1,6 +1,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { P } from "../src/model.js";
 import { chartLegendLayoutDeck, chartRoot } from "./chart-copy-fixture.js";
+import { C_2F8541, C_376CA8, C_E85239 } from '../src/tokens/colors.js';
 
 export async function chartXmlWhitespaceDeck(newline = "\r\n") {
   const names = ["Revenue\n北", "Cost\nWest", "Net\nSouth"],
@@ -13,7 +14,7 @@ export async function chartXmlWhitespaceDeck(newline = "\r\n") {
       series: names.map((name, i) => ({
         name,
         values: [2 + i, 4 - i],
-        color: ["#E85239", "#2F8541", "#376CA8"][i],
+        color: [C_E85239, C_2F8541, C_376CA8][i],
       })),
     }),
     files = unzipSync(await P.savePresentation(f.p)),

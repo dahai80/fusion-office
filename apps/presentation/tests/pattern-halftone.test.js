@@ -8,6 +8,7 @@ import {
 } from "../lib/pptx/src/internal/xml/index.ts";
 import { readPatternFixture } from "./pattern-opacity-fixture.js";
 import { halftonePatternCases } from "./pattern-halftone-fixture.js";
+import { C_23A87D, C_29CD53, C_5A789D, C_8B8236, C_9147BC, C_ED3719, C_FFFFFF } from '../src/tokens/colors.js';
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const nodes = (e, name) => {
   const out = [];
@@ -20,7 +21,7 @@ function check(
   p,
   s,
   [preset, fullCount, halfCount, fullProbes, halfProbes, backProbes],
-  palette = ["#ED3719", 0.33333, "#29CD53", 0.70001, "#8B8236"],
+  palette = [C_ED3719, 0.33333, C_29CD53, 0.70001, C_8B8236],
 ) {
   const root = parseXml(
       decodeURIComponent(preview(p, s).split(",").slice(1).join(",")),
@@ -60,7 +61,7 @@ function check(
       for (const [i, path] of pathsAt.entries()) {
         expect(attr(path, "d")).toBe(attr(pathsAt[0], "d"));
         expect(attr(path, "fill")).toBe(
-          opaque ? (level ? mid : fg) : "#FFFFFF",
+          opaque ? (level ? mid : fg) : C_FFFFFF,
         );
         expect(attr(path, "transform")).toBe(
           `scale(${96 / 72}) translate(${(i % 3) * 8} ${Math.floor(i / 3) * 8})`,
@@ -159,7 +160,7 @@ describe("native half-tone pattern palettes", () => {
           foreground: `<a:srgbClr val="9147BC"><a:alpha val="${Math.round(af * 100000)}"/></a:srgbClr>`,
           background: `<a:srgbClr val="23A87D"><a:alpha val="${Math.round(ab * 100000)}"/></a:srgbClr>`,
         });
-        check(f.pres, f.slide, row, ["#9147BC", af, "#23A87D", ab, "#5A789D"]);
+        check(f.pres, f.slide, row, [C_9147BC, af, C_23A87D, ab, C_5A789D]);
       });
     it(`keeps ${preset} editable through independent copy, reload and return`, async () => {
       const f = await readPatternFixture({ preset }),
@@ -168,20 +169,20 @@ describe("native half-tone pattern palettes", () => {
         s = P.importSlide(p, f.slide, P.getSlideLayouts(p)[0]);
       P.setShapePatternFill(P.getSlideShapes(s)[0], {
         preset,
-        foreground: "#9147BC/alpha=33333",
-        background: "#23A87D/alpha=70001",
+        foreground: C_9147BC + "/alpha=33333",
+        background: C_23A87D + "/alpha=70001",
       });
       expect(preview(f.pres, f.slide)).toBe(before);
       const q = await P.loadPresentation(await P.savePresentation(p)),
         t = P.getSlides(q).at(-1);
       expect(P.getShapePatternFill(q, P.getSlideShapes(t)[0])).toEqual({
         preset,
-        foreground: "#9147BC",
-        background: "#23A87D",
+        foreground: C_9147BC,
+        background: C_23A87D,
         foregroundOpacity: 0.33333,
         backgroundOpacity: 0.70001,
       });
-      check(q, t, row, ["#9147BC", 0.33333, "#23A87D", 0.70001, "#5A789D"]);
+      check(q, t, row, [C_9147BC, 0.33333, C_23A87D, 0.70001, C_5A789D]);
       const returned = P.importSlide(f.pres, t, P.getSlideLayout(f.slide));
       expect(preview(f.pres, returned)).toBe(preview(q, t));
       expect(P.validatePresentation(q)).toEqual([]);

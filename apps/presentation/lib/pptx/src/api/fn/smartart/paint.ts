@@ -1,3 +1,4 @@
+import { C_1F1F1F, C_2B3A4A, C_3E6FB0, C_4A90C8, C_5FA55A, C_8A8F98, C_E07B39, C_E8B530, C_E8E8E8, C_FFFFFF } from '../../../../../../src/tokens/colors.js';
 // SmartArt color schemes and styles: how each kind of shape in a layout is
 // painted. Colors are theme references, so a diagram follows its deck's
 // theme; previews resolve them against a palette.
@@ -317,11 +318,11 @@ export interface SmartArtPalette {
 }
 
 export const DEFAULT_PALETTE: SmartArtPalette = {
-  accents: ["#3E6FB0", "#E07B39", "#8A8F98", "#E8B530", "#4A90C8", "#5FA55A"],
-  dk1: "#1F1F1F",
-  lt1: "#FFFFFF",
-  dk2: "#2B3A4A",
-  lt2: "#E8E8E8",
+  accents: [C_3E6FB0, C_E07B39, C_8A8F98, C_E8B530, C_4A90C8, C_5FA55A],
+  dk1: C_1F1F1F,
+  lt1: C_FFFFFF,
+  dk2: C_2B3A4A,
+  lt2: C_E8E8E8,
 };
 
 const hexToRgb = (hex: string): [number, number, number] => {

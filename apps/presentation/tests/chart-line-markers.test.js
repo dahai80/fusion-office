@@ -14,8 +14,9 @@ import {
   firstChildElement,
   serializeXml,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_2F8541, C_376CA8, C_E85239 } from '../src/tokens/colors.js';
 
-const colors = ["#E85239", "#2F8541", "#376CA8"],
+const colors = [C_E85239, C_2F8541, C_376CA8],
   attr = (e, n) => getAttrValue(e, qname("", n, "")),
   child = (e, n) => firstChildElement(e, qname("", n, NS.chart));
 function render(f) {

@@ -10,6 +10,7 @@ import {
   firstChildElement,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_00AA77, C_316BB0, C_AA6633, C_E85239 } from '../src/tokens/colors.js';
 const child = (e, n, ns = NS.chart) =>
   e && firstChildElement(e, qname("", n, ns));
 
@@ -36,14 +37,14 @@ export function chartSeriesOpacityDeck({
           {
             name: "First",
             values: [2, 5, 3],
-            color: "#E85239",
-            lineColor: "#316BB0",
+            color: C_E85239,
+            lineColor: C_316BB0,
             lineWidthEmu: 50800,
             invertIfNegative: false,
-            negativeColor: "#00AA77",
+            negativeColor: C_00AA77,
             markerSymbol: "circle",
             markerSizePt: 14,
-            markerFill: "#AA6633",
+            markerFill: C_AA6633,
             markerStrokeColor: "#226699",
             markerStrokeWidthEmu: 25400,
           },
@@ -53,8 +54,8 @@ export function chartSeriesOpacityDeck({
                 {
                   name: "Other",
                   values: [4, 1, 6],
-                  color: "#316BB0",
-                  lineColor: "#E85239",
+                  color: C_316BB0,
+                  lineColor: C_E85239,
                   lineWidthEmu: 25400,
                   invertIfNegative: false,
                   markerSymbol: "square",

@@ -3,6 +3,7 @@ import { strFromU8, unzipSync } from "fflate";
 import { P, createDeck, preview, templateStamp } from "../src/model.js";
 import { renderSlideToSvg } from "../lib/pptx-preview/src/index.ts";
 import { BUILTIN_LAYOUTS } from "../lib/pptx/src/internal/parts/builtin-layouts.ts";
+import { C_C00000 } from '../src/tokens/colors.js';
 
 const GALLERY = [
   ["title", "Title Slide"],
@@ -270,14 +271,14 @@ describe("editing masters and layouts", () => {
     const title = P.getSlideShapes(view).find(
       (s) => P.getShapePlaceholderType(s) === "title",
     );
-    P.setShapeTextFormat(title, { bold: true, color: "#C00000", size: 40 });
+    P.setShapeTextFormat(title, { bold: true, color: C_C00000, size: 40 });
     expect(P.syncPlaceholderListStyles(view)).toBe(true);
     expect(P.syncPlaceholderListStyles(view)).toBe(false);
     const target = P.getSlideShapes(slide)[0];
     P.setShapeText(target, "Inherited");
     expect(P.getShapeRunFormatEffective(pres, target, 0, 0)).toMatchObject({
       bold: true,
-      color: "#C00000",
+      color: C_C00000,
       size: 40,
     });
     const back = await reload(pres);

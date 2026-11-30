@@ -24,6 +24,7 @@ import {
   categoryAxisDataDeck,
 } from "./chart-category-axis-data-fixture.js";
 import { chartRoot, workbook } from "./chart-copy-fixture.js";
+import { C_F7F9FB } from '../src/tokens/colors.js';
 const measure = (text, font) => ({
   widthPx: ([...text].length * font.sizePx) / 2,
   ascentPx: font.sizePx * 0.75,
@@ -39,7 +40,7 @@ function rendered(p, slide) {
     (e) => nodes.push(e),
   );
   const plot = nodes.find(
-    (e) => e.name.localName === "rect" && attr(e, "fill") === "#F7F9FB",
+    (e) => e.name.localName === "rect" && attr(e, "fill") === C_F7F9FB,
   );
   return {
     plot,

@@ -5,6 +5,7 @@
 import { el } from "../ui.js";
 import { cssColor, PT } from "./controls.js";
 import { shade } from "./pane.js";
+import { C_4472C4, C_7F7F7F, C_8A8A8A, C_A6A6A6, C_D9D9D9, C_E0E0E0, C_F2F2F2, C_F5F5F5, C_FFFFFF } from '../tokens/colors.js';
 
 const ACCENTS = [
   "accent1",
@@ -53,7 +54,7 @@ export function matrixStyleChoices(theme) {
   for (const [row, make] of MATRIX_ROWS)
     for (const accent of ACCENTS) {
       const refs = make(accent);
-      const base = cssColor(`scheme:${accent}`, theme) || "#4472C4";
+      const base = cssColor(`scheme:${accent}`, theme) || C_4472C4;
       const fill =
         row === "Subtle"
           ? cssColor(refs.fill.color, theme)
@@ -222,8 +223,8 @@ export function wordArtStyles(theme) {
       {
         gradient: {
           stops: [
-            { offset: 0, color: "#F2F2F2" },
-            { offset: 0.5, color: "#A6A6A6" },
+            { offset: 0, color: C_F2F2F2 },
+            { offset: 0.5, color: C_A6A6A6 },
             { offset: 1, color: "#595959" },
           ],
           angleDeg: 90,
@@ -279,9 +280,9 @@ export function wordArtCss(format) {
 export const PICTURE_STYLES = [
   {
     label: "Simple Frame, White",
-    draw: { border: "#FFFFFF", borderWidth: 3, shadow: true },
+    draw: { border: C_FFFFFF, borderWidth: 3, shadow: true },
     apply: (P, pres, s) => {
-      P.setShapeStroke(s, { color: "#FFFFFF", widthEmu: 8 * PT });
+      P.setShapeStroke(s, { color: C_FFFFFF, widthEmu: 8 * PT });
       P.setShapeEffectSpec(pres, s, {
         shadow: {
           type: "outer",
@@ -433,9 +434,9 @@ export const PICTURE_STYLES = [
   },
   {
     label: "Beveled Matte, White",
-    draw: { border: "#F2F2F2", borderWidth: 3, bevel: true },
+    draw: { border: C_F2F2F2, borderWidth: 3, bevel: true },
     apply: (P, pres, s) => {
-      P.setShapeStroke(s, { color: "#F2F2F2", widthEmu: 10 * PT });
+      P.setShapeStroke(s, { color: C_F2F2F2, widthEmu: 10 * PT });
       P.setShape3D(s, {
         bevelTop: { preset: "circle", widthEmu: 6 * PT, heightEmu: 6 * PT },
         material: "warmMatte",
@@ -458,16 +459,16 @@ export const PICTURE_STYLES = [
   {
     label: "Metal Frame",
     draw: {
-      border: "linear-gradient(135deg,#f5f5f5,#8a8a8a,#e0e0e0)",
+      border: "linear-gradient(135deg," + C_F5F5F5 + "," + C_8A8A8A + "," + C_E0E0E0 + ")",
       borderWidth: 4,
     },
     apply: (P, pres, s) => {
-      P.setShapeStroke(s, { color: "#A6A6A6", widthEmu: 9 * PT });
+      P.setShapeStroke(s, { color: C_A6A6A6, widthEmu: 9 * PT });
       P.setShapeLineGradient(s, {
         stops: [
-          { offset: 0, color: "#F2F2F2" },
-          { offset: 0.5, color: "#7F7F7F" },
-          { offset: 1, color: "#D9D9D9" },
+          { offset: 0, color: C_F2F2F2 },
+          { offset: 0.5, color: C_7F7F7F },
+          { offset: 1, color: C_D9D9D9 },
         ],
         angleDeg: 45,
       });
@@ -529,7 +530,7 @@ export function pictureStylePreview(style, theme) {
       : "",
     d.tilt ? "transform:perspective(60px) rotateY(18deg)" : "",
     d.bevel
-      ? "box-shadow:inset 1px 1px 2px #fff, inset -1px -1px 2px rgb(0 0 0 / .5), 1px 2px 3px rgb(0 0 0 / .35)"
+      ? "box-shadow:inset 1px 1px 2px " + C_fff + ", inset -1px -1px 2px rgb(0 0 0 / .5), 1px 2px 3px rgb(0 0 0 / .35)"
       : "",
     d.reflection
       ? "-webkit-box-reflect:below 1px linear-gradient(transparent 55%, rgb(255 255 255 / .45))"

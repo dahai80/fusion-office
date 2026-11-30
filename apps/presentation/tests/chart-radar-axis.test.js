@@ -18,6 +18,7 @@ import {
   radarAxisCases,
   radarAxisColor as color,
 } from "./chart-radar-axis-fixture.js";
+import { C_E5E7EB, C_E85239 } from '../src/tokens/colors.js';
 const attr = (e, name) => getAttrValue(e, qname("", name, ""));
 function paint(p, slide) {
   const nodes = [];
@@ -30,7 +31,7 @@ function paint(p, slide) {
   const lastData = nodes.findLastIndex(
     (e) =>
       e.name.localName === "polygon" &&
-      (attr(e, "fill") === "#E85239" || attr(e, "stroke") === "#E85239"),
+      (attr(e, "fill") === C_E85239 || attr(e, "stroke") === C_E85239),
   );
   const texts = nodes.flatMap((e, i) =>
     e.name.localName === "text" && [color, "#604020"].includes(attr(e, "fill"))
@@ -53,7 +54,7 @@ function paint(p, slide) {
     // category. These numeric-axis controls explicitly author four categories.
     rings: nodes
       .filter(
-        (e) => e.name.localName === "line" && attr(e, "stroke") === "#E5E7EB",
+        (e) => e.name.localName === "line" && attr(e, "stroke") === C_E5E7EB,
       )
       .filter((_, i) => i % 4 === 0)
       .map((e) => Number(attr(e, "y1"))),
@@ -171,7 +172,7 @@ describe("radar value-axis major tick semantics", () => {
         radarStyle,
         valueAxis: { min: 0, max: 8, majorUnit: 2 },
         valueAxisMajorGridlines: true,
-        valueAxisMajorGridlineColor: "#E5E7EB",
+        valueAxisMajorGridlineColor: C_E5E7EB,
         valueAxisLabelStyle: { color },
       };
       const control = chartRadarLabelDeck(options),
@@ -188,7 +189,7 @@ describe("radar value-axis major tick semantics", () => {
       const f = chartRadarLabelDeck({
         valueAxis: { min: 0, max: 8, majorUnit },
         valueAxisMajorGridlines: true,
-        valueAxisMajorGridlineColor: "#E5E7EB",
+        valueAxisMajorGridlineColor: C_E5E7EB,
         valueAxisLabelStyle: { color },
       });
       const r = paint(f.p, f.slide);

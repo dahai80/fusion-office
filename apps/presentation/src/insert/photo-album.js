@@ -10,6 +10,7 @@ import {
   albumBoxes,
   containBox,
 } from "./geometry.js";
+import { C_FFFFFF } from '../tokens/colors.js';
 export { ALBUM_LAYOUTS, ALBUM_FRAMES, albumBoxes, containBox };
 
 async function grayscale(bytes, type) {
@@ -340,7 +341,7 @@ export function createPhotoAlbum(ctx) {
         P.setShapePresetGeometry(shape, frame);
         break;
       case "whiteFrame":
-        P.setShapeStroke(shape, { color: "#FFFFFF", widthEmu: 88900 });
+        P.setShapeStroke(shape, { color: C_FFFFFF, widthEmu: 88900 });
         P.setShapeShadow(shape, {
           blurEmu: 50800,
           offsetEmu: 19050,
