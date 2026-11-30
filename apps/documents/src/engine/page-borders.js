@@ -1,3 +1,4 @@
+import { C_FFFFFF } from '../tokens/values.js';
 import { checkedParagraphBorder, borderWidth } from './paragraph-borders.js';
 
 export const PAGE_BORDER_SIDES = ['top', 'left', 'bottom', 'right'];
@@ -40,7 +41,7 @@ export function pageBorderStrokes(page, sectionPage = 0) {
   }
   const strokes = [];
   const add = (side, x, y, width, height, horizontal, clip) => {
-    if (pageBorderWidth(borders[side]) && width > 0 && height > 0) strokes.push({side, x, y, width, height, horizontal, clip, border: borders[side], background: page.background || '#FFFFFF'});
+    if (pageBorderWidth(borders[side]) && width > 0 && height > 0) strokes.push({side, x, y, width, height, horizontal, clip, border: borders[side], background: page.background || C_FFFFFF});
   };
   add('top', outer.left, outer.top, outer.right - outer.left, inner.top - outer.top, true,
     [[outer.left,outer.top],[outer.right,outer.top],[inner.right,inner.top],[inner.left,inner.top]]);

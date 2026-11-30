@@ -1,3 +1,4 @@
+import { C_FFFFFF } from '../tokens/values.js';
 import { paintDoughnutChart } from './canvas-doughnut-charts.js';
 import { paintPieChart } from './canvas-pie-charts.js';
 import { paintXYChart } from './canvas-xy-charts.js';
@@ -188,7 +189,7 @@ export function paintChart(ctx, chart, width, height) {
     const x = left + i * slot + (slot - cluster) / 2 + si * barWidth * stride, upper = Math.min(y(from), y(to)), h = Math.abs(y(to) - y(from));
     if (!h) return;
     const inverted = value < 0 && s.invertIfNegative && s.fill;
-    fill(inverted ? '#ffffff' : s.fill, x, upper, barWidth, h);
+    fill(inverted ? C_FFFFFF : s.fill, x, upper, barWidth, h);
     const line = s.line || (inverted ? '#000000' : null);
     if (line) { ctx.strokeStyle = line; ctx.lineJoin = s.lineJoin || 'miter'; ctx.strokeRect(x, upper, barWidth, h); }
   }));

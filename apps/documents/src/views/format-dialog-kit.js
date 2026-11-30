@@ -1,3 +1,4 @@
+import { C_ccc, C_fff } from '../tokens/values.js';
 import { el, fieldId } from '../ui/dom.js';
 import { openModal } from '../ui/modal.js';
 
@@ -149,7 +150,7 @@ export function colorField(label, value, { reset = { value: 'auto', label: 'Auto
   } }, chip, name);
   button.set = color => {
     button.value = color;
-    chip.style.background = color === null ? 'repeating-linear-gradient(45deg, #ccc 0 3px, #fff 3px 6px)' : color === reset.value ? (reset.value === 'auto' && reset.indicator ? '#000' : 'transparent') : color === 'foreground' ? '#000' : `#${color}`;
+    chip.style.background = color === null ? `repeating-linear-gradient(45deg, ${C_ccc} 0 3px, ${C_fff} 3px 6px)` : color === reset.value ? (reset.value === 'auto' && reset.indicator ? '#000' : 'transparent') : color === 'foreground' ? '#000' : `#${color}`;
     chip.classList.toggle('is-none', color === reset.value && !reset.indicator);
     name.textContent = color === null ? 'Mixed' : color === reset.value ? reset.label : color === 'foreground' ? 'Automatic' : `#${color}`;
   };

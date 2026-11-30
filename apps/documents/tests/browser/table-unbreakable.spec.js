@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {unzipSync} from 'fflate';
 import {reopenDocx} from './helpers/reopen-docx.js';
 import {expectBodyEditParts} from './helpers/expect-body-edit-parts.js';
+import { C_1e5ab4, C_f59623 } from '../tokens/colors.js';
 const refs=JSON.parse(readFileSync('tests/fixtures/table-unbreakable/reference.json','utf8'));
 for(const ref of refs)test(`matches native AutoFit overflow: ${ref.name}`,async({page},info)=>{
  test.setTimeout(120000);
@@ -28,7 +29,7 @@ for(const ref of refs)test(`matches native AutoFit overflow: ${ref.name}`,async(
   await expect(page.locator('canvas.canvas-page')).toHaveCount(1);await expect(page.locator('#playground-error')).toBeEmpty();
   await expect.poll(()=>page.locator('canvas.canvas-page').evaluate((canvas,{ref,colors,name})=>{
    const ctx=canvas.getContext('2d'),pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-   const wanted=new Set((name.endsWith('chart')?colors:name.endsWith('picture')?['#1e5ab4','#f59623']:['#000000']).map(c=>parseInt(c.slice(1),16)));
+   const wanted=new Set((name.endsWith('chart')?colors:name.endsWith('picture')?[C_1e5ab4,C_f59623]:['#000000']).map(c=>parseInt(c.slice(1),16)));
    let inside=0,outside=0;const right=Math.ceil((ref.left+ref.width+2)*canvas.width/612),left=Math.ceil(ref.left*canvas.width/612);
    for(let y=0;y<canvas.height;y++)for(let x=left;x<canvas.width;x++){const i=(y*canvas.width+x)*4;if(wanted.has((pixels[i]<<16)|(pixels[i+1]<<8)|pixels[i+2])){if(x>=right)outside++;else inside++;}}
    return {visible:inside>100,outside};

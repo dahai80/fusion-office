@@ -1,3 +1,4 @@
+import { C_FFFFFF } from '../tokens/values.js';
 /**
  * Ink to Math: write an equation by hand (or start from ink selected with the lasso), have Puter's AI
  * read the picture as an equation in linear format, check and correct it against a live preview, and
@@ -28,7 +29,7 @@ export function openInkMath({ strokes: initial = [], recognize, onInsert, onClos
   pad.width = PAD_WIDTH * ratio; pad.height = PAD_HEIGHT * ratio;
   const paint = () => {
     const ctx = pad.getContext('2d');
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, pad.width, pad.height);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = C_FFFFFF; ctx.fillRect(0, 0, pad.width, pad.height);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     for (const s of strokes) paintStroke(ctx, s);
     if (current) paintStroke(ctx, current);

@@ -1,3 +1,4 @@
+import { C_FFFFFF, C_375f91 } from '../tokens/values.js';
 import { StorySession } from './story-session.js';
 import { inlineControlCaret, adjacentInlineControl, moveInlineControlCaret, documentStartControlCaret, moveInlineControlHomeEnd, emptyControlPointerCaret } from './content-control-caret.js';
 import { paintControlCarets } from './canvas-control-caret.js';
@@ -387,7 +388,7 @@ export class CanvasEditor {
       setCanvasFontAlternatives(ctx, this.model.styles.fontAlternatives);
       const scale = canvas.width / geometry.width;
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      ctx.fillStyle = geometry.background || '#FFFFFF'; ctx.fillRect(0, 0, geometry.width, geometry.height);
+      ctx.fillStyle = geometry.background || C_FFFFFF; ctx.fillRect(0, 0, geometry.width, geometry.height);
       paintPagePictureBackground(ctx, geometry, this.images, { bestEffort: this.readOnly });
       ctx.fillStyle = '#000000';
       for (const separator of this.layout.columnSeparators || []) if (separator.page === index) ctx.fillRect(separator.x, separator.y, separator.width, separator.height);
@@ -555,7 +556,7 @@ export class CanvasEditor {
       if (geometry.pageBorders?.zOrder !== 'back') for (const border of pageBorders) paintParagraphBorder(ctx, border);
       if (!printing && controlRects) paintControlCarets(ctx, controlRects, index, scale);
       if (!printing && start === end && caret.page === index && document.activeElement === this.input && !this.accessible) {
-        ctx.fillStyle = '#375f91'; ctx.fillRect(caret.x, caret.y, caret.width ?? 1.5, caret.height);
+        ctx.fillStyle = C_375f91; ctx.fillRect(caret.x, caret.y, caret.width ?? 1.5, caret.height);
       }
     }
     if (!printing) { this.positionInput(caret); this.imageInteraction?.update(); }

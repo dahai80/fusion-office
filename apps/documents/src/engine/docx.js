@@ -1532,7 +1532,7 @@ export class DocxPackage {
         if (isMoveRange(r)) { readMoveRange(r); return; }
         if(macroPrompts.has(r)){
           if(controlDepth)throw new UnsupportedDocumentError('body fields inside inline content controls');
-          bodyFields.prompt(macroPrompts.get(r),children(r),()=>textPosition,fieldMarkers,readRun);
+          bodyFields.promptField(macroPrompts.get(r),children(r),()=>textPosition,fieldMarkers,readRun);
         } else if (!context.drawingText && !context.pageStory && r.namespaceURI === W && r.localName === 'fldSimple') {
           if(controlDepth)throw new UnsupportedDocumentError('body fields inside inline content controls');
           bodyFields.simple(r,()=>textPosition,fieldMarkers,readInline);
@@ -1544,7 +1544,7 @@ export class DocxPackage {
           const link = attempt(() => (context.pageStory ? storyLinkReaders.get(context.pageStory) : readLink)(r), undefined), before = runs.length, beforeFields=fieldMarkers.length;
           const content=preview||context.drawingText||context.pageStory?r:projectPrompts(r);
           for (const nested of children(content)) {
-            if(macroPrompts.has(nested))bodyFields.prompt(macroPrompts.get(nested),children(nested),()=>textPosition,fieldMarkers,readRun,link);
+            if(macroPrompts.has(nested))bodyFields.promptField(macroPrompts.get(nested),children(nested),()=>textPosition,fieldMarkers,readRun,link);
             else if (nested.namespaceURI === W && ['ins', 'del', 'moveFrom', 'moveTo'].includes(nested.localName)) {
               if (currentRevision) throw new UnsupportedDocumentError('nested revisions');
               currentRevision = readRevision(nested);

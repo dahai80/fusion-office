@@ -3,6 +3,7 @@ import { readFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { unzipSync, strFromU8 } from 'fflate';
 import { onTab, downloadDocx } from './helpers/editor-tools.js';
 import { reopenDocx } from './helpers/reopen-docx.js';
+import { C_2F5597 } from '../../src/tokens/colors.js';
 
 const SHOTS = process.env.INSERT_SHOTS || '';
 const shot = (page, name) => SHOTS ? page.screenshot({ path: `${SHOTS}/${name}.png` }) : null;
@@ -203,7 +204,7 @@ test('icons, diagrams, charts, drawn shapes and SVG pictures save as drawings an
   await expect(page.getByRole('spinbutton', { name: 'Shape height (in)' })).toHaveValue('0.5');
   await onTab(page, 'insert');
   // An SVG picture is stored with a PNG fallback.
-  await page.getByLabel('Insert picture file').setInputFiles({ name: 'mark.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32"><rect width="64" height="32" rx="6" fill="#2F5597"/></svg>') });
+  await page.getByLabel('Insert picture file').setInputFiles({ name: 'mark.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="32" viewBox="0 0 64 32"><rect width="64" height="32" rx="6" fill="${C_2F5597}"/></svg>`) });
   await expect.poll(async () => (await input.inputValue()).split('￼').length - 1).toBe(6);
   const { path, parts, xml } = await save(page, info, 'illustrations');
   const media = Object.keys(parts).filter(p => p.startsWith('word/media/'));

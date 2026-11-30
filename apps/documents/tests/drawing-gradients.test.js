@@ -5,6 +5,7 @@ import { unzipSync } from 'fflate';
 import { DocxPackage } from '../src/engine/docx.js';
 import { TextDocument } from '../src/engine/model.js';
 import { linearGradientAxis, readLinearGradient, canvasLinearGradient } from '../src/engine/drawing-gradients.js';
+import { C_0000FF, C_00FF00, C_FF0000, C_FFFF00 } from './tokens/colors.js';
 const folder='tests/fixtures/shape-gradients';
 const cases=JSON.parse(readFileSync(`${folder}/cases.json`));
 const reference=JSON.parse(readFileSync(`${folder}/reference.json`));
@@ -35,12 +36,12 @@ it('does not create a nonfinite gradient for flat geometry',()=>{
 it.each(['<a:lin ang="21600000"/>','<a:lin ang="-1"/>','<a:lin scaled="maybe"/>','<a:path path="rect"/>','<a:lin/><a:tileRect l="50000"/>','<a:lin/><a:lin/>'])('rejects unsupported or malformed gradient %s',tail=>expect(()=>readLinearGradient(xml(stops+tail))).toThrow());
 it('accepts percentage stops with transformed color alpha',()=>{
  const fill=readLinearGradient(xml('<a:gsLst><a:gs pos="0%"><a:srgbClr val="FF0000"><a:alpha val="50000"/></a:srgbClr></a:gs><a:gs pos="100%"><a:srgbClr val="0000FF"/></a:gs></a:gsLst><a:lin/>'));
- expect(fill.stops).toEqual([{position:0,color:'rgba(255,0,0,0.5)'},{position:1,color:'#0000FF'}]);
+ expect(fill.stops).toEqual([{position:0,color:'rgba(255,0,0,0.5)'},{position:1,color:C_0000FF}]);
 });
 it('sorts unordered positions stably without rewriting the source stop list',()=>{
  const node=xml('<a:gsLst><a:gs pos="100000"><a:srgbClr val="FFFF00"/></a:gs><a:gs pos="50%"><a:srgbClr val="00FF00"/></a:gs><a:gs pos="0"><a:srgbClr val="FF0000"/></a:gs><a:gs pos="50000"><a:srgbClr val="0000FF"/></a:gs></a:gsLst><a:lin/>');
  const before=new XMLSerializer().serializeToString(node),fill=readLinearGradient(node);
- expect(fill.stops).toEqual([{position:0,color:'#FF0000'},{position:.5,color:'#00FF00'},{position:.5,color:'#0000FF'},{position:1,color:'#FFFF00'}]);
+ expect(fill.stops).toEqual([{position:0,color:C_FF0000},{position:.5,color:C_00FF00},{position:.5,color:C_0000FF},{position:1,color:C_FFFF00}]);
  expect(new XMLSerializer().serializeToString(node)).toBe(before);
 });
 it('paints native reference duplicate-position colors without discarding parsed stops',()=>{

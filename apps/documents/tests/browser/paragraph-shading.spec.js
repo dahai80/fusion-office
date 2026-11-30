@@ -4,6 +4,8 @@ import { test, expect } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { unzipSync, zipSync, strToU8, strFromU8 } from 'fflate';
 import { reopenDocx } from './helpers/reopen-docx.js';
+import { C_55AA77, C_AABBCC } from '../tokens/colors.js';
+import { C_DDEEFF } from '../../src/tokens/colors.js';
 
 async function choose(input, text, caret = false) {
   await input.evaluate((el, { text, caret }) => { const at = el.value.indexOf(text); if (at < 0) throw new Error('Missing text'); el.setSelectionRange(at, caret ? at : at + text.length); el.dispatchEvent(new Event('select', { bubbles: true })); }, { text, caret });
@@ -48,7 +50,7 @@ test('paints inherited and direct paragraph fills with layered text backgrounds,
     }
     return white;
   }); expect(contrast).toBeGreaterThan(20);
-  await choose(input, 'Direct override'); await shade(page, 'AABBCC'); await expect(button).toHaveAttribute('title', 'Paragraph shading: #AABBCC');
+  await choose(input, 'Direct override'); await shade(page, 'AABBCC'); await expect(button).toHaveAttribute('title', 'Paragraph shading: ' + C_AABBCC + '');
   await page.getByRole('button', { name: 'Undo', exact: true }).click(); await expect(button).toHaveAttribute('title', 'Paragraph shading: #224466');
   await page.getByRole('button', { name: 'Redo', exact: true }).click(); await choose(input, 'Theme background'); await shade(page, 'auto');
   await choose(input, 'Shaded header'); await shade(page, '55AA77'); await choose(input, 'Tail', true);
@@ -61,7 +63,7 @@ test('paints inherited and direct paragraph fills with layered text backgrounds,
   expect(cellFill).toBeGreaterThan(100); expect(paragraphFill).toBeGreaterThan(100);
   expect(repeated).toBeGreaterThan(1); await expect(page.locator('canvas.canvas-page')).toHaveCount(pages); await expect(input).toHaveValue(text);
   const saved = await download(page, testInfo, 'paragraph-shading.docx'); await reopenDocx(page, input, saved, text);
-  for (const [label, value] of [['Direct override', '#AABBCC'], ['Theme background', 'No fill'], ['Shaded header', '#55AA77']]) { await choose(input, label); await expect(button).toHaveAttribute('title', 'Paragraph shading: ' + value); }
+  for (const [label, value] of [['Direct override', C_AABBCC], ['Theme background', 'No fill'], ['Shaded header', C_55AA77]]) { await choose(input, label); await expect(button).toHaveAttribute('title', 'Paragraph shading: ' + value); }
   await choose(input, 'Tail', true); const png = await page.locator('canvas.canvas-page').first().evaluate(c => c.toDataURL().split(',')[1]); writeFileSync(testInfo.outputPath('paragraph-shading.png'), Buffer.from(png, 'base64'));
   const tablePng = await page.locator('canvas.canvas-page').last().evaluate(c => c.toDataURL().split(',')[1]); writeFileSync(testInfo.outputPath('paragraph-shading-table.png'), Buffer.from(tablePng, 'base64'));
   await button.click(); await page.screenshot({ path: testInfo.outputPath('paragraph-shading-dialog.png'), animations: 'disabled' });
@@ -78,7 +80,7 @@ test('authors fills and explicit no-fill, reports mixed paragraphs and saves a f
   await expect(button).toHaveAttribute('title', 'Paragraph shading: Mixed'); await button.click(); await expect(page.getByText(/selection has mixed colors/)).toBeVisible();
   await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0);
   const text = await input.inputValue(), saved = await download(page, testInfo, 'new-paragraph-shading.docx'); await reopenDocx(page, input, saved, text);
-  for (const [label, value] of [['Blue paragraph', '#224466'], ['Plain paragraph', 'No fill'], ['Last paragraph', '#55AA77']]) { await choose(input, label); await expect(button).toHaveAttribute('title', 'Paragraph shading: ' + value); }
+  for (const [label, value] of [['Blue paragraph', '#224466'], ['Plain paragraph', 'No fill'], ['Last paragraph', C_55AA77]]) { await choose(input, label); await expect(button).toHaveAttribute('title', 'Paragraph shading: ' + value); }
 });
 
 test('edits shared style shading, removes a declaration to inherit and retains direct paragraph overrides', async ({ page }) => {
@@ -93,9 +95,9 @@ test('edits shared style shading, removes a declaration to inherit and retains d
   await edit('334455'); await choose(input, 'Inherited second'); await expect(button).toHaveAttribute('title', 'Paragraph shading: #334455');
   await choose(input, 'Direct override'); await expect(button).toHaveAttribute('title', 'Paragraph shading: #224466');
   await choose(input, 'Inherited first'); await edit('auto'); await expect(button).toHaveAttribute('title', 'Paragraph shading: No fill');
-  await edit(''); await expect(button).toHaveAttribute('title', 'Paragraph shading: #DDEEFF');
+  await edit(''); await expect(button).toHaveAttribute('title', 'Paragraph shading: ' + C_DDEEFF + '');
   await page.getByRole('button', { name: 'Undo', exact: true }).click(); await expect(button).toHaveAttribute('title', 'Paragraph shading: No fill');
-  await page.getByRole('button', { name: 'Redo', exact: true }).click(); await expect(button).toHaveAttribute('title', 'Paragraph shading: #DDEEFF');
+  await page.getByRole('button', { name: 'Redo', exact: true }).click(); await expect(button).toHaveAttribute('title', 'Paragraph shading: ' + C_DDEEFF + '');
 });
 
 test('finalizes composition before opening paragraph shading and preserves separate undo steps', async ({ page }) => {

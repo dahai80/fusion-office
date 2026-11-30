@@ -6,6 +6,7 @@ import {DocxPackage} from '../src/engine/docx.js';
 import {TextDocument} from '../src/engine/model.js';
 import {layoutDocument,verticalLine,hitTest,caretRect} from '../src/engine/layout.js';
 import {pageGeometry} from '../src/engine/page-settings.js';
+import { C_DDEEFF } from '../src/tokens/colors.js';
 const source=readFileSync('public/fixtures/mixed-page-sizes.docx'),ref=JSON.parse(readFileSync('tests/fixtures/mixed-page-sizes/reference.json'));
 let dom;beforeAll(()=>{dom=new JSDOM();globalThis.DOMParser=dom.window.DOMParser;globalThis.XMLSerializer=dom.window.XMLSerializer;});afterAll(()=>{dom.window.close();delete globalThis.DOMParser;delete globalThis.XMLSerializer;});
 const model=p=>new TextDocument(p.paragraphs,p.pageSettings,p.numbering,p.styles,p.tables,p.assets);
@@ -43,6 +44,6 @@ it('merges and splits a percentage table against its own landscape section',asyn
 
 it('retains the document-wide page background across every section size',async()=>{
  const parts=unzipSync(source);parts['word/document.xml']=strToU8(strFromU8(parts['word/document.xml']).replace('<w:body>','<w:background w:color="DDEEFF"/><w:body>'));
- const p=await DocxPackage.open(zipSync(parts)),d=model(p);expect(layout(d).pages.map(p=>p.background)).toEqual(Array(4).fill('#DDEEFF'));
+ const p=await DocxPackage.open(zipSync(parts)),d=model(p);expect(layout(d).pages.map(p=>p.background)).toEqual(Array(4).fill(C_DDEEFF));
  expect(unzipSync(await save(p,d))).toEqual(p.parts);
 });

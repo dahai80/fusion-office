@@ -8,6 +8,7 @@ import { layoutDocument } from '../src/engine/layout.js';
 import { layoutPageStories } from '../src/engine/page-story-layout.js';
 import { pageGeometry } from '../src/engine/page-settings.js';
 import { projectRetainedStoryControls } from '../src/engine/docx-content-controls.js';
+import { C_FF0000 } from './tokens/colors.js';
 const source = readFileSync('public/fixtures/retained-story-controls.docx');
 let dom;
 beforeAll(() => { dom = new JSDOM(); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
@@ -27,7 +28,7 @@ it('retains locked block and inline story controls through body repagination, ex
   const text = stories => stories.lines.filter(l => l.pageStory === 'word/footer.xml').map(l => l.fragments.filter(f => !f.image).map(f => f.text).join(''));
   expect(text(before.stories)).toEqual(['Page 1 of 2', 'Page 2 of 2']);
   // Control delimiter formatting must not become formatting of saved content.
-  expect(before.stories.lines.flatMap(l => l.fragments).filter(f => !f.image).every(f => f.color !== '#FF0000')).toBe(true);
+  expect(before.stories.lines.flatMap(l => l.fragments).filter(f => !f.image).every(f => f.color !== C_FF0000)).toBe(true);
   const save = async () => unzipSync(new Uint8Array(await pkg.export(doc.paragraphs, doc.pageSettings, doc.numbering, doc.styles, doc.tables, doc.assets).arrayBuffer()));
   expect(await save()).toEqual(unzipSync(source));
   doc.select(0); doc.replace('Added paragraph words '.repeat(100));

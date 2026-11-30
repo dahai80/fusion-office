@@ -1,3 +1,4 @@
+import { C_1F3864 } from '../tokens/values.js';
 // Original outline icon library for Insert > Icons. Every glyph was drawn for this
 // app on a 24 x 24 grid: 2-unit stroke, round caps and joins, about 2 units of padding.
 // Bodies use only elements the document SVG validator accepts (see engine/svg-images.js).
@@ -261,10 +262,10 @@ const labels = new Map(ICON_CATEGORIES.map(c => [c.id, c.label]));
 export const getIcon = id => byId.get(id) || null;
 
 /** Standalone SVG with explicit colors: the image renderer and DOCX consumers may not resolve currentColor. */
-export function iconSvg(id, { color = '#1F3864', strokeWidth = 2, size = 96 } = {}) {
+export function iconSvg(id, { color = C_1F3864, strokeWidth = 2, size = 96 } = {}) {
   const icon = byId.get(id);
   if (!icon) throw new Error(`Unknown icon: ${id}`);
-  const paint = /^#[0-9a-f]{6}$/i.test(color) ? color.toUpperCase() : '#1F3864';
+  const paint = /^#[0-9a-f]{6}$/i.test(color) ? color.toUpperCase() : C_1F3864;
   const width = Number.isFinite(+strokeWidth) && +strokeWidth > 0 ? Math.min(+strokeWidth, 6) : 2;
   const px = Number.isFinite(+size) && +size > 0 ? Math.min(Math.round(+size), 2048) : 96;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="${paint}" stroke-width="${num(width)}" stroke-linecap="round" stroke-linejoin="round">${icon.body.replaceAll('currentColor', paint)}</svg>`;

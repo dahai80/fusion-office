@@ -1,3 +1,4 @@
+import { C_F5ECD9, C_FFFFFF } from '../tokens/values.js';
 /**
  * Document views: how the same document is laid out on screen. Print Layout shows the authored pages;
  * the other views give the layout a screen geometry instead. Nothing here changes the document model,
@@ -19,7 +20,7 @@ export const CONTINUOUS_VIEWS = Object.freeze(['web', 'draft']);
 /** The height of one continuous strip, in layout pixels (1/96 in). */
 export const STRIP_HEIGHT = 2400;
 /** Reading page colours. Inverse is painted as sepia's opposite by the view (a display filter). */
-export const READING_COLORS = Object.freeze({ none: null, sepia: '#F5ECD9', inverse: '#FFFFFF' });
+export const READING_COLORS = Object.freeze({ none: null, sepia: C_F5ECD9, inverse: C_FFFFFF });
 /** Text spacing in Read Mode: more room between lines, paragraphs and letters. */
 export const READING_SPACING = Object.freeze({ lineFactor: 1.35, paragraphAfter: 6, character: 0.6 });
 
@@ -50,7 +51,7 @@ export function viewGeometry(view) {
   const side = draft ? clamp(Math.round(width * 0.03), 12, 36) : clamp(Math.round(width * 0.04), 16, 48);
   return geometry => ({
     ...screenPage(geometry), width, height: STRIP_HEIGHT, left: side, right: side, top: 0, bottom: 0,
-    ...(draft ? { background: '#FFFFFF', backgroundPicture: null } : {}),
+    ...(draft ? { background: C_FFFFFF, backgroundPicture: null } : {}),
   });
 }
 

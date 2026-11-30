@@ -1,6 +1,7 @@
+import { C_375f91 } from '../tokens/values.js';
 // Selection adornments only; these marks never enter the document package.
 export function paintControlCarets(ctx, rectangles, page, scale) {
-  ctx.save(); ctx.strokeStyle = '#375f91'; ctx.lineWidth = 1 / scale;
+  ctx.save(); ctx.strokeStyle = C_375f91; ctx.lineWidth = 1 / scale;
   for (const r of rectangles) if (r.page === page) {
     if (!r.empty) ctx.strokeRect(r.x, r.y, r.width, r.height);
     else {

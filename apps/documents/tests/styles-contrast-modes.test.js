@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { C_fff } from '../src/tokens/colors.js';
 
 const css = (name) => readFileSync(new URL(`../src/styles/${name}`, import.meta.url), 'utf8');
 
@@ -47,7 +48,7 @@ describe('selection, scrolling and print', () => {
   it('prints dark text on white paper from the browser\'s own print, whatever the theme', () => {
     const base = css('base.css');
     const print = base.slice(base.indexOf('@media print'));
-    expect(print).toMatch(/:root\[data-page="dark"\][^}]*--paper: #fff/);
+    expect(print).toMatch(new RegExp(':root\\[data-page="dark"\\][^}]*--paper: ' + C_fff));
     expect(print).toMatch(/--paper-ink: #111/);
   });
 

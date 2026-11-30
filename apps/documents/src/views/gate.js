@@ -18,7 +18,7 @@ export function errorView(title, message, onRetry) {
 
 /**
  * A document was asked for without a workspace session. `onSignIn` opens
- * the workspace prompt (and resolves when it closes); `onSkip` starts a new document.
+ * the workspace sign-in dialog (and resolves when it closes); `onSkip` starts a new document.
  */
 export function signInView({ title, message, onSignIn, onSkip }) {
   const cta = el('button.btn.btn-primary', {

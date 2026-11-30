@@ -1,3 +1,4 @@
+import { C_fff } from '../tokens/values.js';
 /**
  * Design tab dialogs: Customize Colors, Customize Fonts, Custom Paragraph Spacing, Custom Watermark,
  * Fill Effects and More Colors. Each shows a live preview and applies through the callback it is given;
@@ -179,7 +180,7 @@ export function openFillEffects({ page, apply }) {
     else if (kind === 'pattern') drawPattern(ctx, canvas.width, canvas.height, state, 1);
     else if (kind === 'texture') drawTexture(ctx, canvas.width, canvas.height, state);
     else if (pictureFill?.bitmap) { const pattern = ctx.createPattern(pictureFill.bitmap, 'repeat'); ctx.fillStyle = pattern; ctx.fillRect(0, 0, canvas.width, canvas.height); }
-    else { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+    else { ctx.fillStyle = C_fff; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   };
   const colorInput = (key, label) => { const input = el('input.design-color-input', { type: 'color', value: `#${state[key]}`, 'aria-label': label, oninput: () => { state[key] = hexOf(input.value); draw(); } }); return el('label.design-color-field', {}, input, el('span', {}, label)); };
   const tile = (list, key, paint) => el('div.design-tile-grid', { role: 'radiogroup', 'aria-label': { texture: 'Texture', pattern: 'Pattern', style: 'Shading style' }[key] }, ...list.map(([id, label]) => {

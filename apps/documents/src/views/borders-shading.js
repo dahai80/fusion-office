@@ -1,3 +1,4 @@
+import { C_fff } from '../tokens/values.js';
 import { el } from '../ui/dom.js';
 import { BORDER_STYLES, checkedParagraphBorder } from '../engine/paragraph-borders.js';
 import { PAGE_BORDER_SIDES } from '../engine/page-borders.js';
@@ -118,7 +119,7 @@ export function openBordersAndShading({ values: v, apply, onClose, initialTab = 
     patternColor.disabled = pattern.value === 'clear';
     let value = null;
     try { value = fill.value === null ? null : shadingValue(fill.value, pattern.value, patternColor.value); } catch { value = null; }
-    swatch.style.background = value === null ? '' : value === 'auto' ? '#fff' : value === 'foreground' ? '#000' : `#${value}`;
+    swatch.style.background = value === null ? '' : value === 'auto' ? C_fff : value === 'foreground' ? '#000' : `#${value}`;
   }
   pattern.addEventListener('change', touchShading);
   target.addEventListener('change', () => {

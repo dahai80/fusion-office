@@ -1,3 +1,4 @@
+import { C_d5d8dc } from '../tokens/values.js';
 import { paintParagraphBorder } from './canvas-paragraph-borders.js';
 import { tableBorderColor } from './colors.js';
 
@@ -24,7 +25,7 @@ export function paintTableBorder(ctx, stroke) {
     return;
   }
   const { x, y, width, height, horizontal } = stroke;
-  ctx.save(); ctx.strokeStyle = '#d5d8dc'; ctx.lineWidth = .5; ctx.setLineDash([2, 3]);
+  ctx.save(); ctx.strokeStyle = C_d5d8dc; ctx.lineWidth = .5; ctx.setLineDash([2, 3]);
   if (stroke.cellClip) {
     ctx.beginPath(); ctx.rect(Math.max(x - 1, stroke.cellClip.left ?? -Infinity), stroke.cellClip.top, Math.max(0, Math.min(x + width + 1, stroke.cellClip.right ?? Infinity) - Math.max(x - 1, stroke.cellClip.left ?? -Infinity)), stroke.cellClip.bottom - stroke.cellClip.top); ctx.clip();
   }

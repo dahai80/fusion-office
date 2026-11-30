@@ -9,6 +9,7 @@ import { pageGeometry } from '../src/engine/page-settings.js';
 import { borderWidth } from '../src/engine/paragraph-borders.js';
 import { tableBorderWidth, winningTableBorder } from '../src/engine/table-border-layout.js';
 import { paintParagraphBorder } from '../src/engine/canvas-paragraph-borders.js';
+import { C_FFFFFF } from '../src/tokens/colors.js';
 
 let dom;
 beforeAll(() => { dom = new JSDOM(); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
@@ -67,7 +68,7 @@ it('matches the native reference frame reversal on bottom/right paragraph and ta
 });
 
 it('resolves compound shared edges with the documented border weight and tie precedence', () => {
- const edge = (style,size) => ({ border: {...border(size),style}, background:'#FFFFFF',order:0 });
+ const edge = (style,size) => ({ border: {...border(size),style}, background:C_FFFFFF,order:0 });
  const compound = edge('thinThickLargeGap',2);
  expect(winningTableBorder(compound,edge('single',33))).toBe(compound);
  const equal = edge('single',34); expect(winningTableBorder(compound,equal)).toBe(equal);

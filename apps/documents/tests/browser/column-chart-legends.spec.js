@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { unzipSync } from 'fflate';
 import { reopenDocx } from './helpers/reopen-docx.js';
 import { expectBodyEditParts } from './helpers/expect-body-edit-parts.js';
+import { C_b3b3b3 } from '../tokens/colors.js';
 const folder = 'tests/fixtures/column-chart-legends';
 const references = JSON.parse(readFileSync(`${folder}/reference.json`, 'utf8'));
 
@@ -35,7 +36,7 @@ for (const ref of references) test(`matches native bottom legend and plot bounds
       labels.push({ text, x: (transform.a * (x - (this.textAlign === 'right' ? advance : this.textAlign === 'center' ? advance / 2 : 0)) + transform.e) * .75, baseline: (transform.d * (y + alphabetic - original) + transform.f) * .75 });
     };
     paintChart(ctx, chart, width * 4 / 3, height * 4 / 3);
-    const plot = rectangles.find(r => r.color === '#b3b3b3' && r.width > 100);
+    const plot = rectangles.find(r => r.color === C_b3b3b3 && r.width > 100);
     return { plot: Object.fromEntries(['x', 'y', 'width', 'height'].map(key => [key, plot[key] * .75])), labels, fills };
   }, { bytes: bytes.toString('base64'), width: ref.frame.width, height: ref.frame.height });
   writeFileSync(info.outputPath('geometry.json'), JSON.stringify({ actual, reference: ref }, null, 2));

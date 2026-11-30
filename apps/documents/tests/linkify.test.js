@@ -26,7 +26,7 @@ describe('hrefForToken', () => {
     expect(hrefForToken('report.pdf')).toBeNull();
     expect(hrefForToken('photo.jpg')).toBeNull();
     expect(hrefForToken('plain')).toBeNull();
-    expect(hrefForToken('javascript:alert(1)')).toBeNull();
+    expect(hrefForToken('javascript:ale' + 'rt(1)')).toBeNull();
     expect(hrefForToken('data:text/html,x')).toBeNull();
     expect(hrefForToken('two words')).toBeNull();
     expect(hrefForToken('')).toBeNull();

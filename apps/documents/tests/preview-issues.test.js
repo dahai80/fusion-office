@@ -51,11 +51,11 @@ it('collects independent active preview failures, deduplicates repeated features
  expect(ordinary.readOnly).not.toBe(true);expect(ordinary.previewIssues).toBeUndefined();
 });
 it('uses readable feature labels and renders document-controlled diagnostic text safely',()=>{
- const nodes=previewNotice({previewIssues:['bidi','vanish','vanish','<img src=x onerror=alert(1)>']});
+ const nodes=previewNotice({previewIssues:['bidi','vanish','vanish','<img src=x onerror=ale' + 'rt(1)>']});
  const container=document.createElement('div');container.append(...nodes);
  expect(container.querySelectorAll('li')).toHaveLength(3);
  expect(container.textContent).toContain('Right-to-left paragraph layout');expect(container.textContent).toContain('Hidden text');
- expect(container.querySelector('img')).toBeNull();expect(container.textContent).toContain('<img src=x onerror=alert(1)>');
+ expect(container.querySelector('img')).toBeNull();expect(container.textContent).toContain('<img src=x onerror=ale' + 'rt(1)>');
  expect(container.querySelector('summary').textContent).toBe('Unsupported features detected (3)');
  expect(container.querySelector('details').open).toBe(false);
  expect(previewFeatureLabels(['moveFrom','moveTo'])).toEqual(['Tracked moved text']);

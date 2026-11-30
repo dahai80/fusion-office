@@ -10,6 +10,7 @@ import { MC, WPG, WPS } from '../src/engine/docx-compatibility.js';
 import { A, WP } from '../src/engine/docx-images.js';
 import { layoutShapeText } from '../src/engine/canvas-shapes.js';
 import { expectBodyEditParts } from './helpers/expect-body-edit-parts.js';
+import { C_C2CB93 } from './tokens/colors.js';
 let dom;
 beforeAll(() => { dom = new JSDOM(); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
 afterAll(() => { dom.window.close(); delete globalThis.DOMParser; delete globalThis.XMLSerializer; });
@@ -34,7 +35,7 @@ it('reads nested group transforms, paths, text, picture references and section g
   expect(images).toHaveLength(3); expect(images.every(i => i.kind === 'drawing' && i.retainedDrawing)).toBe(true);
   const scene = pkg.assets[images[0].assetId].scene;
   expect(scene).toMatchObject({ type: 'group', width: 2743200, childX: 1000, childY: 2000, childWidth: 1371600 });
-  expect(scene.children[0].children[0]).toMatchObject({ type: 'shape', fill: '#C2CB93', paths: [{ points: [['M', 0, 0], ['L', 100, 0], ['L', 90, 100], ['L', 0, 100], ['Z']] }] });
+  expect(scene.children[0].children[0]).toMatchObject({ type: 'shape', fill: C_C2CB93, paths: [{ points: [['M', 0, 0], ['L', 100, 0], ['L', 90, 100], ['L', 0, 100], ['Z']] }] });
   expect(scene.children[0].children[0].text.paragraphs[0].runs[0].text).toBe('Group text');
   expect(scene.children[0].children[1].type).toBe('picture');
   expect(doc.paragraphs.find(p => p.sectionEnd).sectionEnd.top).toBe(360); expect(doc.pageSettings.top).toBe(1440);

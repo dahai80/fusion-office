@@ -8,6 +8,7 @@ import { verticalMerges, editableCells, documentBlocks, cellSpan } from '../src/
 import { layoutDocument, caretRect, hitTest, selectionRects, verticalLine, lineAtPosition } from '../src/engine/layout.js';
 import { pageGeometry } from '../src/engine/page-settings.js';
 import { expectBodyEditParts } from './helpers/expect-body-edit-parts.js';
+import { C_EAF2FC } from './tokens/colors.js';
 let dom;
 beforeAll(() => { dom = new JSDOM(''); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
 afterAll(() => { dom.window.close(); delete globalThis.DOMParser; delete globalThis.XMLSerializer; });
@@ -111,7 +112,7 @@ it('promotes merged content and appearance when deleting its top row and preserv
   for (const rowIndex of [0, 1]) {
     const pkg = await DocxPackage.open(source), doc = model(pkg), table = doc.tables[0];
     doc.selectCell(table.rows[rowIndex].cells[rowIndex ? 1 : 0].id); const before = doc.snapshot(); doc.deleteTablePart('row');
-    expect(content(doc, table.rows[0].cells[0])).toEqual(['Top', '', 'Second Á😀']); expect(table.rows[0].cells[0].fill).toBe('#EAF2FC');
+    expect(content(doc, table.rows[0].cells[0])).toEqual(['Top', '', 'Second Á😀']); expect(table.rows[0].cells[0].fill).toBe(C_EAF2FC);
     expect(doc.text).not.toContain(rowIndex ? 'B1' : 'B0');
     const out = model(await DocxPackage.open(await save(pkg, doc))); expect(out.text).toBe(doc.text); layout(out);
     doc.undo(); expect(doc.snapshot()).toEqual(before);

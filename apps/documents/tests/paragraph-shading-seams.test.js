@@ -1,8 +1,10 @@
 import { it, expect } from 'vitest';
 import { paintParagraphBackgrounds } from '../src/engine/canvas-paragraph-backgrounds.js';
+import { C_CC3300 } from './tokens/colors.js';
+import { C_FFFFFF } from '../src/tokens/colors.js';
 const color='#224466';
 const rect=(y,height=10,x=0,width=20,fill=color)=>({x,y,width,height,color:fill});
-const stroke=(y,height=.5,extra={})=>({x:0,y,width:20,height,horizontal:true,background:'#FFFFFF',border:{style:'single',color:'224466'},...extra});
+const stroke=(y,height=.5,extra={})=>({x:0,y,width:20,height,horizontal:true,background:C_FFFFFF,border:{style:'single',color:'224466'},...extra});
 function paint(rects,borders=[]) {
   const fills=[];let path=[];
   const ctx={beginPath(){path=[];},rect(...args){path.push(args);},fill(){fills.push({color:this.fillStyle,path:[...path]});}};
@@ -19,12 +21,12 @@ it('bridges only ink fully covered by matching opaque single borders',()=>{
   }
 });
 it('preserves color order and gaps between nonmatching or uncovered regions',()=>{
-  expect(paint([rect(.25),rect(10.25,10,0,20,'#CC3300'),rect(20.25)])).toHaveLength(3);
+  expect(paint([rect(.25),rect(10.25,10,0,20,C_CC3300),rect(20.25)])).toHaveLength(3);
   expect(paint([rect(.25),rect(12.25)],[stroke(10.25,1)])[0].path).toHaveLength(2);
   expect(paint([rect(.25),rect(10.75)],[stroke(10.25,1,{cellClip:{left:0,right:20,top:0,bottom:10.5}})])[0].path).toHaveLength(2);
 });
 it('absorbs only adjacent matching solid vertical ink and retains clipped corners',()=>{
- const rects=[rect(0,20,0,20.4)],base={x:20.4,y:0,width:2,height:20,horizontal:false,background:'#FFFFFF',border:{style:'single',color:'224466'}};
+ const rects=[rect(0,20,0,20.4)],base={x:20.4,y:0,width:2,height:20,horizontal:false,background:C_FFFFFF,border:{style:'single',color:'224466'}};
  const polygons=[];let points=[];
  const ctx={beginPath(){},rect(){},fill(){},moveTo(...p){points=[p];},lineTo(...p){points.push(p);},closePath(){polygons.push(points);}};
  const edge={...base,clip:[[20.4,2],[22.4,0],[22.4,20],[20.4,18]],cellClip:{left:0,right:21.4,top:1,bottom:19}};
@@ -34,5 +36,5 @@ it('absorbs only adjacent matching solid vertical ink and retains clipped corner
  for(const b of [{...base,x:21}, {...base,border:{style:'dashed',color:'224466'}}, {...base,border:{style:'single',color:'CC3300'}}, {...base,cellClip:{left:0,right:80,top:21,bottom:30}}]){
   expect(paintParagraphBackgrounds(ctx,rects,[b]).size).toBe(0);
  }
- expect(paintParagraphBackgrounds(ctx,[...rects,rect(1,5,21,5,'#CC3300')],[base]).size).toBe(0);
+ expect(paintParagraphBackgrounds(ctx,[...rects,rect(1,5,21,5,C_CC3300)],[base]).size).toBe(0);
 });

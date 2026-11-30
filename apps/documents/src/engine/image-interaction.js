@@ -1,3 +1,5 @@
+import { C_FFFFFF } from '../tokens/values.js';
+import { C_c8ccd4 } from '../tokens/values.js';
 import { EMU_PER_PX, inlineImagePaintFrame, normalizedRotation, ANGLE_PER_DEGREE, rotationOutsets, imageExtents, CROP_SIDES, isPositionedImage } from './images.js';
 import { positionedImageBounds, positionedImageFrame } from './positioned-images.js';
 import { resizeImageFrame } from './image-resize.js';
@@ -397,13 +399,13 @@ export function createImageInteraction(editor) {
     const ctx = cropPreview.getContext('2d'); if (!ctx) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, width, height);
     ctx.setTransform(scale, 0, 0, scale, -union.x * scale, -union.y * scale);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(full.x, full.y, full.width, full.height); ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+    ctx.fillStyle = C_FFFFFF; ctx.fillRect(full.x, full.y, full.width, full.height); ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
     const bitmap = editor.images.get(crop.assetId), source = bitmap?.bitmap || bitmap;
     const paint = alpha => {
       ctx.save(); ctx.globalAlpha = alpha;
       ctx.translate(full.x + (crop.flips.flipH ? full.width : 0), full.y + (crop.flips.flipV ? full.height : 0));
       ctx.scale(crop.flips.flipH ? -1 : 1, crop.flips.flipV ? -1 : 1);
-      try { ctx.drawImage(source, 0, 0, full.width, full.height); } catch { ctx.fillStyle = '#c8ccd4'; ctx.fillRect(0, 0, full.width, full.height); }
+      try { ctx.drawImage(source, 0, 0, full.width, full.height); } catch { ctx.fillStyle = C_c8ccd4; ctx.fillRect(0, 0, full.width, full.height); }
       ctx.restore();
     };
     paint(.38);

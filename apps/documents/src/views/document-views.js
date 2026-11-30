@@ -1,3 +1,4 @@
+import { C_fff } from '../tokens/values.js';
 /**
  * The View tab's document views and window tools.
  *
@@ -197,7 +198,7 @@ export function createDocumentViews({ editor, pkg, host, surface, root, error, c
       const thumb = item.firstChild, height = 84, ratio = source.width / source.height || 0.77, scale = window.devicePixelRatio || 1;
       thumb.width = Math.round(height * ratio * scale); thumb.height = Math.round(height * scale);
       thumb.style.width = `${Math.round(height * ratio)}px`; thumb.style.height = `${height}px`;
-      const ctx = thumb.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, thumb.width, thumb.height);
+      const ctx = thumb.getContext('2d'); ctx.fillStyle = C_fff; ctx.fillRect(0, 0, thumb.width, thumb.height);
       if (source.width) ctx.drawImage(source, 0, 0, thumb.width, thumb.height);
     });
   }

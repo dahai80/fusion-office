@@ -3,6 +3,7 @@ import {JSDOM} from 'jsdom';
 import {readFileSync} from 'node:fs';
 import {unzipSync,zipSync,strFromU8,strToU8} from 'fflate';
 import {DocxPackage} from '../src/engine/docx.js';
+import { C_7f7f7f, C_d9d9d9 } from './tokens/colors.js';
 let dom;
 beforeAll(()=>{dom=new JSDOM();globalThis.DOMParser=dom.window.DOMParser;globalThis.XMLSerializer=dom.window.XMLSerializer;});
 afterAll(()=>{dom.window.close();delete globalThis.DOMParser;delete globalThis.XMLSerializer;});
@@ -11,7 +12,7 @@ const refs=JSON.parse(readFileSync('tests/fixtures/chart-colors/reference.json',
 it.each(refs)('resolves $name axis/grid luminance colors exactly as the native reference',async r=>{
  const pkg=await DocxPackage.open(readFileSync(`public/fixtures/${r.name}.docx`));
  const chart=Object.values(pkg.assets).find(a=>a.chart).chart;
- expect(chart.categoryAxis.line).toBe('#d9d9d9');expect(chart.valueAxis.grid).toBe('#7f7f7f');
+ expect(chart.categoryAxis.line).toBe(C_d9d9d9);expect(chart.valueAxis.grid).toBe(C_7f7f7f);
  for(const color of [chart.categoryAxis.line,chart.valueAxis.grid]){
   expect(r.strokeColors).toContain(color);
  }

@@ -1,3 +1,4 @@
+import { C_fff } from '../tokens/values.js';
 import { el } from './dom.js';
 import { closeMenu } from './menu.js';
 import { refreshConditionalTable } from '../engine/conditional-table-formatting.js';
@@ -33,7 +34,7 @@ export function drawTableStyleThumbnail(canvas, spec, look, { width = 62, height
   // A browser may refuse another 2D context (canvas memory limits); leave the thumbnail blank.
   const ctx = canvas.getContext('2d'); if (!ctx) return;
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = C_fff; ctx.fillRect(0, 0, width, height);
   const pad = 4, cw = (width - pad * 2) / columns, rh = (height - pad * 2) / rows;
   let cells;
   try { cells = sampleCells(spec, look, rows, columns); } catch { return; }

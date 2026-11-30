@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { loadPens, savePens, newPen, penLabel, penWidthPx, DEFAULT_PENS, penIconSvg } from '../src/views/draw-pens.js';
+import { C_C00000 } from './tokens/colors.js';
 
 const memory = () => { const map = new Map(); return { getItem: k => map.get(k) ?? null, setItem: (k, v) => map.set(k, String(v)) }; };
 
@@ -24,6 +25,6 @@ describe('pen gallery storage', () => {
   it('names pens and sizes their ink', () => {
     expect(penLabel({ tool: 'highlighter', color: 'FFFF00', width: 6 })).toBe('Highlighter: Yellow, 6 mm');
     expect(penWidthPx({ width: 25.4 })).toBeCloseTo(96, 6);
-    expect(penIconSvg({ tool: 'pencil', color: 'C00000', width: 1 })).toContain('#C00000');
+    expect(penIconSvg({ tool: 'pencil', color: 'C00000', width: 1 })).toContain(C_C00000);
   });
 });

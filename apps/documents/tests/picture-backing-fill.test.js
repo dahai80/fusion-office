@@ -5,6 +5,7 @@ import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
 import { DocxPackage } from '../src/engine/docx.js';
 import { TextDocument } from '../src/engine/model.js';
 import { expectBodyEditParts } from './helpers/expect-body-edit-parts.js';
+import { C_EDEDED } from './tokens/colors.js';
 const source = readFileSync('tests/fixtures/picture-surfaces/backing.docx');
 const A = 'http://schemas.openxmlformats.org/drawingml/2006/main';
 let dom;
@@ -15,12 +16,12 @@ const scenes = p => p.paragraphs.flatMap(paragraph => paragraph.runs.filter(r =>
 it('keeps backing independent of texture alpha, crop, outlines, grouping and 3D', async () => {
   const p = await DocxPackage.open(source), s = scenes(p);
   expect(s).toHaveLength(10); expect(s[0]).toBeUndefined();
-  expect(s[2].children[0].fill).toBe('#EDEDED');
+  expect(s[2].children[0].fill).toBe(C_EDEDED);
   expect(s[3].children[0].fill).toBe('rgba(237,237,237,0.5)');
   expect(s[5].children[1].image.crop.left).toBe(-25000);
   expect(s[6].children[1].image.opacity).toBe(.5);
   expect(s[7]).toMatchObject({ type: 'picture3d', backingFill: { rgb: 'EDEDED', alpha: 1 } });
-  expect(s[8].children[0].children[0].fill).toBe('#EDEDED');
+  expect(s[8].children[0].children[0].fill).toBe(C_EDEDED);
   expect(s[9].children.map(n => n.type)).toEqual(['shape', 'picture', 'shape']);
 });
 it('preserves picture XML and all unrelated bytes through editing, reopening and exact undo', async () => {

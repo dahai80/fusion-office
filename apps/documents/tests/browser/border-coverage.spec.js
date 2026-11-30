@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
 import { reopenDocx } from './helpers/reopen-docx.js';
+import { C_15435B } from '../tokens/colors.js';
 
 test('paints fractional straight borders with one native coverage calculation at every zoom', async ({ page }) => {
  await page.goto('/playground.html');
@@ -11,7 +12,7 @@ test('paints fractional straight borders with one native coverage calculation at
    const c = document.createElement('canvas'), r = document.createElement('canvas'); c.width = r.width = c.height = r.height = 64;
    const a = c.getContext('2d'), b = r.getContext('2d'); a.scale(zoom, zoom); b.scale(zoom, zoom);
    const stroke = { x: 4.125 + offset, y: 5.375 + offset, width: horizontal ? 16.5 : 2 / 3, height: horizontal ? 2 / 3 : 16.5, horizontal, border: { style: 'single', color: '15435B' } };
-   paintParagraphBorder(a, stroke); b.fillStyle = '#15435B'; b.fillRect(stroke.x, stroke.y, stroke.width, stroke.height);
+   paintParagraphBorder(a, stroke); b.fillStyle = C_15435B; b.fillRect(stroke.x, stroke.y, stroke.width, stroke.height);
    const actual = a.getImageData(0, 0, 64, 64).data, expected = b.getImageData(0, 0, 64, 64).data;
    if (actual.some((v, i) => v !== expected[i])) differences.push({ zoom, horizontal, offset });
   }
@@ -24,7 +25,7 @@ test('rasterizes corner intersections and exact-cell clipping once, retaining fu
  await page.goto('/playground.html');
  const failures = await page.evaluate(async () => {
   const { paintParagraphBorder } = await import('/src/engine/canvas-paragraph-borders.js');
-  const failures = [], color = '#15435B';
+  const failures = [], color = C_15435B;
   const cases = [
    { name: 'slanted corner', stroke: { x: 4.25, y: 5.125, width: 20, height: 2, clip: [[4.25, 5.125], [24.25, 5.125], [22.25, 7.125], [6.25, 7.125]] }, expected: ctx => { ctx.beginPath(); ctx.moveTo(4.25, 5.125); ctx.lineTo(24.25, 5.125); ctx.lineTo(22.25, 7.125); ctx.lineTo(6.25, 7.125); ctx.closePath(); ctx.fill(); } },
    { name: 'cell crop', stroke: { x: 4.25, y: 5.125, width: 20, height: 2, cellClip: { top: 5.5, bottom: 6.75 } }, expected: ctx => ctx.fillRect(4.25, 5.5, 20, 1.25) },

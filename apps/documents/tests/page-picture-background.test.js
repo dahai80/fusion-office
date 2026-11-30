@@ -8,6 +8,7 @@ import {TextDocument} from '../src/engine/model.js';
 import {pageGeometry,validatePageSettings} from '../src/engine/page-settings.js';
 import {layoutDocument} from '../src/engine/layout.js';
 import { expectBodyEditParts } from './helpers/expect-body-edit-parts.js';
+import { C_FFFFFF } from '../src/tokens/colors.js';
 const root='tests/fixtures/page-picture-background/',references=JSON.parse(readFileSync(root+'reference.json'));
 let dom;
 beforeAll(()=>{dom=new JSDOM();globalThis.DOMParser=dom.window.DOMParser;globalThis.XMLSerializer=dom.window.XMLSerializer;});
@@ -37,7 +38,7 @@ it('applies the document background across section boundaries without changing l
  const withPicture=layoutDocument(d.paragraphs,measure,pageGeometry(d.pageSettings),d.numbering,d.tables);
  const plain=layoutDocument(d.paragraphs,measure,pageGeometry({...d.pageSettings,backgroundPicture:null}),d.numbering,d.tables);
  expect(withPicture.pages.length).toBeGreaterThan(1);
- for(const page of withPicture.pages){expect(page.backgroundPicture).toEqual(d.pageSettings.backgroundPicture);expect(page.background).toBe('#FFFFFF');}
+ for(const page of withPicture.pages){expect(page.backgroundPicture).toEqual(d.pageSettings.backgroundPicture);expect(page.background).toBe(C_FFFFFF);}
  expect(withPicture.lines.map(l=>[l.page,l.y,l.height])).toEqual(plain.lines.map(l=>[l.page,l.y,l.height]));
 });
 it.each(['gradient','opacity','external','missing','content-type'])('keeps unsupported %s backgrounds guarded',async kind=>{

@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { unzipSync } from 'fflate';
+import { C_2050c0, C_c02050 } from '../tokens/colors.js';
 
 test('renders MACROBUTTON field labels as inert text and downloads the untouched source', async ({ page }, testInfo) => {
   const errors = []; page.on('pageerror', error => errors.push(error.message));
@@ -28,8 +29,8 @@ test('renders MACROBUTTON field labels as inert text and downloads the untouched
   expect(original).toContain('Not a button: Cached date | end');
   expect(original).not.toMatch(/MACROBUTTON|DoFieldClick|NoMacro|Command With Spaces|Stale cached/);
   const painted = await page.evaluate(() => window.labelPaint);
-  expect(painted.some(p => p.text === 'Split ' && /bold|700/.test(p.font) && p.color === '#2050c0')).toBe(true);
-  expect(painted.some(p => p.text === 'label' && /italic/.test(p.font) && p.color === '#c02050')).toBe(true);
+  expect(painted.some(p => p.text === 'Split ' && /bold|700/.test(p.font) && p.color === C_2050c0)).toBe(true);
+  expect(painted.some(p => p.text === 'label' && /italic/.test(p.font) && p.color === C_c02050)).toBe(true);
   // Typing edits the document; undo restores it and the download is still the untouched source.
   await input.focus(); await input.press('ControlOrMeta+Home'); await page.keyboard.insertText('No changes');
   await expect(input).toHaveValue('No changes' + original);

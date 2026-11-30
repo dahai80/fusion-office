@@ -1,3 +1,4 @@
+import { C_ccc, C_fff } from '../tokens/values.js';
 import { el } from '../ui/dom.js';
 import { openModal } from '../ui/modal.js';
 import { UNDERLINE_STYLES } from '../engine/underlines.js';
@@ -41,7 +42,7 @@ export function openFontDialog({ format: f, sample = '', apply, onClose, setDefa
     } }, chip, el('span.ed-font-color-name'));
     const paint = () => {
       const value = current(key);
-      chip.style.background = value === null ? 'repeating-linear-gradient(45deg, #ccc 0 3px, #fff 3px 6px)' : swatch(value);
+      chip.style.background = value === null ? `repeating-linear-gradient(45deg, ${C_ccc} 0 3px, ${C_fff} 3px 6px)` : swatch(value);
       button.lastChild.textContent = value === null ? 'Mixed' : value === 'auto' ? 'Automatic' : `#${value}`;
     };
     paint();

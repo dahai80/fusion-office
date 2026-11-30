@@ -5,6 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { unzipSync, zipSync } from 'fflate';
 import { reopenDocx } from './helpers/reopen-docx.js';
 import { expectBodyEditParts } from './helpers/expect-body-edit-parts.js';
+import { C_b02030 } from '../tokens/colors.js';
 
 const selectImage = (input, index = 0) => input.evaluate((el, index) => {
   const positions = [...el.value.matchAll(/\ufffc/g)].map(m => m.index), at = positions[index];
@@ -55,7 +56,7 @@ test('inserts PNG and JPEG pictures, resizes them beyond the writing area and re
   await page.goto('/playground.html'); await showAllTools(page); await page.getByRole('button', { name: 'New', exact: true }).click();
   const input = page.getByRole('textbox', { name: 'Document text' }); await expect(input).toHaveValue(''); await input.focus(); await page.keyboard.insertText('Start ');
   // Independent JPEG test pixels from the browser's own canvas encoder.
-  const jpeg = await page.evaluate(() => { const canvas = document.createElement('canvas'); canvas.width = 80; canvas.height = 40; const ctx = canvas.getContext('2d'); ctx.fillStyle = '#b02030'; ctx.fillRect(0, 0, 80, 40); return canvas.toDataURL('image/jpeg', .95).split(',')[1]; });
+  const jpeg = await page.evaluate(() => { const canvas = document.createElement('canvas'); canvas.width = 80; canvas.height = 40; const ctx = canvas.getContext('2d'); ctx.fillStyle = C_b02030; ctx.fillRect(0, 0, 80, 40); return canvas.toDataURL('image/jpeg', .95).split(',')[1]; });
   await page.getByLabel('Insert image file').setInputFiles({ name: 'red-panel.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(jpeg, 'base64') }); await expect(input).toHaveValue('Start \ufffc');
   await properties(page, '2', 'Red panel');
   await page.getByRole('button', { name: 'Image properties', exact: true }).click(); await page.getByLabel('Image width (in)', { exact: true }).fill('20'); await page.getByRole('button', { name: 'Apply', exact: true }).click();

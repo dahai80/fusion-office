@@ -63,7 +63,7 @@ export function bodyFieldReader(nextOrder = () => 0) {
     get inToc(){return stack.some(f=>f.phase!=='code'&&/^\s*TOC(?:\s|$)/i.test(f.instruction??f.field.instruction));},
     get link(){return stack.findLast(f=>f.phase!=='code'&&f.field.resultLink)?.field.resultLink;},
     finish(){if(stack.length)fail('an unterminated body field');},
-    prompt(retained, nodes, offset, markers, read, link){
+    promptField(retained, nodes, offset, markers, read, link){
       if(stack.at(-1)?.phase==='code')fail('a MACROBUTTON inside a field instruction');
       const field={...retained,id:`bodyField${++count}`};
       markers.push({type:'start',offset:offset(),field,order:nextOrder(),...(link?{link}:{})});

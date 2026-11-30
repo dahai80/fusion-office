@@ -9,6 +9,7 @@ import { pageGeometry } from '../src/engine/page-settings.js';
 import { A, WP, PIC } from '../src/engine/docx-images.js';
 import { WPS, WPG } from '../src/engine/docx-compatibility.js';
 import { expectBodyEditParts } from './helpers/expect-body-edit-parts.js';
+import { C_24A890, C_385D8A, C_4F81BD } from './tokens/colors.js';
 let dom;
 beforeAll(() => { dom = new JSDOM(); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
 afterAll(() => { dom.window.close(); delete globalThis.DOMParser; delete globalThis.XMLSerializer; });
@@ -35,7 +36,7 @@ it('reads the independent artwork fixture without applying overridden theme styl
   expect(group.decorative).toBe(true); expect(picture.decorative).toBe(false);
   const scene = pkg.assets[group.assetId].scene.children[0];
   expect(scene.children.map(n => n.type)).toEqual(['picture', 'shape', 'shape']);
-  expect(scene.children[1]).toMatchObject({ fill: '#24A890', outline: null, text: null });
+  expect(scene.children[1]).toMatchObject({ fill: C_24A890, outline: null, text: null });
   expect(scene.children[2]).toMatchObject({ fill: null, outline: null, text: null });
   retained(await save(pkg, model(pkg)), pkg.parts);
 });
@@ -106,8 +107,8 @@ it('retains explicit shape spacing flags and theme text while resolving the text
 });
 
 it.each([
-  ['fill', 'solidFill', { fill: '#4F81BD', outline: null }],
-  ['outline', 'ln', { fill: '#24A890', outline: { color: '#385D8A', width: 25400 } }],
+  ['fill', 'solidFill', { fill: C_4F81BD, outline: null }],
+  ['outline', 'ln', { fill: C_24A890, outline: { color: C_385D8A, width: 25400 } }],
 ])('resolves an active solid theme %s while preserving metadata and the original style reference', async (_, property, expected) => {
   const data = changed(x => node(x, WPS, 'spPr').removeChild(node(node(x, WPS, 'spPr'), A, property)));
   const pkg = await DocxPackage.open(data), doc = model(pkg);

@@ -1,3 +1,4 @@
+import { C_7a7a7a, C_FFFFFF } from '../tokens/values.js';
 import { isNoteStoryKind } from './footnotes.js';
 import { StorySession } from './story-session.js';
 import { decodeShape } from './canvas-shapes.js';
@@ -284,7 +285,7 @@ export class CanvasEditor {
   }
   /** Vertical bars in the left margin beside lines that touch the given ranges (tracked changes). */
   // side: 'left', 'right' or 'outside' (right on odd pages, left on even ones).
-  setMarginBars(ranges = [], color = '#7a7a7a', side = 'left') {
+  setMarginBars(ranges = [], color = C_7a7a7a, side = 'left') {
     const key = JSON.stringify([ranges.map(r => [r.start, r.end]), color, side]);
     if (key === this.marginBarKey) return;
     this.marginBarKey = key; this.marginBars = { ranges, color, side }; this.paint();
@@ -718,7 +719,7 @@ export class CanvasEditor {
       setCanvasFontAlternatives(ctx, this.model.styles.fontAlternatives);
       const scale = canvas.width / geometry.width;
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      ctx.fillStyle = geometry.background || '#FFFFFF'; ctx.fillRect(0, 0, geometry.width, geometry.height);
+      ctx.fillStyle = geometry.background || C_FFFFFF; ctx.fillRect(0, 0, geometry.width, geometry.height);
       paintPagePictureBackground(ctx, geometry, this.images, { bestEffort: this.readOnly });
       ctx.fillStyle = '#000000';
       for (const separator of this.layout.columnSeparators || []) if (separator.page === index) ctx.fillRect(separator.x, separator.y, separator.width, separator.height);
@@ -921,7 +922,7 @@ export class CanvasEditor {
         paintFloating(false);
       }
       for (const label of this.lineNumbers || []) if (label.page === index) {
-        ctx.save(); ctx.fillStyle = paintColor(label.style.color, geometry.background || '#FFFFFF'); setCanvasTextStyle(ctx, label.style);
+        ctx.save(); ctx.fillStyle = paintColor(label.style.color, geometry.background || C_FFFFFF); setCanvasTextStyle(ctx, label.style);
         paintText(ctx, { ...label.style, text: label.text, x: label.x, width: label.width }, label.baseline); ctx.restore();
       }
       if (geometry.pageBorders?.zOrder !== 'back') for (const border of pageBorders) paintParagraphBorder(ctx, border);

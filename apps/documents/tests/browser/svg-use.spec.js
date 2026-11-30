@@ -1,3 +1,4 @@
+import { C_2050e0 } from "../tokens/colors.js";
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { unzipSync } from 'fflate';
@@ -86,7 +87,7 @@ test('reused local paint resources, nested references and translation compose wi
   const result=await page.evaluate(async()=>{
     const {decodeSvg}=await import('/src/engine/svg-images.js');
     const source=`<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><style>rect, &gt; {fill:red}</style><defs>
-      <g id="tile"><defs><linearGradient id="paint"><stop stop-color="#2050e0"/><stop offset="1" stop-color="#2050e0"/></linearGradient></defs><rect width="16" height="16" fill="url(#paint)"/></g>
+      <g id="tile"><defs><linearGradient id="paint"><stop stop-color="${C_2050e0}"/><stop offset="1" stop-color="${C_2050e0}"/></linearGradient></defs><rect width="16" height="16" fill="url(#paint)"/></g>
       <use id="nested" href="#tile" x="2"/>
       </defs><use href="#tile" x="5" y="5"/><use href="#nested" transform="translate(30 0)" x="3" y="5"/>
       <use href="#tile" x="65" y="5"/><use href="#tile" x="95" y="5"/></svg>`;

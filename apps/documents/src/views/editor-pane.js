@@ -1,3 +1,4 @@
+import { C_2F6FD0 } from '../tokens/values.js';
 /**
  * The Editor pane: spelling (local dictionary), optional grammar and style suggestions from Puter's
  * AI (off until the reader turns it on, and marked as AI), and document statistics with readability
@@ -155,7 +156,7 @@ export function createEditorPane({ editor, pkg, proofing, error, onState = () =>
   function overlay(ctx, index) {
     const engine = editor();
     if (!engine || pkg()?.reviewSettings?.hideGrammaticalErrors || !aiSuggestions.length || engine.session.path !== null) return;
-    ctx.save(); ctx.strokeStyle = '#2F6FD0'; ctx.lineWidth = 1;
+    ctx.save(); ctx.strokeStyle = C_2F6FD0; ctx.lineWidth = 1;
     for (const s of aiSuggestions) {
       if (ignoredSuggestions.has(key(s))) continue;
       for (const r of engineApi().selectionRects(engine.layout, s.start, s.end)) {

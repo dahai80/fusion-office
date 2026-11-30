@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {JSDOM} from 'jsdom';
 import {unzipSync} from 'fflate';
 import {DocxPackage} from '../src/engine/docx.js';
+import { C_FF0000 } from './tokens/colors.js';
 const folder='tests/fixtures/border-phase/',ref=JSON.parse(readFileSync(folder+'reference.json'));
 const hash=name=>createHash('sha256').update(readFileSync(folder+name)).digest('hex');
 for(const name of ['heights-thin','heights-wide'])it(`binds ${name} native observations and preserves its exact-height package`,async()=>{
@@ -40,7 +41,7 @@ for(const name of ['filled','borderless'])it(`preserves the ${name} independent 
  try{
   const bytes=readFileSync(folder+name+'.docx'),p=await DocxPackage.open(bytes);
   expect(p.readOnly).not.toBe(true);expect(p.tables).toHaveLength(16);
-  expect(p.tables.every(t=>t.rows[0].cells[0].fill==='#FF0000')).toBe(true);
+  expect(p.tables.every(t=>t.rows[0].cells[0].fill===C_FF0000)).toBe(true);
   expect(unzipSync(new Uint8Array(await p.export().arrayBuffer()))).toEqual(unzipSync(bytes));
  }finally{dom.window.close();delete globalThis.DOMParser;delete globalThis.XMLSerializer;}
 },60000);

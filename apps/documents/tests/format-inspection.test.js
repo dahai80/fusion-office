@@ -5,6 +5,7 @@ import { DocxPackage, createDocx, WRITING_STYLES } from '../src/engine/docx.js';
 import { TextDocument, paragraph } from '../src/engine/model.js';
 import { revealFormatting, styleInspection, similarFormattingRanges } from '../src/engine/format-inspection.js';
 import { styleUsage, styleRanges, deleteStyle, styleDeletionBlocker, createStyleFromSelection } from '../src/engine/style-management.js';
+import { C_C00000 } from './tokens/colors.js';
 
 let dom;
 beforeAll(() => { dom = new JSDOM(); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
@@ -31,7 +32,7 @@ it('reveals effective formatting and tells direct formatting from style formatti
   const at = doc.text.indexOf('red');
   doc.select(at, at + 3); doc.setRunFormat({ color: 'C00000' }); doc.setParagraphFormat({ alignment: 'center' });
   sections = revealFormatting(doc);
-  expect(entry(sections, 'Font', 'Color')).toMatchObject({ value: '#C00000', direct: true, target: 'font' });
+  expect(entry(sections, 'Font', 'Color')).toMatchObject({ value: C_C00000, direct: true, target: 'font' });
   expect(entry(sections, 'Paragraph', 'Alignment')).toMatchObject({ value: 'Centered', direct: true, target: 'paragraph' });
   expect(entry(sections, 'Section', 'Margins').target).toBe('page');
   expect(styleInspection(doc)).toMatchObject({ paragraphStyle: 'Normal', directText: ['color'], directParagraph: ['alignment'] });

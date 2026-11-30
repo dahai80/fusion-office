@@ -6,6 +6,7 @@ import {DocxPackage} from '../src/engine/docx.js';
 import {layoutDocument} from '../src/engine/layout.js';
 import {pageGeometry} from '../src/engine/page-settings.js';
 import {deviceTableFillRects} from '../src/engine/border-device-layout.js';
+import { C_FF0000 } from './tokens/colors.js';
 const folder='tests/fixtures/borderless-fill-phase/';
 const cases=JSON.parse(readFileSync(folder+'cases.json')),reference=JSON.parse(readFileSync(folder+'reference.json'));
 const context=(scale,e=0,f=0)=>({getTransform:()=>({a:scale,b:0,c:0,d:scale,e,f})});
@@ -35,7 +36,7 @@ it('preserves each table grid offset through floating positioning and pagination
 });
 it('uses cumulative grid edges when preceding cells are unfilled or absent, including translated contexts',()=>{
  for(const scale of [.75,1,1.25,1.5,1.75,2]){
-  const cells=[0,1,2].map(i=>({id:String(i),fill:'#FF0000',x:24.6+i*293/15,tableOffsetX:i*293/15,y:24.6,width:293/15,height:8}));
+  const cells=[0,1,2].map(i=>({id:String(i),fill:C_FF0000,x:24.6+i*293/15,tableOffsetX:i*293/15,y:24.6,width:293/15,height:8}));
   const ctx=context(scale,3.2,4.7),all=deviceTableFillRects(ctx,cells,[],[]),last=deviceTableFillRects(ctx,[cells[2]],[],[]).get('2');
   expect(last).toEqual(all.get('2'));
   expect(all.get('0').x+all.get('0').width).toBeCloseTo(all.get('1').x,10);
@@ -43,14 +44,14 @@ it('uses cumulative grid edges when preceding cells are unfilled or absent, incl
  }
 });
 it('retains parent clips and explicit shading reserves after device projection',()=>{
- const c={id:'a',fill:'#FF0000',x:24.6,y:24.6,width:40,height:16,tableOffsetX:20,borderInsets:{top:2,bottom:1},fillTopInset:3,fillBottomInset:2,cellClip:{left:27,right:60,top:29,bottom:35}};
+ const c={id:'a',fill:C_FF0000,x:24.6,y:24.6,width:40,height:16,tableOffsetX:20,borderInsets:{top:2,bottom:1},fillTopInset:3,fillBottomInset:2,cellClip:{left:27,right:60,top:29,bottom:35}};
  const before=JSON.stringify(c),r=deviceTableFillRects(context(2),[c],[],[]).get('a');
  expect(r.x).toBeGreaterThanOrEqual(27);expect(r.x+r.width).toBeLessThanOrEqual(60);expect(r.y).toBeGreaterThanOrEqual(29);expect(r.y+r.height).toBeLessThanOrEqual(35);
  expect(JSON.stringify(c)).toBe(before);
 });
 it('keeps shared row edges continuous from the full frame even when its first row is unfilled',()=>{
  for(const scale of [.75,1,1.25,1.5,1.75,2,4]){
-  const cells=[0,1,2,3].map(i=>({id:String(i),tableId:'t',page:0,x:24.6,y:24.6+i*127/15,width:40,height:127/15,fill:i?'#FF0000':null}));
+  const cells=[0,1,2,3].map(i=>({id:String(i),tableId:'t',page:0,x:24.6,y:24.6+i*127/15,width:40,height:127/15,fill:i?C_FF0000:null}));
   const fills=deviceTableFillRects(context(scale),cells,[],[]);
   expect(fills.has('0')).toBe(false);
   expect(fills.get('1').y+fills.get('1').height).toBeCloseTo(fills.get('2').y,10);

@@ -1,3 +1,4 @@
+import { C_FFFFFF } from '../tokens/values.js';
 import { borderWidth, borderOutset, sameParagraphBorders } from './paragraph-borders.js';
 import { intersectCellClip } from './cell-clipping.js';
 import { compoundBorderMetrics, borderBands } from './border-patterns.js';
@@ -45,7 +46,7 @@ export function layoutParagraphBorders(layout) {
       const frameStrokes = {};
       const add = (side, box, horizontal, clip) => {
         const border = borders[side]; if (!borderWidth(border) || box.width <= 0 || box.height <= 0) return;
-        const stroke = { ...box, side, border, horizontal, clip, ...(cellClip ? { cellClip } : {}), page: index, paragraphId: group.paragraphId, ...(group.frameId ? { frameId: group.frameId } : {}), cellId: group.cellId, background: cell?.fill || '#FFFFFF' };
+        const stroke = { ...box, side, border, horizontal, clip, ...(cellClip ? { cellClip } : {}), page: index, paragraphId: group.paragraphId, ...(group.frameId ? { frameId: group.frameId } : {}), cellId: group.cellId, background: cell?.fill || C_FFFFFF };
         strokes.push(stroke); frameStrokes[side] = stroke;
       };
       if (!above) add('top', { x: outer.left, y: outer.top, width: outer.right - outer.left, height: borderWidth(borders.top) }, true,

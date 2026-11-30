@@ -1,3 +1,4 @@
+import { C_FFFFFF } from '../tokens/values.js';
 // Original numeric vector playback from MS-WMF. Original media bytes remain
 // in the OPC package; unsupported records reject before editable import.
 export const WMF_MIME = 'image/wmf';
@@ -30,7 +31,7 @@ function parse(bytes, viewport) {
   if (![1, 2].includes(u(header)) || u(header+2) !== 9 || ![0x100, 0x300].includes(u(header+4)) || d(header+6) * 2 !== bytes.length - header || u(header+16) || maxRecord < 3) fail('invalid metafile header');
   // The embedding player supplies the viewport (MS-WMF 3.1.3). Native
   // placeable playback starts anisotropic even without a SetMapMode record.
-  let state = { window: [left, top, extentX, extentY], hasWindow:placeable, pen: { style: 0, width: 0, color: '#000000' }, brush: '#ffffff', fill: 'evenodd' };
+  let state = { window: [left, top, extentX, extentY], hasWindow:placeable, pen: { style: 0, width: 0, color: '#000000' }, brush: C_FFFFFF, fill: 'evenodd' };
   const objects = new Map(), stack = [], paint = [];
   let count = 0, pointCount = 0, eof = false, largest = 0;
   const create = object => {

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
 import { DocxPackage } from '../src/engine/docx.js';
 import { TextDocument } from '../src/engine/model.js';
+import { C_C020D0 } from './tokens/colors.js';
 let dom;
 beforeAll(() => { dom = new JSDOM(); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
 afterAll(() => { dom.window.close(); delete globalThis.DOMParser; delete globalThis.XMLSerializer; });
@@ -14,7 +15,7 @@ it('keeps picture alpha and path flags separate from physical outline paint thro
   const pkg = await DocxPackage.open(source), before = scenes(pkg), nodes = before.flatMap(walk);
   const pictures = nodes.filter(n => n.type === 'picture'), outlines = nodes.filter(n => n.outline);
   expect(pictures).toHaveLength(12); expect(outlines).toHaveLength(12);
-  expect(outlines.every(n => n.outline.width === 38100 && n.outline.color === '#C020D0' && n.fill === null)).toBe(true);
+  expect(outlines.every(n => n.outline.width === 38100 && n.outline.color === C_C020D0 && n.fill === null)).toBe(true);
   expect(pictures[11].image.opacity).toBe(.5); expect(outlines[11].opacity).toBeUndefined();
   expect(outlines[2].flipH).toBe(true); expect(outlines[6].outline.dash).toBe('dash');
   expect(outlines[9].paths.map(p => [p.fill,p.stroke])).toEqual([[false,true],[true,false]]);

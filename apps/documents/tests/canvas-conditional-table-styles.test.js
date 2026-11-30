@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
 import { DocxPackage } from '../src/engine/docx.js';
 import { TextDocument, paragraphText } from '../src/engine/model.js';
+import { C_CC0044, C_CC4400, C_EEEEEE } from './tokens/colors.js';
 
 let dom, singleTable;
 beforeAll(() => {
@@ -47,16 +48,16 @@ for (const operation of ['insert-row', 'insert-column', 'delete-row', 'delete-co
   const table = doc.tables[0]; doc.selectCell(table.rows[0].cells[0].id);
   if (operation === 'insert-row') {
     doc.insertTableRow();
-    expect(table.rows[1].cells[1].fill).toBe('#EEEEEE');
+    expect(table.rows[1].cells[1].fill).toBe(C_EEEEEE);
   } else if (operation === 'insert-column') {
     doc.insertTableColumn();
-    expect(table.rows[1].cells[1].fill).toBe('#EEEEEE');
+    expect(table.rows[1].cells[1].fill).toBe(C_EEEEEE);
   } else if (operation === 'delete-row') {
-    doc.deleteTablePart('row'); expect(table.rows[0].cells[1].fill).toBe('#CC4400');
+    doc.deleteTablePart('row'); expect(table.rows[0].cells[1].fill).toBe(C_CC4400);
   } else if (operation === 'delete-column') {
     doc.deleteTablePart('column'); expect(table.rows[1].cells[0].fill).toBe('#880088');
   } else if (operation === 'header') {
-    doc.setTableHeaderRows(2); expect(table.rows[1].cells[1].fill).toBe('#CC4400');
+    doc.setTableHeaderRows(2); expect(table.rows[1].cells[1].fill).toBe(C_CC4400);
   } else {
     const p = doc.paragraphs.findIndex(p => p.cellId === table.rows[0].cells[1].id);
     doc.select(doc.range[0], doc.paragraphOffset(p) + 1); doc.mergeCells();
@@ -66,7 +67,7 @@ for (const operation of ['insert-row', 'insert-column', 'delete-row', 'delete-co
   expect(snapshot(reopened)).toEqual(expected);
   const edited = unzipSync(bytes), original = unzipSync(singleTable);
   for (const name of Object.keys(original)) if (name !== 'word/document.xml') expect(Buffer.from(edited[name]).equals(Buffer.from(original[name])), name).toBe(true);
-  if (operation === 'merge-split') { doc.splitCell(); expect(table.rows[0].cells[1].fill).toBe('#CC4400'); doc.undo(); }
+  if (operation === 'merge-split') { doc.splitCell(); expect(table.rows[0].cells[1].fill).toBe(C_CC4400); doc.undo(); }
   doc.undo(); expect(snapshot(doc)).toEqual(initial);
   const undone = unzipSync(await save(pkg, doc));
   for (const name of Object.keys(original)) expect(Buffer.from(undone[name]).equals(Buffer.from(original[name])), name).toBe(true);
@@ -76,7 +77,7 @@ it('nil shading follows the current region while explicit shading survives topol
   const parts = unzipSync(singleTable);
   parts['word/document.xml'] = strToU8(strFromU8(parts['word/document.xml']).replace('<w:tcPr>', '<w:tcPr><w:shd w:val="nil" w:fill="FFFFFF"/>'));
   const pkg = await DocxPackage.open(zipSync(parts)), doc = model(pkg), table = doc.tables[0], first = table.rows[0].cells[0];
-  expect(first.fill).toBe('#CC0044');
+  expect(first.fill).toBe(C_CC0044);
   doc.selectCell(first.id); doc.setCellShading('112233'); doc.insertTableRow();
   expect(table.rows[1].cells[0].fill).toBe('#112233');
   doc.selectCell(table.rows[1].cells[0].id); doc.setCellShading(null);

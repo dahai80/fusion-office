@@ -1,3 +1,4 @@
+import { C_4080c0 } from "../tokens/colors.js";
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { unzipSync } from 'fflate';
@@ -71,7 +72,7 @@ test('keeps oversized ratio-only coordinates within the existing decoded image b
   await page.goto('/playground.html');
   const result=await page.evaluate(async()=>{
     const {decodeSvg}=await import('/src/engine/svg-images.js');
-    const image=await decodeSvg(new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100000 100000"><rect width="100000" height="100000" fill="#4080c0"/></svg>'));
+    const image=await decodeSvg(new TextEncoder().encode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100000 100000"><rect width="100000" height="100000" fill=${C_4080c0}/></svg>`));
     const result=[image.naturalWidth,image.naturalHeight];image.close();return result;
   });
   expect(result).toEqual([150,150]);

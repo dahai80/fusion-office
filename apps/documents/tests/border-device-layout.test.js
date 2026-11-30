@@ -2,6 +2,7 @@ import { it, expect } from 'vitest';
 import { layoutTableBorders } from '../src/engine/table-border-layout.js';
 import { deviceTableBorders, deviceTableFillRects } from '../src/engine/border-device-layout.js';
 import { paintTableBorder } from '../src/engine/canvas-table-borders.js';
+import { C_0000FF, C_4472C4, C_FF0000 } from './tokens/colors.js';
 const context = (scale=1) => ({getTransform:()=>({a:scale,b:0,c:0,d:scale,e:0,f:0})});
 const border = (size, color='000000', style='single') => ({size,color,style,space:0});
 const grid = (h,v) => Array.from({length:4},(_,i)=>({id:String(i),tableId:'t',page:0,x:i%2*100,y:Math.floor(i/2)*40,width:100,height:40,
@@ -34,7 +35,7 @@ it('physical print joins retain authored crossing ownership and source geometry 
  const h=first.find(s=>s.horizontal&&Math.abs(s.y+s.height/2-40)<1);
  const x=v.x+v.width/2,y=h.y+h.height/2;
  const overlap=ink(first).filter(r=>r.x<=x&&r.x+r.w>x&&r.y<=y&&r.y+r.h>y);
- expect(overlap.length).toBeGreaterThan(0);expect(overlap.every(r=>r.color==='#FF0000')).toBe(true);
+ expect(overlap.length).toBeGreaterThan(0);expect(overlap.every(r=>r.color===C_FF0000)).toBe(true);
  expect(JSON.stringify(source)).toBe(before);
 });
 it('print shading keeps physical fractional clipping and row reserves without device snapping',()=>{
@@ -43,7 +44,7 @@ it('print shading keeps physical fractional clipping and row reserves without de
  for(const [key,value]of Object.entries({x:10.3,y:20.05,width:39.6,height:29.85}))expect(rect[key]).toBeCloseTo(value,8);
  expect(JSON.stringify(cells)).toBe(before);
 });
-it.each([[2,3,'#FF0000'],[3,2,'#0000FF']])('keeps authored print crossing ownership when %s/8pt and %s/8pt both paint .24pt',(hSize,vSize,color)=>{
+it.each([[2,3,C_FF0000],[3,2,C_0000FF]])('keeps authored print crossing ownership when %s/8pt and %s/8pt both paint .24pt',(hSize,vSize,color)=>{
  const source=layoutTableBorders(grid(border(hSize,'0000FF'),border(vSize,'FF0000'))),before=JSON.stringify(source);
  const printed=deviceTableBorders(context(2),source,true);
  const vertical=printed.find(s=>!s.horizontal&&Math.abs(s.x+s.width/2-100)<1);
@@ -72,7 +73,7 @@ it('retains authored crossing precedence when unequal widths round to one device
   const h=display[order.findIndex(s=>s.horizontal&&Math.abs(s.y+s.height/2-40)<1e-6)];
   const x=v.x+v.width/2,y=h.y+h.height/2;
   const overlap=rects.filter(r=>r.x<=x&&r.x+r.w>x&&r.y<=y&&r.y+r.h>y);
-  expect(overlap.length).toBeGreaterThan(0);expect(overlap.every(r=>r.color==='#FF0000')).toBe(true);
+  expect(overlap.length).toBeGreaterThan(0);expect(overlap.every(r=>r.color===C_FF0000)).toBe(true);
  }
  expect(JSON.stringify(source)).toBe(before);
 });
@@ -96,7 +97,7 @@ it('leaves rotated contexts unchanged',()=>{
 });
 
 it('limits a rounded fill to the painted frame without modifying logical cells or borders',()=>{
-  const cell={id:'a',tableId:'t',page:0,x:24.6,y:24.6,width:48,height:24,fill:'#FF0000',
+  const cell={id:'a',tableId:'t',page:0,x:24.6,y:24.6,width:48,height:24,fill:C_FF0000,
     borders:{top:border(2),bottom:border(2),left:border(2),right:border(2)},borderInsets:{top:1/6,bottom:1/6}};
   const source=layoutTableBorders([cell]),before=JSON.stringify({cell,source});
   const painted=deviceTableBorders(context(),source),fill=deviceTableFillRects(context(),[cell],source,painted).get('a');
@@ -108,7 +109,7 @@ it('limits a rounded fill to the painted frame without modifying logical cells o
 });
 
 it('retains raw shading bounds for rotated contexts, explicit reserves and parent clips',()=>{
-  const cell={id:'c',fill:'#FF0000',x:10.2,y:20.3,width:30.4,height:40.5,
+  const cell={id:'c',fill:C_FF0000,x:10.2,y:20.3,width:30.4,height:40.5,
     borderInsets:{top:2,bottom:3},fillTopInset:1,fillBottomInset:2,
     cellClip:{left:11,right:35,top:22,bottom:55}};
   const ctx={getTransform:()=>({a:1,b:.1,c:0,d:1,e:0,f:0})};
@@ -123,7 +124,7 @@ it('distinguishes an exposed bottom from a shared winner owned by the preceding 
 });
 
 it('joins adjacent shading at a minimum-width white border without a second white gap pixel',()=>{
-  const cells=[0,1].map(i=>({id:String(i),tableId:'t',page:0,x:264+13/15+48*i,y:24+1/3,width:48,height:24,fill:'#4472C4',
+  const cells=[0,1].map(i=>({id:String(i),tableId:'t',page:0,x:264+13/15+48*i,y:24+1/3,width:48,height:24,fill:C_4472C4,
     borders:{top:border(4,'FFFFFF'),bottom:border(4,'FFFFFF'),left:border(4,'FFFFFF'),right:border(4,'FFFFFF')},borderInsets:{top:1/3,bottom:1/3}}));
   const source=layoutTableBorders(cells),painted=deviceTableBorders(context(),source);
   const rects=deviceTableFillRects(context(),cells,source,painted),left=rects.get('0'),right=rects.get('1');

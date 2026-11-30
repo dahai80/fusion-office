@@ -1,6 +1,7 @@
 import { it, expect } from 'vitest';
 import { supportsDrawingDisplay, drawingDisplayPlacement, drawingDisplaySurface } from '../src/engine/drawing-display.js';
-const shape={type:'shape',width:952500,height:476250,outline:{width:4327,color:'#C0C0C0'},fill:'#D5D5D5'};
+import { C_C0C0C0, C_D5D5D5 } from './tokens/colors.js';
+const shape={type:'shape',width:952500,height:476250,outline:{width:4327,color:C_C0C0C0},fill:C_D5D5D5};
 it('keeps unsupported display families on their original raster',()=>{
   expect(supportsDrawingDisplay({scene:shape})).toBe(true);
   for(const change of [{text:{}},{shadow:{}},{shapeRotation:1},{flipH:true},{pictureOutline:true},{fill:{type:'linearGradient'}},{outline:{compound:'dbl'}},{outline:{headEnd:{}}},{type:'picture'}]){

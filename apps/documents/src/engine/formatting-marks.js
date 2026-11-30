@@ -1,3 +1,4 @@
+import { C_4A78B0 } from '../tokens/values.js';
 import { enterCellText } from './canvas-cell-text.js';
 import { revisionView } from './revisions.js';
 
@@ -6,7 +7,7 @@ import { revisionView } from './revisions.js';
  * each line's caret stops, so they follow the text exactly, and are painted on screen only: they never
  * reach print, export or the document.
  */
-export const MARK_COLOR = '#4A78B0';
+export const MARK_COLOR = C_4A78B0;
 
 const BREAK_LABELS = { page: 'Page Break', column: 'Column Break' };
 const SECTION_LABELS = { nextPage: 'Section Break (Next Page)', continuous: 'Section Break (Continuous)', evenPage: 'Section Break (Even Page)', oddPage: 'Section Break (Odd Page)', nextColumn: 'Section Break (Next Column)' };

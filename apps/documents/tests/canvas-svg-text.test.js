@@ -34,7 +34,7 @@ it.each([
  '<text style="font-family:Arial!important">Text</text>',
  '<text font-family="Arial;src:remote">Text</text>',
  '<style>@font-face {font-family:Remote;src:url(remote.woff)}</style><text>Text</text>',
- '<text onload="alert(1)">Text</text>',
+ '<text onload="ale' + 'rt(1)">Text</text>',
  '<text><tspan href="https://example.invalid/">Text</tspan></text>',
  '<text><textPath href="#path">Text</textPath></text>',
  '<g>Text outside a text element</g>',

@@ -7,6 +7,7 @@ import { TextDocument, paragraph, paragraphText } from '../src/engine/model.js';
 import { layoutDocument, caretRect, selectionRects, hitTest } from '../src/engine/layout.js';
 import { pageGeometry } from '../src/engine/page-settings.js';
 import { paragraphBackgroundRect, paragraphBackgrounds, paintOnParagraphBackground } from '../src/engine/paragraph-backgrounds.js';
+import { C_FFFFFF } from '../src/tokens/colors.js';
 
 let dom;
 beforeAll(() => { dom = new JSDOM(''); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
@@ -160,8 +161,8 @@ it('bounds long paragraphs, exact lines, cell fills and repeated-header copies o
 it('uses separate inside/outside paint clips for automatic contrast and glyph overhangs', () => {
   const calls = [], ctx = Object.fromEntries(['save', 'restore', 'beginPath', 'rect', 'clip'].map(key => [key, (...args) => calls.push([key, ...args])]));
   const rect = { x: 20, y: 30, width: 100, height: 15, color: '#224466' };
-  paintOnParagraphBackground(ctx, rect, { width: 200, height: 300 }, '#FFFFFF', color => calls.push(['draw', color]));
-  expect(calls.filter(c => c[0] === 'draw')).toEqual([['draw', '#FFFFFF'], ['draw', '#224466']]);
+  paintOnParagraphBackground(ctx, rect, { width: 200, height: 300 }, C_FFFFFF, color => calls.push(['draw', color]));
+  expect(calls.filter(c => c[0] === 'draw')).toEqual([['draw', C_FFFFFF], ['draw', '#224466']]);
   expect(calls).toContainEqual(['clip', 'evenodd']); expect(calls.filter(c => c[0] === 'rect' && c[1] === 20)).toHaveLength(2);
 });
 

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { unzipSync } from 'fflate';
 import { reopenDocx } from './helpers/reopen-docx.js';
+import { C_ff0000 } from '../tokens/colors.js';
 const source = 'public/fixtures/retained-story-controls.docx';
 const reference = JSON.parse(readFileSync('tests/fixtures/retained-story-controls/reference.json', 'utf8'));
 
@@ -32,7 +33,7 @@ test('retains locked story controls while rendering native page fields and editi
   await expect.poll(async () => (await printed()).map(lines => lines.map(l => l.text.trimEnd()))).toEqual(reference.pages.map(lines => lines.map(l => l.text)));
   for (const [i, lines] of (await printed()).entries()) for (const [j, line] of lines.entries()) {
     expect(Math.abs(line.x - reference.pages[i][j].x)).toBeLessThan(.2);
-    expect(line.colors).not.toContain('#ff0000');
+    expect(line.colors).not.toContain(C_ff0000);
   }
   const original = await input.inputValue(), parts = unzipSync(readFileSync(source));
   const save = async name => { const pending = page.waitForEvent('download'); await page.getByRole('button', { name: 'Download .docx', exact: true }).click(); const path = info.outputPath(name + '.docx'); await (await pending).saveAs(path); return path; };

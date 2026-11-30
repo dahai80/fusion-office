@@ -46,12 +46,12 @@ test('edits themed fills, no-fill overrides, merged segments and repeated header
   const button = (await onTab(page, 'tableDesign')).getByRole('button', { name: 'Cell shading', exact: true }); await expect(button.locator('svg')).toHaveAttribute('aria-hidden', 'true');
   for (const hex of ['C2D69B', 'DDEEFF', '224466', 'CCAAEE', 'FFFF00', '55AA77']) expect(await pixels(page, hex), hex).toBeGreaterThan(100);
   for (const label of ['Atomic clear', 'Style no fill']) { await select(input, label); await expect(button).toHaveAttribute('title', 'Cell shading: No fill'); }
-  await select(input, 'Nil inherited'); await expect(button).toHaveAttribute('title', 'Cell shading: #C2D69B');
-  await select(input, 'Inherited theme'); await expect(button).toHaveAttribute('title', 'Cell shading: #C2D69B');
+  await select(input, 'Nil inherited'); await expect(button).toHaveAttribute('title', `Cell shading: ${C_C2D69B}`);
+  await select(input, 'Inherited theme'); await expect(button).toHaveAttribute('title', `Cell shading: ${C_C2D69B}`);
   const before = await input.evaluate(el => [el.style.top, el.style.left]); await shade(page, '224466'); expect(await input.evaluate(el => [el.style.top, el.style.left])).toEqual(before);
-  await page.getByRole('button', { name: 'Undo', exact: true }).click(); await expect(button).toHaveAttribute('title', 'Cell shading: #C2D69B');
+  await page.getByRole('button', { name: 'Undo', exact: true }).click(); await expect(button).toHaveAttribute('title', `Cell shading: ${C_C2D69B}`);
   await page.getByRole('button', { name: 'Redo', exact: true }).click(); await expect(button).toHaveAttribute('title', 'Cell shading: #224466');
-  await select(input, 'Direct blue'); await shade(page, 'inherit'); await expect(button).toHaveAttribute('title', 'Cell shading: #C2D69B');
+  await select(input, 'Direct blue'); await shade(page, 'inherit'); await expect(button).toHaveAttribute('title', `Cell shading: ${C_C2D69B}`);
   await select(input, 'No fill'); await shade(page, '55AA77');
   await select(input, 'Vertical theme'); await shade(page, 'CCAAEE');
   await select(input, 'Header theme'); await shade(page, '55AA77');

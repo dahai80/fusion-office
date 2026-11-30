@@ -11,6 +11,8 @@ import { imageFormat, imageResource } from '../src/lib/hwp/image.js';
 import { flattenInlineDrawings } from '../src/lib/hwp/prepare-images.js';
 import { formatNumber, levelLabel, advanceCounters, docxNumberFormat } from '../src/lib/hwp/numbering.js';
 import { numberFormats, namedNumberFormats } from '../src/lib/hwp/formatting.js';
+import { C_0000FF, C_00FF00, C_4B87CB, C_A0BEE0, C_D17373, C_DDDDDD, C_EEEEEE, C_F1CB7E, C_FF0000, C_FFCC99, C_FFFF00 } from './tokens/colors.js';
+import { C_DDEEFF, C_FFFFFF } from '../src/tokens/colors.js';
 
 beforeAll(() => { globalThis.DOMParser = new JSDOM('').window.DOMParser; });
 const files = (model) => Object.fromEntries(Object.entries(unzipSync(modelToDocx(model))).filter(([name]) => /\.(xml|rels)$/.test(name)).map(([name, bytes]) => [name, strFromU8(bytes)]));
@@ -61,7 +63,7 @@ describe('Hanword tab units', () => {
 
 describe('Hanword border styles', () => {
   it('maps every HWPX line type to a WordprocessingML border and draws cell diagonals', () => {
-    const header = `<hh:borderFill id="1"><hh:slash type="CENTER"/><hh:backSlash type="NONE"/><hh:leftBorder type="SLIM_THICK" width="0.5 mm" color="#FF0000"/><hh:rightBorder type="LONG_DASH" width="0.12 mm" color="#000000"/><hh:topBorder type="THICK_3D" width="0.12 mm" color="#000000"/><hh:bottomBorder type="DOUBLE_WAVE" width="0.12 mm" color="#000000"/><hh:diagonal type="SOLID" width="0.12 mm" color="#0000FF"/></hh:borderFill>${HEADER.replace('<hh:paraPr id="0" tabPrIDRef="0"/>', '<hh:paraPr id="0"><hh:border borderFillIDRef="1"/></hh:paraPr>')}`;
+    const header = `<hh:borderFill id="1"><hh:slash type="CENTER"/><hh:backSlash type="NONE"/><hh:leftBorder type="SLIM_THICK" width="0.5 mm" color="${C_FF0000}"/><hh:rightBorder type="LONG_DASH" width="0.12 mm" color="#000000"/><hh:topBorder type="THICK_3D" width="0.12 mm" color="#000000"/><hh:bottomBorder type="DOUBLE_WAVE" width="0.12 mm" color="#000000"/><hh:diagonal type="SOLID" width="0.12 mm" color="${C_0000FF}"/></hh:borderFill>${HEADER.replace('<hh:paraPr id="0" tabPrIDRef="0"/>', '<hh:paraPr id="0"><hh:border borderFillIDRef="1"/></hh:paraPr>')}`;
     const doc = parse(files(parseHwpx(hwpx({ header, sections: [run(cell(ptext('cell'), 1))] })))['word/document.xml']);
     const borders = (tag) => Object.fromEntries([...elements(doc, tag)[0].children].map((c) => [c.localName, attr(c, 'val')]));
     expect(borders('tcBorders')).toEqual({ top: 'threeDEmboss', left: 'thinThickSmallGap', bottom: 'doubleWave', right: 'dashed', tr2bl: 'single' });
@@ -137,7 +139,7 @@ describe('Hanword fields and annotations', () => {
 
 describe('Hanword highlighter', () => {
   it('writes WordprocessingML highlight names for standard colors and run shading for others', () => {
-    const model = parseHwpx(hwpx({ sections: [run('<hp:markpenBegin color="#FFFF00"/><hp:t>노랑</hp:t><hp:markpenEnd/><hp:t>보통</hp:t><hp:markpenBegin color="#FFCC99"/><hp:t>살구</hp:t>') + run('<hp:t>다음 문단</hp:t>')] }));
+    const model = parseHwpx(hwpx({ sections: [run('<hp:markpenBegin color="' + C_FFFF00 + '"/><hp:t>노랑</hp:t><hp:markpenEnd/><hp:t>보통</hp:t><hp:markpenBegin color="' + C_FFCC99 + '"/><hp:t>살구</hp:t>') + run('<hp:t>다음 문단</hp:t>')] }));
     const runs = model.sections[0].blocks[0].runs;
     expect(runs.map((r) => [r.text, r.highlight])).toEqual([['노랑', 'FFFF00'], ['보통', undefined], ['살구', 'FFCC99']]);
     expect(model.sections[0].blocks[1].runs[0].highlight).toBeUndefined();
@@ -149,7 +151,7 @@ describe('Hanword highlighter', () => {
     expect(names.indexOf('highlight')).toBeLessThan(names.indexOf('u'));
   });
   it('highlights the text of a table wrapped by a highlighter mark, including marks inside text elements', () => {
-    const model = parseHwpx(hwpx({ sections: [run(`<hp:markpenBegin color="#00FF00"/>${cell(ptext('셀'))}<hp:markpenEnd/><hp:t><hp:markpenBegin color="#FF0000"/>안<hp:markpenEnd/>밖</hp:t>`)] }));
+    const model = parseHwpx(hwpx({ sections: [run(`<hp:markpenBegin color="${C_00FF00}"/>${cell(ptext('셀'))}<hp:markpenEnd/><hp:t><hp:markpenBegin color="${C_FF0000}"/>안<hp:markpenEnd/>밖</hp:t>`)] }));
     const runs = model.sections[0].blocks[0].runs;
     expect(runs[0].cells[0].blocks[0].runs[0].highlight).toBe('00FF00');
     expect(runs.slice(1).map((r) => [r.text, r.highlight])).toEqual([['안', 'FF0000'], ['밖', undefined]]);
@@ -179,7 +181,7 @@ describe('Hanword drawing objects', () => {
   const docOf = (model) => parse(files(model)['word/document.xml']);
   const object = (name, attrs, inner, w = 12450, h = 11225) => `<hp:${name} ${attrs}><hp:offset x="0" y="0"/><hp:orgSz width="${w}" height="${h}"/><hp:curSz width="0" height="0"/><hp:lineShape color="#000000" width="33" style="SOLID"/>${inner}</hp:${name}>`;
   it('draws HWPX arcs as quarter-ellipse paths and leaves open arcs unfilled', () => {
-    const arc = (type) => object('arc', `id="1" type="${type}"`, '<hp:fillBrush><hp:winBrush faceColor="#F1CB7E"/></hp:fillBrush><hp:center x="0" y="0"/><hp:ax1 x="0" y="11225"/><hp:ax2 x="12450" y="0"/>');
+    const arc = (type) => object('arc', `id="1" type="${type}"`, '<hp:fillBrush><hp:winBrush faceColor="' + C_F1CB7E + '"/></hp:fillBrush><hp:center x="0" y="0"/><hp:ax1 x="0" y="11225"/><hp:ax2 x="12450" y="0"/>');
     const pie = shapeOf(parseHwpx(hwpx({ sections: [run(arc('PIE'))] })));
     expect(pie).toMatchObject({ kind: 'shape', shape: 'custom', fill: 'F1CB7E', coordWidth: 12450, coordHeight: 11225 });
     expect(pie.path.map((c) => c.kind)).toEqual(['move', 'line', 'cubic', 'close']);
@@ -197,13 +199,13 @@ describe('Hanword drawing objects', () => {
   });
   it('smooths HWPX curves through their points and closes curves that return to their start', () => {
     const seg = (x1, y1, x2, y2, type = 'CURVE') => `<hp:seg type="${type}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
-    const closed = object('curve', 'id="1"', `<hp:fillBrush><hp:winBrush faceColor="#FFFFFF"/></hp:fillBrush>${seg(450, 6140, 8000, 11215)}${seg(8000, 11215, 2500, 19340)}${seg(2500, 19340, 450, 6140)}`, 16636, 21360);
+    const closed = object('curve', 'id="1"', `<hp:fillBrush><hp:winBrush faceColor="${C_FFFFFF}"/></hp:fillBrush>${seg(450, 6140, 8000, 11215)}${seg(8000, 11215, 2500, 19340)}${seg(2500, 19340, 450, 6140)}`, 16636, 21360);
     const model = parseHwpx(hwpx({ sections: [run(closed)] })), shape = shapeOf(model);
     expect(shape.path.map((c) => c.kind)).toEqual(['move', 'cubic', 'cubic', 'cubic', 'close']);
     expect(shape.fill).toBe('FFFFFF');
     expect(shape.path[1]).toMatchObject({ x: 8000, y: 11215 });
     expect([...model.warnings]).toEqual(['Curves are smoothed through their points; Hanword’s exact curvature can differ.']);
-    const open = shapeOf(parseHwpx(hwpx({ sections: [run(object('curve', 'id="2"', `<hp:fillBrush><hp:winBrush faceColor="#FFFFFF"/></hp:fillBrush>${seg(0, 0, 100, 0, 'LINE')}${seg(100, 0, 100, 100)}`, 100, 100))] })));
+    const open = shapeOf(parseHwpx(hwpx({ sections: [run(object('curve', 'id="2"', `<hp:fillBrush><hp:winBrush faceColor="${C_FFFFFF}"/></hp:fillBrush>${seg(0, 0, 100, 0, 'LINE')}${seg(100, 0, 100, 100)}`, 100, 100))] })));
     expect(open.path.map((c) => c.kind)).toEqual(['move', 'line', 'cubic']);
     expect(open.fill).toBeNull();
   });
@@ -220,7 +222,7 @@ describe('Hanword drawing objects', () => {
     expect(() => files(model)).not.toThrow();
   });
   it('imports HWPX text art as a text box with its font, color and lines', () => {
-    const art = `<hp:textart id="1" text="hwpx 라이브러리␍␊neolord"><hp:offset x="0" y="0"/><hp:orgSz width="14173" height="14173"/><hp:curSz width="40500" height="16000"/><hp:lineShape color="#000000" width="0" style="NONE"/><hp:fillBrush><hp:winBrush faceColor="#0000FF"/></hp:fillBrush><hp:textartPr fontName="함초롬바탕" fontStyle="진하게" textShape="THIN_CURVE_DOWN1" lineSpacing="120" charSpacing="100" align="LEFT"/></hp:textart>`;
+    const art = `<hp:textart id="1" text="hwpx 라이브러리␍␊neolord"><hp:offset x="0" y="0"/><hp:orgSz width="14173" height="14173"/><hp:curSz width="40500" height="16000"/><hp:lineShape color="#000000" width="0" style="NONE"/><hp:fillBrush><hp:winBrush faceColor="${C_0000FF}"/></hp:fillBrush><hp:textartPr fontName="함초롬바탕" fontStyle="진하게" textShape="THIN_CURVE_DOWN1" lineSpacing="120" charSpacing="100" align="LEFT"/></hp:textart>`;
     const model = parseHwpx(hwpx({ sections: [run(art)] })), shape = shapeOf(model);
     expect(shape).toMatchObject({ kind: 'shape', shape: 'rect', width: 40500, height: 16000, fill: null });
     expect(shape.blocks.map((p) => p.runs[0].text)).toEqual(['hwpx 라이브러리', 'neolord']);
@@ -277,8 +279,8 @@ describe('Hanword embedded objects, videos and fills', () => {
     expect(missing.sections[0].blocks[0].runs[0].text).toBe('[Video: 동영상입니다.]');
   });
   it('fills HWPX shapes with pictures, rasterized radial gradients, native linear gradients and blended hatches', () => {
-    const rect = (fill, attrs = '') => `<hp:rect id="1" ${attrs}><hp:offset x="0" y="0"/><hp:orgSz width="6000" height="3000"/><hp:curSz width="6000" height="3000"/><hp:lineShape color="#000000" width="33" style="SOLID"/><hp:fillBrush>${fill}</hp:fillBrush><hp:shadow type="PARELLEL_RIGHTTOP" color="#A0BEE0" offsetX="283" offsetY="283" alpha="10"/></hp:rect>`;
-    const pictureModel = parseHwpx(withItems(run(rect('<hp:winBrush faceColor="#A0BEE0"/><hp:imgBrush mode="TOTAL"><hp:img binaryItemIDRef="image1"/></hp:imgBrush>', 'ratio="20"')), { 'BinData/image1.png': png() }, '<item id="image1" href="../BinData/image1.png" media-type="image/png"/>'));
+    const rect = (fill, attrs = '') => `<hp:rect id="1" ${attrs}><hp:offset x="0" y="0"/><hp:orgSz width="6000" height="3000"/><hp:curSz width="6000" height="3000"/><hp:lineShape color="#000000" width="33" style="SOLID"/><hp:fillBrush>${fill}</hp:fillBrush><hp:shadow type="PARELLEL_RIGHTTOP" color="${C_A0BEE0}" offsetX="283" offsetY="283" alpha="10"/></hp:rect>`;
+    const pictureModel = parseHwpx(withItems(run(rect('<hp:winBrush faceColor="' + C_A0BEE0 + '"/><hp:imgBrush mode="TOTAL"><hp:img binaryItemIDRef="image1"/></hp:imgBrush>', 'ratio="20"')), { 'BinData/image1.png': png() }, '<item id="image1" href="../BinData/image1.png" media-type="image/png"/>'));
     const shape = shapeOf(pictureModel);
     expect(shape.pictureFill).toMatchObject({ kind: 'image', width: 6000, height: 3000 });
     expect(shape).toMatchObject({ shape: 'roundRect', roundness: 20, shadow: { color: 'A0BEE0', x: 283, y: 283 } });
@@ -296,19 +298,19 @@ describe('Hanword embedded objects, videos and fills', () => {
     expect(elements(members[0], 'alpha')[0].getAttribute('val')).toBe('90000');
     expect(elements(doc, 'extent')[0].getAttribute('cx')).toBe(String((6000 + 283) * 127));
     expect([...pictureModel.warnings]).toEqual(['Drop shadows are drawn as a shadow-colored copy behind the object, grouped with it.']);
-    const radial = parseHwpx(hwpx({ sections: [run(rect('<hp:gradation type="RADIAL" angle="0" centerX="50" centerY="50" step="100" stepCenter="50"><hp:color value="#FFFFFF"/><hp:color value="#002448"/></hp:gradation>'))] }));
+    const radial = parseHwpx(hwpx({ sections: [run(rect('<hp:gradation type="RADIAL" angle="0" centerX="50" centerY="50" step="100" stepCenter="50"><hp:color value="' + C_FFFFFF + '"/><hp:color value="#002448"/></hp:gradation>'))] }));
     const radialFiles = files(radial);
     expect(elements(parse(radialFiles['word/document.xml']), 'blipFill')).toHaveLength(1);
     expect(Object.keys(unzipSync(modelToDocx(radial))).some((name) => name.startsWith('word/media/'))).toBe(true);
-    const linear = docOf(parseHwpx(hwpx({ sections: [run(rect('<hp:gradation type="LINEAR" angle="90"><hp:color value="#FFFFFF"/><hp:color value="#4B87CB"/></hp:gradation>'))] })));
+    const linear = docOf(parseHwpx(hwpx({ sections: [run(rect('<hp:gradation type="LINEAR" angle="90"><hp:color value="' + C_FFFFFF + '"/><hp:color value="' + C_4B87CB + '"/></hp:gradation>'))] })));
     expect(elements(linear, 'gradFill')).toHaveLength(1);
     expect(elements(linear, 'lin')[0].getAttribute('ang')).toBe('5400000');
-    const hatched = parseHwpx(hwpx({ sections: [run(rect('<hp:winBrush faceColor="#FFFF00" hatchColor="#000000" hatchStyle="HORIZONTAL"/>'))] }));
+    const hatched = parseHwpx(hwpx({ sections: [run(rect('<hp:winBrush faceColor="' + C_FFFF00 + '" hatchColor="#000000" hatchStyle="HORIZONTAL"/>'))] }));
     expect(elements(docOf(hatched), 'srgbClr').map((c) => c.getAttribute('val'))).toContain('bfbf00');
     expect([...hatched.warnings].sort()).toEqual(['Drop shadows are drawn as a shadow-colored copy behind the object, grouped with it.', 'Hatched fills are approximated with a blended solid color.']);
   });
   it('shows a picture-filled empty cell as its picture and keeps the base color under text', () => {
-    const header = `<hh:borderFill id="1"><hh:fillBrush><hh:winBrush faceColor="#DDDDDD"/><hh:imgBrush mode="TOTAL"><hh:img binaryItemIDRef="image1"/></hh:imgBrush></hh:fillBrush></hh:borderFill>${HEADER}`;
+    const header = `<hh:borderFill id="1"><hh:fillBrush><hh:winBrush faceColor="${C_DDDDDD}"/><hh:imgBrush mode="TOTAL"><hh:img binaryItemIDRef="image1"/></hh:imgBrush></hh:fillBrush></hh:borderFill>${HEADER}`;
     const table = (contents) => `<hp:tbl rowCnt="1" colCnt="1"><hp:tr><hp:tc borderFillIDRef="1"><hp:cellAddr colAddr="0" rowAddr="0"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="12000" height="4000"/><hp:subList>${contents}</hp:subList></hp:tc></hp:tr></hp:tbl>`;
     const build = (contents) => { const archive = unzipSync(hwpx({ header, sections: [run(table(contents))] })); archive['BinData/image1.png'] = png(); archive['Contents/content.hpf'] = strToU8(strFromU8(archive['Contents/content.hpf']).replace('</manifest>', '<item id="image1" href="../BinData/image1.png" media-type="image/png"/></manifest>')); return parseHwpx(zipSync(archive)); };
     const empty = build(ptext('')), doc = docOf(empty);
@@ -372,7 +374,7 @@ describe('Hanword binary drawing objects', () => {
 
 describe('Hanword character, paragraph and section formatting', () => {
   it('writes emphasis marks, character borders and shading from HWPX character properties', () => {
-    const header = `<hh:borderFill id="1"><hh:leftBorder type="SOLID" width="0.12 mm" color="#FF0000"/><hh:rightBorder type="SOLID" width="0.12 mm" color="#FF0000"/><hh:topBorder type="SOLID" width="0.12 mm" color="#FF0000"/><hh:bottomBorder type="SOLID" width="0.12 mm" color="#FF0000"/><hh:fillBrush><hh:winBrush faceColor="#EEEEEE"/></hh:fillBrush></hh:borderFill><hh:borderFill id="2"><hh:leftBorder type="NONE"/></hh:borderFill>`
+    const header = `<hh:borderFill id="1"><hh:leftBorder type="SOLID" width="0.12 mm" color="${C_FF0000}"/><hh:rightBorder type="SOLID" width="0.12 mm" color="${C_FF0000}"/><hh:topBorder type="SOLID" width="0.12 mm" color="${C_FF0000}"/><hh:bottomBorder type="SOLID" width="0.12 mm" color="${C_FF0000}"/><hh:fillBrush><hh:winBrush faceColor="${C_EEEEEE}"/></hh:fillBrush></hh:borderFill><hh:borderFill id="2"><hh:leftBorder type="NONE"/></hh:borderFill>`
       + '<hh:charPr id="0" height="1000" symMark="DOT_ABOVE" borderFillIDRef="1"/><hh:charPr id="1" height="1000" symMark="RING_ABOVE" borderFillIDRef="2"/><hh:charPr id="2" height="1000" symMark="NONE" borderFillIDRef="2"/><hh:paraPr id="0"/><hh:style id="0" name="본문" paraPrIDRef="0" charPrIDRef="0"/>';
     const model = parseHwpx(hwpx({ header, sections: [run('<hp:t>테두리</hp:t>', 0) + run('<hp:t>동그라미</hp:t>', 1) + run('<hp:t>보통</hp:t>', 2)] }));
     expect(model.chars.map((c) => c.emphasis)).toEqual(['dot', 'circle', null]);
@@ -409,7 +411,7 @@ describe('Hanword character, paragraph and section formatting', () => {
     expect(binary.paras[1]).toMatchObject({ snapToGrid: true, autoSpaceLatin: true, autoSpaceNumber: false, borderOffset: { left: 300, right: 0, top: 100, bottom: 0 } });
   });
   it('writes page borders and line numbering for the section', () => {
-    const header = `<hh:borderFill id="3"><hh:leftBorder type="SOLID" width="0.1 mm" color="#D17373"/><hh:rightBorder type="SOLID" width="0.1 mm" color="#D17373"/><hh:topBorder type="SOLID" width="0.1 mm" color="#D17373"/><hh:bottomBorder type="SOLID" width="0.1 mm" color="#D17373"/></hh:borderFill>${HEADER}`;
+    const header = `<hh:borderFill id="3"><hh:leftBorder type="SOLID" width="0.1 mm" color="${C_D17373}"/><hh:rightBorder type="SOLID" width="0.1 mm" color="${C_D17373}"/><hh:topBorder type="SOLID" width="0.1 mm" color="${C_D17373}"/><hh:bottomBorder type="SOLID" width="0.1 mm" color="${C_D17373}"/></hh:borderFill>${HEADER}`;
     const secPr = '<hp:secPr><hp:visibility showLineNumber="1"/><hp:lineNumberShape restartType="3" countBy="1" distance="1417" startNumber="1"/><hp:pageBorderFill type="BOTH" borderFillIDRef="3" textBorder="PAPER"><hp:offset left="1417" right="1417" top="1417" bottom="1417"/></hp:pageBorderFill></hp:secPr>';
     const lines = '<hp:linesegarray><hp:lineseg vertpos="0" vertsize="1000" spacing="600"/><hp:lineseg vertpos="1600" vertsize="1000" spacing="600"/><hp:lineseg vertpos="3200" vertsize="1000" spacing="600"/></hp:linesegarray>';
     const model = parseHwpx(hwpx({ header, sections: [`<hp:p paraPrIDRef="0"><hp:run charPrIDRef="0">${secPr}<hp:t>본문</hp:t></hp:run>${lines}</hp:p>`] }));
@@ -435,7 +437,7 @@ describe('Hanword character, paragraph and section formatting', () => {
     expect(elements(parse(files(binary)['word/document.xml']), 'pgBorders')).toHaveLength(1);
   });
   it('places anchored master-page drawings in the page header and leaves its text out', () => {
-    const shape = '<hp:rect id="1"><hp:sz width="6000" height="3000"/><hp:pos treatAsChar="0" vertRelTo="PAPER" horzRelTo="PAPER" vertOffset="1000" horzOffset="2000"/><hp:lineShape color="#000000" width="33"/><hp:fillBrush><hp:winBrush faceColor="#DDEEFF"/></hp:fillBrush></hp:rect>';
+    const shape = '<hp:rect id="1"><hp:sz width="6000" height="3000"/><hp:pos treatAsChar="0" vertRelTo="PAPER" horzRelTo="PAPER" vertOffset="1000" horzOffset="2000"/><hp:lineShape color="#000000" width="33"/><hp:fillBrush><hp:winBrush faceColor="' + C_DDEEFF + '"/></hp:fillBrush></hp:rect>';
     const master = (type) => strToU8(`<masterPage xmlns:hp="${PARA_NS}" id="masterpage0" type="${type}"><hp:subList><hp:p><hp:run><hp:t>배경 글</hp:t>${shape}</hp:run></hp:p></hp:subList></masterPage>`);
     const build = (type) => { const archive = unzipSync(hwpx({ sections: [run('<hp:secPr><hp:masterPage idRef="masterpage0"/></hp:secPr><hp:t>본문</hp:t>')] })); archive['Contents/masterpage0.xml'] = master(type); archive['Contents/content.hpf'] = strToU8(strFromU8(archive['Contents/content.hpf']).replace('</manifest>', '<item id="masterpage0" href="Contents/masterpage0.xml" media-type="application/xml"/></manifest>')); return parseHwpx(zipSync(archive)); };
     const model = build('BOTH'), section = model.sections[0];
@@ -480,7 +482,7 @@ describe('Hanword list numbers the editor cannot paint', () => {
     expect(levelLabel(levels, 1, counters)).toBe('2.가');
   });
   it('writes HWPX Korean list numbers as text and keeps decimal levels as DOCX lists', () => {
-    const header = '<hh:charPr id="0" height="1000"/><hh:charPr id="5" height="1000" textColor="#FF0000"/><hh:numbering id="1" start="1"><hh:paraHead start="1" level="1" numFormat="DIGIT" charPrIDRef="0">^1.</hh:paraHead><hh:paraHead start="1" level="2" numFormat="HANGUL_SYLLABLE" charPrIDRef="5">^2.</hh:paraHead><hh:paraHead start="1" level="3" numFormat="CIRCLED_DIGIT">^3</hh:paraHead></hh:numbering>'
+    const header = '<hh:charPr id="0" height="1000"/><hh:charPr id="5" height="1000" textColor="' + C_FF0000 + '"/><hh:numbering id="1" start="1"><hh:paraHead start="1" level="1" numFormat="DIGIT" charPrIDRef="0">^1.</hh:paraHead><hh:paraHead start="1" level="2" numFormat="HANGUL_SYLLABLE" charPrIDRef="5">^2.</hh:paraHead><hh:paraHead start="1" level="3" numFormat="CIRCLED_DIGIT">^3</hh:paraHead></hh:numbering>'
       + '<hh:paraPr id="0"/><hh:paraPr id="1"><hh:heading type="NUMBER" idRef="1" level="0"/></hh:paraPr><hh:paraPr id="2"><hh:heading type="NUMBER" idRef="1" level="1"/></hh:paraPr><hh:paraPr id="3"><hh:heading type="NUMBER" idRef="1" level="2"/></hh:paraPr><hh:style id="0" name="본문" paraPrIDRef="0" charPrIDRef="0"/>';
     const p = (para, text) => `<hp:p paraPrIDRef="${para}"><hp:run charPrIDRef="0"><hp:t>${text}</hp:t></hp:run></hp:p>`;
     const model = parseHwpx(hwpx({ header, sections: [p(1, '개요') + p(2, '첫째') + p(2, '둘째') + p(3, '세부') + p(1, '본론') + p(2, '다시')] }));
@@ -568,7 +570,7 @@ describe('Hanword caption sides', () => {
 
 describe('Hanword features the editor paints only through emulation', () => {
   it('draws page borders as a rectangle anchored in every page header', () => {
-    const header = `<hh:borderFill id="3"><hh:leftBorder type="DASH" width="0.5 mm" color="#D17373"/><hh:rightBorder type="DASH" width="0.5 mm" color="#D17373"/><hh:topBorder type="DASH" width="0.5 mm" color="#D17373"/><hh:bottomBorder type="DASH" width="0.5 mm" color="#D17373"/></hh:borderFill>${HEADER}`;
+    const header = `<hh:borderFill id="3"><hh:leftBorder type="DASH" width="0.5 mm" color="${C_D17373}"/><hh:rightBorder type="DASH" width="0.5 mm" color="${C_D17373}"/><hh:topBorder type="DASH" width="0.5 mm" color="${C_D17373}"/><hh:bottomBorder type="DASH" width="0.5 mm" color="${C_D17373}"/></hh:borderFill>${HEADER}`;
     const secPr = '<hp:secPr><hp:pagePr width="59528" height="84188"><hp:margin left="8504" right="8504" top="5668" bottom="4252" header="4252" footer="4252"/></hp:pagePr><hp:visibility hideFirstHeader="1"/><hp:pageBorderFill type="BOTH" borderFillIDRef="3" textBorder="PAPER"><hp:offset left="1417" right="1417" top="1000" bottom="2000"/></hp:pageBorderFill></hp:secPr>';
     const model = parseHwpx(hwpx({ header, sections: [run(secPr + '<hp:t>본문</hp:t>')] }));
     const out = files(model), headers = Object.keys(out).filter((name) => /^word\/header\d+\.xml$/.test(name));
@@ -586,7 +588,7 @@ describe('Hanword features the editor paints only through emulation', () => {
     expect([...model.warnings]).toContain('Page borders are drawn as a rectangle anchored in the page header.');
   });
   it('draws diagonal cell borders as lines anchored in the cell', () => {
-    const header = `<hh:borderFill id="1"><hh:slash type="CENTER"/><hh:backSlash type="CENTER"/><hh:leftBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:diagonal type="SOLID" width="0.12 mm" color="#0000FF"/></hh:borderFill>${HEADER}`;
+    const header = `<hh:borderFill id="1"><hh:slash type="CENTER"/><hh:backSlash type="CENTER"/><hh:leftBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:diagonal type="SOLID" width="0.12 mm" color="${C_0000FF}"/></hh:borderFill>${HEADER}`;
     const table = `<hp:tbl rowCnt="1" colCnt="1"><hp:inMargin left="141" right="141" top="141" bottom="141"/><hp:tr><hp:tc borderFillIDRef="1"><hp:cellAddr colAddr="0" rowAddr="0"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="12000" height="4000"/><hp:subList>${ptext('셀')}</hp:subList></hp:tc></hp:tr></hp:tbl>`;
     const model = parseHwpx(hwpx({ header, sections: [run(table)] })), doc = parse(files(model)['word/document.xml']);
     const anchors = elements(doc, 'anchor');
@@ -601,7 +603,7 @@ describe('Hanword features the editor paints only through emulation', () => {
     expect([...model.warnings]).toContain('Diagonal cell borders are drawn as lines anchored in the cell.');
   });
   it('gives a grouped child with a shadow a shadow-colored sibling', () => {
-    const child = '<hp:rect id="2"><hp:offset x="100" y="200"/><hp:orgSz width="1200" height="600"/><hp:curSz width="1200" height="600"/><hp:lineShape color="#000000" width="33"/><hp:fillBrush><hp:winBrush faceColor="#FFFFFF"/></hp:fillBrush><hp:shadow type="PARELLEL_RIGHTTOP" color="#404040" offsetX="50" offsetY="50" alpha="0"/></hp:rect>';
+    const child = '<hp:rect id="2"><hp:offset x="100" y="200"/><hp:orgSz width="1200" height="600"/><hp:curSz width="1200" height="600"/><hp:lineShape color="#000000" width="33"/><hp:fillBrush><hp:winBrush faceColor="' + C_FFFFFF + '"/></hp:fillBrush><hp:shadow type="PARELLEL_RIGHTTOP" color="#404040" offsetX="50" offsetY="50" alpha="0"/></hp:rect>';
     const group = `<hp:container id="1"><hp:offset x="0" y="0"/><hp:orgSz width="2000" height="1000"/><hp:curSz width="2000" height="1000"/>${child}</hp:container>`;
     const doc = parse(files(parseHwpx(hwpx({ sections: [run(group)] })))['word/document.xml']), members = elements(doc, 'wsp');
     expect(members).toHaveLength(2);
@@ -687,7 +689,7 @@ describe('Hanword page boundaries and inline drawings', () => {
     expect(columns.sections[0].blocks.map((b) => !!b.pageBreak)).toEqual([false, false]);
   });
   it('rasterizes text-free inline drawings that share a line with text, and only those', () => {
-    const rect = (extra = '') => `<hp:rect id="1"><hp:sz width="1200" height="600"/><hp:pos treatAsChar="1"/><hp:lineShape color="#000000" width="33"/><hp:fillBrush><hp:winBrush faceColor="#FF0000"/></hp:fillBrush>${extra}</hp:rect>`;
+    const rect = (extra = '') => `<hp:rect id="1"><hp:sz width="1200" height="600"/><hp:pos treatAsChar="1"/><hp:lineShape color="#000000" width="33"/><hp:fillBrush><hp:winBrush faceColor="${C_FF0000}"/></hp:fillBrush>${extra}</hp:rect>`;
     const withText = rect(`<hp:drawText><hp:subList>${ptext('글')}</hp:subList></hp:drawText>`);
     const anchored = '<hp:rect id="2"><hp:sz width="1200" height="600"/><hp:pos treatAsChar="0" vertRelTo="PARA" horzRelTo="COLUMN"/><hp:lineShape color="#000000" width="33"/></hp:rect>';
     const model = parseHwpx(hwpx({ sections: [run(`<hp:t>앞 </hp:t>${rect()}<hp:t> 뒤</hp:t>`) + run(rect()) + run(`<hp:t>앞 </hp:t>${withText}`) + run(`<hp:t>앞 </hp:t>${anchored}`)] }));

@@ -14,7 +14,7 @@ async function open(page, { width = 1440, layoutOptions = true } = {}) {
   await page.evaluate(async ({ png, layoutOptions }) => {
     const { createDocx } = await import('/src/engine/docx.js'), { paragraph } = await import('/src/engine/model.js'), { CanvasEditor } = await import('/src/engine/canvas-editor.js');
     const pkg = createDocx([paragraph()]);
-    const host = document.createElement('div'); host.id = 'handles-host'; host.style.cssText = 'position:fixed;inset:0;z-index:100;overflow:auto;background:#e8eaee';
+    const host = document.createElement('div'); host.id = 'handles-host'; host.style.cssText = 'position:fixed;inset:0;z-index:100;overflow:auto;background:${C_e8eaee}';
     document.body.append(host);
     window.errors = [];
     const editor = window.e = new CanvasEditor(host, { ...pkg, onError: e => window.errors.push(e.message) });

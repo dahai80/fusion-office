@@ -7,6 +7,7 @@ import { TextDocument } from '../src/engine/model.js';
 import { StorySession } from '../src/engine/story-session.js';
 import { drawingImageCorrespondence } from '../src/engine/drawing-image-correspondence.js';
 import { drawingTextFrames } from '../src/engine/drawing-text-edit.js';
+import { C_0028f0, C_f0281e } from './tokens/colors.js';
 const R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006';
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -58,7 +59,7 @@ it('matches identical image parts but retains each branch reference through rich
 
 it('guards differing image bytes, MIME declarations, missing, duplicate, external and non-image relationships', async () => {
   const parts = unzipSync(source());
-  const changed = { ...parts, 'word/media/alias.svg': strToU8(strFromU8(parts['word/media/alias.svg']).replace('#f0281e', '#0028f0')) };
+  const changed = { ...parts, 'word/media/alias.svg': strToU8(strFromU8(parts['word/media/alias.svg']).replace(C_f0281e, C_0028f0)) };
   const pkg = await DocxPackage.open(zipSync(changed)), image = pkg.paragraphs.flatMap(p => p.runs).find(r => r.image).image;
   expect(pkg.drawingTextFrames(image)[0].reason).toContain('differ');
   for (const replacement of ['TargetMode="External" Target="https://example.invalid/image.svg"', 'Target="media/missing.svg"', 'Type="other" Target="media/alias.svg"']) {

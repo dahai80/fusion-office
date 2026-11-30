@@ -1,3 +1,4 @@
+import { C_e0e0e0, C_f3f3f3 } from './tokens/values.js';
 /**
  * View → New Window: a second browser window showing the same document. The window that opened it
  * sends the document over a BroadcastChannel when this one is ready and again after each change, so
@@ -18,7 +19,7 @@ const shell = el('main.canvas-workspace.ed-workspace.mirror-shell', {},
   el('div.canvas-document-surface', {}, host));
 const style = el('style', {}, `
   .mirror-shell { display: flex; flex-direction: column; height: 100dvh; }
-  .mirror-bar { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 14px; border-bottom: 1px solid var(--ed-line, #e0e0e0); background: var(--ed-frame, #f3f3f3); font-size: 13px; flex-wrap: wrap; }
+  .mirror-bar { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 14px; border-bottom: 1px solid var(--ed-line, ${C_e0e0e0}); background: var(--ed-frame, ${C_f3f3f3}); font-size: 13px; flex-wrap: wrap; }
   .mirror-note { color: var(--ed-ink-3, #616161); }
   .mirror-spacer { flex: 1; }
   .mirror-status { color: var(--ed-ink-3, #616161); }

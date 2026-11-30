@@ -1,6 +1,7 @@
 import {it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {canvasLinearGradient} from '../src/engine/drawing-gradients.js';
+import { C_0000FF, C_00FF00, C_FDC082, C_FF0000, C_FF1571 } from './tokens/colors.js';
 const folder='tests/fixtures/gradient-colors';
 const cases=JSON.parse(readFileSync(`${folder}/cases.json`));
 const reference=JSON.parse(readFileSync(`${folder}/reference.json`));
@@ -27,15 +28,15 @@ for(const [i,colors] of cases.entries()){
  });
 }
 it.each([
- [{position:.25,color:'#FF0000'},{position:.75,color:'#0000FF'}],
- [{position:0,color:'#FF0000'},{position:.5,color:'#00FF00'},{position:1,color:'#0000FF'}],
- [{position:0,color:'rgba(255,0,0,0.5)'},{position:1,color:'#0000FF'}],
+ [{position:.25,color:C_FF0000},{position:.75,color:C_0000FF}],
+ [{position:0,color:C_FF0000},{position:.5,color:C_00FF00},{position:1,color:C_0000FF}],
+ [{position:0,color:'rgba(255,0,0,0.5)'},{position:1,color:C_0000FF}],
 ].map(stops=>[stops]))('retains piecewise linear interpolation for non-simple gradients %j',stops=>{
  const last=stops.at(-1);
  expect(paint(stops)).toEqual([...stops,...(last.position<1?[{position:1,color:last.color}]:[])]);
 });
 it('extends the final original color after resolving a positive interior tie',()=>{
- expect(paint([{position:.5,color:'#FF1571'},{position:.5,color:'#FDC082'}])).toEqual([
-  {position:.5,color:'#FF1571'},{position:1,color:'#FDC082'},
+ expect(paint([{position:.5,color:C_FF1571},{position:.5,color:C_FDC082}])).toEqual([
+  {position:.5,color:C_FF1571},{position:1,color:C_FDC082},
  ]);
 });

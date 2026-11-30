@@ -9,6 +9,7 @@ import { equationToOmml } from '../src/lib/hwp/equation.js';
 import { imageSize } from '../src/lib/hwp/image.js';
 import { png as pngImage } from './helpers/image-fixtures.js';
 import { hwp, hwpx, paragraph, concat, record, u16, u32, utf16, controlText, string } from './helpers/hwp-fixtures.js';
+import { C_FFDDEE } from './tokens/colors.js';
 
 beforeAll(() => { globalThis.DOMParser = new JSDOM('').window.DOMParser; });
 const parse = (text) => new DOMParser().parseFromString(text, 'application/xml');
@@ -210,7 +211,7 @@ describe('Hanword section and table fidelity', () => {
     if (name === 'SimpleCompose') { expect(doc.documentElement.textContent).toContain('12'); expect(doc.documentElement.textContent).toContain('AO'); }
   });
   it('keeps a shape’s text, fill, geometry and floating placement', () => {
-    const source = content('<hp:rect><hp:sz width="12000" height="6000"/><hp:pos treatAsChar="0" horzRelTo="PAPER" vertRelTo="PAPER" horzOffset="2500" vertOffset="3500"/><hp:lineShape color="#112233" width="100" style="DASH"/><hp:fillBrush><hp:winBrush faceColor="#FFDDEE"/></hp:fillBrush><hp:drawText><hp:subList>' + ptext('inside shape') + '</hp:subList></hp:drawText></hp:rect>');
+    const source = content('<hp:rect><hp:sz width="12000" height="6000"/><hp:pos treatAsChar="0" horzRelTo="PAPER" vertRelTo="PAPER" horzOffset="2500" vertOffset="3500"/><hp:lineShape color="#112233" width="100" style="DASH"/><hp:fillBrush><hp:winBrush faceColor="' + C_FFDDEE + '"/></hp:fillBrush><hp:drawText><hp:subList>' + ptext('inside shape') + '</hp:subList></hp:drawText></hp:rect>');
     const doc = parse(xmlFiles(parseHwpx(hwpx({ sections: [source] })))['word/document.xml']);
     expect(elements(doc, 'txbxContent')[0].textContent).toBe('inside shape');
     expect(elements(doc, 'prstGeom')[0].getAttribute('prst')).toBe('rect');

@@ -1,3 +1,5 @@
+import { C_FFFFFF } from '../tokens/values.js';
+import { C_3F6FB5, C_9aa6b5, C_9fb6d6, C_b8c1cc, C_c7d3e3, C_e4e4e4, C_fff } from '../tokens/values.js';
 import { el } from '../ui/dom.js';
 import { resolveColor } from './picture-presets.js';
 
@@ -36,7 +38,7 @@ function drawPicture(ctx, source, w, h, { filter = 'none', alpha = 1, inset = 4 
   return { x, y, width: dw, height: dh };
 }
 const checker = (ctx, w, h) => {
-  ctx.save(); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#e4e4e4';
+  ctx.save(); ctx.fillStyle = C_FFFFFF; ctx.fillRect(0, 0, w, h); ctx.fillStyle = C_e4e4e4;
   for (let y = 0; y < h; y += 6) for (let x = (y / 6) % 2 ? 6 : 0; x < w; x += 12) ctx.fillRect(x, y, 6, 6);
   ctx.restore();
 };
@@ -47,7 +49,7 @@ export function filteredThumb(source, filter, { width = 64, height = 48, alpha =
   if (!ctx) return canvas;
   if (alpha < 1) checker(ctx, w, h);
   if (source) drawPicture(ctx, source, w, h, { filter, alpha });
-  else { ctx.fillStyle = '#c7d3e3'; ctx.fillRect(4, 4, w - 8, h - 8); }
+  else { ctx.fillStyle = C_c7d3e3; ctx.fillRect(4, 4, w - 8, h - 8); }
   return canvas;
 }
 
@@ -86,23 +88,23 @@ export function styleThumb(source, style, theme, { width = 64, height = 48 } = {
   ctx.save();
   if (style.rotation) { ctx.translate(w / 2, h / 2); ctx.rotate((style.rotation - 360) * Math.PI / 180); ctx.translate(-w / 2, -h / 2); }
   const shadow = style.effects?.shadow, glow = style.effects?.glow;
-  if (glow) { ctx.save(); ctx.shadowColor = `#${resolveColor(glow.color, theme)}`; ctx.shadowBlur = 8; ctx.fillStyle = '#fff'; ctx.fill(path); ctx.restore(); }
-  if (shadow) { ctx.save(); ctx.shadowColor = `rgba(0,0,0,${shadow.alpha ?? 0.4})`; ctx.shadowBlur = Math.max(2, shadow.blur / 12700 / 1.5); ctx.shadowOffsetX = Math.cos(shadow.direction * Math.PI / 180) * shadow.distance / 12700 / 2; ctx.shadowOffsetY = Math.sin(shadow.direction * Math.PI / 180) * shadow.distance / 12700 / 2; ctx.fillStyle = '#fff'; ctx.fill(path); ctx.restore(); }
+  if (glow) { ctx.save(); ctx.shadowColor = `#${resolveColor(glow.color, theme)}`; ctx.shadowBlur = 8; ctx.fillStyle = C_fff; ctx.fill(path); ctx.restore(); }
+  if (shadow) { ctx.save(); ctx.shadowColor = `rgba(0,0,0,${shadow.alpha ?? 0.4})`; ctx.shadowBlur = Math.max(2, shadow.blur / 12700 / 1.5); ctx.shadowOffsetX = Math.cos(shadow.direction * Math.PI / 180) * shadow.distance / 12700 / 2; ctx.shadowOffsetY = Math.sin(shadow.direction * Math.PI / 180) * shadow.distance / 12700 / 2; ctx.fillStyle = C_fff; ctx.fill(path); ctx.restore(); }
   ctx.save(); ctx.clip(path);
   if (source) {
     const scale = Math.max(box.width / source.width, box.height / source.height);
     const dw = source.width * scale, dh = source.height * scale;
     ctx.drawImage(source, box.x + (box.width - dw) / 2, box.y + (box.height - dh) / 2, dw, dh);
-  } else { ctx.fillStyle = '#9fb6d6'; ctx.fill(path); }
+  } else { ctx.fillStyle = C_9fb6d6; ctx.fill(path); }
   if (style.effects?.softEdge) { const g = ctx.createRadialGradient(w / 2, h / 2, Math.min(box.width, box.height) * 0.25, w / 2, h / 2, Math.max(box.width, box.height) * 0.62); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,1)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }
   if (style.bevel) { const g = ctx.createLinearGradient(box.x, box.y, box.x + box.width, box.y + box.height); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(0.25, 'rgba(255,255,255,0)'); g.addColorStop(0.75, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.45)'); ctx.fillStyle = g; ctx.fillRect(box.x, box.y, box.width, box.height); }
   ctx.restore();
   if (style.outline) {
     ctx.lineWidth = Math.max(1, Math.min(4, style.outline.width / 12700 / 2));
     ctx.strokeStyle = `#${resolveColor(style.outline.color, theme)}`;
-    if (style.outline.color === 'FFFFFF') { ctx.save(); ctx.lineWidth += 1; ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.stroke(path); ctx.restore(); ctx.strokeStyle = '#fff'; }
+    if (style.outline.color === 'FFFFFF') { ctx.save(); ctx.lineWidth += 1; ctx.strokeStyle = 'rgba(0,0,0,.18)'; ctx.stroke(path); ctx.restore(); ctx.strokeStyle = C_fff; }
     ctx.stroke(path);
-    if (style.outline.compound === 'dbl') { ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = '#fff'; ctx.stroke(path); ctx.restore(); }
+    if (style.outline.compound === 'dbl') { ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = C_fff; ctx.stroke(path); ctx.restore(); }
   }
   ctx.restore();
   if (reflect && source) {
@@ -139,7 +141,7 @@ export function shapeStyleThumb(style, theme, { width = 44, height = 32, text = 
   const line = style.outline;
   if (line && line.color !== 'none') { ctx.lineWidth = Math.max(1, Math.min(3, (line.width || 12700) / 12700)); ctx.strokeStyle = `#${resolveColor(line.color, theme)}`; ctx.beginPath(); ctx.roundRect(x, y, bw, bh, 3); ctx.stroke(); }
   if (text) {
-    ctx.fillStyle = fill?.type === 'solid' && luminance(resolveColor(fill.color, theme)) < 0.5 ? '#fff' : '#222';
+    ctx.fillStyle = fill?.type === 'solid' && luminance(resolveColor(fill.color, theme)) < 0.5 ? C_fff : '#222';
     ctx.font = '600 10px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, w / 2, h / 2 + 0.5);
   }
   return canvas;
@@ -180,16 +182,16 @@ export function lineThumb({ width = 1, dash = 'solid', compound = 'sng', head = 
 export function positionThumb(h, v, { width = 40, height = 52 } = {}) {
   const { canvas, ctx } = thumbCanvas(width, height);
   if (!ctx) return canvas;
-  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#b8c1cc'; ctx.lineWidth = 1;
+  ctx.fillStyle = C_fff; ctx.strokeStyle = C_b8c1cc; ctx.lineWidth = 1;
   ctx.fillRect(0.5, 0.5, width - 1, height - 1); ctx.strokeRect(0.5, 0.5, width - 1, height - 1);
   const left = 6, top = 6, right = width - 6, bottom = height - 6, bw = 12, bh = 12;
   const bx = left + (right - left - bw) * h, by = top + (bottom - top - bh) * v;
-  ctx.fillStyle = '#9aa6b5';
+  ctx.fillStyle = C_9aa6b5;
   for (let y = top; y < bottom - 1; y += 4) {
     const overlaps = y + 2 > by - 1 && y < by + bh + 1;
     if (!overlaps) ctx.fillRect(left, y, right - left, 1.5);
     else { if (bx - 2 > left) ctx.fillRect(left, y, bx - 2 - left, 1.5); if (bx + bw + 2 < right) ctx.fillRect(bx + bw + 2, y, right - bx - bw - 2, 1.5); }
   }
-  ctx.fillStyle = '#3F6FB5'; ctx.fillRect(bx, by, bw, bh);
+  ctx.fillStyle = C_3F6FB5; ctx.fillRect(bx, by, bw, bh);
   return canvas;
 }

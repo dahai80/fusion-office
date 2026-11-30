@@ -7,6 +7,8 @@ import { TextDocument, paragraph } from '../src/engine/model.js';
 import { layoutDocument, caretRect, selectionRects, hitTest } from '../src/engine/layout.js';
 import { pageGeometry } from '../src/engine/page-settings.js';
 import { HIGHLIGHTS, runBackground } from '../src/engine/backgrounds.js';
+import { C_EEEEEE, C_FFFF00 } from './tokens/colors.js';
+import { C_DDEEFF, C_FFFFFF } from '../src/tokens/colors.js';
 
 let dom;
 beforeAll(() => { dom = new JSDOM(''); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
@@ -28,7 +30,7 @@ it('imports the full named palette, flat/themed shading and explicit none, with 
   const pkg = await DocxPackage.open(source), doc = model(pkg);
   for (const key of Object.keys(HIGHLIGHTS).filter(k => k !== 'none')) expect(run(doc, key + ' ').highlight).toBe(key);
   expect(run(doc, 'Shaded then highlighted')).toMatchObject({ highlight: 'yellow', shading: 'DDEEFF' });
-  expect(runBackground(run(doc, 'Shaded then highlighted'))).toBe('#FFFF00'); expect(run(doc, 'Inherited shading').shading).toBe('DDEEFF');
+  expect(runBackground(run(doc, 'Shaded then highlighted'))).toBe(C_FFFF00); expect(run(doc, 'Inherited shading').shading).toBe('DDEEFF');
   expect(run(doc, 'Character shading')).toMatchObject({ highlight: 'none', shading: 'C2D69B' }); expect(run(doc, 'Solid foreground').shading).toBe('445566');
   expect(doc.paragraphs.find(p => !p.runs.length).markFormat.highlight).toBe('magenta');
   const rendered = layout(doc); expect(rendered.lines.find(l => l.marker).marker.highlight).toBe('yellow'); expect(rendered.repeatedLines.flatMap(l => l.backgrounds).some(b => b.highlight === 'yellow')).toBe(true);
@@ -38,7 +40,7 @@ it('imports the full named palette, flat/themed shading and explicit none, with 
 
 it('edits and removes direct highlights, reveals inherited shading, preserves media/themes and restores complete undo', async () => {
   const pkg = await DocxPackage.open(source), doc = model(pkg); select(doc, 'Yellow '); const initial = doc.snapshot();
-  doc.setRunFormat({ highlight: 'cyan' }); select(doc, 'Shaded then highlighted'); doc.setRunFormat({ highlight: 'none' }); expect(runBackground(run(doc, 'Shaded then highlighted'))).toBe('#DDEEFF');
+  doc.setRunFormat({ highlight: 'cyan' }); select(doc, 'Shaded then highlighted'); doc.setRunFormat({ highlight: 'none' }); expect(runBackground(run(doc, 'Shaded then highlighted'))).toBe(C_DDEEFF);
   select(doc, 'Highlighted header'); doc.setRunFormat({ highlight: 'magenta' });
   const bytes = await save(pkg, doc), reopened = model(await DocxPackage.open(bytes));
   expect(run(reopened, 'Yellow ').highlight).toBe('cyan'); expect(run(reopened, 'Shaded then highlighted').properties).toContain('w:val="none"'); expect(run(reopened, 'Highlighted header').highlight).toBe('magenta'); equalParts(unzipSync(bytes), pkg.parts, ['word/document.xml']);
@@ -48,7 +50,7 @@ it('edits and removes direct highlights, reveals inherited shading, preserves me
 
 it('keeps direct highlight through style changes and recomputes inherited shading under explicit removal', async () => {
   const pkg = await DocxPackage.open(source), doc = model(pkg);
-  doc.editParagraphStyle('CanvasShadeBase', { run: { shading: '112233' } }); expect(runBackground(run(doc, 'Shaded then highlighted'))).toBe('#FFFF00'); expect(run(doc, 'Inherited shading').shading).toBe('112233');
+  doc.editParagraphStyle('CanvasShadeBase', { run: { shading: '112233' } }); expect(runBackground(run(doc, 'Shaded then highlighted'))).toBe(C_FFFF00); expect(run(doc, 'Inherited shading').shading).toBe('112233');
   select(doc, 'Shaded then highlighted'); doc.setRunFormat({ highlight: 'none' }); expect(runBackground(run(doc, 'Shaded then highlighted'))).toBe('#112233');
   doc.editParagraphStyle('CanvasShadeBase', { run: { shading: null } }); expect(run(doc, 'Inherited shading').shading).toBe('auto');
   doc.editCharacterStyle('CanvasShadeAccent', { run: { shading: 'foreground' } }); expect(runBackground(run(doc, 'Character shading'))).toBe('#000000');
@@ -98,9 +100,9 @@ it('rejects active default/style/numbering highlights according to the published
 it('validates the exact palette and edits atomically, including clear/solid automatic shading', async () => {
   expect(HIGHLIGHTS).toMatchObject({ darkBlue: '00008B', darkCyan: '008B8B', darkGreen: '006400', darkRed: '8B0000', darkGray: 'A9A9A9', lightGray: 'D3D3D3' }); expect(Object.keys(HIGHLIGHTS)).toHaveLength(17);
   const pkg = createDocx([paragraph('Fresh')]), doc = model(pkg); select(doc, 'Fresh'); const initial = doc.snapshot();
-  for (const value of [true, null, 'auto', '#FFFF00', 'Yellow', '__proto__']) expect(() => doc.setRunFormat({ highlight: value })).toThrow(); expect(doc.snapshot()).toEqual(initial);
+  for (const value of [true, null, 'auto', C_FFFF00, 'Yellow', '__proto__']) expect(() => doc.setRunFormat({ highlight: value })).toThrow(); expect(doc.snapshot()).toEqual(initial);
   doc.setRunFormat({ highlight: 'black', shading: '112233' }); expect(runBackground(run(doc, 'Fresh'))).toBe('#000000'); doc.setRunFormat({ highlight: 'none' }); expect(runBackground(run(doc, 'Fresh'))).toBe('#112233');
-  doc.setRunFormat({ shading: 'foreground' }); expect(runBackground(run(doc, 'Fresh'), '#000000')).toBe('#FFFFFF');
+  doc.setRunFormat({ shading: 'foreground' }); expect(runBackground(run(doc, 'Fresh'), '#000000')).toBe(C_FFFFFF);
   const reopened = model(await DocxPackage.open(await save(pkg, doc))); expect(run(reopened, 'Fresh')).toMatchObject({ highlight: 'none', shading: 'foreground' });
 });
 
@@ -111,6 +113,6 @@ it('resolves shading through nonautomatic document and table defaults while clos
   const table = [...xml.getElementsByTagNameNS(W, 'style')].find(n => n.getAttributeNS(W, 'styleId') === 'TableGrid'), rpr = xml.createElementNS(W, 'w:rPr'), shade = xml.createElementNS(W, 'w:shd'); shade.setAttributeNS(W, 'w:val', 'clear'); shade.setAttributeNS(W, 'w:fill', '225588'); rpr.append(shade); table.insertBefore(rpr, table.getElementsByTagNameNS(W, 'tblPr')[0]);
   parts['word/styles.xml'] = strToU8(new XMLSerializer().serializeToString(xml)); const pkg = await DocxPackage.open(zipSync(parts)), doc = model(pkg);
   for (const [text, shading] of [['Highlights Á😀', 'AABBCC'], ['Beside body', '225588'], ['Shaded header', 'DDEEFF'], ['Inherited shading', 'DDEEFF'], ['Character shading', 'C2D69B'], ['Solid foreground', '445566']]) expect(run(doc, text).shading, text).toBe(shading);
-  select(doc, 'Beside body'); doc.setRunFormat({ shading: 'auto', highlight: 'none' }); expect(runBackground(run(doc, 'Beside body'), '#EEEEEE')).toBe('#EEEEEE');
+  select(doc, 'Beside body'); doc.setRunFormat({ shading: 'auto', highlight: 'none' }); expect(runBackground(run(doc, 'Beside body'), C_EEEEEE)).toBe(C_EEEEEE);
   const reopened = model(await DocxPackage.open(await save(pkg, doc))); expect(run(reopened, 'Beside body').shading).toBe('auto');
 });

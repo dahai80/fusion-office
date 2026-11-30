@@ -6,6 +6,7 @@ import { DocxPackage, createDocx, WRITING_STYLES } from '../src/engine/docx.js';
 import { TextDocument, paragraph } from '../src/engine/model.js';
 import { pictureFragment, fittedSize } from '../src/engine/picture-insert.js';
 import { iconSvg, ICONS } from '../src/lib/icon-library.js';
+import { C_C00000 } from './tokens/colors.js';
 
 let dom;
 beforeAll(() => { dom = new JSDOM(); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
@@ -17,7 +18,7 @@ it('inserts an SVG icon with a PNG fallback that saves both media parts and reop
   const pkg = createDocx([paragraph()], undefined, undefined, undefined, [], {}, WRITING_STYLES);
   const doc = new TextDocument(pkg.paragraphs, pkg.pageSettings, pkg.numbering, pkg.styles, pkg.tables, pkg.assets);
   doc.replace('Icon: ');
-  const fragment = await pictureFragment(doc, pkg.parts, { png, svg: iconSvg(ICONS[0].id, { color: '#C00000' }), width: 914400, height: 914400, id: 1, name: 'Icon 1', descr: ICONS[0].name });
+  const fragment = await pictureFragment(doc, pkg.parts, { png, svg: iconSvg(ICONS[0].id, { color: C_C00000 }), width: 914400, height: 914400, id: 1, name: 'Icon 1', descr: ICONS[0].name });
   Object.assign(doc.assets, fragment.assets);
   const { assetId, id, ...properties } = fragment.image;
   doc.insertImage(assetId, properties);

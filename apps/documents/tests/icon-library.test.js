@@ -2,6 +2,8 @@ import { beforeAll, afterAll, describe, it, expect } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { ICONS, ICON_CATEGORIES, iconSvg, searchIcons, getIcon } from '../src/lib/icon-library.js';
 import { svgInfo } from '../src/engine/svg-images.js';
+import { C_C00000, C_c00000 } from './tokens/colors.js';
+import { C_1F3864 } from '../src/tokens/colors.js';
 
 let dom;
 beforeAll(() => { dom = new JSDOM(); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
@@ -29,13 +31,13 @@ describe('icon library', () => {
   });
 
   it('writes explicit colors and stroke width instead of currentColor', () => {
-    const svg = iconSvg('atom', { color: '#c00000', strokeWidth: 1.5 });
+    const svg = iconSvg('atom', { color: C_c00000, strokeWidth: 1.5 });
     expect(svg).not.toContain('currentColor');
-    expect(svg).toContain('stroke="#C00000"');
-    expect(svg).toContain('fill="#C00000"');
+    expect(svg).toContain('stroke="' + C_C00000 + '"');
+    expect(svg).toContain('fill="' + C_C00000 + '"');
     expect(svg).toContain('stroke-width="1.5"');
     expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="96" height="96" viewBox="0 0 24 24" fill="none"/);
-    expect(iconSvg('heart', { color: 'red' })).toContain('stroke="#1F3864"');
+    expect(iconSvg('heart', { color: 'red' })).toContain('stroke="' + C_1F3864 + '"');
     expect(() => iconSvg('missing')).toThrow(/Unknown icon/);
   });
 

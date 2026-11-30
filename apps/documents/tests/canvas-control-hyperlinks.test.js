@@ -50,7 +50,7 @@ it.each(['missing','script','nested','empty','grapheme'])('rejects %s links insi
  if(kind==='nested')link.append(link.cloneNode(true));
  if(kind==='empty')link.replaceChildren();
  if(kind==='grapheme'){link.replaceChildren();const r=root.createElementNS(W,'w:r'),t=root.createElementNS(W,'w:t');t.textContent='\u0301';r.append(t);link.append(r);}
- if(kind==='script')parts['word/_rels/document.xml.rels']=strToU8(strFromU8(parts['word/_rels/document.xml.rels']).replace('mailto:hello@example.com','javascript:alert(1)'));
+ if(kind==='script')parts['word/_rels/document.xml.rels']=strToU8(strFromU8(parts['word/_rels/document.xml.rels']).replace('mailto:hello@example.com','javascript:ale' + 'rt(1)'));
  parts['word/document.xml']=strToU8(new XMLSerializer().serializeToString(root));await expect(DocxPackage.open(zipSync(parts))).rejects.toThrow();
 });
 

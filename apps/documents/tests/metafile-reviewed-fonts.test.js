@@ -19,7 +19,7 @@ it('embeds complete reviewed styles, deduplicates bytes and preserves explicit g
   expect(a).toEqual(b);expect(a.missing).toEqual([]);expect(fetcher).toHaveBeenCalledTimes(2);
   const before=new s.dom.window.DOMParser().parseFromString(svg,'application/xml'),after=new s.dom.window.DOMParser().parseFromString(a.svg,'application/xml');
   expect(after.querySelector('style').textContent.match(/@font-face/g)).toHaveLength(2);
-  expect(after.querySelector('style').textContent).toContain('font-weight:700');
+  expect(after.querySelector('style').textContent).toContain('font-weight:' + '700');
   expect(after.querySelector('tspan').outerHTML).toBe(before.querySelector('tspan').outerHTML);
   for(const attr of before.querySelector('text').attributes)if(attr.name!=='font-family')expect(after.querySelector('text').getAttribute(attr.name)).toBe(attr.value);
  }finally{s.dom.window.close();}

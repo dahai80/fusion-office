@@ -8,6 +8,7 @@ import { cellSpan, rowGrid, fixedColumnWidths, autoColumnWidths, documentBlocks 
 import { layoutDocument, caretRect, hitTest, selectionRects, verticalLine, lineAtPosition } from '../src/engine/layout.js';
 import { pageGeometry } from '../src/engine/page-settings.js';
 import { expectBodyEditParts } from './helpers/expect-body-edit-parts.js';
+import { C_EAF2FC } from './tokens/colors.js';
 let dom;
 beforeAll(() => { dom = new JSDOM(''); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
 afterAll(() => { dom.window.close(); delete globalThis.DOMParser; delete globalThis.XMLSerializer; });
@@ -30,7 +31,7 @@ it('opens independent staggered fixed/AutoFit spans and preserves all original p
   expect(doc.tables[0].grid).toEqual([1440, 2880, 2880]); expect(doc.tables[1].grid).toEqual([0, 0, 0]);
   expect(result.tableWidths[doc.tables[0].id]).toEqual([96, 192, 192]);
   const header = doc.tables[0].rows[0].cells[0], box = result.cells.find(c => c.id === header.id);
-  expect(box.width).toBe(288); expect(box.fill).toBe('#EAF2FC');
+  expect(box.width).toBe(288); expect(box.fill).toBe(C_EAF2FC);
   expect(doc.paragraphs.find(p => p.cellId === header.id).runs[0]).toMatchObject({ italic: true, bold: true });
   const exported = unzipSync(await save(pkg, doc)), original = unzipSync(source);
   for (const name of Object.keys(original)) expect(Buffer.from(exported[name]).equals(Buffer.from(original[name])), name).toBe(true);

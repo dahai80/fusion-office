@@ -3,17 +3,18 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { unzipSync } from 'fflate';
 import { reopenDocx } from './helpers/reopen-docx.js';
+import { C_fff } from '../../src/tokens/colors.js';
 const reference = JSON.parse(readFileSync('tests/fixtures/drawing-line-caps/reference.json', 'utf8'));
 test('matches native cap and dash pixels, including dots and outside-frame square caps', async ({ page }, info) => {
   expect(createHash('sha256').update(readFileSync('public/fixtures/drawing-line-caps.docx')).digest('hex')).toBe(reference.sourceSha256);
   await page.goto('/playground.html');
-  const result = await page.evaluate(async reference => {
+  const result = await page.evaluate(async ({reference, T}) => {
     const { DocxPackage } = await import('/src/engine/docx.js');
     const { decodeShape } = await import('/src/engine/canvas-shapes.js');
     const pkg = await DocxPackage.open(new Uint8Array(await (await fetch('/fixtures/drawing-line-caps.docx')).arrayBuffer()));
     const decoded = await decodeShape(Object.values(pkg.assets)[0], new Map());
     const canvas = new OffscreenCanvas(decoded.bitmap.width, decoded.bitmap.height), ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.drawImage(decoded.bitmap, 0, 0);
+    ctx.fillStyle = T.C_fff; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.drawImage(decoded.bitmap, 0, 0);
     const failures = [];
     for (const s of reference.samples) {
       const x = Math.floor((s.x / .75 - decoded.left) * 2), y = Math.floor((s.y / .75 - decoded.top) * 2);
@@ -22,7 +23,7 @@ test('matches native cap and dash pixels, including dots and outside-frame squar
       if (actual.reduce((sum, n, i) => sum + Math.abs(n - expected[i]), 0) > 55) failures.push({ ...s, actual, expected });
     }
     const result = { left: decoded.left, top: decoded.top, failures }; decoded.close(); return result;
-  }, reference);
+  },{reference:  reference, T: {C_fff: C_fff}});
   expect(result.left).toBeLessThan(0); expect(result.top).toBeLessThan(0);
   expect(result.failures).toEqual([]);
   await page.getByLabel('Open DOCX file').setInputFiles('public/fixtures/drawing-line-caps.docx');

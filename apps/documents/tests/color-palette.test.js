@@ -4,6 +4,7 @@ import { openTextColor } from '../src/views/text-color.js';
 import { openTextHighlight } from '../src/views/text-highlight.js';
 import { HIGHLIGHTS, highlightLabel } from '../src/engine/backgrounds.js';
 import { closeMenu } from '../src/ui/menu.js';
+import { C_abc } from './tokens/colors.js';
 
 afterEach(() => { closeMenu(); document.body.replaceChildren(); });
 const key = key => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
@@ -63,7 +64,7 @@ it('validates inline hex, keeps native adjustments as drafts, and remembers cust
   native.value = '#123456'; native.dispatchEvent(new Event('input'));
   expect(menu.isConnected).toBe(true); expect(apply).not.toHaveBeenCalled();
   expect(hex.value).toBe('#123456');
-  hex.value = '#abc'; hex.dispatchEvent(new Event('input'));
+  hex.value = C_abc; hex.dispatchEvent(new Event('input'));
   menu.querySelector('[type="submit"]').click(); expect(apply).toHaveBeenCalledExactlyOnceWith('AABBCC');
   const next = open(openTextColor, 'AABBCC');
   expect(next.menu.querySelector('[aria-label="Recent text colors"] [aria-checked="true"]')).not.toBeNull();

@@ -1,3 +1,4 @@
+import { C_2f6fbf, C_8a94a3, C_c0392b, C_fff } from '../tokens/values.js';
 // Mouse work on tables, over the page canvases: drag column and row borders,
 // the move handle (select or move the table) and the resize handle, the "+"
 // marks that insert a row or column between others, Draw Table, the eraser
@@ -116,12 +117,12 @@ export function attachTablePointer(engine, { readOnly, widths, heights, error = 
     const go = () => { if (!scheduled) return; scheduled = false; if (!abort.signal.aborted) engine.paint(); };
     requestAnimationFrame(go); setTimeout(go, 50);
   }
-  const accent = '#2f6fbf';
+  const accent = C_2f6fbf;
   function label(ctx, x, y, text) {
     ctx.save(); ctx.font = '11px system-ui, sans-serif';
     const w = ctx.measureText(text).width + 10;
     ctx.fillStyle = 'rgba(32,45,64,.92)'; ctx.beginPath(); ctx.roundRect?.(x, y, w, 18, 4) ?? ctx.rect(x, y, w, 18); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.fillText(text, x + 5, y + 13); ctx.restore();
+    ctx.fillStyle = C_fff; ctx.fillText(text, x + 5, y + 13); ctx.restore();
   }
   function overlay(ctx, page) {
     // Handles show while the pointer is over (or dragging) a table, as on the desktop; never just for the caret.
@@ -130,14 +131,14 @@ export function attachTablePointer(engine, { readOnly, widths, heights, error = 
     if (table && !readOnly() && !mode) {
       const top = frameOf(table, firstPage(table)), bottom = frameOf(table, lastPage(table));
       if (top && top.page === page && !table.floating) {
-        ctx.fillStyle = '#fff'; ctx.strokeStyle = hover?.kind === 'move' || drag?.kind === 'move' ? accent : '#8a94a3'; ctx.lineWidth = 1;
+        ctx.fillStyle = C_fff; ctx.strokeStyle = hover?.kind === 'move' || drag?.kind === 'move' ? accent : C_8a94a3; ctx.lineWidth = 1;
         const x = top.left - HANDLE - 5, y = top.top - HANDLE - 5;
         ctx.fillRect(x, y, HANDLE, HANDLE); ctx.strokeRect(x + .5, y + .5, HANDLE - 1, HANDLE - 1);
         ctx.beginPath(); const cx = x + HANDLE / 2, cy = y + HANDLE / 2;
         ctx.moveTo(cx, y + 2); ctx.lineTo(cx, y + HANDLE - 2); ctx.moveTo(x + 2, cy); ctx.lineTo(x + HANDLE - 2, cy); ctx.stroke();
       }
       if (bottom && bottom.page === page) {
-        ctx.fillStyle = '#fff'; ctx.strokeStyle = hover?.kind === 'resize' || drag?.kind === 'resize' ? accent : '#8a94a3';
+        ctx.fillStyle = C_fff; ctx.strokeStyle = hover?.kind === 'resize' || drag?.kind === 'resize' ? accent : C_8a94a3;
         ctx.fillRect(bottom.right + 2, bottom.bottom + 2, 7, 7); ctx.strokeRect(bottom.right + 2.5, bottom.bottom + 2.5, 6, 6);
       }
     }
@@ -147,7 +148,7 @@ export function attachTablePointer(engine, { readOnly, widths, heights, error = 
       ctx.strokeStyle = accent; ctx.lineWidth = 1.5;
       ctx.beginPath(); if (horizontal) { ctx.moveTo(f.left - 4, cy); ctx.lineTo(f.right, cy); } else { ctx.moveTo(cx, f.top - 4); ctx.lineTo(cx, f.bottom); } ctx.stroke();
       ctx.fillStyle = accent; ctx.beginPath(); ctx.arc(cx, cy, 6.5, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(cx - 3.2, cy); ctx.lineTo(cx + 3.2, cy); ctx.moveTo(cx, cy - 3.2); ctx.lineTo(cx, cy + 3.2); ctx.stroke();
+      ctx.strokeStyle = C_fff; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(cx - 3.2, cy); ctx.lineTo(cx + 3.2, cy); ctx.moveTo(cx, cy - 3.2); ctx.lineTo(cx, cy + 3.2); ctx.stroke();
     }
     if (drag?.guide && drag.page === page) {
       const g = drag.guide;
@@ -160,7 +161,7 @@ export function attachTablePointer(engine, { readOnly, widths, heights, error = 
     }
     if ((mode === 'paint' || mode === 'erase') && hover?.kind === 'edge' && hover.side && hover.frame.page === page) {
       const c = hover.cell, side = hover.side;
-      ctx.strokeStyle = mode === 'erase' ? '#c0392b' : pen?.color && pen.color !== 'auto' ? `#${pen.color}` : '#000';
+      ctx.strokeStyle = mode === 'erase' ? C_c0392b : pen?.color && pen.color !== 'auto' ? `#${pen.color}` : '#000';
       ctx.lineWidth = mode === 'erase' ? 3 : Math.max(2, (pen?.size || 4) / 6 + 1);
       ctx.globalAlpha = .75; ctx.beginPath();
       if (side === 'left' || side === 'right') { const x = side === 'left' ? c.x : c.x + c.width; ctx.moveTo(x, c.y); ctx.lineTo(x, c.y + c.height); }

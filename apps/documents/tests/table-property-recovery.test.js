@@ -3,6 +3,7 @@ import { JSDOM } from 'jsdom';
 import { readFileSync } from 'node:fs';
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
 import { DocxPackage } from '../src/engine/docx.js';
+import { C_CCEEFF } from './tokens/colors.js';
 let dom;
 beforeAll(() => {
   dom = new JSDOM();
@@ -42,7 +43,7 @@ it('reports every unsupported property without discarding known conditional form
   const combined = await DocxPackage.open(source('combined'), { bestEffort: true });
   expect(combined.previewIssues).toEqual(expect.arrayContaining(['tables with bidiVisual', 'tables with ins', 'tables with tcFitText']));
   const styled = await DocxPackage.open(source('conditional-cell-fit'), { bestEffort: true });
-  expect(styled.tables[0].rows[0].cells[0].fill).toBe('#CCEEFF');
+  expect(styled.tables[0].rows[0].cells[0].fill).toBe(C_CCEEFF);
 });
 
 it('does not resolve ambiguous duplicate supported properties by arbitrarily choosing one', async () => {

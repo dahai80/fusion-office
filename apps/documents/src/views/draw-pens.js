@@ -1,3 +1,4 @@
+import { C_e8eaed, C_e9c48a } from '../tokens/values.js';
 /**
  * The Draw tab's pen gallery: pens, pencils and highlighters, each with its own colour and thickness,
  * kept in this browser's storage so the gallery comes back as the user left it. Pen buttons are drawn
@@ -57,13 +58,13 @@ export function penIconSvg(pen, size = 32) {
   const swatchHeight = pen.tool === 'highlighter' ? 3.5 : Math.max(1.2, Math.min(3, pen.width * 1.2));
   let body;
   if (pen.tool === 'highlighter') {
-    body = `<path d="M12.6 2.6l3.8 3.8-6.3 6.3-3.8-3.8z" fill="var(--draw-pen-body, #e8eaed)" stroke="currentColor" stroke-width=".9" stroke-linejoin="round"/>`
+    body = `<path d="M12.6 2.6l3.8 3.8-6.3 6.3-3.8-3.8z" fill="var(--draw-pen-body, ${C_e8eaed})" stroke="currentColor" stroke-width=".9" stroke-linejoin="round"/>`
       + `<path d="M6.3 8.9l3.8 3.8-1.6 1.6-3.8-3.8z" fill="${c}" stroke="${edge}" stroke-width=".7"/><path d="M4.7 10.5l3.8 3.8-3.1.4-1.2-1.2z" fill="${c}" stroke="${edge}" stroke-width=".7" stroke-linejoin="round"/>`;
   } else if (pen.tool === 'pencil') {
-    body = `<path d="M13.4 2.4l3.2 3.2-8.4 8.4-3.2-3.2z" fill="var(--draw-pen-body, #e8eaed)" stroke="currentColor" stroke-width=".9" stroke-linejoin="round"/>`
-      + `<path d="M11.8 4l3.2 3.2" stroke="${c}" stroke-width="1.6"/><path d="M5 10.8l3.2 3.2-4.6 1.4z" fill="#e9c48a" stroke="currentColor" stroke-width=".8" stroke-linejoin="round"/><path d="M4.1 13.2l1.7 1.7-2.2.5z" fill="${c}"/>`;
+    body = `<path d="M13.4 2.4l3.2 3.2-8.4 8.4-3.2-3.2z" fill="var(--draw-pen-body, ${C_e8eaed})" stroke="currentColor" stroke-width=".9" stroke-linejoin="round"/>`
+      + `<path d="M11.8 4l3.2 3.2" stroke="${c}" stroke-width="1.6"/><path d="M5 10.8l3.2 3.2-4.6 1.4z" fill="${C_e9c48a}" stroke="currentColor" stroke-width=".8" stroke-linejoin="round"/><path d="M4.1 13.2l1.7 1.7-2.2.5z" fill="${c}"/>`;
   } else {
-    body = `<path d="M14.2 2.2l3.6 3.6-8.6 8.6-3.6-3.6z" fill="var(--draw-pen-body, #e8eaed)" stroke="currentColor" stroke-width=".9" stroke-linejoin="round"/>`
+    body = `<path d="M14.2 2.2l3.6 3.6-8.6 8.6-3.6-3.6z" fill="var(--draw-pen-body, ${C_e8eaed})" stroke="currentColor" stroke-width=".9" stroke-linejoin="round"/>`
       + `<path d="M12.6 3.8l3.6 3.6" stroke="${c}" stroke-width="1.8"/><path d="M5.6 10.8l3.6 3.6-5.2 1.6z" fill="${c}" stroke="${edge}" stroke-width=".7" stroke-linejoin="round"/>`;
   }
   const swatch = `<rect x="2" y="${18.6 - swatchHeight}" width="16" height="${swatchHeight}" rx="${Math.min(1, swatchHeight / 2)}" fill="${c}"${pen.tool === 'highlighter' ? ' fill-opacity=".75"' : ''}${light ? ' stroke="currentColor" stroke-width=".4"' : ''}/>`;

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
 import { DocxPackage } from '../src/engine/docx.js';
 import { TextDocument } from '../src/engine/model.js';
+import { C_3050C0, C_C04030 } from './tokens/colors.js';
 const source=readFileSync('public/fixtures/group-fills.docx');
 const A='http://schemas.openxmlformats.org/drawingml/2006/main';
 let dom;
@@ -16,7 +17,7 @@ const find=(xml,name)=>xml.getElementsByTagNameNS(A,name)[0];
 it('resolves group fills through nested groups without filling implicit children',async()=>{
  const p=await DocxPackage.open(source);
  const colors=Object.values(p.assets).map(a=>{let n=a.scene;while(n.type==='group')n=n.children[0];return n.fill;});
- expect(colors).toEqual(['#C04030','#3050C0',null,null,'#C04030','#C04030','#208060','#C04030',null,null,'#3050C0',null]);
+ expect(colors).toEqual([C_C04030,C_3050C0,null,null,C_C04030,C_C04030,'#208060',C_C04030,null,null,C_3050C0,null]);
 });
 it.each([
  ['unknown noFill child',xml=>[...xml.getElementsByTagNameNS(A,'noFill')].find(n=>n.parentNode.localName==='grpSpPr').appendChild(xml.createElementNS(A,'a:solidFill'))],
@@ -38,5 +39,5 @@ it('does not replace explicit grpFill with the theme fill reference',async()=>{
   }
   shape.insertBefore(style,shape.getElementsByTagNameNS(S,'bodyPr')[0]);
  }));
- expect(Object.values(p.assets)[0].scene.children[0].fill).toBe('#C04030');
+ expect(Object.values(p.assets)[0].scene.children[0].fill).toBe(C_C04030);
 });
