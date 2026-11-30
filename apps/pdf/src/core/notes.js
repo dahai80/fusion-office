@@ -1,3 +1,4 @@
+import { HIGHLIGHT_YELLOW } from '../tokens/colors.js';
 import { PDFArray, PDFDict, PDFName, PDFNumber, PDFHexString, PDFString, PDFStream } from 'pdf-lib';
 import {
   annotationForEdit,
@@ -169,7 +170,7 @@ export function ensureNoteAppearance(doc, page, dict) {
 }
 
 /** Add a sticky note whose icon's top-left corner sits at (x, y) in PDF points. */
-export function addNote(doc, index, { x, y, text, hex = '#f2c438', author = '' }) {
+export function addNote(doc, index, { x, y, text, hex = HIGHLIGHT_YELLOW, author = '' }) {
   const body = String(text ?? '').trim();
   if (!body) throw new Error('Write something in the note.');
   if (body.length > MAX_NOTE_LENGTH) throw new Error('Keep notes under 5,000 characters.');

@@ -1,3 +1,4 @@
+import { C_ffff00 } from './tokens/colors.js';
 import { clickAway } from './editing-helpers.js';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -27,9 +28,9 @@ async function openDocument(page) {
   });
   addHighlight(doc, 0, {
     quads: [[50, 650, 240, 650, 50, 630, 240, 630]],
-    hex: '#ffff00',
+    hex: C_ffff00,
   });
-  addNote(doc, 0, { x: 340, y: 540, text: 'A review note', hex: '#ffff00' });
+  addNote(doc, 0, { x: 340, y: 540, text: 'A review note', hex: C_ffff00 });
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: /Open a PDF/ }).click();
   await (

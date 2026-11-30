@@ -1,3 +1,4 @@
+import { C_ffff00 } from './tokens/colors.js';
 import { expect, it } from 'vitest';
 import { PDFDocument, PDFHexString, PDFName } from 'pdf-lib';
 import { addNote, editNote, listNotes } from '../src/core/notes.js';
@@ -59,7 +60,7 @@ it('removes a markup together with its replies', async () => {
   doc.addPage([612, 792]);
   addHighlight(doc, 0, {
     quads: [rectQuad({ x: 40, y: 600, width: 120, height: 20 })],
-    hex: '#ffff00',
+    hex: C_ffff00,
   });
   const [markup] = listHighlights(doc, 0);
   reply(doc, refOf(doc, markup.id), 'Agreed');

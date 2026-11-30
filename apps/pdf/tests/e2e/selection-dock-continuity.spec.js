@@ -1,3 +1,4 @@
+import { C_ffff00 } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { addNote } from '../../src/core/notes.js';
@@ -188,7 +189,7 @@ async function expectObject(page, kind) {
     const label = MARKUP_KINDS[kind].label;
     await expect(
       page.getByLabel(`${label[0].toUpperCase() + label.slice(1)} color`, { exact: true }),
-    ).toHaveValue('#ffff00');
+    ).toHaveValue(C_ffff00);
   } else
     await expect(
       kind === 'note'
@@ -347,14 +348,14 @@ async function openDocument(page, width = 850, mode = '2', markup = null) {
   const sheet = doc.addPage([600, 800]);
   sheet.drawText('First text', { x: 120, y: 130, size: 18 });
   sheet.drawText('Second text', { x: 120, y: 100, size: 18 });
-  addNote(doc, 0, { x: 120, y: 60, text: 'First note', hex: '#ffff00' });
-  addNote(doc, 0, { x: 120, y: 95, text: 'Second note', hex: '#ffff00' });
+  addNote(doc, 0, { x: 120, y: 60, text: 'First note', hex: C_ffff00 });
+  addNote(doc, 0, { x: 120, y: 95, text: 'Second note', hex: C_ffff00 });
   sheet.drawRectangle({ x: 180, y: 70, width: 40, height: 30 });
   if (markup)
     addHighlight(doc, 0, {
       kind: markup,
       text: `First ${markup}`,
-      hex: '#ffff00',
+      hex: C_ffff00,
       quads: [[240, 110, 290, 110, 240, 90, 290, 90]],
     });
   const chooser = page.waitForEvent('filechooser');

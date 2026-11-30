@@ -1,3 +1,4 @@
+import { C_2040d0, C_d02020 } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, PDFName } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -147,9 +148,9 @@ for (const padded of [false, true])
     await page.getByRole('button', { name: 'Pictures to PDF', exact: true }).click();
     const picker = await chooser;
     expect(picker.isMultiple()).toBe(true);
-    const photo = await picture('holiday.jpg', 400, 300, '#d02020');
+    const photo = await picture('holiday.jpg', 400, 300, C_d02020);
     if (padded) photo.buffer = padJpegHeaders(photo.buffer);
-    await picker.setFiles([photo, await picture('portrait.png', 300, 400, '#2040d0')]);
+    await picker.setFiles([photo, await picture('portrait.png', 300, 400, C_2040d0)]);
     await expect(page.locator('.page-caption')).toHaveText('Page 1 of 2');
     await expect(page.locator('.document-name')).toHaveText('holiday');
     await settled(page);
@@ -238,7 +239,7 @@ test('oversized rotated photos are rejected before decoding and a smaller photo 
   await mockPuter(page);
   await page.goto('/');
   await expect(page.locator('.page-caption')).toHaveText('Page 1 of 1');
-  const jpeg = await picture('photo.jpg', 400, 300, '#d02020');
+  const jpeg = await picture('photo.jpg', 400, 300, C_d02020);
   const exif = Buffer.from(
     'ffe1002245786966000049492a0008000000010012010300010000000600000000000000',
     'hex',
@@ -303,7 +304,7 @@ for (const source of ['new PDF', 'existing PDF'])
         return read.call(this);
       };
     });
-    const image = await picture('picture.png', 4, 4, '#2040d0');
+    const image = await picture('picture.png', 4, 4, C_2040d0);
     const select = async (files) => {
       const chooser = page.waitForEvent('filechooser');
       if (source === 'new PDF')

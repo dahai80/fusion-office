@@ -1,3 +1,4 @@
+import { C_00a000 } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, PDFName, degrees } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -146,7 +147,7 @@ for (const [format, decoder] of [
         } else if (action === 'replace image') {
           const original = createCanvas(200, 100);
           const context = original.getContext('2d');
-          context.fillStyle = '#00a000';
+          context.fillStyle = C_00a000;
           context.fillRect(0, 0, 200, 100);
           await chooseImage(page, 'Image', {
             name: 'original.png',

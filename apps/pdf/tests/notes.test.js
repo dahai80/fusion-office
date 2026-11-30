@@ -1,3 +1,5 @@
+import { C_0000ff, C_1144cc } from './tokens/colors.js';
+import { HIGHLIGHT_YELLOW, REDACT_RED, SHORT_WHITE } from '../src/tokens/colors.js';
 import { describe, it, expect } from 'vitest';
 import { PDFDocument, PDFHexString, PDFName, PDFNumber, PDFString, degrees } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -53,7 +55,7 @@ async function iconSignature(bytes, pageNumber = 1) {
       height = Math.ceil(viewport.height);
     const canvas = createCanvas(width, height),
       context = canvas.getContext('2d');
-    context.fillStyle = '#fff';
+    context.fillStyle = SHORT_WHITE;
     context.fillRect(0, 0, width, height);
     await page.render({
       canvasContext: context,
@@ -160,7 +162,7 @@ describe('sticky notes', () => {
       height: NOTE_SIZE,
       text: 'Check this figure',
       author: 'Ada',
-      hex: '#f2c438',
+      hex: HIGHLIGHT_YELLOW,
       readOnly: false,
     });
     expect(notes[0].modified).toBeInstanceOf(Date);
@@ -191,11 +193,11 @@ describe('sticky notes', () => {
     const original = await doc.save(),
       session = new PdfSession(original);
     await session.change((d) =>
-      editNote(d, 0, id, { text: 'Second', hex: '#1144cc', x: 200, y: 200 }),
+      editNote(d, 0, id, { text: 'Second', hex: C_1144cc, x: 200, y: 200 }),
     );
     const loaded = await PDFDocument.load(session.bytes);
     const [note] = listNotes(loaded, 0);
-    expect(note).toMatchObject({ text: 'Second', hex: '#1144cc', x: 200, y: 200 });
+    expect(note).toMatchObject({ text: 'Second', hex: C_1144cc, x: 200, y: 200 });
     expect(
       loaded.context.lookup(loaded.getPage(0).node.Annots().get(0)).has(PDFName.of('RC')),
     ).toBe(false);
@@ -290,8 +292,8 @@ it('content-locked notes reject text changes while preserving allowed property c
   dict.set(PDFName.of('RC'), richText);
   expect(() => editNote(doc, 0, id, { text: 'Changed words' })).toThrow('locked');
   expect(dict.get(PDFName.of('Contents'))).toBe(contents);
-  editNote(doc, 0, id, { hex: '#1144cc', x: 80 });
-  expect(listNotes(doc, 0)[0]).toMatchObject({ text: 'Original words', hex: '#1144cc', x: 80 });
+  editNote(doc, 0, id, { hex: C_1144cc, x: 80 });
+  expect(listNotes(doc, 0)[0]).toMatchObject({ text: 'Original words', hex: C_1144cc, x: 80 });
   expect(dict.get(PDFName.of('Contents'))).toBe(contents);
   expect(dict.get(PDFName.of('RC'))).toBe(richText);
   editNote(doc, 0, id, { remove: true });
@@ -315,7 +317,7 @@ it('a property-locked note permits text edits without rebuilding its icon or mov
   for (const [key, value] of preserved) expect(dict.get(PDFName.of(key))).toBe(value);
   expect(popup.get(PDFName.of('Rect'))).toBe(popupRect);
   for (const change of [
-    { text: 'Rejected words', hex: '#1144cc' },
+    { text: 'Rejected words', hex: C_1144cc },
     { x: 120 },
     { y: 320 },
     { remove: true },
@@ -343,7 +345,7 @@ it.each([64, 64 | 128, 64 | 512, 128 | 512])(
     expect(listNotes(doc, 0)[0].readOnly).toBe(true);
     for (const change of [
       { text: 'Changed words' },
-      { hex: '#1144cc' },
+      { hex: C_1144cc },
       { x: 120 },
       { remove: true },
     ])
@@ -370,8 +372,8 @@ for (const flags of [0, 512]) {
       );
       dict.set(PDFName.of('Contents'), raw);
       dict.set(PDFName.of('RC'), rich);
-      editNote(doc, 0, id, { text: listNotes(doc, 0)[0].text, hex: '#1144cc' });
-      expect(listNotes(doc, 0)[0].hex).toBe('#1144cc');
+      editNote(doc, 0, id, { text: listNotes(doc, 0)[0].text, hex: C_1144cc });
+      expect(listNotes(doc, 0)[0].hex).toBe(C_1144cc);
       expect(dict.get(PDFName.of('Contents'))).toBe(raw);
       expect(dict.get(PDFName.of('RC'))).toBe(rich);
     });
@@ -387,7 +389,7 @@ it('rejects invalid replacement text without changing a note or its color', asyn
     ['  ', 'Write something'],
     ['x'.repeat(5001), '5,000'],
   ]) {
-    expect(() => editNote(doc, 0, id, { text, hex: '#1144cc' })).toThrow(message);
+    expect(() => editNote(doc, 0, id, { text, hex: C_1144cc })).toThrow(message);
     expect(await doc.save()).toEqual(before);
   }
 });
@@ -465,7 +467,7 @@ it.each([0, 0.2, 0.5, 0.8, 1])(
   async (opacity) => {
     const doc = await PDFDocument.create();
     doc.addPage([400, 400]);
-    const id = addNote(doc, 0, { x: 100, y: 300, text: 'Translucent note', hex: '#ff0000' });
+    const id = addNote(doc, 0, { x: 100, y: 300, text: 'Translucent note', hex: REDACT_RED });
     const dict = doc.context.lookup(doc.getPage(0).node.Annots().get(0));
     dict.set(PDFName.of('CA'), PDFNumber.of(opacity));
     const stream = doc.context.flateStream('/GS gs 1 0 0 rg 0 0 20 20 re f', {
@@ -479,7 +481,7 @@ it.each([0, 0.2, 0.5, 0.8, 1])(
       Array.from(pixels.slice((115 * 400 + 105) * 4, (115 * 400 + 105) * 4 + 3));
     const before = sample((await raster(await doc.save())).pixels);
     expect(Math.abs(before[1] - 255 * (1 - opacity))).toBeLessThanOrEqual(1);
-    editNote(doc, 0, id, { hex: '#0000ff' });
+    editNote(doc, 0, id, { hex: C_0000ff });
     const bytes = await doc.save();
     const after = sample((await raster(bytes)).pixels);
     expect(after[1]).toBe(before[1]);
@@ -503,7 +505,7 @@ it.each([undefined, -1, 2])(
     const dict = doc.context.lookup(doc.getPage(0).node.Annots().get(0));
     if (opacity === undefined) dict.delete(PDFName.of('CA'));
     else dict.set(PDFName.of('CA'), PDFNumber.of(opacity));
-    editNote(doc, 0, id, { hex: '#0000ff' });
+    editNote(doc, 0, id, { hex: C_0000ff });
     const { pixels } = await raster(await doc.save());
     expect(Array.from(pixels.slice((115 * 400 + 105) * 4, (115 * 400 + 105) * 4 + 3))).toEqual([
       0, 0, 255,
@@ -521,13 +523,13 @@ it.each([false, true])(
     dict.set(PDFName.of('Rect'), doc.context.obj([100, 250, 160, 300]));
     const popup = dict.lookup(PDFName.of('Popup'));
     popup.set(PDFName.of('Rect'), doc.context.obj([180, 100, 350, 280]));
-    editNote(doc, 0, id, { hex: '#0000ff', ...(move ? { x: 120, y: 270 } : {}) });
+    editNote(doc, 0, id, { hex: C_0000ff, ...(move ? { x: 120, y: 270 } : {}) });
     expect(listNotes(doc, 0)[0]).toMatchObject({
       x: move ? 120 : 100,
       y: move ? 270 : 300,
       width: 60,
       height: 50,
-      hex: '#0000ff',
+      hex: C_0000ff,
     });
     expect(
       popup

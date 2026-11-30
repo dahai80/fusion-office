@@ -1,3 +1,5 @@
+import { C_1a334c, C_cc2200 } from './tokens/colors.js';
+import { REDACT_RED } from '../src/tokens/colors.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, PDFName, PDFString, StandardFonts, degrees, rgb } from 'pdf-lib';
@@ -412,11 +414,11 @@ it('changes only the selected text size and color, retaining the next text state
     await fixture('0.2 0.4 0.6 rg BT /F 18 Tf 40 300 Td (Original) Tj ( After) Tj ET'),
   );
   const before = parsed.runs[1];
-  await replaceText(parsed.doc, 0, parsed.runs[0], 'Original', { size: 32, hex: '#cc2200' });
+  await replaceText(parsed.doc, 0, parsed.runs[0], 'Original', { size: 32, hex: C_cc2200 });
   const result = await read(await parsed.doc.save());
   const edited = result.runs.find((r) => r.text === 'Original');
   expect(edited.state.size).toBe(32);
-  expect(edited.fillColor).toBe('#cc2200');
+  expect(edited.fillColor).toBe(C_cc2200);
   const after = result.runs.find((r) => r.text === ' After');
   expect(after.state.size).toBe(18);
   expect(after.fillColor).toBe(before.fillColor);
@@ -433,12 +435,12 @@ it('reads and restores text stroke colors and widths without recoloring a no-op 
   );
   expect(parsed.runs.map((run) => run.strokeColor)).toEqual([
     '#336699',
-    '#ff0000',
+    REDACT_RED,
     '#336699',
     '#000000',
   ]);
   expect(parsed.runs.map((run) => run.strokeWidth)).toEqual([2.5, 4, 2.5, 1]);
-  expect(parsed.runs.map(textColor)).toEqual(['#336699', '#1a334c', '#336699', '#000000']);
+  expect(parsed.runs.map(textColor)).toEqual(['#336699', C_1a334c, '#336699', '#000000']);
   const run = parsed.runs[0];
   expect(await replaceText(parsed.doc, 0, run, run.text, { hex: textColor(run) })).toBe(false);
 });
@@ -498,7 +500,7 @@ it('recolors text drawn in a stroke render mode so the change is visible', async
   const parsed = await read(await fixture('0 0 1 RG 2 w BT /F 40 Tf 1 Tr 20 60 Td (STROKE) Tj ET'));
   const [, , blue] = await ink(await parsed.doc.save());
   expect(blue).toBeGreaterThan(200);
-  await replaceText(parsed.doc, 0, parsed.runs[0], 'STROKE', { hex: '#ff0000' });
+  await replaceText(parsed.doc, 0, parsed.runs[0], 'STROKE', { hex: REDACT_RED });
   const [r, g, b] = await ink(await parsed.doc.save());
   expect(r).toBeGreaterThan(150);
   expect(g).toBeLessThan(140);
@@ -630,7 +632,7 @@ it('moves and rewrites a shared text occurrence without changing the reused form
     replaceText(d, 0, original.runs[0], 'Moved text', {
       offset: [25, 40],
       size: 22,
-      hex: '#cc2200',
+      hex: C_cc2200,
     }),
   );
   const result = await read(session.bytes),

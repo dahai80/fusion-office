@@ -1,3 +1,4 @@
+import { C_2255aa } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, degrees } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -186,7 +187,7 @@ test('drawing ink follows the pointer and earlier strokes stay where they were d
   await page.mouse.move(box.x + 150, box.y + 90, { steps: 6 });
   await page.mouse.up();
   await near([30, 40, 150, 90]);
-  await dialog.getByLabel('Signature color').fill('#2255aa');
+  await dialog.getByLabel('Signature color').fill(C_2255aa);
   await near([30, 40, 150, 90]);
   await dialog.getByRole('tab', { name: 'Type', exact: true }).click();
   await dialog.getByRole('tab', { name: 'Draw', exact: true }).click();
@@ -357,7 +358,7 @@ test('resizing the signature pad preserves ink proportions and keeps new strokes
   await resize(320);
   const narrow = await canvasInkBounds(pad);
   expect.soft(Math.abs(aspect(narrow) / aspect(before) - 1)).toBeLessThan(0.05);
-  await dialog.getByLabel('Signature color').fill('#2255aa');
+  await dialog.getByLabel('Signature color').fill(C_2255aa);
   const recolored = await canvasInkBounds(pad);
   expect.soft(recolored[2] - recolored[0]).toBeGreaterThan(10);
   for (let i = 0; i < 4; i++)
@@ -927,7 +928,7 @@ for (const failure of ['unsupported character', 'font download'])
     await openPdf(page, await squarePdf());
     await page.getByRole('button', { name: 'Sign', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Add signature' });
-    await dialog.getByLabel('Signature color').fill('#2255aa');
+    await dialog.getByLabel('Signature color').fill(C_2255aa);
     await dialog.getByRole('tab', { name: 'Type', exact: true }).click();
     const draft = failure === 'font download' ? 'Ada Lovelace' : 'Ada 漢';
     await dialog.getByLabel('Signature text').fill(draft);
@@ -945,7 +946,7 @@ for (const failure of ['unsupported character', 'font download'])
     await dialog.getByLabel('Signature text').fill('Ada Lovelace');
     await dialog.getByRole('button', { name: 'Place signature', exact: true }).click();
     await expect(page.getByRole('group', { name: 'Edit shape' })).toBeVisible();
-    await expect(page.getByLabel('Shape fill color', { exact: true })).toHaveValue('#2255aa');
+    await expect(page.getByLabel('Shape fill color', { exact: true })).toHaveValue(C_2255aa);
     expect(inspectPaths(await exported(page), 0)).toHaveLength(1);
     expect(JSON.parse(await stored(page))).toEqual({
       items: [{ type: 'type', text: 'Ada Lovelace' }],

@@ -1,3 +1,5 @@
+import { C_0000ff, C_00aa00, C_00ff00, C_00ffff, C_1144cc, C_ffff00 } from './tokens/colors.js';
+import { REDACT_RED, STAMP_RED } from '../src/tokens/colors.js';
 import { expect, it } from 'vitest';
 import { PDFDocument, PDFName, PDFNumber, PDFString, rgb } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -49,7 +51,7 @@ it('recolors highlights from other editors using counterclockwise QuadPoints wit
     ),
   );
   const entry = listHighlights(doc, 0)[0];
-  editHighlight(doc, 0, entry.id, { hex: '#00ffff' });
+  editHighlight(doc, 0, entry.id, { hex: C_00ffff });
   const { pixels } = await raster(await doc.save());
   let filled = 0;
   for (let i = 0; i < pixels.length; i += 4) if (pixels[i] < 255) filled++;
@@ -98,14 +100,14 @@ it('preserves oblique geometry, recolors and deletes reopened highlights with ex
   const doc = await PDFDocument.create();
   doc.addPage([400, 400]);
   const quad = [40, 120, 140, 170, 50, 100, 150, 150];
-  addHighlight(doc, 0, { quads: [quad], hex: '#ffff00', text: '斜め' });
+  addHighlight(doc, 0, { quads: [quad], hex: C_ffff00, text: '斜め' });
   const original = await doc.save(),
     session = new PdfSession(original);
   const entry = listHighlights(await PDFDocument.load(original), 0)[0];
   expect(entry).toMatchObject({ quads: [quad], text: '斜め' });
-  await session.change((d) => editHighlight(d, 0, entry.id, { hex: '#00ffff' }));
+  await session.change((d) => editHighlight(d, 0, entry.id, { hex: C_00ffff }));
   const changed = listHighlights(await PDFDocument.load(session.bytes), 0)[0];
-  expect(changed).toMatchObject({ hex: '#00ffff', quads: [quad], opacity: 0.32 });
+  expect(changed).toMatchObject({ hex: C_00ffff, quads: [quad], opacity: 0.32 });
   const view = await raster(session.bytes);
   const pixel = (x, y) => [...view.pixels.slice((y * 400 + x) * 4, (y * 400 + x) * 4 + 3)];
   expect(pixel(45, 235)).toEqual([255, 255, 255]);
@@ -143,7 +145,7 @@ it('keeps unrelated annotations and rejects locked or invalid highlight changes 
     'cannot be edited',
   );
   await expect(
-    session.change((d) => addHighlight(d, 0, { quads: [[NaN]], hex: '#ffff00' })),
+    session.change((d) => addHighlight(d, 0, { quads: [[NaN]], hex: C_ffff00 })),
   ).rejects.toThrow();
   expect(session.dirty).toBe(false);
   expect(session.past).toHaveLength(0);
@@ -176,10 +178,10 @@ it('reads CMYK highlight colors so recoloring to the shown swatch is not a silen
     ),
   );
   const [entry] = listHighlights(doc, 0);
-  expect(entry.hex).toBe('#ff0000');
-  expect(editHighlight(doc, 0, entry.id, { hex: '#ff0000' })).toBe(false);
-  editHighlight(doc, 0, entry.id, { hex: '#00ff00' });
-  expect(listHighlights(doc, 0)[0].hex).toBe('#00ff00');
+  expect(entry.hex).toBe(REDACT_RED);
+  expect(editHighlight(doc, 0, entry.id, { hex: REDACT_RED })).toBe(false);
+  editHighlight(doc, 0, entry.id, { hex: C_00ff00 });
+  expect(listHighlights(doc, 0)[0].hex).toBe(C_00ff00);
 });
 
 it('lists nothing and can still add a highlight on a page whose Annots is not an array', async () => {
@@ -188,7 +190,7 @@ it('lists nothing and can still add a highlight on a page whose Annots is not an
   expect(listHighlights(doc, 0)).toEqual([]);
   addHighlight(doc, 0, {
     quads: [rectQuad({ x: 20, y: 195, width: 40, height: 14 })],
-    hex: '#ffff00',
+    hex: C_ffff00,
   });
   expect(listHighlights(doc, 0)).toHaveLength(1);
 });
@@ -220,14 +222,14 @@ it('underlines and strikes through text with native annotations whose lines stay
   page.drawText('Marked words', { x: 40, y: 300, size: 20 });
   const before = await raster(await doc.save());
   const quad = rectQuad({ x: 40, y: 296, width: 110, height: 24 });
-  addHighlight(doc, 0, { quads: [quad], hex: '#d92626', kind: 'underline', text: 'Marked' });
-  addHighlight(doc, 0, { quads: [quad], hex: '#1144cc', kind: 'strikeout' });
+  addHighlight(doc, 0, { quads: [quad], hex: STAMP_RED, kind: 'underline', text: 'Marked' });
+  addHighlight(doc, 0, { quads: [quad], hex: C_1144cc, kind: 'strikeout' });
   const after = await raster(await doc.save());
   expect(after.text).toBe(before.text);
   expect(after.annotations.map((a) => a.subtype)).toEqual(['Underline', 'StrikeOut']);
   expect(listHighlights(doc, 0)).toMatchObject([
-    { kind: 'underline', hex: '#d92626', text: 'Marked', opacity: 1 },
-    { kind: 'strikeout', hex: '#1144cc', opacity: 1 },
+    { kind: 'underline', hex: STAMP_RED, text: 'Marked', opacity: 1 },
+    { kind: 'strikeout', hex: C_1144cc, opacity: 1 },
   ]);
   const rows = { red: new Set(), blue: new Set() };
   let outside = 0;
@@ -255,7 +257,7 @@ it('follows oblique quads for underlines and recolors or removes reopened markup
   const doc = await PDFDocument.create();
   doc.addPage([400, 400]);
   const quad = [40, 120, 140, 170, 50, 100, 150, 150];
-  addHighlight(doc, 0, { quads: [quad], hex: '#d92626', kind: 'strikeout' });
+  addHighlight(doc, 0, { quads: [quad], hex: STAMP_RED, kind: 'strikeout' });
   const original = await doc.save(),
     session = new PdfSession(original);
   const entry = listHighlights(await PDFDocument.load(original), 0)[0];
@@ -267,9 +269,9 @@ it('follows oblique quads for underlines and recolors or removes reopened markup
   expect(pixel(95, 266)[1]).toBeLessThan(200);
   expect(pixel(95, 250)).toEqual([255, 255, 255]);
   expect(pixel(95, 285)).toEqual([255, 255, 255]);
-  await session.change((d) => editHighlight(d, 0, entry.id, { hex: '#00aa00' }));
+  await session.change((d) => editHighlight(d, 0, entry.id, { hex: C_00aa00 }));
   const changed = listHighlights(await PDFDocument.load(session.bytes), 0)[0];
-  expect(changed).toMatchObject({ kind: 'strikeout', hex: '#00aa00', quads: [quad] });
+  expect(changed).toMatchObject({ kind: 'strikeout', hex: C_00aa00, quads: [quad] });
   await session.change((d) => editHighlight(d, 0, changed.id, { remove: true }));
   expect(listHighlights(await PDFDocument.load(session.bytes), 0)).toEqual([]);
   session.undo();
@@ -285,7 +287,7 @@ for (const kind of ['highlight', 'underline', 'strikeout'])
       doc.addPage([400, 400]);
       addHighlight(doc, 0, {
         kind,
-        hex: '#ff0000',
+        hex: REDACT_RED,
         quads: [rectQuad({ x: 40, y: 200, width: 100, height: 30 })],
       });
       const dict = doc.context.lookup(doc.getPage(0).node.Annots().get(0));
@@ -296,7 +298,7 @@ for (const kind of ['highlight', 'underline', 'strikeout'])
       ensureMarkupAppearance(doc, dict);
       const before = await raster(await doc.save());
       const entry = listHighlights(doc, 0)[0];
-      editHighlight(doc, 0, entry.id, { hex: '#0000ff' });
+      editHighlight(doc, 0, entry.id, { hex: C_0000ff });
       const bytes = await doc.save();
       const saved = await PDFDocument.load(bytes);
       expect(listHighlights(saved, 0)[0].opacity).toBe(opacity ?? 1);
@@ -316,12 +318,12 @@ it('recoloring a markup with invalid opacity retains the default fallback', asyn
       doc.addPage([400, 400]);
       addHighlight(doc, 0, {
         kind,
-        hex: '#ff0000',
+        hex: REDACT_RED,
         quads: [rectQuad({ x: 40, y: 200, width: 100, height: 30 })],
       });
       const dict = doc.context.lookup(doc.getPage(0).node.Annots().get(0));
       dict.set(PDFName.of('CA'), PDFNumber.of(opacity));
-      editHighlight(doc, 0, listHighlights(doc, 0)[0].id, { hex: '#0000ff' });
+      editHighlight(doc, 0, listHighlights(doc, 0)[0].id, { hex: C_0000ff });
       expect(listHighlights(await PDFDocument.load(await doc.save()), 0)[0].opacity).toBe(
         kind === 'highlight' ? 0.32 : 1,
       );
@@ -345,8 +347,8 @@ for (const kind of ['highlight', 'underline', 'strikeout'])
     );
     dict.set(PDFName.of('RC'), richText);
     const id = listHighlights(doc, 0)[0].id;
-    editHighlight(doc, 0, id, { hex: '#1144cc' });
-    expect(listHighlights(doc, 0)[0]).toMatchObject({ text: 'Keep these words', hex: '#1144cc' });
+    editHighlight(doc, 0, id, { hex: C_1144cc });
+    expect(listHighlights(doc, 0)[0]).toMatchObject({ text: 'Keep these words', hex: C_1144cc });
     expect(dict.get(PDFName.of('Contents'))).toBe(contents);
     expect(dict.get(PDFName.of('RC'))).toBe(richText);
     editHighlight(doc, 0, id, { remove: true });
@@ -361,7 +363,7 @@ it('read-only and locked markup flags still prohibit recoloring and deletion', a
     const dict = doc.context.lookup(doc.getPage(0).node.Annots().get(0));
     dict.set(PDFName.of('F'), PDFNumber.of(4 | flag));
     const id = listHighlights(doc, 0)[0].id;
-    expect(() => editHighlight(doc, 0, id, { hex: '#1144cc' })).toThrow('cannot be edited');
+    expect(() => editHighlight(doc, 0, id, { hex: C_1144cc })).toThrow('cannot be edited');
     expect(() => editHighlight(doc, 0, id, { remove: true })).toThrow('cannot be edited');
     expect(doc.getPage(0).node.Annots().size()).toBe(1);
   }

@@ -1,3 +1,4 @@
+import { C_1122cc } from './tokens/colors.js';
 import { groupTextParagraphs } from '../src/core/text-paragraph.js';
 import { readFile } from 'node:fs/promises';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -102,11 +103,11 @@ it('reflows edited fragments with their fonts and colors and preserves the neigh
 it('scales mixed formatting and applies a line color while keeping neighbors unchanged', async () => {
   const r = await read(await fixture(source)),
     g = r.groups[0];
-  await replaceTextGroup(r.doc, 0, g, g.text, { size: 27, hex: '#1122cc', offset: [5, -10] });
+  await replaceTextGroup(r.doc, 0, g, g.text, { size: 27, hex: C_1122cc, offset: [5, -10] });
   const next = visible(await read(await r.doc.save()));
   for (const part of next.slice(0, 3)) {
     expect(part.state.size).toBe(27);
-    expect(part.fillColor).toBe('#1122cc');
+    expect(part.fillColor).toBe(C_1122cc);
   }
   expect(next[0].transform.slice(4)).toEqual([45, 290]);
   expect(next[3].transform).toEqual(visible(r)[3].transform);

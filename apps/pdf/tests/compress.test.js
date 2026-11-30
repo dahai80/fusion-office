@@ -1,3 +1,4 @@
+import { C_40a0ff, C_40ff80, C_ff8040 } from './tokens/colors.js';
 import { describe, expect, it } from 'vitest';
 import { PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef, rgb } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -73,9 +74,9 @@ function picture(width, height, { alpha = false } = {}) {
   const canvas = createCanvas(width, height);
   const context = canvas.getContext('2d');
   const gradient = context.createLinearGradient(0, 0, width, height);
-  gradient.addColorStop(0, '#ff8040');
-  gradient.addColorStop(0.5, '#40a0ff');
-  gradient.addColorStop(1, '#40ff80');
+  gradient.addColorStop(0, C_ff8040);
+  gradient.addColorStop(0.5, C_40a0ff);
+  gradient.addColorStop(1, C_40ff80);
   context.fillStyle = gradient;
   context.fillRect(0, 0, width, height);
   for (let i = 0; i < 400; i++) {

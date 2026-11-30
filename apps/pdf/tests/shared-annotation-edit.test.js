@@ -1,3 +1,5 @@
+import { C_1144cc } from './tokens/colors.js';
+import { HIGHLIGHT_YELLOW } from '../src/tokens/colors.js';
 import { expect, it } from 'vitest';
 import { PDFDocument, PDFName } from 'pdf-lib';
 import { rotatePage, rotateAllPages } from '../src/core/document.js';
@@ -30,10 +32,10 @@ const actions = {
     add: (doc) =>
       addHighlight(doc, 0, { quads: [rectQuad({ x: 30, y: 100, width: 100, height: 30 })] }),
     list: listHighlights,
-    edit: (doc, index, id) => editHighlight(doc, index, id, { hex: '#1144cc' }),
+    edit: (doc, index, id) => editHighlight(doc, index, id, { hex: C_1144cc }),
     value: (entry) => entry.hex,
-    before: '#f2c438',
-    after: '#1144cc',
+    before: HIGHLIGHT_YELLOW,
+    after: C_1144cc,
   },
 };
 for (const [kind, action] of Object.entries(actions))

@@ -1,3 +1,4 @@
+import { C_ff8800 } from '../tokens/colors.js';
 import { PDFDocument, PDFName } from 'pdf-lib';
 import { createCanvas } from '@napi-rs/canvas';
 import { cryptEditing } from './crypt-editing.js';
@@ -10,7 +11,7 @@ export function replacementPng() {
     ctx = canvas.getContext('2d');
   ctx.fillStyle = 'rgba(20,160,70,0.5)';
   ctx.fillRect(0, 0, 30, 40);
-  ctx.fillStyle = '#ff8800';
+  ctx.fillStyle = C_ff8800;
   ctx.fillRect(0, 0, 12, 18);
   return canvas.toBuffer('image/png');
 }

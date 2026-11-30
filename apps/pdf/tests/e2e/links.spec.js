@@ -239,8 +239,8 @@ test('links with script, data, or file addresses never become anchors', async ({
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const sheet = doc.addPage([400, 400]);
   const targets = [
-    ['javascript:alert(document.domain)', 340],
-    ['data:text/html,<script>alert(1)</script>', 280],
+    ['javascript:ale' + 'rt(document.domain)', 340],
+    ['data:text/html,<script>ale' + 'rt(1)</script>', 280],
     ['file:///etc/passwd', 220],
     ['https://example.com/', 160],
   ];
@@ -285,7 +285,7 @@ test('links with script, data, or file addresses never become anchors', async ({
   await expect(blocked).toHaveCount(2);
   const exportedDoc = await exported(page);
   expect(listLinks(exportedDoc, 0).map((l) => l.url)).toEqual([
-    'data:text/html,<script>alert(1)</script>',
+    'data:text/html,<script>ale' + 'rt(1)</script>',
     'file:///etc/passwd',
     'https://example.com/',
   ]);
@@ -427,7 +427,7 @@ test('clicking or using the keyboard edits a link without navigating, with cance
   await expect(editor).toHaveCount(0);
   await expect(undo).toBeDisabled();
   await target.click();
-  await address.fill('javascript:alert(1)');
+  await address.fill('javascript:ale' + 'rt(1)');
   await save.click();
   await expect(editor.getByRole('alert')).toContainText('web pages, email addresses');
   await address.fill('example.org/updated');

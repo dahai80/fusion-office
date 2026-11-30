@@ -1,3 +1,4 @@
+import { C_00aa00, C_ffff00 } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -23,7 +24,7 @@ for (const [kind, label] of [
           addHighlight(doc, 1, {
             kind,
             text: 'Destination comment',
-            hex: '#ffff00',
+            hex: C_ffff00,
             quads: [[40, 320, 180, 320, 40, 296, 180, 296]],
           });
         await page.goto('/#library');
@@ -96,7 +97,7 @@ for (const [kind, label] of [
           { exact: true },
         );
         await expect(page.locator('.page-caption')).toHaveText('Page 2 of 2');
-        await expect(control).toHaveValue(kind === 'note' ? 'Destination comment' : '#ffff00');
+        await expect(control).toHaveValue(kind === 'note' ? 'Destination comment' : C_ffff00);
         await expect(moved ? settings : control).toBeFocused();
         if (moved) expect(await page.evaluate(() => !!window.commentFocusLost)).toBe(false);
         // The selected comment remains editable, and committing the preceding note must
@@ -105,7 +106,7 @@ for (const [kind, label] of [
         if (kind === 'note') {
           await control.fill('Updated destination comment');
           await control.press('ControlOrMeta+Enter');
-        } else await control.fill('#00aa00');
+        } else await control.fill(C_00aa00);
         await expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'false');
         const download = page.waitForEvent('download');
         await page.getByRole('button', { name: 'Download', exact: true }).click();
@@ -124,5 +125,5 @@ for (const [kind, label] of [
               text: mark.text,
               hex: mark.hex,
             })),
-          ).toEqual([{ kind, text: 'Destination comment', hex: '#00aa00' }]);
+          ).toEqual([{ kind, text: 'Destination comment', hex: C_00aa00 }]);
       });

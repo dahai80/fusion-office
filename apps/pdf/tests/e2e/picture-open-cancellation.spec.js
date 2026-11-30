@@ -1,3 +1,4 @@
+import { C_d02020 } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, PDFName } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -16,7 +17,7 @@ for (const format of ['png', 'jpeg'])
       }) => {
         const canvas = createCanvas(4, 3);
         const context = canvas.getContext('2d');
-        context.fillStyle = '#d02020';
+        context.fillStyle = C_d02020;
         context.fillRect(0, 0, 4, 3);
         const picture = { mimeType: `image/${format}`, buffer: await canvas.encode(format) };
         await page.route('**/puter-sdk.js', (route) => route.abort());

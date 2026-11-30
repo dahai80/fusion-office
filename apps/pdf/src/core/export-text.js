@@ -5,6 +5,7 @@
  *   writeHtml(model, { title }) -> string   semantic headings, paragraphs, lists, tables, images
  *   writeRtf(model) -> string   paragraphs, headings, tables, pictures and per-page sections
  */
+import { GREY_BORDER, GREY_LINE } from '../tokens/colors.js';
 import { xml } from './ooxml-zip.js';
 
 const plain = (runs) => runs.map((r) => (r.tab ? '\t' : r.text)).join('');
@@ -239,8 +240,8 @@ export function writeHtml(model, { title = '' } = {}) {
   }
   const css =
     `body{font-family:'${body.font}',sans-serif;font-size:${body.size}pt;line-height:1.35;max-width:52em;margin:2em auto;padding:0 1em;color:#000}` +
-    `section.page{margin-bottom:2em}section.page+section.page{border-top:1px solid #ccc;padding-top:1em}` +
-    `header,footer{color:#666;font-size:0.85em}table{border-collapse:collapse;margin:0.6em 0}td,th{padding:2px 6px;vertical-align:top;border:1px solid #ddd}` +
+    `section.page{margin-bottom:2em}section.page+section.page{border-top:1px solid ${GREY_BORDER};padding-top:1em}` +
+    `header,footer{color:#666;font-size:0.85em}table{border-collapse:collapse;margin:0.6em 0}td,th{padding:2px 6px;vertical-align:top;border:1px solid ${GREY_LINE}}` +
     `th{text-align:left}figure{margin:0.6em 0}img{max-width:100%;height:auto}.tab{display:inline-block;min-width:2em}p{margin:0.35em 0}`;
   return `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${xml(title || 'Document')}</title>\n<style>${css}</style>\n</head>\n<body>\n${html}</body>\n</html>\n`;
 }

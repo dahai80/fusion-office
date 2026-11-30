@@ -1,3 +1,4 @@
+import { SHORT_WHITE } from './tokens/colors.js';
 import * as pdfjs from 'pdfjs-dist';
 import { el } from './lib/ui.js';
 import { waitFor } from './lib/abort.js';
@@ -48,7 +49,7 @@ export async function pageImage(
     if (type === 'image/jpeg') {
       context.save();
       context.globalCompositeOperation = 'destination-over';
-      context.fillStyle = '#fff';
+      context.fillStyle = SHORT_WHITE;
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.restore();
     }

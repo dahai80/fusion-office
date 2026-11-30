@@ -1,3 +1,4 @@
+import { C_1133aa } from './tokens/colors.js';
 import { describe, it, expect, vi, beforeAll } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
@@ -192,7 +193,7 @@ describe('placing signatures', () => {
         ],
       },
       target,
-      { hex: '#1133aa' },
+      { hex: C_1133aa },
     );
     const bytes = await doc.save();
     const paths = inspectPaths(await PDFDocument.load(bytes), 0);

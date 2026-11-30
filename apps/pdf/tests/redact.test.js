@@ -1,3 +1,5 @@
+import { C_2060c0, C_e0a020, C_ff8000 } from './tokens/colors.js';
+import { REDACT_RED, WHITE } from '../src/tokens/colors.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import {
@@ -158,10 +160,10 @@ describe('redaction marks', () => {
         ],
         overlayText: 'Confidential',
         fill: '#102030',
-        outline: '#ff0000',
+        outline: REDACT_RED,
         repeat: true,
         fontSize: 8,
-        textColor: '#ffffff',
+        textColor: WHITE,
         align: 0,
       },
       expect.objectContaining({ rects: [[200, 200, 250, 220]], fill: '#808080', overlayText: 'X' }),
@@ -511,7 +513,7 @@ describe('images', () => {
     );
     // x 50–75 covers pixel columns 0–2 (column 2 partly); y 120–150 covers rows 0–2 (top down).
     const { bytes: out, report } = await redact(bytes, [
-      [0, [[50, 120, 75, 150]], { fill: '#ff8000' }],
+      [0, [[50, 120, 75, 150]], { fill: C_ff8000 }],
     ]);
     expect(report.images).toEqual({ redacted: 1, removed: 0 });
     const doc = await PDFDocument.load(out);
@@ -537,8 +539,8 @@ describe('images', () => {
     const canvas = createCanvas(40, 20);
     const ctx = canvas.getContext('2d');
     const gradient = ctx.createLinearGradient(0, 0, 40, 20);
-    gradient.addColorStop(0, '#2060c0');
-    gradient.addColorStop(1, '#e0a020');
+    gradient.addColorStop(0, C_2060c0);
+    gradient.addColorStop(1, C_e0a020);
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 40, 20);
     const jpeg = canvas.toBuffer('image/jpeg');
@@ -768,7 +770,7 @@ describe('vector graphics, annotations, and fields', () => {
       [
         0,
         [[x, 290, x + advance('SECRET'), 315]],
-        { overlayText: 'Exempt (b)(6)', fill: '#000000', textColor: '#ffffff' },
+        { overlayText: 'Exempt (b)(6)', fill: '#000000', textColor: WHITE },
       ],
     ]);
     const doc = await PDFDocument.load(out);

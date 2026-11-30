@@ -1,3 +1,4 @@
+import { SHORT_WHITE } from '../src/tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -334,7 +335,7 @@ test('Scan & OCR makes a scanned page searchable', async ({ page }) => {
   const { createCanvas } = await import('@napi-rs/canvas');
   const canvas = createCanvas(1700, 2200);
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#fff';
+  ctx.fillStyle = SHORT_WHITE;
   ctx.fillRect(0, 0, 1700, 2200);
   ctx.fillStyle = '#000';
   ctx.font = '64px sans-serif';

@@ -1,3 +1,4 @@
+import { SHORT_WHITE } from '../src/tokens/colors.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import fontkit from '@pdf-lib/fontkit';
@@ -23,7 +24,7 @@ describe.each(['GreatVibes-Regular', 'NotoSans-Regular'])('%s typed outlines', (
         actual = createCanvas(900, 800);
       for (const canvas of [reference, actual]) {
         const context = canvas.getContext('2d');
-        context.fillStyle = '#fff';
+        context.fillStyle = SHORT_WHITE;
         context.fillRect(0, 0, canvas.width, canvas.height);
         context.fillStyle = '#000';
       }

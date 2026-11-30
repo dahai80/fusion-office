@@ -1,3 +1,4 @@
+import { STAMP_BLUE, STAMP_RED } from '../src/tokens/colors.js';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, degrees } from 'pdf-lib';
@@ -69,7 +70,7 @@ describe('stamps', () => {
     const doc = await PDFDocument.create();
     doc.addPage([400, 300]);
     const target = { x: 100, y: 100, width: 200, height: 80 };
-    await drawStamp(doc, 0, { text: 'DRAFT', hex: '#d92626' }, target, { fontkit });
+    await drawStamp(doc, 0, { text: 'DRAFT', hex: STAMP_RED }, target, { fontkit });
     const bytes = await doc.save();
     const paths = inspectPaths(await PDFDocument.load(bytes), 0);
     expect(paths).toHaveLength(1);
@@ -99,14 +100,14 @@ describe('stamps', () => {
     doc.addPage([400, 300]).setRotation(degrees(90));
     // The target's width and height are the reader's, as the editor computes them: 200 across.
     const target = { x: 100, y: 100, width: 200, height: 100 };
-    await drawStamp(doc, 0, { text: 'FINAL', hex: '#0b63c4' }, target, { fontkit, rotation: 90 });
+    await drawStamp(doc, 0, { text: 'FINAL', hex: STAMP_BLUE }, target, { fontkit, rotation: 90 });
     const seen = await raster(await doc.save());
     expect([seen.width, seen.height]).toEqual([300, 400]);
     const ink = inkBox(seen);
     // Wider than tall on screen: the lettering runs along the displayed horizontal.
     expect(ink.maxX - ink.minX).toBeGreaterThan((ink.maxY - ink.minY) * 2);
     await expect(
-      drawStamp(doc, 0, { text: 'FINAL', hex: '#0b63c4' }, target, { fontkit, rotation: 45 }),
+      drawStamp(doc, 0, { text: 'FINAL', hex: STAMP_BLUE }, target, { fontkit, rotation: 45 }),
     ).rejects.toThrow('quarter turns');
     await expect(drawStamp(doc, 0, { text: 'X', hex: '#000000' }, target, {})).rejects.toThrow(
       'not ready',

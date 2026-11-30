@@ -1,3 +1,4 @@
+import { C_d02020 } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { createCanvas } from '@napi-rs/canvas';
@@ -32,7 +33,7 @@ for (const format of ['png', 'jpeg'])
     await expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'false');
     const canvas = createCanvas(4, 3);
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#d02020';
+    ctx.fillStyle = C_d02020;
     ctx.fillRect(0, 0, 4, 3);
     const buffer = await canvas.encode(format);
     let chooser = page.waitForEvent('filechooser');
@@ -88,7 +89,7 @@ test('an oversized encoded picture batch stops early and preserves the open PDF'
   const title = await page.title();
   const canvas = createCanvas(4, 3);
   const context = canvas.getContext('2d');
-  context.fillStyle = '#d02020';
+  context.fillStyle = C_d02020;
   context.fillRect(0, 0, 4, 3);
   const jpeg = Array.from(await canvas.encode('jpeg'));
   await page.evaluate(async (jpeg) => {

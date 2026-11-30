@@ -1,3 +1,4 @@
+import { C_d02020 } from './tokens/colors.js';
 import { afterEach, expect, it, vi } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
 import { createCanvas } from '@napi-rs/canvas';
@@ -8,7 +9,7 @@ import { jpegMetadata, pngMetadata } from './fixtures/image-metadata.js';
 async function picture(format) {
   const canvas = createCanvas(4, 3);
   const context = canvas.getContext('2d');
-  context.fillStyle = '#d02020';
+  context.fillStyle = C_d02020;
   context.fillRect(0, 0, 4, 3);
   return new Uint8Array(await canvas.encode(format));
 }

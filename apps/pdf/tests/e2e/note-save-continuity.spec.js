@@ -1,3 +1,4 @@
+import { C_ffff00 } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { addNote, listNotes } from '../../src/core/notes.js';
@@ -14,7 +15,7 @@ for (const action of ['apply', 'delete'])
         await page.goto('/#library');
         const doc = await PDFDocument.create();
         doc.addPage([600, 800]);
-        addNote(doc, 0, { x: 200, y: 100, text: 'Original note', hex: '#ffff00' });
+        addNote(doc, 0, { x: 200, y: 100, text: 'Original note', hex: C_ffff00 });
         const chooser = page.waitForEvent('filechooser');
         await page.keyboard.press('ControlOrMeta+o');
         await (

@@ -1,3 +1,4 @@
+import { C_3366cc, C_ffcc00 } from './tokens/colors.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PDFDocument, StandardFonts, rgb, degrees } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -122,9 +123,9 @@ function inOrder(haystack, needles) {
 function jpegPicture() {
   const canvas = createCanvas(64, 48),
     ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#3366cc';
+  ctx.fillStyle = C_3366cc;
   ctx.fillRect(0, 0, 64, 48);
-  ctx.fillStyle = '#ffcc00';
+  ctx.fillStyle = C_ffcc00;
   ctx.fillRect(10, 10, 30, 20);
   return canvas.toBuffer('image/jpeg');
 }

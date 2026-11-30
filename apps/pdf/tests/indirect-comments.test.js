@@ -1,3 +1,4 @@
+import { C_1144cc } from './tokens/colors.js';
 import { expect, it } from 'vitest';
 import { PDFDocument, PDFName, PDFNumber } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -27,9 +28,9 @@ for (const kind of ['note', 'highlight', 'underline', 'strikeout']) {
     const { doc, dict, id } = await commentPdf(kind);
     expect(list(doc, 0)).toHaveLength(1);
     const subtype = dict.get(PDFName.of('Subtype'));
-    edit(doc, 0, id, { hex: '#1144cc', ...(kind === 'note' ? { text: 'Updated comment' } : {}) });
+    edit(doc, 0, id, { hex: C_1144cc, ...(kind === 'note' ? { text: 'Updated comment' } : {}) });
     expect(list(doc, 0)[0]).toMatchObject({
-      hex: '#1144cc',
+      hex: C_1144cc,
       text: kind === 'note' ? 'Updated comment' : 'Imported comment',
     });
     expect(dict.get(PDFName.of('Subtype'))).toBe(subtype);
@@ -60,8 +61,8 @@ for (const kind of ['note', 'highlight', 'underline', 'strikeout']) {
     // Invisible only suppresses annotation types the reader does not recognize.
     expect(Buffer.compare(before, await raster(doc))).toBe(0);
     expect(list(doc, 0)).toHaveLength(1);
-    edit(doc, 0, id, { hex: '#1144cc' });
-    expect(list(doc, 0)[0].hex).toBe('#1144cc');
+    edit(doc, 0, id, { hex: C_1144cc });
+    expect(list(doc, 0)[0].hex).toBe(C_1144cc);
     expect(dict.lookup(PDFName.of('F')).asNumber()).toBe(5);
     expect(Buffer.compare(before, await raster(doc))).not.toBe(0);
     edit(doc, 0, id, { remove: true });
@@ -73,7 +74,7 @@ for (const kind of ['note', 'highlight', 'underline', 'strikeout']) {
       dict.set(PDFName.of('F'), doc.context.register(PDFNumber.of(flags)));
       expect(list(doc, 0)).toEqual([]);
       const before = dict.toString();
-      expect(() => edit(doc, 0, id, { hex: '#1144cc' })).toThrow();
+      expect(() => edit(doc, 0, id, { hex: C_1144cc })).toThrow();
       expect(() => edit(doc, 0, id, { remove: true })).toThrow();
       expect(dict.toString()).toBe(before);
     });
@@ -83,7 +84,7 @@ for (const kind of ['note', 'highlight', 'underline', 'strikeout']) {
       dict.set(PDFName.of('F'), doc.context.register(PDFNumber.of(flags)));
       expect(list(doc, 0)).toHaveLength(1);
       const before = dict.toString();
-      expect(() => edit(doc, 0, id, { hex: '#1144cc' })).toThrow();
+      expect(() => edit(doc, 0, id, { hex: C_1144cc })).toThrow();
       expect(() => edit(doc, 0, id, { remove: true })).toThrow();
       expect(dict.toString()).toBe(before);
     });

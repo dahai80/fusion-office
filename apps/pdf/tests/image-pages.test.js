@@ -1,3 +1,5 @@
+import { C_0000ff, C_00ff00 } from './tokens/colors.js';
+import { REDACT_RED, SHORT_WHITE } from '../src/tokens/colors.js';
 import { describe, expect, it } from 'vitest';
 import { PDFDocument } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -120,8 +122,8 @@ describe('pictures as pages', () => {
     const doc = await PDFDocument.create();
     doc.addPage([300, 300]);
     doc.addPage([300, 300]);
-    const wide = await picture(300, 200, '#ff0000');
-    const tall = await picture(200, 300, '#0000ff', 'jpeg');
+    const wide = await picture(300, 200, REDACT_RED);
+    const tall = await picture(200, 300, C_0000ff, 'jpeg');
     const indices = await addImagePages(doc, [wide, tall], { after: 0, paper: 'a4' });
     expect(indices).toEqual([1, 2]);
     expect(doc.getPageCount()).toBe(4);
@@ -145,7 +147,7 @@ describe('pictures as pages', () => {
     blue(portrait.at(Math.round(portrait.width / 2), 2));
   });
   it('makes a new PDF from pictures on Letter paper and appends after the last page by default', async () => {
-    const bytes = await imagesToPdf([await picture(100, 100, '#00ff00')], { paper: 'letter' });
+    const bytes = await imagesToPdf([await picture(100, 100, C_00ff00)], { paper: 'letter' });
     const doc = await PDFDocument.load(bytes);
     expect(doc.getPageCount()).toBe(1);
     expect(doc.getPage(0).getSize()).toEqual({ width: 612, height: 792 });
@@ -184,8 +186,8 @@ describe('pictures as pages', () => {
     expect(jpegOrientation(exifJpeg(8, true))).toBe(8);
     expect(jpegOrientation(exifJpeg(1))).toBe(1);
     expect(jpegOrientation(exifJpeg(9))).toBe(1);
-    expect(jpegOrientation(await picture(20, 20, '#fff', 'jpeg'))).toBe(1);
-    expect(jpegOrientation(await picture(20, 20, '#fff'))).toBe(1);
+    expect(jpegOrientation(await picture(20, 20, SHORT_WHITE, 'jpeg'))).toBe(1);
+    expect(jpegOrientation(await picture(20, 20, SHORT_WHITE))).toBe(1);
     expect(jpegOrientation(exifJpeg(6).subarray(0, 20))).toBe(1);
     expect(jpegOrientation(new Uint8Array())).toBe(1);
   });

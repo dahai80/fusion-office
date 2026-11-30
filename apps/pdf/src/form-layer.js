@@ -1,3 +1,4 @@
+import { SHORT_WHITE } from './tokens/colors.js';
 import { el } from './lib/ui.js';
 import { FormDraft, formWidgets, formWidgetLayout } from './core/form-draft.js';
 
@@ -238,7 +239,7 @@ export function createFormLayer({ onChange, onCommit }) {
       const size = widget.fontSize || Math.min(widget.multiline ? 12 : 18, layout.height * 0.65);
       container.style.setProperty('--field-font-size', `${size}px`);
       container.style.setProperty('--field-ink', rgb(widget.fontColor, '#111'));
-      container.style.setProperty('--field-background', rgb(widget.backgroundColor, '#fff'));
+      container.style.setProperty('--field-background', rgb(widget.backgroundColor, SHORT_WHITE));
       control.style.textAlign = widget.alignment;
       if (widget.comb && widget.maxLength) {
         control.style.fontFamily = 'monospace';

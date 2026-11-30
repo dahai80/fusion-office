@@ -1,3 +1,4 @@
+import { C_0088ff, C_cc2200, C_ff8800 } from './tokens/colors.js';
 import { expect, it } from 'vitest';
 import { PDFDocument, PDFName, degrees, rgb, BlendMode } from 'pdf-lib';
 import { createCanvas } from '@napi-rs/canvas';
@@ -18,9 +19,9 @@ import { pageSource } from '../src/core/text-edit.js';
 function imagePng() {
   const canvas = createCanvas(40, 30),
     ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#cc2200';
+  ctx.fillStyle = C_cc2200;
   ctx.fillRect(0, 0, 20, 30);
-  ctx.fillStyle = '#0088ff';
+  ctx.fillStyle = C_0088ff;
   ctx.fillRect(20, 0, 20, 15);
   return canvas.toBuffer('image/png');
 }
@@ -311,7 +312,7 @@ function replacementFile(type = 'png') {
     ctx = canvas.getContext('2d');
   ctx.fillStyle = 'rgba(0,170,68,0.45)';
   ctx.fillRect(0, 0, 20, 60);
-  ctx.fillStyle = '#ff8800';
+  ctx.fillStyle = C_ff8800;
   ctx.fillRect(0, 0, 8, 12);
   return canvas.toBuffer(`image/${type}`);
 }

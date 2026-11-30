@@ -1,3 +1,5 @@
+import { C_0000ff, C_0088ee, C_00ccff, C_00ff00, C_1122cc, C_cc1a33, C_cc2200, C_dd2200, C_ff00ff, C_ff8800 } from './tokens/colors.js';
+import { HIGHLIGHT_YELLOW, REDACT_RED } from '../src/tokens/colors.js';
 import { clickAway, pasteText } from './editing-helpers.js';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -198,7 +200,7 @@ test('edits existing shapes with live movement, numeric resizing, export, reopen
   doc.addPage([400, 400]);
   drawMark(doc, 0, {
     type: 'shape',
-    hex: '#dd2200',
+    hex: C_dd2200,
     width: 2,
     rect: { x: 40, y: 220, width: 80, height: 60 },
   });
@@ -256,7 +258,7 @@ for (const [rotation, dx, dy] of [
     pdfPage.node.set(PDFName.of('UserUnit'), PDFNumber.of(2));
     drawMark(doc, 0, {
       type: 'shape',
-      hex: '#dd2200',
+      hex: C_dd2200,
       width: 2,
       rect: { x: 100, y: 150, width: 80, height: 60 },
     });
@@ -306,7 +308,7 @@ test('touch selects a shape outline, cancels its draft and commits a later drag'
   doc.addPage([400, 400]);
   drawMark(doc, 0, {
     type: 'shape',
-    hex: '#dd2200',
+    hex: C_dd2200,
     width: 2,
     rect: { x: 80, y: 140, width: 80, height: 60 },
   });
@@ -360,12 +362,12 @@ test('restyles native shapes and drawings, preserving focus, export and undo', a
     .analyze();
   expect(accessibility.violations).toEqual([]);
   const fill = page.getByLabel('Shape fill color', { exact: true });
-  await fill.fill('#00ff00');
+  await fill.fill(C_00ff00);
   await fill.dispatchEvent('change');
   await expect(fill).toBeEnabled();
-  await expect(fill).toHaveValue('#00ff00');
+  await expect(fill).toHaveValue(C_00ff00);
   const stroke = page.getByLabel('Shape stroke color', { exact: true });
-  await stroke.fill('#ff00ff');
+  await stroke.fill(C_ff00ff);
   await stroke.dispatchEvent('change');
   await expect(stroke).toBeEnabled();
   const width = page.getByLabel('Shape stroke width in points', { exact: true });
@@ -377,8 +379,8 @@ test('restyles native shapes and drawings, preserving focus, export and undo', a
   await page.getByRole('button', { name: 'Download', exact: true }).click();
   const exported = await PDFDocument.load(await readFile(await (await pending).path())),
     paths = inspectPaths(exported, 0);
-  expect(pathColorHex(paths[0].state.fill)).toBe('#00ff00');
-  expect(pathColorHex(paths[0].state.stroke)).toBe('#ff00ff');
+  expect(pathColorHex(paths[0].state.fill)).toBe(C_00ff00);
+  expect(pathColorHex(paths[0].state.stroke)).toBe(C_ff00ff);
   expect(paths[0].state.width).toBe(8);
   expect(paths[1].state.fill).toBe('1 0 0 rg');
   expect(paths[1].state.width).toBe(2);
@@ -396,12 +398,12 @@ test('restyles native shapes and drawings, preserving focus, export and undo', a
   await expect(page.getByRole('button', { name: 'Redo', exact: true })).toBeEnabled();
   await drawing.focus();
   await drawing.press('Enter');
-  await expect(ink).toHaveValue('#0000ff');
+  await expect(ink).toHaveValue(C_0000ff);
   const drawingFill = page.getByLabel('Drawing fill enabled', { exact: true });
   await drawingFill.check();
   await expect(drawingFill).toBeEnabled();
   await expect(drawingFill).toBeFocused();
-  await expect(page.getByLabel('Drawing fill color', { exact: true })).toHaveValue('#ff0000');
+  await expect(page.getByLabel('Drawing fill color', { exact: true })).toHaveValue(REDACT_RED);
   await expect(drawing).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -485,10 +487,10 @@ for (const rotation of [0, 90])
     await expect(stroke).not.toBeChecked();
     await fill.check();
     await expect(fill).toBeEnabled();
-    await expect(page.getByLabel('Shape fill color', { exact: true })).toHaveValue('#ff0000');
+    await expect(page.getByLabel('Shape fill color', { exact: true })).toHaveValue(REDACT_RED);
     await stroke.check();
     await expect(stroke).toBeEnabled();
-    await expect(page.getByLabel('Shape stroke color', { exact: true })).toHaveValue('#0000ff');
+    await expect(page.getByLabel('Shape stroke color', { exact: true })).toHaveValue(C_0000ff);
     expect(
       (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze())
         .violations,
@@ -515,7 +517,7 @@ test('outline shape selection leaves its empty interior available for images and
   const doc = await imagePdf();
   drawMark(doc, 0, {
     type: 'shape',
-    hex: '#dd2200',
+    hex: C_dd2200,
     width: 2,
     rect: { x: 35, y: 215, width: 90, height: 70 },
   });
@@ -583,9 +585,9 @@ async function imagePdf({ rotation = 0, userUnit = 1 } = {}) {
   page.node.set(PDFName.of('UserUnit'), PDFNumber.of(userUnit));
   const canvas = createCanvas(40, 30),
     ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#dd2200';
+  ctx.fillStyle = C_dd2200;
   ctx.fillRect(0, 0, 40, 30);
-  ctx.fillStyle = '#0088ee';
+  ctx.fillStyle = C_0088ee;
   ctx.fillRect(20, 0, 20, 15);
   const image = await doc.embedPng(canvas.toBuffer('image/png'));
   page.drawImage(image, { x: 40, y: 220, width: 80, height: 60 });
@@ -1048,25 +1050,25 @@ test('highlights selected words across lines and supports recolor, delete, undo 
   const targets = page.locator('.highlight-target');
   await expect(targets).toHaveCount(2);
   await targets.first().click();
-  await page.getByLabel('Highlight color', { exact: true }).fill('#00ccff');
+  await page.getByLabel('Highlight color', { exact: true }).fill(C_00ccff);
   await page.getByLabel('Highlight color', { exact: true }).dispatchEvent('change');
   await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeEnabled();
   // The recolored highlight stays selected for further adjustment, with focus on the picker.
   await expect(page.locator('.highlight-edit-panel')).toHaveCount(1);
-  await expect(page.getByLabel('Highlight color', { exact: true })).toHaveValue('#00ccff');
+  await expect(page.getByLabel('Highlight color', { exact: true })).toHaveValue(C_00ccff);
   await expect(page.getByLabel('Highlight color', { exact: true })).toBeFocused();
   await expect(targets.first()).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(page.locator('.highlight-edit-panel')).toHaveCount(0);
   await targets.first().click();
-  await expect(page.getByLabel('Highlight color', { exact: true })).toHaveValue('#00ccff');
+  await expect(page.getByLabel('Highlight color', { exact: true })).toHaveValue(C_00ccff);
   await page.getByRole('button', { name: 'Delete highlight', exact: true }).click();
   await expect(targets).toHaveCount(0);
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(targets).toHaveCount(2);
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await targets.first().click();
-  await expect(page.getByLabel('Highlight color', { exact: true })).toHaveValue('#f2c438');
+  await expect(page.getByLabel('Highlight color', { exact: true })).toHaveValue(HIGHLIGHT_YELLOW);
   await page.keyboard.press('Escape');
   await expect(page.locator('.highlight-edit-panel')).toHaveCount(0);
 });
@@ -2267,11 +2269,11 @@ test('inline text supports cancellation, formatting and switching targets withou
   await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled();
   await heading.click();
   await page.getByLabel('Text size', { exact: true }).selectOption('20');
-  await page.getByLabel('Annotation color', { exact: true }).fill('#cc2200');
+  await page.getByLabel('Annotation color', { exact: true }).fill(C_cc2200);
   await clickAway(page);
   await heading.click();
   await expect(page.getByLabel('Text size', { exact: true })).toHaveValue('20');
-  await expect(page.getByLabel('Annotation color', { exact: true })).toHaveValue('#cc2200');
+  await expect(page.getByLabel('Annotation color', { exact: true })).toHaveValue(C_cc2200);
   await page.getByRole('textbox', { name: 'Edit text', exact: true }).fill('Changed heading');
   await page
     .getByRole('button', { name: 'Edit text: PDF EDITOR / GETTING STARTED', exact: true })
@@ -2756,7 +2758,7 @@ test('grouped text preserves mixed fonts and colors through typing, export, reop
   const output = await exportedTextRuns(page);
   expect(output.runs.map((r) => r.text)).toEqual(['Greetings ', 'bold', ' world', 'Neighbor']);
   expect(output.runs[1].fontName).toContain('Bold');
-  expect(output.runs[1].fillColor).toBe('#cc1a33');
+  expect(output.runs[1].fillColor).toBe(C_cc1a33);
   for (let i = 1; i < 3; i++)
     expect(output.runs[i].transform[4]).toBeCloseTo(
       output.runs[i - 1].transform[4] + output.runs[i - 1].advance,
@@ -2816,7 +2818,7 @@ test('dragging mixed-font text preserves its source style in the exported PDF', 
   const output = await exportedTextRuns(page);
   expect(output.runs.map((r) => r.text).join('')).toBe('bold Hello worldNeighbor');
   expect(output.runs[0].fontName).toContain('Bold');
-  expect(output.runs[0].fillColor).toBe('#cc1a33');
+  expect(output.runs[0].fillColor).toBe(C_cc1a33);
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(target).toBeVisible();
   await target.click();
@@ -2870,11 +2872,11 @@ for (const rotation of [0, 90, 180, 270])
     await page.getByLabel('Text X in points', { exact: true }).fill('60');
     await page.getByLabel('Text Y in points', { exact: true }).fill('270');
     await page.getByLabel('Text size', { exact: true }).selectOption('24');
-    await page.getByLabel('Annotation color', { exact: true }).fill('#1122cc');
+    await page.getByLabel('Annotation color', { exact: true }).fill(C_1122cc);
     const output = await exportedTextRuns(page);
     for (const run of output.runs.slice(0, 3)) {
       expect(run.state.size).toBe(24);
-      expect(run.fillColor).toBe('#1122cc');
+      expect(run.fillColor).toBe(C_1122cc);
     }
     expect(output.runs[0].transform.slice(4)).toEqual([60, 270]);
     expect(output.runs[3].transform.slice(4)).toEqual([40, 230]);
@@ -2900,7 +2902,7 @@ test('grouped text retains the edited bold fragment and handles selection across
   const output = await exportedTextRuns(page);
   expect(output.runs.map((r) => r.text)).toEqual(['Hello ', 'brave', ' world', 'Neighbor']);
   expect(output.runs[1].fontName).toContain('Bold');
-  expect(output.runs[1].fillColor).toBe('#cc1a33');
+  expect(output.runs[1].fillColor).toBe(C_cc1a33);
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await page.getByRole('button', { name: 'Edit text: Hello bold world', exact: true }).click();
   await input.evaluate((el) => {
@@ -2914,7 +2916,7 @@ test('grouped text retains the edited bold fragment and handles selection across
   const joined = await exportedTextRuns(page);
   expect(joined.runs.map((r) => r.text)).toEqual(['Hel', 'ld', ' world', 'Neighbor']);
   expect(joined.runs[1].fontName).toContain('Bold');
-  expect(joined.runs[1].fillColor).toBe('#cc1a33');
+  expect(joined.runs[1].fillColor).toBe(C_cc1a33);
 });
 
 /** Snap a capture area to whole pixels: a fractional origin resamples thin glyphs into lighter
@@ -3190,7 +3192,7 @@ for (const rotation of [0, 90])
     expect(output.runs.at(-1).transform).toEqual(original.runs.at(-1).transform);
     expect(
       output.runs
-        .filter((r) => r.fillColor === '#cc1a33')
+        .filter((r) => r.fillColor === C_cc1a33)
         .map((r) => r.text)
         .join(''),
     ).toBe('shorter');
@@ -4139,7 +4141,7 @@ function replacementImageFile(wide = false, type = 'png') {
     ctx = canvas.getContext('2d');
   ctx.fillStyle = 'rgba(0,170,68,0.45)';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#ff8800';
+  ctx.fillStyle = C_ff8800;
   ctx.fillRect(0, 0, 8, 12);
   return canvas.toBuffer(`image/${type}`);
 }

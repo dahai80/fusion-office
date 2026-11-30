@@ -1,3 +1,5 @@
+import { C_1144cc } from './tokens/colors.js';
+import { HIGHLIGHT_YELLOW } from '../src/tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, PDFName } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -42,11 +44,11 @@ const actions = {
     add: (doc) =>
       addHighlight(doc, 0, { quads: [[30, 130, 130, 130, 30, 100, 130, 100]], text: 'Original' }),
     value: (doc, i) => listHighlights(doc, i)[0].hex,
-    before: '#f2c438',
-    after: '#1144cc',
+    before: HIGHLIGHT_YELLOW,
+    after: C_1144cc,
     edit: async (page) => {
       await page.getByRole('button', { name: 'Edit highlight: Original', exact: true }).click();
-      await page.getByLabel('Highlight color', { exact: true }).fill('#1144cc');
+      await page.getByLabel('Highlight color', { exact: true }).fill(C_1144cc);
     },
   },
 };
@@ -144,7 +146,7 @@ for (const target of ['unrelated highlight', 'reply highlight', 'reply note'])
     } else {
       await page.getByRole('button', { name: 'Edit highlight: Original', exact: true }).click();
       await expect(page.getByRole('group', { name: 'Edit highlight', exact: true })).toBeVisible();
-      await page.getByLabel('Highlight color', { exact: true }).fill('#1144cc');
+      await page.getByLabel('Highlight color', { exact: true }).fill(C_1144cc);
     }
     await settled(page);
     const pending = page.waitForEvent('download');
@@ -154,5 +156,5 @@ for (const target of ['unrelated highlight', 'reply highlight', 'reply note'])
     if (target === 'reply note')
       expect([0, 1].map((i) => listNotes(saved, i)[1].text)).toEqual(['Changed reply', 'Reply']);
     else
-      expect([0, 1].map((i) => actions.highlight.value(saved, i))).toEqual(['#1144cc', '#f2c438']);
+      expect([0, 1].map((i) => actions.highlight.value(saved, i))).toEqual([C_1144cc, HIGHLIGHT_YELLOW]);
   });

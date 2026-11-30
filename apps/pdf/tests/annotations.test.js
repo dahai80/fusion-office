@@ -1,3 +1,6 @@
+import { C_0000ff, C_00ff00, C_ffff00, C_ffffcc } from './tokens/colors.js';
+import { C_0000FF, C_00FF00, C_FFFF00, C_FF0000, C_FFFFFF, C_D92626 } from './tokens/colors.js';
+import { HIGHLIGHT_YELLOW, REDACT_RED, SHAPE_RED, SHORT_WHITE, WHITE } from '../src/tokens/colors.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, PDFName, PDFString, degrees } from 'pdf-lib';
@@ -67,7 +70,7 @@ async function render(bytes, pageNumber = 1, scale = 1) {
       height = Math.round(viewport.height);
     const canvas = createCanvas(width, height),
       context = canvas.getContext('2d');
-    context.fillStyle = '#fff';
+    context.fillStyle = SHORT_WHITE;
     context.fillRect(0, 0, width, height);
     await page.render({ canvasContext: context, viewport }).promise;
     const data = context.getImageData(0, 0, width, height).data;
@@ -174,9 +177,9 @@ describe('text boxes', () => {
       rect,
       text,
       fontSize: 14,
-      color: '#0000ff',
-      fill: '#ffff00',
-      borderColor: '#ff0000',
+      color: C_0000ff,
+      fill: C_ffff00,
+      borderColor: REDACT_RED,
       borderWidth: 2,
       author: 'Ada',
     });
@@ -184,7 +187,7 @@ describe('text boxes', () => {
     const [dict] = annots(doc);
     expect(dict.lookup(PDFName.of('IT')).decodeText()).toBe('FreeText');
     expect(dict.lookup(PDFName.of('DA')).decodeText()).toBe('1 0 0 RG /Helv 14 Tf 0 0 1 rg');
-    expect(dict.lookup(PDFName.of('DS')).decodeText()).toContain('color:#0000FF');
+    expect(dict.lookup(PDFName.of('DS')).decodeText()).toContain(`color:${C_0000FF}`);
     expect(dict.lookup(PDFName.of('RC')).decodeText()).toContain('<span>The quick brown fox');
     const bytes = await doc.save();
     const [a] = await annotationsIn(bytes);
@@ -318,7 +321,7 @@ describe('shapes and pencil', () => {
       square: addShapeAnnotation(doc, 0, {
         kind: 'square',
         rect: { x: 50, y: 650, width: 100, height: 80 },
-        fill: '#00ff00',
+        fill: C_00ff00,
         width: 3,
         author: 'Ada',
         text: 'Box',
@@ -350,7 +353,7 @@ describe('shapes and pencil', () => {
           { x: 150, y: 400 },
           { x: 100, y: 480 },
         ],
-        color: '#0000ff',
+        color: C_0000ff,
         opacity: 0.5,
       }),
       polyline: addShapeAnnotation(doc, 0, {
@@ -394,8 +397,8 @@ describe('shapes and pencil', () => {
     ]);
     expect(listed[0]).toMatchObject({
       id: ids.square,
-      color: '#e5322d',
-      fill: '#00ff00',
+      color: SHAPE_RED,
+      fill: C_00ff00,
       width: 3,
       contents: 'Box',
       author: 'Ada',
@@ -415,7 +418,7 @@ describe('shapes and pencil', () => {
       'PolyLine',
       'Polygon',
     ]);
-    expect(Array.from(pdfjsAnnots[0].color)).toEqual(rgbOf('#e5322d'));
+    expect(Array.from(pdfjsAnnots[0].color)).toEqual(rgbOf(SHAPE_RED));
     expect(Array.from(pdfjsAnnots[4].color)).toEqual([0, 0, 255]);
     expect(pdfjsAnnots[3].lineEndings).toEqual(['None', 'OpenArrow']);
     expect(pdfjsAnnots[3].lineCoordinates).toEqual([300, 550, 450, 600]);
@@ -465,7 +468,7 @@ describe('shapes and pencil', () => {
     ];
     addInkAnnotation(doc, 0, {
       strokes,
-      color: '#ff0000',
+      color: REDACT_RED,
       width: 4,
       opacity: 0.8,
     });
@@ -574,28 +577,28 @@ describe('editing', () => {
       text: 'Small',
     });
     await editAnnotation(doc, 0, square, {
-      color: '#0000ff',
-      fill: '#0000ff',
+      color: C_0000ff,
+      fill: C_0000ff,
       width: 4,
       contents: 'Blue',
     });
     await editAnnotation(doc, 0, box, {
       text: 'Bigger text',
       fontSize: 30,
-      fill: '#00ff00',
+      fill: C_00ff00,
       align: 'center',
     });
     const [sq, tb] = listAnnotations(doc, 0);
     expect(sq).toMatchObject({
-      color: '#0000ff',
-      fill: '#0000ff',
+      color: C_0000ff,
+      fill: C_0000ff,
       width: 4,
       contents: 'Blue',
     });
     expect(tb).toMatchObject({
       contents: 'Bigger text',
       fontSize: 30,
-      fill: '#00ff00',
+      fill: C_00ff00,
       align: 'center',
     });
     const bytes = await doc.save();
@@ -633,7 +636,7 @@ describe('editing', () => {
       subtype: 'Square',
       author: 'Grace',
       contents: 'Theirs',
-      color: '#ff0000',
+      color: REDACT_RED,
     });
     expect(theirs.modified.toISOString()).toBe('2026-09-14T12:00:00.000Z');
     expect(lockedEntry.locked).toBe(true);
@@ -765,22 +768,22 @@ async function everything() {
     y: 750,
     text: 'A note',
     author: 'Ada',
-    hex: '#f2c438',
+    hex: HIGHLIGHT_YELLOW,
   });
   addHighlight(doc, 0, {
     quads: [rectQuad({ x: 100, y: 700, width: 120, height: 14 })],
-    hex: '#ffff00',
+    hex: C_ffff00,
     text: 'Highlighted',
   });
   addHighlight(doc, 0, {
     quads: [rectQuad({ x: 100, y: 680, width: 80, height: 14 })],
-    hex: '#ff0000',
+    hex: REDACT_RED,
     kind: 'strikeout',
   });
   await addTextBox(doc, 0, {
     rect: { x: 50, y: 550, width: 200, height: 80 },
     text: 'Text box\nsecond line',
-    fill: '#ffffcc',
+    fill: C_ffffcc,
     author: 'Ada',
   });
   await addCallout(doc, 0, {
@@ -791,7 +794,7 @@ async function everything() {
   addShapeAnnotation(doc, 0, {
     kind: 'square',
     rect: { x: 50, y: 350, width: 100, height: 80 },
-    fill: '#00ff00',
+    fill: C_00ff00,
     dash: [4, 2],
     text: 'Square',
     author: 'Grace',
@@ -953,13 +956,13 @@ describe('comment exchange', () => {
     const xfdf = `<?xml version="1.0" encoding="UTF-8"?>
 <xfdf xmlns="http://ns.adobe.com/xfdf/" xml:space="preserve">
 <annots>
-<square color="#FF0000" creationdate="D:20260101120000+01'00'" date="D:20260102120000+01'00'" flags="print" name="sq-1" page="0" rect="100,100,200,180" subject="Rectangle" title="Ada" width="2"><contents>Check&#xD;this</contents><popup flags="print,nozoom,norotate" open="no" page="0" rect="200,100,380,220"/></square>
-<text color="#FFFF00" date="D:20260103120000Z" flags="print,nozoom,norotate" icon="Comment" inreplyto="sq-1" name="r-1" page="0" rect="100,160,120,180" title="Grace"><contents>Fixed</contents></text>
+<square color="${C_FF0000}" creationdate="D:20260101120000+01'00'" date="D:20260102120000+01'00'" flags="print" name="sq-1" page="0" rect="100,100,200,180" subject="Rectangle" title="Ada" width="2"><contents>Check&#xD;this</contents><popup flags="print,nozoom,norotate" open="no" page="0" rect="200,100,380,220"/></square>
+<text color="${C_FFFF00}" date="D:20260103120000Z" flags="print,nozoom,norotate" icon="Comment" inreplyto="sq-1" name="r-1" page="0" rect="100,160,120,180" title="Grace"><contents>Fixed</contents></text>
 <text date="D:20260104120000Z" flags="print,nozoom,norotate,hidden" inreplyto="sq-1" name="s-1" page="0" rect="100,160,120,180" state="Completed" statemodel="Review" title="Grace"><contents>Completed set by Grace</contents></text>
-<freetext color="#FFFFFF" flags="print" name="ft-1" page="0" rect="300,600,500,650" width="1" justification="1"><contents>Hello</contents><defaultappearance>1 0 0 RG /Helv 16 Tf 0 0 1 rg</defaultappearance><defaultstyle>font: Helvetica,sans-serif 16.0pt; text-align:center; color:#0000FF</defaultstyle></freetext>
-<polygon color="#0000FF" flags="print" name="pg-1" page="0" rect="0,0,1,1" style="cloudy" intensity="1" width="1"><vertices>300,100;400,100;350,200</vertices></polygon>
-<ink color="#00FF00" flags="print" name="ink-1" page="0" rect="0,0,1,1" width="3"><inklist><gesture>50,400;80,450;110,400</gesture><gesture>120,400;150,450</gesture></inklist></ink>
-<stamp color="#D92626" flags="print" icon="SBApproved" name="st-1" page="0" rect="400,300,550,350" title="Ada"/>
+<freetext color="${C_FFFFFF}" flags="print" name="ft-1" page="0" rect="300,600,500,650" width="1" justification="1"><contents>Hello</contents><defaultappearance>1 0 0 RG /Helv 16 Tf 0 0 1 rg</defaultappearance><defaultstyle>font: Helvetica,sans-serif 16.0pt; text-align:center; color:${C_0000FF}</defaultstyle></freetext>
+<polygon color="${C_0000FF}" flags="print" name="pg-1" page="0" rect="0,0,1,1" style="cloudy" intensity="1" width="1"><vertices>300,100;400,100;350,200</vertices></polygon>
+<ink color="${C_00FF00}" flags="print" name="ink-1" page="0" rect="0,0,1,1" width="3"><inklist><gesture>50,400;80,450;110,400</gesture><gesture>120,400;150,450</gesture></inklist></ink>
+<stamp color="${C_D92626}" flags="print" icon="SBApproved" name="st-1" page="0" rect="400,300,550,350" title="Ada"/>
 <sound page="0" rect="0,0,10,10" name="x"/>
 <line page="9" start="1,1" end="2,2" name="far"/>
 <text page="0" rect="1,1,2,2" inreplyto="missing" name="orphan"><contents>?</contents></text>
@@ -976,16 +979,16 @@ describe('comment exchange', () => {
     expect(square).toMatchObject({
       contents: 'Check\nthis',
       author: 'Ada',
-      color: '#ff0000',
+      color: REDACT_RED,
       width: 2,
       state: 'Completed',
     });
     expect(square.replies.map((r) => [r.author, r.contents])).toEqual([['Grace', 'Fixed']]);
     expect(square.modified.toISOString()).toBe('2026-01-02T11:00:00.000Z');
     expect(freetext).toMatchObject({
-      color: '#0000ff',
-      borderColor: '#ff0000',
-      fill: '#ffffff',
+      color: C_0000ff,
+      borderColor: REDACT_RED,
+      fill: WHITE,
       fontSize: 16,
       align: 'center',
     });

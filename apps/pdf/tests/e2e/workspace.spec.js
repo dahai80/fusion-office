@@ -1,3 +1,5 @@
+import { C_00ccff, C_1144cc, C_1473E6, C_cc2200, C_f5f5f2 } from './tokens/colors.js';
+import { HIGHLIGHT_YELLOW, THEME_RED } from '../src/tokens/colors.js';
 import { clickAway } from './editing-helpers.js';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -132,12 +134,12 @@ test('recoloring a highlight keeps the value typed into a form field', async ({ 
   await field.click();
   await field.fill('typed draft');
   const picker = page.getByLabel('Highlight color');
-  await picker.fill('#1144cc');
+  await picker.fill(C_1144cc);
   await picker.dispatchEvent('change');
   await expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'false');
   await expect(page.locator('.form-control').first()).toHaveValue('typed draft');
   // The highlight stays selected with its new color, and the field value is in the history.
-  await expect(page.getByLabel('Highlight color')).toHaveValue('#1144cc');
+  await expect(page.getByLabel('Highlight color')).toHaveValue(C_1144cc);
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'false');
   await expect(page.locator('.form-control').first()).toHaveValue('typed draft');
@@ -285,7 +287,7 @@ test('the browser theme color stays the brand color in every appearance', async 
     page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue('--brand').trim(),
     );
-  await expect(meta).toHaveAttribute('content', '#bf3f3f');
+  await expect(meta).toHaveAttribute('content', THEME_RED);
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   const select = page.getByLabel('Appearance');
   for (const theme of ['light', 'dark', 'system']) {
@@ -295,7 +297,7 @@ test('the browser theme color stays the brand color in every appearance', async 
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(meta).toHaveAttribute('content', await brand());
   await page.reload();
-  await expect(meta).toHaveAttribute('content', '#bf3f3f');
+  await expect(meta).toHaveAttribute('content', THEME_RED);
 });
 
 test.describe('dark appearance', () => {
@@ -311,7 +313,7 @@ test.describe('dark appearance', () => {
     const ink = await page.evaluate(() =>
       getComputedStyle(document.documentElement).getPropertyValue('--ink').trim(),
     );
-    expect(ink).toBe('#f5f5f2');
+    expect(ink).toBe(C_f5f5f2);
     await expect(panel).toHaveCSS('color', 'rgb(245, 245, 242)');
     await expect(panel.getByLabel('Text X in points')).toHaveCSS('color', 'rgb(245, 245, 242)');
     await expect(panel.locator('.text-position-controls label').first()).toHaveCSS(
@@ -376,7 +378,7 @@ test('keyboard focus rings stay visible inside clipped page targets', async ({ p
   const context = canvas.getContext('2d');
   context.drawImage(image, 0, 0);
   const [r, g, b] = context.getImageData(Math.floor(image.width / 2), 1, 1, 1).data;
-  // The ring is the selection blue used for everything selected on the page (#1473e6).
+  // The ring is the selection blue used for everything selected on the page.
   expect(r).toBeLessThan(80);
   expect(g).toBeGreaterThan(80);
   expect(b).toBeGreaterThan(180);
@@ -1268,16 +1270,16 @@ test('the annotation color follows tool changes while highlights keep their own'
   const swatch = page.getByLabel('Annotation color', { exact: true });
   await page.getByRole('button', { name: 'Draw', exact: true }).click();
   await expect(swatch).toHaveValue('#111111');
-  await swatch.fill('#cc2200');
+  await swatch.fill(C_cc2200);
   await page.getByRole('button', { name: 'Shape', exact: true }).click();
-  await expect(swatch).toHaveValue('#cc2200');
+  await expect(swatch).toHaveValue(C_cc2200);
   await page.getByRole('button', { name: 'Highlight', exact: true }).click();
-  await expect(swatch).toHaveValue('#f2c438');
-  await swatch.fill('#00ccff');
+  await expect(swatch).toHaveValue(HIGHLIGHT_YELLOW);
+  await swatch.fill(C_00ccff);
   await page.getByRole('button', { name: 'Text', exact: true }).click();
-  await expect(swatch).toHaveValue('#cc2200');
+  await expect(swatch).toHaveValue(C_cc2200);
   await page.getByRole('button', { name: 'Highlight', exact: true }).click();
-  await expect(swatch).toHaveValue('#00ccff');
+  await expect(swatch).toHaveValue(C_00ccff);
   // Marks are drawn with the remembered color, not the tool's default.
   await page.getByRole('button', { name: 'Shape', exact: true }).click();
   await page.getByRole('button', { name: 'Place at page center', exact: true }).click();
@@ -1287,7 +1289,7 @@ test('the annotation color follows tool changes while highlights keep their own'
   const exported = await PDFDocument.load(await readFile(await (await pending).path()));
   const shapes = inspectPaths(exported, 0).filter((entry) => entry.kind === 'shape');
   expect(shapes).toHaveLength(1);
-  expect(pathColorHex(shapes[0].state.stroke)).toBe('#cc2200');
+  expect(pathColorHex(shapes[0].state.stroke)).toBe(C_cc2200);
 });
 
 test('the page area stays empty until the first page has its size', async ({ page }) => {
