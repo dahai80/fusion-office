@@ -1,3 +1,4 @@
+import { C_FFFFFF } from '../tokens/values.js';
 import { tableBorderColor } from './colors.js';
 import { borderWidth } from './paragraph-borders.js';
 import { rowGrid, spanWidth } from './tables.js';
@@ -176,7 +177,7 @@ export function layoutTableBorders(cells, horizontalOnly = false) {
         end: Math.abs(segment.end - cell.height) < 1e-6 ? verticalEnd : quantum(cell.y + segment.end),
         border: segment[side],
       })) : [{start: horizontal ? left : verticalStart, end: horizontal ? right : verticalEnd, border: borders[side]}];
-      for (const {start, end, border} of segments) groups.get(key).edges.push({ start, end, logicalStart: horizontal ? left : start === verticalStart ? top : start, logicalEnd: horizontal ? right : end === verticalEnd ? bottom : end, side, border, inset: cell.borderInsets?.[side], background: cell.fill || '#FFFFFF', cellId: cell.id, ...(cell.cellClip ? { cellClip: cell.cellClip } : {}), order: [cell.y, cell.x, order] });
+      for (const {start, end, border} of segments) groups.get(key).edges.push({ start, end, logicalStart: horizontal ? left : start === verticalStart ? top : start, logicalEnd: horizontal ? right : end === verticalEnd ? bottom : end, side, border, inset: cell.borderInsets?.[side], background: cell.fill || C_FFFFFF, cellId: cell.id, ...(cell.cellClip ? { cellClip: cell.cellClip } : {}), order: [cell.y, cell.x, order] });
     }
   }
   const result = [], corners = new Map();
@@ -243,12 +244,12 @@ export function layoutTableBorders(cells, horizontalOnly = false) {
       const x = quantum(cell.x + (side === 'right' ? cell.width : 0));
       const key = `${cell.tableId}:${cell.page}:${cell.column ?? 0}:${x}:${y}`;
       if (corners.get(key)?.some(e=>e.stroke.horizontal)) continue;
-      const candidate = (border, order) => ({border,order,background:cell.fill || '#FFFFFF'});
+      const candidate = (border, order) => ({border,order,background:cell.fill || C_FFFFFF});
       const border = winningTableBorder(candidate(before.bottom,0),candidate(after.top,1)).border;
       const height = tableBorderWidth(border), width = Math.max(tableBorderWidth(a),tableBorderWidth(b));
       if (!height || !width) continue;
       const cap = {tableId:cell.tableId,page:cell.page,column:cell.column,horizontal:true,side:'top',border,guide:false,
-        background:cell.fill || '#FFFFFF',cellIds:[cell.id],x:x-width/2,
+        background:cell.fill || C_FFFFFF,cellIds:[cell.id],x:x-width/2,
         y:y-Math.max(height/2,before.bottomInset || 0,after.topInset || 0),width,height,
         ...(cell.cellClip ? {cellClip:cell.cellClip} : {})};
       cap.junctionCap = { x: x - cap.x, y: y - cap.y };

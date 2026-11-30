@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { unzipSync } from 'fflate';
 import { reopenDocx } from './helpers/reopen-docx.js';
+import { C_C0C0C0, C_D5D5D5 } from '../tokens/colors.js';
 const isolation=JSON.parse(readFileSync('tests/fixtures/measurements/outline-asset-isolation.json'));
 const fills=JSON.parse(readFileSync('tests/fixtures/measurements/outline-fill-placement.json'));
 const groups=[['outline-stroke-holdouts',['rotation-alpha','dash-compound','alpha-only']],['outline-curve-display',['control','phase-boundaries']],['outline-fill-holdouts',['combined','group']]];
@@ -52,7 +53,7 @@ test('display raster defers paint, reuses device phase and falls back within res
   test.setTimeout(180000);await page.goto('/playground.html');
   const result=await page.evaluate(async()=>{
     const {decodeShape}=await import('/src/engine/canvas-shapes.js');
-    const scene={type:'shape',x:0,y:0,width:952500,height:476250,outline:{width:4327,color:'#C0C0C0'},fill:'#D5D5D5',paths:[{width:1,height:1,fill:true,stroke:true,points:[['M',0,0],['L',1,0],['L',1,1],['L',0,1],['Z']]}]};
+    const scene={type:'shape',x:0,y:0,width:952500,height:476250,outline:{width:4327,color:C_C0C0C0},fill:C_D5D5D5,paths:[{width:1,height:1,fill:true,stroke:true,points:[['M',0,0],['L',1,0],['L',1,1],['L',0,1],['Z']]}]};
     const asset={width:100,height:50,scene};let paints=0;
     const original=OffscreenCanvas.prototype.transferToImageBitmap;
     OffscreenCanvas.prototype.transferToImageBitmap=function(){paints++;return original.call(this);};

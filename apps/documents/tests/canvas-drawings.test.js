@@ -12,6 +12,7 @@ import { C } from '../src/engine/docx-charts.js';
 import { chartScale, paintChart } from '../src/engine/canvas-charts.js';
 import { resolveCapitalization } from '../src/engine/capitalization.js';
 import { expectBodyEditParts } from './helpers/expect-body-edit-parts.js';
+import { C_ff420e, C_ffd320 } from './tokens/colors.js';
 let dom;
 beforeAll(() => { dom = new JSDOM(''); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
 afterAll(() => { dom.window.close(); delete globalThis.DOMParser; delete globalThis.XMLSerializer; });
@@ -38,7 +39,7 @@ it('opens independently generated cached charts and full-column anchors, with by
   const data = pkg.assets[chart.assetId].chart;
   expect(data.series.map(s => s.values)).toEqual([[6, 4, 8, 2], [3, -2, 5, 7], [2, 3, 4, 6]]);
   expect(data.series[0].categories).toEqual(['Q1', 'Q2', 'Q3', 'Q4']); expect(data.series.map(s => s.name)).toEqual(['North', 'South', 'West']);
-  expect(data.series.map(s => s.fill)).toEqual(['#004586', '#ff420e', '#ffd320']);
+  expect(data.series.map(s => s.fill)).toEqual(['#004586', C_ff420e, C_ffd320]);
   expect(doc.paragraphs[0].runs[0].capitalization).toBe('normal'); expect(doc.tables).toHaveLength(1);
   unchanged(unzipSync(await save(pkg, doc)), pkg.parts);
 });

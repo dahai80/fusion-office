@@ -1,3 +1,4 @@
+import { C_1F3864, C_7F7F7F, C_A6A6A6, C_fff } from '../tokens/values.js';
 /**
  * Dialogs of the Insert tab: Date and Time, Field, Format Page Numbers, Symbol, Equation, Icons,
  * Diagram, Signature Line, Drop Cap and Generate Picture. Each shows a live preview of what it
@@ -256,7 +257,7 @@ export { linearToOmml, ommlToLinear };
 export function openIconsDialog({ onInsert, onClose }) {
   const search = el('input.input', { type: 'search', 'aria-label': 'Search icons', placeholder: 'Search icons' });
   const category = select('Category', [['', 'All categories'], ...ICON_CATEGORIES.map(c => [c.id, c.label])]);
-  const color = el('input.insert-icon-color', { type: 'color', value: stored('documents.insert.iconColor', '#1F3864'), 'aria-label': 'Icon color' });
+  const color = el('input.insert-icon-color', { type: 'color', value: stored('documents.insert.iconColor', C_1F3864), 'aria-label': 'Icon color' });
   const grid = el('div.insert-icon-grid', { role: 'group', 'aria-label': 'Icons' });
   const count = el('span.field-hint', { 'aria-live': 'polite' });
   const chosen = new Set();
@@ -290,8 +291,8 @@ export function diagramSketch(layoutId, items, colors = 'blue', width = 320, hei
   const add = (name, attrs, text) => { const n = document.createElementNS(NS_SVG, name); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v)); if (text) n.textContent = text; svg.append(n); return n; };
   for (const s of shapes) {
     const x = s.x / 9525, y = s.y / 9525, w = s.w / 9525, h = s.h / 9525;
-    const fill = s.role === 'connector' ? '#7F7F7F' : s.role === 'detail' ? `#${palette.light}` : s.role === 'accent' ? '#A6A6A6' : `#${palette.fills[(s.index || 0) % palette.fills.length]}`;
-    const attrs = { fill, 'fill-opacity': s.alpha || 1, stroke: s.role === 'node' ? '#fff' : 'none' };
+    const fill = s.role === 'connector' ? C_7F7F7F : s.role === 'detail' ? `#${palette.light}` : s.role === 'accent' ? C_A6A6A6 : `#${palette.fills[(s.index || 0) % palette.fills.length]}`;
+    const attrs = { fill, 'fill-opacity': s.alpha || 1, stroke: s.role === 'node' ? C_fff : 'none' };
     const turn = s.rotation ? { transform: `rotate(${s.rotation / 60000} ${x + w / 2} ${y + h / 2})` } : {};
     if (s.preset === 'ellipse') add('ellipse', { cx: x + w / 2, cy: y + h / 2, rx: w / 2, ry: h / 2, ...attrs });
     else if (s.preset === 'triangle') add('polygon', { points: `${x + w / 2},${y} ${x + w},${y + h} ${x},${y + h}`, ...attrs });
@@ -300,7 +301,7 @@ export function diagramSketch(layoutId, items, colors = 'blue', width = 320, hei
     else if (s.preset === 'chevron' || s.preset === 'homePlate') { const d = Math.min(w, h) / 2; add('polygon', { points: `${x},${y} ${x + w - d},${y} ${x + w},${y + h / 2} ${x + w - d},${y + h} ${x},${y + h}${s.preset === 'chevron' ? ` ${x + d},${y + h / 2}` : ''}`, ...attrs }); }
     else add('rect', { x, y, width: w, height: h, rx: s.preset === 'roundRect' ? Math.min(w, h) / 6 : 0, ...attrs });
     const label = String(s.text || '').split('\n')[0];
-    if (label && w > 30) add('text', { x: x + w / 2, y: y + h / 2 + (s.preset === 'triangle' ? h / 4 : 0), 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': Math.max(10, Math.min(22, w / Math.max(4, label.length) * 1.6, h * 0.4)), 'font-family': 'system-ui, sans-serif', fill: s.role === 'detail' ? `#${palette.lightText}` : '#fff' }, label.slice(0, 24));
+    if (label && w > 30) add('text', { x: x + w / 2, y: y + h / 2 + (s.preset === 'triangle' ? h / 4 : 0), 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-size': Math.max(10, Math.min(22, w / Math.max(4, label.length) * 1.6, h * 0.4)), 'font-family': 'system-ui, sans-serif', fill: s.role === 'detail' ? `#${palette.lightText}` : C_fff }, label.slice(0, 24));
   }
   return svg;
 }

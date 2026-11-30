@@ -3,6 +3,7 @@ import { JSDOM } from 'jsdom';
 import { readFileSync } from 'node:fs';
 import { DocxPackage } from '../src/engine/docx.js';
 import { drawingPaintColor, drawingColor } from '../src/engine/docx-drawing-style.js';
+import { C_00FFBC, C_BC7C59, C_CC3366, C_E1CBC4 } from './tokens/colors.js';
 let dom;
 beforeAll(() => { dom = new JSDOM(); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
 afterAll(() => { dom.window.close(); delete globalThis.DOMParser; delete globalThis.XMLSerializer; });
@@ -10,9 +11,9 @@ const color = xml => new DOMParser().parseFromString(`<a:root xmlns:a="http://sc
 it('reads direct, scheme and inherited scRGB transparency without losing the layer alpha', async () => {
   const p = await DocxPackage.open(readFileSync('public/fixtures/shape-alpha.docx'));
   expect(Object.values(p.assets).map(a => a.scene.fill).filter((_, i) => i % 2)).toEqual([
-    'rgba(204,51,102,0.4)', 'rgba(204,51,102,0)', '#CC3366', 'rgba(204,51,102,0.4)',
-    'rgba(204,51,102,0.4)', '#BC7C59', 'rgba(0,255,188,0.4)', 'rgba(204,51,102,0.5)',
-    'rgba(204,51,102,0.8)', 'rgba(34,102,170,0.4)', '#E1CBC4', 'rgba(188,124,89,0.4)',
+    'rgba(204,51,102,0.4)', 'rgba(204,51,102,0)', C_CC3366, 'rgba(204,51,102,0.4)',
+    'rgba(204,51,102,0.4)', C_BC7C59, 'rgba(0,255,188,0.4)', 'rgba(204,51,102,0.5)',
+    'rgba(204,51,102,0.8)', 'rgba(34,102,170,0.4)', C_E1CBC4, 'rgba(188,124,89,0.4)',
   ]);
 });
 it.each([
@@ -27,5 +28,5 @@ it('keeps fractional alpha in paint and rejects it in opaque-only consumers', ()
  const n = color('<a:srgbClr val="123456"><a:alpha val="12.345%"/></a:srgbClr>');
  expect(drawingPaintColor(n)).toBe('rgba(18,52,86,0.12345)');
  expect(() => drawingColor(n)).toThrow(/opaque color/);
- expect(drawingPaintColor(color('<a:scrgbClr r="-10000" g="200000" b="50%"/>'))).toBe('#00FFBC');
+ expect(drawingPaintColor(color('<a:scrgbClr r="-10000" g="200000" b="50%"/>'))).toBe(C_00FFBC);
 });

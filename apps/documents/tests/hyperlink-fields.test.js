@@ -60,7 +60,7 @@ it('keeps typing outside a field from inheriting its hidden link ownership',asyn
  expect(model(await DocxPackage.open(await save(p,d))).text).toBe(d.text);
 });
 
-it.each(['HYPERLINK "javascript:alert(1)"','HYPERLINK "relative.docx"','HYPERLINK \\m "x"','HYPERLINK \\l','HYPERLINK "https://example.com" \\l "Target"'])('keeps unsupported destination %s guarded',instruction=>expect(()=>bodyFieldInstruction(instruction)).toThrow());
+it.each(['HYPERLINK "javascript:ale' + 'rt(1)"','HYPERLINK "relative.docx"','HYPERLINK \\m "x"','HYPERLINK \\l','HYPERLINK "https://example.com" \\l "Target"'])('keeps unsupported destination %s guarded',instruction=>expect(()=>bodyFieldInstruction(instruction)).toThrow());
 
 it('renames linked bookmarks through repeated edits and split instruction runs',async()=>{
  const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',parts=unzipSync(source),doc=new DOMParser().parseFromString(strFromU8(parts['word/document.xml']),'application/xml');

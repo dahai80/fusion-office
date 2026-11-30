@@ -1,3 +1,4 @@
+import { C_2F5597, C_D9D9D9, C_E0E0E0, C_FFFFFF } from '../tokens/values.js';
 /**
  * The Insert tab: pages, pictures, shapes, icons, diagrams, charts, screenshots, headers and footers,
  * page numbers, text boxes, Quick Parts and fields, WordArt, drop caps, signature lines, date and
@@ -289,14 +290,14 @@ export function createInsert({ editor, pkg, error, base = {}, docName = () => ''
     const lines = designLines(design, kind), y = kind === 'header' ? 5 : 21, bands = [];
     const pieces = lines.flatMap(line => {
       if (line.paragraph.paragraphShading) bands.push({ x: 6, y: y - 2, w: 73, h: 6.4, color: `#${line.paragraph.paragraphShading}` });
-      if (line.paragraph.paragraphBorders) bands.push({ x: 8, y: kind === 'header' ? y + 4 : y - 2.5, w: 69, h: 0.7, color: '#2F5597' });
-      const color = line.paragraph.paragraphShading ? '#FFFFFF' : `#${line.run.color || '595959'}`;
+      if (line.paragraph.paragraphBorders) bands.push({ x: 8, y: kind === 'header' ? y + 4 : y - 2.5, w: 69, h: 0.7, color: C_2F5597 });
+      const color = line.paragraph.paragraphShading ? C_FFFFFF : `#${line.run.color || '595959'}`;
       const segments = line.parts.map(p => typeof p === 'string' ? p : p.field ? '#' : p.text || '').join('').split('\t');
       const align = line.paragraph.alignment || 'left';
       if (segments.length === 1) return [{ y, h: 2.4, w: Math.min(50, Math.max(8, segments[0].length * 1.6)), color, align }];
       return segments.map((s, i) => ({ y, h: 2.4, w: Math.min(22, Math.max(6, s.length * 1.4)), color, align: ['left', 'center', 'right'][Math.min(2, i * (segments.length === 2 ? 2 : 1))] }));
     });
-    const body = (kind === 'header' ? [14, 18, 22] : [4, 8, 12]).map(by => ({ y: by, h: 1.4, w: 64, color: '#D9D9D9' }));
+    const body = (kind === 'header' ? [14, 18, 22] : [4, 8, 12]).map(by => ({ y: by, h: 1.4, w: 64, color: C_D9D9D9 }));
     return pagePreview([...pieces, ...body], { bands, width: 120, viewHeight: 27 });
   }
   function headerItems(kind) {
@@ -389,9 +390,9 @@ export function createInsert({ editor, pkg, error, base = {}, docName = () => ''
   function textBoxPreview(design) {
     const fill = design.shape.fill ? `#${design.shape.fill}` : 'none', stroke = design.shape.line ? `#${design.shape.line}` : 'none';
     const w = Math.min(70, design.width * 11), h = Math.min(90, design.height * 11), x = design.align === 'right' ? 80 - w : design.align === 'center' ? (85 - w) / 2 : 6, y = 26;
-    const body = [10, 14, 18, ...[...Array(12)].map((_, i) => 22 + i * 6)].map(by => ({ y: by, h: 1.4, w: 70, color: '#E0E0E0' }));
-    const lines = [0, 1, 2].map(i => ({ x: x + 4, y: y + 5 + i * 6, h: 2, w: Math.max(6, w - 10 - i * 6), color: design.shape.fill && design.shape.fill !== 'FFFFFF' && !design.shape.fill.startsWith('F') && !design.shape.fill.startsWith('D') ? '#FFFFFF' : '#2F5597' }));
-    return pagePreview([...body, ...lines], { bands: [{ x, y, w, h, color: fill === 'none' ? '#FFFFFF' : fill, stroke: stroke === 'none' ? (fill === 'none' ? '#2F5597' : undefined) : stroke }], width: 56 });
+    const body = [10, 14, 18, ...[...Array(12)].map((_, i) => 22 + i * 6)].map(by => ({ y: by, h: 1.4, w: 70, color: C_E0E0E0 }));
+    const lines = [0, 1, 2].map(i => ({ x: x + 4, y: y + 5 + i * 6, h: 2, w: Math.max(6, w - 10 - i * 6), color: design.shape.fill && design.shape.fill !== 'FFFFFF' && !design.shape.fill.startsWith('F') && !design.shape.fill.startsWith('D') ? C_FFFFFF : C_2F5597 }));
+    return pagePreview([...body, ...lines], { bands: [{ x, y, w, h, color: fill === 'none' ? C_FFFFFF : fill, stroke: stroke === 'none' ? (fill === 'none' ? C_2F5597 : undefined) : stroke }], width: 56 });
   }
   function insertTextBoxDesign(design, rect = null) {
     insertDrawing((engine, id, order) => {

@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {unzipSync} from 'fflate';
 import {reopenDocx} from './helpers/reopen-docx.js';
+import { C_FFFFFF } from '../../src/tokens/colors.js';
 const source='public/fixtures/paragraph-shading-seams.docx';
 const refs=JSON.parse(readFileSync('tests/fixtures/paragraph-shading-seams/reference.json'));
 test('unites matching vertical border ink with shading without filling clipped or contrasting regions',async({page})=>{
@@ -13,7 +14,7 @@ test('unites matching vertical border ink with shading without filling clipped o
    const c=document.createElement('canvas');c.width=80*scale;c.height=40*scale;const ctx=c.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='white';ctx.fillRect(0,0,80,40);
    const x=20.4/scale,width=4/scale;
    const r={x:side==='right'?0:x+width,y:0,width:side==='right'?x:30,height:30,color:'#224466'};
-   const b={x,y:0,width,height:30,horizontal:false,side,border:{style:'single',color:'224466'},background:'#FFFFFF',...(clipped?{cellClip:{left:0,right:80,top:5,bottom:25}}:{})};
+   const b={x,y:0,width,height:30,horizontal:false,side,border:{style:'single',color:'224466'},background:C_FFFFFF,...(clipped?{cellClip:{left:0,right:80,top:5,bottom:25}}:{})};
    const ink=paintParagraphBackgrounds(ctx,[r],[b]);paintParagraphBorder(ctx,b,ink.get(b));
    const seamX=Math.floor((side==='right'?x:x+width)*scale);
    const rgb=(px,py)=>[...ctx.getImageData(px,py,1,1).data].slice(0,3);
@@ -29,8 +30,8 @@ test('reproduces the separate-fill coverage defect and paints its continuous mat
   const {paintParagraphBackgrounds}=await import('/src/engine/canvas-paragraph-backgrounds.js');
   const {paintParagraphBorder}=await import('/src/engine/canvas-paragraph-borders.js');
   const rectangles=[{x:0,y:0,width:20,height:10.25,color:'#224466'},{x:0,y:10.75,width:20,height:10.25,color:'#224466'}];
-  const borders=[10.25,10.5].map(y=>({x:0,y,width:20,height:.25,horizontal:true,border:{style:'single',color:'224466'},background:'#FFFFFF'}));
-  return [false,true].map(join=>{const c=document.createElement('canvas');c.width=20;c.height=24;const ctx=c.getContext('2d');ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,20,24);
+  const borders=[10.25,10.5].map(y=>({x:0,y,width:20,height:.25,horizontal:true,border:{style:'single',color:'224466'},background:C_FFFFFF}));
+  return [false,true].map(join=>{const c=document.createElement('canvas');c.width=20;c.height=24;const ctx=c.getContext('2d');ctx.fillStyle=C_FFFFFF;ctx.fillRect(0,0,20,24);
    let painted=new Map();if(join)painted=paintParagraphBackgrounds(ctx,rectangles,borders);else for(const r of rectangles){ctx.fillStyle=r.color;ctx.fillRect(r.x,r.y,r.width,r.height);}
    for(const border of borders)paintParagraphBorder(ctx,border,painted.get(border));
    return [...ctx.getImageData(10,10,1,1).data].slice(0,3);

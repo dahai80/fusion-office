@@ -9,6 +9,7 @@ import { pageGeometry } from '../src/engine/page-settings.js';
 import { cellContext, tableCells, verticalMerges } from '../src/engine/tables.js';
 import { checkedCellBorder, effectiveCellBorders } from '../src/engine/cell-borders.js';
 import { winningTableBorder, layoutTableBorders } from '../src/engine/table-border-layout.js';
+import { C_FFFFFF } from '../src/tokens/colors.js';
 
 let dom;
 beforeAll(() => { dom = new JSDOM(''); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
@@ -17,7 +18,7 @@ const source = readFileSync('public/fixtures/cell-borders.docx');
 it('resolves shared border definitions by reading order independently of cell shading', () => {
   for (const color of ['4488AA', 'auto', undefined]) {
     const border = { style: 'single', size: 8, color, space: 0 };
-    const first = { border, background: '#000000', order: 0 }, second = { border, background: '#FFFFFF', order: 1 };
+    const first = { border, background: '#000000', order: 0 }, second = { border, background: C_FFFFFF, order: 1 };
     const winner = first;
     expect(winningTableBorder(first, second)).toBe(winner);
     expect(winningTableBorder(second, first)).toBe(winner);
@@ -74,13 +75,13 @@ it.each([
   ['single', 24, 'double', 8, 'single'], ['dotted', 96, 'dashed', 96, 'dotted'], ['dotDash', 2, 'single', 15, 'dotDash'],
   ['dotDotDash', 2, 'single', 17, 'dotDotDash'], ['triple', 2, 'single', 19, 'triple'], ['dashSmallGap', 2, 'single', 43, 'dashSmallGap'], ['thick', 8, 'single', 15, 'thick'],
 ])('applies border weight and precedence: %s %s versus %s %s', (a, aw, b, bw, winner) => {
-  const first = { border: border(a, aw), background: '#FFFFFF', order: 0 }, second = { border: border(b, bw), background: '#FFFFFF', order: 1 };
+  const first = { border: border(a, aw), background: C_FFFFFF, order: 0 }, second = { border: border(b, bw), background: C_FFFFFF, order: 1 };
   expect(winningTableBorder(first, second).border.style).toBe(winner);
   expect(winningTableBorder(second, first).border.style).toBe(winner);
 });
 
 it.each([['FF0000', '0000FF', 'FF0000'], ['0000FE', '007F00', '0000FE'], ['111111', '222222', '111111']])('breaks equal-style ties by successive brightness measures: %s versus %s', (a, b, winner) => {
-  const first = { border: border('single', 8, a), background: '#FFFFFF', order: 0 }, second = { border: border('single', 8, b), background: '#FFFFFF', order: 1 };
+  const first = { border: border('single', 8, a), background: C_FFFFFF, order: 0 }, second = { border: border('single', 8, b), background: C_FFFFFF, order: 1 };
   expect(winningTableBorder(first, second).border.color).toBe(winner); expect(winningTableBorder(second, first).border.color).toBe(winner);
 });
 
@@ -92,7 +93,7 @@ it('splits a merged edge at a T-junction and honors reading order independently 
   ];
   const result = layoutTableBorders(cells).filter(s => !s.horizontal && s.cellIds.includes('merged') && s.cellIds.length === 2);
   expect(result.map(s => [s.y, s.height, s.border.style])).toEqual([[0, 50, 'single'], [50, 50, 'double']]);
-  const first = { border: border(), background: '#FFFFFF', order: 0 }, second = { ...first, order: 1 };
+  const first = { border: border(), background: C_FFFFFF, order: 0 }, second = { ...first, order: 1 };
   expect(winningTableBorder(second, first)).toBe(first);
 });
 

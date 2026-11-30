@@ -1,3 +1,4 @@
+import { C_375f91, C_FFFFFF } from '../tokens/values.js';
 // A one-device-pixel white surround keeps the existing blue insertion caret
 // visible on dark shading and artwork without reading back the painted canvas.
 // This is an editing overlay, independent of document ink and export geometry.
@@ -9,9 +10,9 @@ export function paintInsertionCaret(ctx, caret, scale, clip) {
   if (clip) {
     ctx.beginPath(); ctx.rect(clip.left, clip.top, clip.right - clip.left, clip.bottom - clip.top); ctx.clip();
   }
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = C_FFFFFF;
   ctx.fillRect(caret.x - edge, caret.y - edge, width + 2 * edge, caret.height + 2 * edge);
-  ctx.fillStyle = '#375f91';
+  ctx.fillStyle = C_375f91;
   ctx.fillRect(caret.x, caret.y, width, caret.height);
   ctx.restore();
 }

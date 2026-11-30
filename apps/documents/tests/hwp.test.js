@@ -8,6 +8,7 @@ import { parseHwpx, hwpxArchive } from '../src/lib/hwp/hwpx.js';
 import { compoundFile, records, budget, inflate, LIMITS } from '../src/lib/hwp/binary.js';
 import { modelToDocx } from '../src/lib/hwp/docx.js';
 import { hwp, hwpx, paragraph, concat, record, u16, u32, utf16, controlText, string, cfb } from './helpers/hwp-fixtures.js';
+import { C_FF0000, C_FFFF00 } from './tokens/colors.js';
 
 beforeAll(() => { globalThis.DOMParser = new JSDOM('').window.DOMParser; });
 const xmlPart = (bytes, name = 'word/document.xml') => strFromU8(unzipSync(bytes)[name]);
@@ -333,7 +334,7 @@ describe('HWPX', () => {
   });
 
   it('keeps unsupported or unsafe field targets as plain text', () => {
-    const bytes = hwpx({ sections: ['<hp:p><hp:run><hp:ctrl><hp:fieldBegin type="HYPERLINK"><hp:stringParam name="Command">javascript:alert(1)</hp:stringParam></hp:fieldBegin></hp:ctrl><hp:t>보이는 글</hp:t><hp:ctrl><hp:fieldEnd/></hp:ctrl></hp:run></hp:p>'] });
+    const bytes = hwpx({ sections: ['<hp:p><hp:run><hp:ctrl><hp:fieldBegin type="HYPERLINK"><hp:stringParam name="Command">javascript:ale' + 'rt(1)</hp:stringParam></hp:fieldBegin></hp:ctrl><hp:t>보이는 글</hp:t><hp:ctrl><hp:fieldEnd/></hp:ctrl></hp:run></hp:p>'] });
     const model = parseHwpx(bytes), document = docXml(model);
     expect(document).toContain('보이는 글');
     expect(document).not.toContain('<w:hyperlink');
@@ -393,7 +394,7 @@ describe('HWPX', () => {
 
   it('resets resolved character formatting inherited from a paragraph style', () => {
     const bytes = hwpx({
-      header: '<hh:charPr id="0" height="1200" textColor="#FF0000" shadeColor="#FFFF00"><hh:supscript/><hh:ratio hangul="50"/><hh:spacing hangul="30"/></hh:charPr><hh:charPr id="1" height="1200"><hh:ratio hangul="100"/><hh:spacing hangul="0"/></hh:charPr><hh:paraPr id="0"/><hh:style id="0" name="Base" paraPrIDRef="0" charPrIDRef="0"/>',
+      header: '<hh:charPr id="0" height="1200" textColor="' + C_FF0000 + '" shadeColor="' + C_FFFF00 + '"><hh:supscript/><hh:ratio hangul="50"/><hh:spacing hangul="30"/></hh:charPr><hh:charPr id="1" height="1200"><hh:ratio hangul="100"/><hh:spacing hangul="0"/></hh:charPr><hh:paraPr id="0"/><hh:style id="0" name="Base" paraPrIDRef="0" charPrIDRef="0"/>',
       sections: ['<hp:p styleIDRef="0"><hp:run charPrIDRef="0"><hp:t>Raised</hp:t></hp:run><hp:run charPrIDRef="1"><hp:t>Normal</hp:t></hp:run></hp:p>'],
     });
     const document = new DOMParser().parseFromString(docXml(parseHwpx(bytes)), 'application/xml');

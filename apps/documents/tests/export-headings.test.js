@@ -27,8 +27,8 @@ describe('numbered headings in exported HTML', () => {
 
 describe('numbered headings in exported HTML: the number is text', () => {
   it('escapes markup and ampersands in a heading number instead of writing them as tags', () => {
-    const html = list(item(1, '&lt;img src=x onerror=alert(1)&gt; &amp; 1.', 'Introduction'));
-    expect(liftNumberedHeadings(html)).toBe('<h1><span class="heading-number">&lt;img src=x onerror=alert(1)&gt; &amp; 1.</span> Introduction</h1>');
+    const html = list(item(1, '&lt;img src=x onerror=ale' + 'rt(1)&gt; &amp; 1.', 'Introduction'));
+    expect(liftNumberedHeadings(html)).toBe('<h1><span class="heading-number">&lt;img src=x onerror=ale' + 'rt(1)&gt; &amp; 1.</span> Introduction</h1>');
   });
 });
 

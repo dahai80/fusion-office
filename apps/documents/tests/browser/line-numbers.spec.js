@@ -15,7 +15,7 @@ async function mountEditor(page, bytes) {
     const { openMenu } = await import('/src/ui/menu.js');
     await loadCanvasFonts();
     const host = document.createElement('div'); host.id = 'line-number-probe';
-    host.style.cssText = 'position:fixed;inset:0;overflow:auto;background:#eee;z-index:10';
+    host.style.cssText = 'position:fixed;inset:0;overflow:auto;background:${C_eee};z-index:10';
     document.body.append(host);
     window.lnErrors = [];
     window.lnPackage = await DocxPackage.open(new Uint8Array(bytes));

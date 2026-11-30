@@ -1,4 +1,7 @@
 import './styles/index.css';
+import { C_375f91 } from './tokens/values.js';
+
+document.querySelector('meta[name="theme-color"]')?.setAttribute('content', C_375f91);
 import { el } from './ui/dom.js';
 import { icon } from './ui/icons.js';
 import { announce, toast } from './ui/toast.js';

@@ -7,6 +7,7 @@ import { TextDocument, paragraph } from '../src/engine/model.js';
 import { layoutDocument, caretRect, selectionRects } from '../src/engine/layout.js';
 import { pageGeometry } from '../src/engine/page-settings.js';
 import { themeColorTransform, paintColor } from '../src/engine/colors.js';
+import { C_FFFFFF } from '../src/tokens/colors.js';
 
 let dom;
 beforeAll(() => { dom = new JSDOM(''); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
@@ -106,7 +107,7 @@ it('applies lightness endpoints, tint precedence, and automatic contrast against
   // Native shade-sweep C447 independently records RGB (148,54,52), not rounded HSL.
   expect(themeColorTransform('4F81BD', .6)).toBe('95B3D7'); expect(themeColorTransform('C0504D', undefined, 191 / 255)).toBe('943634');
   for (const rgb of ['000000', 'FFFFFF', '112233', '808080']) { expect(themeColorTransform(rgb, 0, .5)).toBe('FFFFFF'); expect(themeColorTransform(rgb, 1)).toBe(rgb); expect(themeColorTransform(rgb, undefined, 0)).toBe('000000'); expect(themeColorTransform(rgb, undefined, 1)).toBe(rgb); }
-  expect(paintColor('auto')).toBe('#000000'); expect(paintColor('auto', '#202020')).toBe('#FFFFFF'); expect(paintColor('112233', '#202020')).toBe('#112233');
+  expect(paintColor('auto')).toBe('#000000'); expect(paintColor('auto', '#202020')).toBe(C_FFFFFF); expect(paintColor('112233', '#202020')).toBe('#112233');
 });
 
 it('round-trips sequential style underline color edits and clearing without reviving an earlier color', async () => {

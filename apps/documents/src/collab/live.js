@@ -1,3 +1,5 @@
+import { C_FFFFFF } from '../tokens/values.js';
+import { C_1e5aa8 } from '../tokens/values.js';
 /**
  * A live co-editing session for an open document: starting to share (a new
  * room), joining from a link, the binding between the editor and the room,
@@ -150,7 +152,7 @@ export class LiveSession extends EventTarget {
   paintPresence() {
     const engine = this.engine;
     if (this.ended || engine.destroyed) return;
-    const tints = this.remoteSelections().filter(p => p.anchor !== p.focus).map(p => ({ start: Math.min(p.anchor, p.focus), end: Math.max(p.anchor, p.focus), fill: hexToRgba(p.color || '#1e5aa8', 0.22) }));
+    const tints = this.remoteSelections().filter(p => p.anchor !== p.focus).map(p => ({ start: Math.min(p.anchor, p.focus), end: Math.max(p.anchor, p.focus), fill: hexToRgba(p.color || C_1e5aa8, 0.22) }));
     engine.setRangeTints?.(tints, 'collab');
     engine.paint();
   }
@@ -164,13 +166,13 @@ export class LiveSession extends EventTarget {
       const zoom = engine.zoom || 1;
       const x = (geometry.left - geometry.pageLeft) / zoom, y = (geometry.top - geometry.pageTop) / zoom, height = geometry.height / zoom;
       ctx.save();
-      ctx.fillStyle = person.color || '#1e5aa8';
+      ctx.fillStyle = person.color || C_1e5aa8;
       ctx.fillRect(x - 0.75, y, 1.5, height);
       const label = String(person.name || 'Someone').slice(0, 24);
       ctx.font = '600 8px system-ui, sans-serif';
       const width = ctx.measureText(label).width + 6;
       ctx.fillRect(x - 0.75, y - 10, width, 10);
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = C_FFFFFF;
       ctx.textBaseline = 'middle';
       ctx.fillText(label, x + 2.25, y - 5);
       ctx.restore();

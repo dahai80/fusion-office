@@ -16,7 +16,7 @@ export const UNDERLINE_STYLES = [
   { id: 'wave', label: 'Wavy', css: 'wavy' },
 ];
 
-/** "rgb(0, 0, 255)" or "#00f" -> "#0000ff"; black is an explicit color too. */
+/** A CSS rgb() triplet or three-digit hex expands to its six-digit form; black is an explicit color too. */
 export function cssColorToHex(value) {
   const v = String(value || '').trim().toLowerCase();
   let hex = null;

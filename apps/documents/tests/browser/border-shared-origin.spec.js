@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {unzipSync} from 'fflate';
+import { C_FFFFFF } from '../../src/tokens/colors.js';
 for(const zoom of [100,200])test(`native ${zoom}% connected-table PNGs reproduce identical ownership-independent ink`,async({page})=>{
  await page.goto('/playground.html');const ref=JSON.parse(readFileSync('tests/fixtures/border-shared-origin/reference.json')),matrices=[];
  for(const source of ref.sources){const o=source.observations.find(o=>o.zoom===zoom);
@@ -20,7 +21,7 @@ test('equivalent authored shared-border owners keep identical ink; the archived 
  const results=[];
  for(const owner of ['top','bottom']){
   const bytes=readFileSync(`tests/fixtures/border-shared-origin/${owner}.docx`);
-  const result=await page.evaluate(async bytes=>{
+  const result=await page.evaluate(async({bytes,white})=>{
    const {openCanvasDocument}=await import('/src/engine/open-document.js'),{CanvasEditor}=await import('/src/engine/canvas-editor.js');
    const {deviceTableBorders}=await import('/src/engine/border-device-layout.js'),{deviceTableBorders:rejected}=await import('/tests/fixtures/border-shared-origin/rejected-candidate.js');
    const {paintTableBorder}=await import('/src/engine/canvas-table-borders.js');
@@ -29,13 +30,13 @@ test('equivalent authored shared-border owners keep identical ink; the archived 
    try{
     const source=editor.layout.tableBorders,before=JSON.stringify(source),out=[];
     for(const scale of [1,2])for(const [name,convert]of [['current',deviceTableBorders],['rejected',rejected]]){
-     const canvas=document.createElement('canvas');canvas.width=400*scale;canvas.height=200*scale;const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,400,200);
+     const canvas=document.createElement('canvas');canvas.width=400*scale;canvas.height=200*scale;const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle=white;ctx.fillRect(0,0,400,200);
      const borders=convert(ctx,source);for(const s of borders)if(!s.guide)paintTableBorder(ctx,s);
      out.push({name,scale,png:canvas.toDataURL().split(',')[1],shared:borders.filter(s=>s.horizontal&&s.cellIds.length===2).map(({x,y,width,height})=>({x,y,width,height}))});
     }
     return {pages:editor.canvases.length,readOnly:!!pkg.readOnly,issues:pkg.previewIssues||[],errors,unchanged:before===JSON.stringify(source),out,exported:[...new Uint8Array(await pkg.export().arrayBuffer())]};
    }finally{editor.destroy();host.remove();}
-  },[...bytes]);
+  },{bytes:[...bytes],white:C_FFFFFF});
   expect(result.pages).toBe(1);expect(result.readOnly).toBe(false);expect(result.issues).toEqual([]);expect(result.errors).toEqual([]);expect(result.unchanged).toBe(true);
   expect(unzipSync(Uint8Array.from(result.exported))).toEqual(unzipSync(bytes));writeFileSync(info.outputPath(owner+'-noedit.docx'),Uint8Array.from(result.exported));delete result.exported;
   for(const o of result.out)writeFileSync(info.outputPath(`${owner}-${o.name}-${o.scale}.png`),Buffer.from(o.png,'base64'));

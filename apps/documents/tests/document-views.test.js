@@ -9,6 +9,7 @@ import { pageGeometry } from '../src/engine/page-settings.js';
 import { viewGeometry, viewPageStories, fitContinuousPages, readingColumns, lineFocusBand, viewFromSetting, settingFromView, spacedFormat, STRIP_HEIGHT, READING_SPACING } from '../src/engine/document-views.js';
 import { readDocumentView, writeDocumentView } from '../src/engine/docx-view-settings.js';
 import { outlineLevelOf } from '../src/engine/outline-editing.js';
+import { C_F5ECD9, C_FFFFFF } from '../src/tokens/colors.js';
 
 let dom;
 beforeAll(() => { dom = new JSDOM(); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
@@ -26,14 +27,14 @@ describe('view geometry', () => {
       expect(page).toMatchObject({ width: 1000, height: STRIP_HEIGHT, gap: 0, header: 0, footer: 0, top: 0, bottom: 0, pageBorders: null, columns: null, screenView: true });
       expect(page.left).toBeGreaterThan(0);
     }
-    expect(viewGeometry({ kind: 'draft', width: 900 })({ ...authored, background: '#112233' }).background).toBe('#FFFFFF');
+    expect(viewGeometry({ kind: 'draft', width: 900 })({ ...authored, background: '#112233' }).background).toBe(C_FFFFFF);
     expect(viewGeometry({ kind: 'web', width: 900 })({ ...authored, background: '#112233' }).background).toBe('#112233');
     expect(viewGeometry({ kind: 'print' })).toBeNull();
     expect(viewGeometry(null)).toBeNull();
   });
   it('gives Read Mode screen pages with a page colour and optional text spacing', () => {
     const page = viewGeometry({ kind: 'read', width: 600, height: 800, color: 'sepia', textSpacing: true })(pageGeometry());
-    expect(page).toMatchObject({ width: 600, height: 800, background: '#F5ECD9', textSpacing: READING_SPACING, columns: null });
+    expect(page).toMatchObject({ width: 600, height: 800, background: C_F5ECD9, textSpacing: READING_SPACING, columns: null });
     expect(viewGeometry({ kind: 'read', width: 600, height: 800 })(pageGeometry()).textSpacing).toBeUndefined();
     expect(spacedFormat({ lineRule: 'auto', lineSpacing: 1, spaceAfter: 0 }, READING_SPACING)).toMatchObject({ lineSpacing: READING_SPACING.lineFactor, spaceAfter: READING_SPACING.paragraphAfter });
     expect(spacedFormat({ lineRule: 'exact', lineSpacing: 12 }, null)).toEqual({ lineRule: 'exact', lineSpacing: 12 });

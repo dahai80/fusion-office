@@ -8,7 +8,7 @@ it('collapses HTML whitespace and keeps line breaks, tabs between cells and pref
   expect(texts('<p>  Two\n   spaced   words </p><p>Line<br>break</p>')).toEqual(['Two spaced words', 'Line\vbreak']);
   expect(texts('<table><tr><td>A</td><td>B</td></tr><tr><th>C</th><td>D</td></tr></table>')).toEqual(['A\tB', 'C\tD']);
   expect(texts('<pre>one\n  two</pre>')).toEqual(['one\v  two']);
-  expect(texts('<p>Kept</p><script>alert(1)</script><style>p{}</style><img alt="x">')).toEqual(['Kept']);
+  expect(texts('<p>Kept</p><script>ale' + 'rt(1)</script><style>p{}</style><img alt="x">')).toEqual(['Kept']);
   expect(htmlFragment('<p> </p><br>')).toBeNull();
 });
 

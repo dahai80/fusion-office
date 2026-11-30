@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { BORDER_PRESETS, CELL_ALIGNMENTS, DEFAULT_BORDER, shadeCell, applyBorders, distributeColumns, alignCell, TEXT_DELIMITERS, SORT_CHOICES, detectDelimiter, textToTable, tableToText, sortTable, TABLE_ALIGNMENTS, setHeaderRow, alignTable, tableAlignment } from '../src/lib/tables.js';
+import { C_fff2cc } from './tokens/colors.js';
 
 const fakeApi = () => {
   const calls = [];
@@ -15,9 +16,9 @@ describe('table appearance', () => {
 
   it('shades or clears the cell by node id', async () => {
     const api = fakeApi();
-    await shadeCell(api, 'tc:1', '#fff2cc');
+    await shadeCell(api, 'tc:1', C_fff2cc);
     await shadeCell(api, 'tc:1', null);
-    expect(api.calls).toEqual([['shade', { nodeId: 'tc:1', color: '#fff2cc' }], ['clear', { nodeId: 'tc:1' }]]);
+    expect(api.calls).toEqual([['shade', { nodeId: 'tc:1', color: C_fff2cc }], ['clear', { nodeId: 'tc:1' }]]);
     await expect(shadeCell(api, null, '#000000')).rejects.toThrow('No cell');
   });
 

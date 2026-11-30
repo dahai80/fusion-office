@@ -2,6 +2,8 @@ import {it, expect} from 'vitest';
 import {layoutTableBorders} from '../src/engine/table-border-layout.js';
 import {paintTableBorder} from '../src/engine/canvas-table-borders.js';
 import {joinTableBorderCrossing} from '../src/engine/table-border-corners.js';
+import { C_0000FF, C_2050D0, C_E02030, C_FF0000 } from './tokens/colors.js';
+import { C_FFFFFF } from '../src/tokens/colors.js';
 
 const border = (size, color) => ({style:'single', size, color, space:0});
 const grid = (h, v) => Array.from({length:6}, (_,i) => {
@@ -29,12 +31,12 @@ it.each(['top', 'bottom'])('aligns a shared row reserve independently of the win
 });
 
 it.each([
-  [2,'000000',48,'FFFFFF','#FFFFFF'],
-  [2,'0000FF',48,'FF0000','#FF0000'],
-  [48,'0000FF',2,'FF0000','#0000FF'],
-  [24,'0000FF',24,'FF0000','#0000FF'],
-  [24,'FF0000',24,'0000FF','#FF0000'],
-  [24,'FFFFFF',24,'000000','#FFFFFF'],
+  [2,'000000',48,'FFFFFF',C_FFFFFF],
+  [2,'0000FF',48,'FF0000',C_FF0000],
+  [48,'0000FF',2,'FF0000',C_0000FF],
+  [24,'0000FF',24,'FF0000',C_0000FF],
+  [24,'FF0000',24,'0000FF',C_FF0000],
+  [24,'FFFFFF',24,'000000',C_FFFFFF],
 ])('paints %s/%s horizontal and %s/%s vertical consistently at both crossings', (hs,hc,vs,vc,color) => {
   const strokes=layoutTableBorders(grid(border(hs,hc),border(vs,vc)));
   for(const ordered of [strokes,[...strokes].reverse()]) {
@@ -46,7 +48,7 @@ it.each([
 it('retains junction cuts when strokes are translated into a page story', () => {
   const strokes=layoutTableBorders(grid(border(2,'000000'),border(48,'FFFFFF')));
   const ink=boxes(strokes.map(s=>({...s,y:s.y+200})));
-  for(const y of [240,280]) expect(at(ink,100.05,y+.05)).toBe('#FFFFFF');
+  for(const y of [240,280]) expect(at(ink,100.05,y+.05)).toBe(C_FFFFFF);
 });
 
 it('keeps a continuous horizontal edge over a wider terminating vertical border at either end', () => {
@@ -59,8 +61,8 @@ it('keeps a continuous horizontal edge over a wider terminating vertical border 
   const strokes=layoutTableBorders(cells);
   for(const ordered of [strokes,[...strokes].reverse()]) {
     const ink=boxes(ordered);
-    for(const y of [-.5,.5,59.5,60.5]) expect(at(ink,100.1,y)).toBe('#2050D0');
-    for(const y of [2,58]) expect(at(ink,100.1,y)).toBe('#E02030');
+    for(const y of [-.5,.5,59.5,60.5]) expect(at(ink,100.1,y)).toBe(C_2050D0);
+    for(const y of [2,58]) expect(at(ink,100.1,y)).toBe(C_E02030);
   }
 });
 
@@ -79,5 +81,5 @@ it('cuts only the visible portion of a winning border clipped by its cell', () =
   joinTableBorderCrossing(edges);
   const ink=boxes(edges.map(e=>e.stroke));
   for(const y of [39.9,40.1]) expect(at(ink,100.05,y)).toBe('#000000');
-  for(const y of [39.7,40.3]) expect(at(ink,100.05,y)).toBe('#FFFFFF');
+  for(const y of [39.7,40.3]) expect(at(ink,100.05,y)).toBe(C_FFFFFF);
 });

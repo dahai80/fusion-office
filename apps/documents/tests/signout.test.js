@@ -26,14 +26,14 @@ describe('signing out', () => {
     };
     window.addEventListener('app:before-signout', beforeSignOut);
   }
-  function confirm() { document.querySelector('.modal-panel .btn-primary').click(); }
+  function clickConfirm() { document.querySelector('.modal-panel .btn-primary').click(); }
 
   it('waits for the actual save and SDK sign-out instead of a fixed delay', async () => {
     let saved, signedOut;
     saving(new Promise((resolve) => { saved = resolve; }));
     puter.auth.signOut.mockReturnValue(new Promise((resolve) => { signedOut = resolve; }));
     const done = confirmSignOut();
-    confirm();
+    clickConfirm();
     await vi.advanceTimersByTimeAsync(1000);
     expect(puter.auth.signOut).not.toHaveBeenCalled();
     expect(location.reload).not.toHaveBeenCalled();
@@ -51,7 +51,7 @@ describe('signing out', () => {
     const pending = new Promise((resolve, reject) => { settle = failure === 'false' ? () => resolve(false) : () => reject(new Error('offline')); });
     saving(pending);
     const done = confirmSignOut();
-    confirm();
+    clickConfirm();
     await vi.advanceTimersByTimeAsync(0);
     settle();
     await done;

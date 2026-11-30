@@ -1,3 +1,4 @@
+import { C_0b6a73, C_1d6b3a, C_1e5aa8, C_4d5d12, C_5b3fb5, C_6f4310, C_8e2f8a, C_9a420a, C_a1214f, C_b3261e } from '../tokens/values.js';
 /**
  * Shared definitions of the co-editing protocol, used by the browser and by
  * the room worker: roles, encodings, signatures, links and person colors.
@@ -101,7 +102,7 @@ export function parseLink(value, base) {
 }
 
 /** Colors for people; white text on each meets 4.5:1 (checked by tests). */
-export const PERSON_COLORS = ['#b3261e', '#9a420a', '#1d6b3a', '#0b6a73', '#1e5aa8', '#5b3fb5', '#8e2f8a', '#a1214f', '#4d5d12', '#6f4310'];
+export const PERSON_COLORS = [C_b3261e, C_9a420a, C_1d6b3a, C_0b6a73, C_1e5aa8, C_5b3fb5, C_8e2f8a, C_a1214f, C_4d5d12, C_6f4310];
 export function colorFor(id) {
   let h = 2166136261;
   const text = String(id);

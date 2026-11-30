@@ -4,6 +4,7 @@ import { layoutPageStories } from '../src/engine/page-story-layout.js';
 import { paragraph } from '../src/engine/model.js';
 import { DEFAULT_PAGE_SETTINGS, pageGeometry } from '../src/engine/page-settings.js';
 import { paragraphBackgrounds } from '../src/engine/paragraph-backgrounds.js';
+import { C_FFFF00 } from './tokens/colors.js';
 
 const measure = text => ({width:text.length*8,ascent:12,descent:4});
 const settings = {...DEFAULT_PAGE_SETTINGS};
@@ -31,11 +32,11 @@ it('uses section page counts and inherits the selected footer independently',()=
 });
 it('allows footer paragraph backgrounds inside the bottom page margin',()=>{
   const def=structuredClone(definition);
-  def.stories.footer.paragraphs[0].format={shading:'#FFFF00'};
+  def.stories.footer.paragraphs[0].format={shading:C_FFFF00};
   const {body,stories}=layout([paragraph('Body')],def);
   const line=stories.lines[0];
   // Use a physical shading band to exercise clipping independently of styles.
-  line.paragraphBackground={x:96,width:624,before:0,after:0,value:'#FFFF00'};
+  line.paragraphBackground={x:96,width:624,before:0,after:0,value:C_FFFF00};
   const {rect}=paragraphBackgrounds([line],body.page,[]).get(line);
   expect(rect.y).toBeGreaterThan(body.page.height-body.page.bottom);
   expect(rect.height).toBeGreaterThan(0);

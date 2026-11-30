@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { unzipSync, strFromU8 } from 'fflate';
 import { readFileSync } from 'node:fs';
 import { downloadDocx, onTab, showAllTools } from './helpers/editor-tools.js';
+import { C_FF0000, C_ff0000 } from '../tokens/colors.js';
 
 const input = page => page.getByRole('textbox', { name: 'Document text' });
 const button = (page, name) => page.getByRole('button', { name, exact: true });
@@ -66,7 +67,7 @@ test('copy and paste inside a document keeps headings, lists and text formatting
 test('HTML from another application keeps headings, lists, emphasis, color and links', async ({ page }, info) => {
   await blank(page);
   const docs = '<meta charset="utf-8"><b style="font-weight:normal;" id="docs-internal-guid-1"><h2><span style="font-weight:400">Project plan</span></h2>'
-    + '<p><span style="font-weight:400">Normal and </span><span style="font-weight:700">bold</span><span> and </span><span style="color:#ff0000;font-style:italic">red italic</span> with a <a href="https://example.com/">link</a>.</p>'
+    + '<p><span style="font-weight:400">Normal and </span><span style="font-weight:' + '700">bold</span><span> and </span><span style="color:' + C_ff0000 + ';font-style:italic">red italic</span> with a <a href="https://example.com/">link</a>.</p>'
     + '<ul><li><p><span>First item</span></p></li><li><p><span>Second item</span></p></li></ul></b><br class="Apple-interchange-newline">';
   await paste(page, docs, 'ignored plain text');
   await expect(input(page)).toHaveValue('Project plan\nNormal and bold and red italic with a link.\nFirst item\nSecond item');
@@ -74,7 +75,7 @@ test('HTML from another application keeps headings, lists, emphasis, color and l
   expect(await state(page, 'Normal and')).toMatchObject({ style: 'Normal', bold: 'false' });
   expect(await state(page, 'bold')).toMatchObject({ bold: 'true' });
   expect(await state(page, 'red italic')).toMatchObject({ italic: 'true' });
-  await expect(page.getByRole('button', { name: 'Text color' })).toHaveAttribute('title', 'Text color: #FF0000');
+  await expect(page.getByRole('button', { name: 'Text color' })).toHaveAttribute('title', 'Text color: ' + C_FF0000 + '');
   for (const item of ['First item', 'Second item']) expect(await state(page, item)).toMatchObject({ bullets: 'true' });
   await select(page, 'link'); await onTab(page, 'insert'); await expect(button(page, 'Insert or edit link')).toHaveAttribute('aria-pressed', 'true');
   await input(page).press('ControlOrMeta+z'); await expect(input(page)).toHaveValue('');

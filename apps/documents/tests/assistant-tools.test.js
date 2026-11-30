@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { TextDocument, paragraph } from '../src/engine/model.js';
 import { TOOLS, TOOL_NAMES, changesDocument, documentSnapshot, describeCallFor, runTool } from '../src/lib/assistant-tools.js';
+import { C_FF0000 } from './tokens/colors.js';
 
 const engineFor = (lines = ['First paragraph', 'Second paragraph']) => {
   const model = new TextDocument(lines.map(text => paragraph(text)));
@@ -77,7 +78,7 @@ describe('assistant tools', () => {
   it('formats the selection with the model names, not CSS colors', () => {
     const engine = engineFor(['Styled text']);
     engine.model.select(0, 6);
-    expect(tool(engine, 'format_text', { bold: true, color: '#FF0000', highlight: 'yellow', italic: true }).ok).toBe(true);
+    expect(tool(engine, 'format_text', { bold: true, color: C_FF0000, highlight: 'yellow', italic: true }).ok).toBe(true);
     const style = engine.model.runFormatting;
     expect(style.bold).toBe(true);
     expect(style.italic).toBe(true);

@@ -4,15 +4,17 @@ import {readFileSync} from 'node:fs';
 import {unzipSync,zipSync,strFromU8,strToU8} from 'fflate';
 import {drawingPaintColor,drawingEffectColor,drawingColor} from '../src/engine/docx-drawing-style.js';
 import {DocxPackage} from '../src/engine/docx.js';
+import { C_0078D7 } from './tokens/colors.js';
+import { C_FFFFFF } from '../src/tokens/colors.js';
 const A='http://schemas.openxmlformats.org/drawingml/2006/main';let dom;
 beforeAll(()=>{dom=new JSDOM();globalThis.DOMParser=dom.window.DOMParser;globalThis.XMLSerializer=dom.window.XMLSerializer;});
 afterAll(()=>{dom.window.close();delete globalThis.DOMParser;delete globalThis.XMLSerializer;});
 const color=xml=>new DOMParser().parseFromString(`<a:sysClr xmlns:a="${A}" ${xml}`,'application/xml').documentElement;
 it('uses the system binding rather than a contradictory producer cache',()=>{
- expect(drawingPaintColor(color('val="window" lastClr="FF0000"/>'))).toBe('#FFFFFF');
+ expect(drawingPaintColor(color('val="window" lastClr="FF0000"/>'))).toBe(C_FFFFFF);
  expect(drawingPaintColor(color('val="windowText" lastClr="0000FF"/>'))).toBe('#000000');
- expect(drawingPaintColor(color('val="highlight"/>'))).toBe('#0078D7');
- expect(drawingPaintColor(color('val=" window " lastClr=" aabbcc "/>'))).toBe('#FFFFFF');
+ expect(drawingPaintColor(color('val="highlight"/>'))).toBe(C_0078D7);
+ expect(drawingPaintColor(color('val=" window " lastClr=" aabbcc "/>'))).toBe(C_FFFFFF);
 });
 it('applies existing transforms in order and retains transparency for effects',()=>{
  const n=color('val="windowText"><a:tint val="50000"/><a:alpha val="50000"/></a:sysClr>');

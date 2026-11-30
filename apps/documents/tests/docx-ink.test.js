@@ -6,6 +6,7 @@ import { TextDocument, paragraph } from '../src/engine/model.js';
 import { readDrawingFragment } from '../src/engine/inserted-drawings.js';
 import { recognizedShapeXml, triangleGeometry } from '../src/engine/ink-shapes.js';
 import { inkDrawingXml, inkStrokeXml, readInkDrawing, isInkImage, INK_EXTENSION_URI, readInkExtension } from '../src/engine/docx-ink.js';
+import { C_1F4E79 } from './tokens/colors.js';
 
 let dom;
 beforeAll(() => { dom = new JSDOM(); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
@@ -78,7 +79,7 @@ describe('ink DOCX round trip', () => {
     const scene = reopened.assets[image.assetId].scene;
     expect(scene.type).toBe('group');
     expect(scene.children).toHaveLength(2);
-    expect(scene.children[0].fill).toBe('#1F4E79');
+    expect(scene.children[0].fill).toBe(C_1F4E79);
     expect(scene.children[1].fill).toMatchObject({ type: 'pattern', preset: 'pct75' });
     expect(bytes.length).toBeGreaterThan(0);
   });

@@ -1,3 +1,4 @@
+import { C_3b6fd6 } from '../tokens/values.js';
 /**
  * The drawing surface over the document's pages: routes pen, mouse and touch input (Pointer Events,
  * with pressure where the device reports it) to the active Draw tool, and paints live ink at display
@@ -78,19 +79,19 @@ export function createDrawSurface({ editor, handlers }) {
       if (current?.page === page && current.stroke) paintStroke(ctx, current.stroke);
       if (selection?.page === page) paintSelection(ctx, selection, zoom);
       if (lasso?.page === page && lasso.polygon.length > 1) paintLasso(ctx, lasso.polygon, zoom);
-      if (cursor?.page === page) { ctx.beginPath(); ctx.arc(cursor.x, cursor.y, cursor.r, 0, TAU); ctx.lineWidth = 1 / zoom; ctx.strokeStyle = '#3b6fd6'; ctx.fillStyle = 'rgba(59,111,214,.08)'; ctx.fill(); ctx.stroke(); }
+      if (cursor?.page === page) { ctx.beginPath(); ctx.arc(cursor.x, cursor.y, cursor.r, 0, TAU); ctx.lineWidth = 1 / zoom; ctx.strokeStyle = C_3b6fd6; ctx.fillStyle = 'rgba(59,111,214,.08)'; ctx.fill(); ctx.stroke(); }
     }
   }
   const schedule = () => { if (!frame) frame = requestAnimationFrame(render); };
   function paintLasso(ctx, polygon, zoom) {
     ctx.save(); ctx.beginPath(); ctx.moveTo(polygon[0].x, polygon[0].y); for (const p of polygon.slice(1)) ctx.lineTo(p.x, p.y);
-    ctx.setLineDash([5 / zoom, 4 / zoom]); ctx.lineWidth = 1.25 / zoom; ctx.strokeStyle = '#3b6fd6'; ctx.stroke();
+    ctx.setLineDash([5 / zoom, 4 / zoom]); ctx.lineWidth = 1.25 / zoom; ctx.strokeStyle = C_3b6fd6; ctx.stroke();
     ctx.fillStyle = 'rgba(59,111,214,.06)'; ctx.fill(); ctx.restore();
   }
   function paintSelection(ctx, sel, zoom) {
     for (const stroke of sel.strokes) paintStroke(ctx, { ...stroke, color: '3B6FD6', width: widthAt(stroke.width, 0.5, stroke.tool) + 3 / zoom, tool: 'highlighter' }, { alpha: 0.5 });
     const b = sel.bounds;
-    ctx.save(); ctx.setLineDash([4 / zoom, 3 / zoom]); ctx.lineWidth = 1 / zoom; ctx.strokeStyle = '#3b6fd6';
+    ctx.save(); ctx.setLineDash([4 / zoom, 3 / zoom]); ctx.lineWidth = 1 / zoom; ctx.strokeStyle = C_3b6fd6;
     ctx.strokeRect(b.left - 4, b.top - 4, b.width + 8, b.height + 8); ctx.restore();
   }
 

@@ -6,6 +6,7 @@ import { parseHwpx } from '../src/lib/hwp/hwpx.js';
 import { modelToDocx } from '../src/lib/hwp/docx.js';
 import { gradientPixels } from '../src/lib/hwp/fill.js';
 import { concat, hwp, hwpx, paragraph, record, u16, u32 } from './helpers/hwp-fixtures.js';
+import { C_0080c0, C_3cbfff } from './tokens/colors.js';
 
 beforeAll(() => { globalThis.DOMParser = new JSDOM('').window.DOMParser; });
 const control = (id, data, level = 1) => record(71, level, concat(Buffer.from(id).reverse(), data));
@@ -78,7 +79,7 @@ describe('nested Hanword columns', () => {
 
 describe('Hanword decorative gradient cells', () => {
   const border = record(20, 1, concat(new Uint8Array(32), u32(4), [2], u32(0), u32(0), u32(0), u32(50), u32(2), u32(0xc08000), u32(0xffbf3c), u32(1), [50]));
-  const header = '<hh:borderFill id="1"><hh:gradation type="RADIAL" angle="0" centerX="0" centerY="0" step="50" stepCenter="50"><hh:color value="#0080c0"/><hh:color value="#3cbfff"/></hh:gradation></hh:borderFill>';
+  const header = '<hh:borderFill id="1"><hh:gradation type="RADIAL" angle="0" centerX="0" centerY="0" step="50" stepCenter="50"><hh:color value="' + C_0080c0 + '"/><hh:color value="' + C_3cbfff + '"/></hh:gradation></hh:borderFill>';
   function model(format, text = '') {
     return format === 'HWP' ? parseHwp5(hwp({ infoExtra: [border], sections: [paragraph('', { children: [tableBinary(paragraph(text, { level: 2 }), 1)] })] }))
       : parseHwpx(hwpx({ header, sections: [pxml('', tableXml(pxml(text), 1))] }));

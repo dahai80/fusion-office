@@ -7,6 +7,7 @@ import {TextDocument} from '../src/engine/model.js';
 import {effectiveCellBorders} from '../src/engine/cell-borders.js';
 import {layoutDocument} from '../src/engine/layout.js';
 import {pageGeometry} from '../src/engine/page-settings.js';
+import { C_B0D0E8, C_B0E8B0, C_E8D0B0 } from './tokens/colors.js';
 
 const source=readFileSync('tests/fixtures/table-row-exceptions/controls.docx');
 let dom;
@@ -31,19 +32,19 @@ it('applies partial row overrides below direct cell borders and distinguishes no
 it('scopes conditional-style look exceptions to their physical rows',async()=>{
  const p=await DocxPackage.open(source);
  const fills=i=>p.tables[i].rows.map(r=>r.cells.map(c=>c.fill));
- expect(fills(11)).toEqual([[null,null],['#B0E8B0',null],[null,null]]);
- expect(fills(12)).toEqual([[null,null],['#B0E8B0',null],['#B0E8B0',null]]);
- expect(fills(13)).toEqual([[null,null],['#E8D0B0','#E8D0B0'],[null,null]]);
+ expect(fills(11)).toEqual([[null,null],[C_B0E8B0,null],[null,null]]);
+ expect(fills(12)).toEqual([[null,null],[C_B0E8B0,null],[C_B0E8B0,null]]);
+ expect(fills(13)).toEqual([[null,null],[C_E8D0B0,C_E8D0B0],[null,null]]);
 });
 
 it('recomputes banding after inserting a row with inherited look exceptions',async()=>{
  const p=await DocxPackage.open(source),d=model(p),t=d.tables[13];
  d.selectCell(t.rows[1].cells[0].id);d.insertTableRow();
- expect(t.rows[1].cells[0].fill).toBe('#E8D0B0');
- expect(t.rows[2].cells[0].fill).toBe('#B0D0E8');
+ expect(t.rows[1].cells[0].fill).toBe(C_E8D0B0);
+ expect(t.rows[2].cells[0].fill).toBe(C_B0D0E8);
  const r=model(await DocxPackage.open(await save(p,d))).tables[13];
  expect(r.rows[2].styleLook).toEqual(t.rows[1].styleLook);
- expect(r.rows[2].cells[0].fill).toBe('#B0D0E8');
+ expect(r.rows[2].cells[0].fill).toBe(C_B0D0E8);
 });
 
 it.each([

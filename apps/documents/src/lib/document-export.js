@@ -1,3 +1,4 @@
+import { C_1f1f1f, C_e8e8e8, C_8ab4f8, C_fff, C_ccc } from '../tokens/values.js';
 /**
  * Export the body of a document model as a web page, Markdown or plain text — the File > Export
  * formats besides .docx and PDF. These are readable approximations: headings, paragraphs, lists,
@@ -122,10 +123,10 @@ export function documentHtml(model, { title = 'Document' } = {}) {
 <title>${escapeHtml(title)}</title>
 <style>
 :root { color-scheme: light dark; }
-body { max-width: 46rem; margin: 2.5rem auto; padding: 0 1rem; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f1f1f; background: #fff; }
-@media (prefers-color-scheme: dark) { body { color: #e8e8e8; background: #161616; } a { color: #8ab4f8; } td { border-color: #444; } }
+body { max-width: 46rem; margin: 2.5rem auto; padding: 0 1rem; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: ${C_1f1f1f}; background: ${C_fff}; }
+@media (prefers-color-scheme: dark) { body { color: ${C_e8e8e8}; background: #161616; } a { color: ${C_8ab4f8}; } td { border-color: #444; } }
 h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 1.6em 0 .5em; }
-table { border-collapse: collapse; margin: 1em 0; } td { border: 1px solid #ccc; padding: .35em .6em; vertical-align: top; }
+table { border-collapse: collapse; margin: 1em 0; } td { border: 1px solid ${C_ccc}; padding: .35em .6em; vertical-align: top; }
 td > p:first-child { margin-top: 0; } td > p:last-child { margin-bottom: 0; }
 </style></head>
 <body>

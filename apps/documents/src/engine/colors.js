@@ -1,3 +1,4 @@
+import { C_FFFFFF } from '../tokens/values.js';
 // Colors in the model are resolved sRGB hex strings or the automatic sentinel.
 export function normalizeColor(value) {
   if (typeof value !== 'string' || !/^(auto|[0-9a-fA-F]{6})$/.test(value)) throw new Error('Choose Automatic or a six-digit RGB color.');
@@ -35,12 +36,12 @@ export function themeColorTransform(rgb, tint, shade) {
 
 // Automatic foreground follows the shading/cell/page background. Explicit RGB
 // remains explicit even when the user chooses a low-contrast combination.
-export function paintColor(value, background = '#FFFFFF') {
+export function paintColor(value, background = C_FFFFFF) {
   if (value && value !== 'auto') return `#${value}`;
   const channels = background.replace('#', '').match(/../g).map(v => {
     const c = parseInt(v, 16) / 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
   });
-  return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722 > .179 ? '#000000' : '#FFFFFF';
+  return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722 > .179 ? '#000000' : C_FFFFFF;
 }
 
 // Ordered DrawingML/W14 lightness transforms retain floating-point channels

@@ -3,6 +3,8 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { unzipSync, strFromU8 } from 'fflate';
 import { reopenDocx } from './helpers/reopen-docx.js';
+import { C_1267B0 } from '../tokens/colors.js';
+import { C_DDEEFF } from '../../src/tokens/colors.js';
 
 const input = page => page.getByRole('textbox', { name: 'Document text' });
 const button = (page, name) => page.getByRole('button', { name, exact: true });
@@ -29,9 +31,9 @@ test('quick actions preserve selection, apply links, shade and space paragraphs,
   await page.getByRole('menuitemradio', { name: '1.5×', exact: true }).click();
   await inspect(page); await button(page, 'Paragraph shading').click();
   const shade = page.getByRole('menu', { name: 'Paragraph shading' });
-  await shade.getByRole('textbox', { name: 'Custom paragraph fill hex value' }).fill('#DDEEFF');
+  await shade.getByRole('textbox', { name: 'Custom paragraph fill hex value' }).fill(C_DDEEFF);
   await shade.getByRole('button', { name: 'Apply custom paragraph fill' }).click();
-  await expect(button(page, 'Paragraph shading')).toHaveAttribute('title', 'Paragraph shading: #DDEEFF');
+  await expect(button(page, 'Paragraph shading')).toHaveAttribute('title', `Paragraph shading: ${C_DDEEFF}`);
   await button(page, 'Undo').click(); await expect(button(page, 'Paragraph shading')).toHaveAttribute('title', 'Paragraph shading: No fill');
   await button(page, 'Redo').click();
   await input(page).press('ControlOrMeta+End'); await input(page).press('Enter'); await onTab(page, 'insert'); await button(page, 'Insert table').click();
@@ -44,7 +46,7 @@ test('quick actions preserve selection, apply links, shade and space paragraphs,
   expect(xml).toContain('w:fill="DDEEFF"'); expect(xml).toContain('w:line="360"'); expect(xml).toContain('<w:tbl');
   expect(strFromU8(parts['word/_rels/document.xml.rels'])).toContain('https://example.com/guide');
   const text = await input(page).inputValue(); await reopenDocx(page, input(page), saved, text);
-  await select(page, 'A shaded paragraph'); await expect(button(page, 'Paragraph shading')).toHaveAttribute('title', 'Paragraph shading: #DDEEFF');
+  await select(page, 'A shaded paragraph'); await expect(button(page, 'Paragraph shading')).toHaveAttribute('title', `Paragraph shading: ${C_DDEEFF}`);
 });
 
 test('font picker searches available fonts, preserves script slots and theme parts, and round trips edits', async ({ page }, info) => {
@@ -100,7 +102,7 @@ test('inspector follows text, table and image selection without adding toolbar r
   await page.getByRole('menuitem', { name: '2 columns, 2 rows' }).click();
   await expect(inspector.getByRole('heading', { name: 'Table formatting' })).toBeVisible();
   await select(page, 'Text before table'); await expect(inspector.getByRole('heading', { name: 'Paragraph formatting' })).toBeVisible();
-  const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 48; const ctx = c.getContext('2d'); ctx.fillStyle = '#1267B0'; ctx.fillRect(0, 0, 48, 48); return c.toDataURL('image/png').split(',')[1]; });
+  const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 48; const ctx = c.getContext('2d'); ctx.fillStyle = C_1267B0; ctx.fillRect(0, 0, 48, 48); return c.toDataURL('image/png').split(',')[1]; });
   await input(page).press('ArrowRight');
   await page.getByLabel('Insert image file').setInputFiles({ name: 'blue-square.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
   // Picture settings live on the Picture Format tab that the selection brings up; the pane keeps the page tools.

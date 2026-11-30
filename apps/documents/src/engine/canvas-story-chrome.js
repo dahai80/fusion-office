@@ -1,8 +1,9 @@
+import { C_2B579A, C_E8EEF7, C_FFFFFF } from '../tokens/values.js';
 // Screen-only cues for header/footer editing: the inactive layer is dimmed,
 // and while a header or footer is
 // active, dashed boundaries with "Header"/"Footer" tags (in the margin) mark both areas.
 const TAG_FONT = '600 11px system-ui, -apple-system, "Segoe UI", sans-serif';
-const ACCENT = '#2B579A';
+const ACCENT = C_2B579A;
 
 /** Vertical extent of the header and footer areas on a page, in page pixels. */
 export function storyBoundaries(geometry, lines, kindOf) {
@@ -19,7 +20,7 @@ export function storyBoundaries(geometry, lines, kindOf) {
 export function paintStoryChrome(ctx, geometry, { header, footer }, active) {
   ctx.save();
   // Fade the inactive content toward the page colour, so a coloured page keeps one colour.
-  const dim = (y, height) => { ctx.save(); ctx.globalAlpha = .52; ctx.fillStyle = geometry.background || '#FFFFFF'; ctx.fillRect(0, y, geometry.width, height); ctx.restore(); };
+  const dim = (y, height) => { ctx.save(); ctx.globalAlpha = .52; ctx.fillStyle = geometry.background || C_FFFFFF; ctx.fillRect(0, y, geometry.width, height); ctx.restore(); };
   if (active === 'body') {
     dim(0, header);
     dim(footer, geometry.height - footer);
@@ -31,7 +32,7 @@ export function paintStoryChrome(ctx, geometry, { header, footer }, active) {
     ctx.font = TAG_FONT;
     for (const [label, y, below] of [['Header', header, true], ['Footer', footer, false]]) {
       const width = ctx.measureText(label).width + 12, x = geometry.left > width + 12 ? 6 : Math.max(4, geometry.left - 8), top = below ? y + 1 : y - 18;
-      ctx.fillStyle = '#E8EEF7'; ctx.fillRect(x, top, width, 17);
+      ctx.fillStyle = C_E8EEF7; ctx.fillRect(x, top, width, 17);
       ctx.strokeStyle = ACCENT; ctx.strokeRect(x + .5, top + .5, width - 1, 16);
       ctx.fillStyle = ACCENT; ctx.textBaseline = 'middle'; ctx.fillText(label, x + 6, top + 9);
     }

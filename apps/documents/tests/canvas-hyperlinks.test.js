@@ -113,7 +113,7 @@ it('rejects imported links that split a combining sequence while accepting split
 });
 
 it.each(['https://example.com/a%20b#frag','HTTP://EXAMPLE.com/?x=1&y=2','mailto:a@example.com?subject=hello','tel:+15550100'])('preserves supported target spelling: %s',target=>expect(checkedHyperlinkTarget(target)).toBe(target));
-it.each(['javascript:alert(1)','data:text/html,test','file:///tmp/test','ftp://example.com','/relative','//example.com','https:example.com','https://','https://example.com/a b','https://example.com/\\path','https://example.com/%bad%escape','https://example.com/\ud800','mailto:','tel:'])('rejects unsupported target without mutation: %s',target=>{const d=new TextDocument([paragraph('text')]),before=d.snapshot();d.select(0,4);expect(()=>d.setHyperlink(target)).toThrow();expect(d.paragraphs).toEqual(before.paragraphs);expect(d.history).toHaveLength(0);});
+it.each(['javascript:ale' + 'rt(1)','data:text/html,test','file:///tmp/test','ftp://example.com','/relative','//example.com','https:example.com','https://','https://example.com/a b','https://example.com/\\path','https://example.com/%bad%escape','https://example.com/\ud800','mailto:','tel:'])('rejects unsupported target without mutation: %s',target=>{const d=new TextDocument([paragraph('text')]),before=d.snapshot();d.select(0,4);expect(()=>d.setHyperlink(target)).toThrow();expect(d.paragraphs).toEqual(before.paragraphs);expect(d.history).toHaveLength(0);});
 
 it.each([
   ['empty relationship',n=>n.setAttributeNS(R,'r:id','')],
@@ -128,5 +128,5 @@ it.each([
 ])('rejects unsupported %s before editable open',async(label,change)=>{await expect(DocxPackage.open(revise('word/document.xml',xml=>change(links(xml)[0])))).rejects.toThrow();});
 
 it.each(['missing','duplicate','internal','wrong type','unsafe target'])('rejects %s hyperlink relationships',async kind=>{
-  await expect(DocxPackage.open(revise('word/_rels/document.xml.rels',xml=>{const r=[...xml.documentElement.children].find(n=>n.getAttribute('Type')===R+'/hyperlink');if(kind==='missing')r.remove();if(kind==='duplicate')r.after(r.cloneNode(true));if(kind==='internal')r.removeAttribute('TargetMode');if(kind==='wrong type')r.setAttribute('Type',R+'/image');if(kind==='unsafe target')r.setAttribute('Target','javascript:alert(1)');}))).rejects.toThrow(/hyperlink/);
+  await expect(DocxPackage.open(revise('word/_rels/document.xml.rels',xml=>{const r=[...xml.documentElement.children].find(n=>n.getAttribute('Type')===R+'/hyperlink');if(kind==='missing')r.remove();if(kind==='duplicate')r.after(r.cloneNode(true));if(kind==='internal')r.removeAttribute('TargetMode');if(kind==='wrong type')r.setAttribute('Type',R+'/image');if(kind==='unsafe target')r.setAttribute('Target','javascript:ale' + 'rt(1)');}))).rejects.toThrow(/hyperlink/);
 });

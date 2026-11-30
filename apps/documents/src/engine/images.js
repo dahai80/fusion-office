@@ -1,3 +1,4 @@
+import { C_9CA3AF, C_F3F4F6 } from '../tokens/values.js';
 import { paintImage, paintDisplayImage } from './paint-image.js';
 import { decodePictureEffects } from './picture-luminance.js';
 import { isTiff, tiffInfo, decodeTiffImage, TIFF_MIME } from './tiff-images.js';
@@ -263,8 +264,8 @@ export function paintDecodedImage(ctx, image, x, y, width, height, fieldContext)
     // Canvas save/restore does not preserve the current path. A picture-fill
     // caller still needs that path to paint its outline after this marker.
     const clip = new Path2D(); clip.rect(x, y, width, height); ctx.clip(clip);
-    ctx.fillStyle = '#F3F4F6'; ctx.fillRect(x, y, width, height);
-    ctx.strokeStyle = '#9CA3AF'; ctx.lineWidth = 1;
+    ctx.fillStyle = C_F3F4F6; ctx.fillRect(x, y, width, height);
+    ctx.strokeStyle = C_9CA3AF; ctx.lineWidth = 1;
     ctx.strokeRect(x + .5, y + .5, Math.max(0, width - 1), Math.max(0, height - 1));
     const size = Math.min(16, width / 2, height / 2), left = x + (width - size) / 2, top = y + (height - size) / 2;
     ctx.strokeRect(left, top, size, size);

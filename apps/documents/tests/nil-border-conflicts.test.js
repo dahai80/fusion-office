@@ -7,6 +7,7 @@ import {TextDocument} from '../src/engine/model.js';
 import {layoutDocument} from '../src/engine/layout.js';
 import {pageGeometry} from '../src/engine/page-settings.js';
 import {winningTableBorder} from '../src/engine/table-border-layout.js';
+import { C_FFFFFF } from '../src/tokens/colors.js';
 let dom;
 beforeAll(()=>{dom=new JSDOM('');globalThis.DOMParser=dom.window.DOMParser;globalThis.XMLSerializer=dom.window.XMLSerializer;});
 afterAll(()=>{dom.window.close();delete globalThis.DOMParser;delete globalThis.XMLSerializer;});
@@ -33,6 +34,6 @@ it('preserves nil declarations and the rendered opposing edges through text edit
   const restoredParts=unzipSync(restored);for(const [name,data] of Object.entries(pkg.parts))expect(Buffer.from(restoredParts[name]).equals(Buffer.from(data)),name).toBe(true);
 });
 it.each(['nil','none'])('lets a visible opposing edge win over %s regardless of order',style=>{
-  const empty={border:{style,size:24},order:0},visible={border:{style:'single',size:8,color:'000000'},background:'#FFFFFF',order:1};
+  const empty={border:{style,size:24},order:0},visible={border:{style:'single',size:8,color:'000000'},background:C_FFFFFF,order:1};
   expect(winningTableBorder(empty,visible)).toBe(visible);expect(winningTableBorder(visible,empty)).toBe(visible);
 });

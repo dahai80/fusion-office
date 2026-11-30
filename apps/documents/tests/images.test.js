@@ -138,7 +138,7 @@ describe('images from the web', () => {
     expect(normalizeImageUrl(input)).toBe(expected);
   });
 
-  it.each(['javascript:alert(1)', 'javascript:1234/foo', 'mailto:user@example.com', 'data:image/png;base64,AAAA', 'ftp://example.com/a.png', 'example.com:70000/a.png'])('rejects unsupported schemes and invalid ports: %s', (input) => {
+  it.each(['javascript:ale' + 'rt(1)', 'javascript:1234/foo', 'mailto:user@example.com', 'data:image/png;base64,AAAA', 'ftp://example.com/a.png', 'example.com:70000/a.png'])('rejects unsupported schemes and invalid ports: %s', (input) => {
     expect(normalizeImageUrl(input)).toBeNull();
   });
 

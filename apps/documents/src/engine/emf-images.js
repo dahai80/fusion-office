@@ -1,3 +1,4 @@
+import { C_C0C0C0, C_FFFFFF } from '../tokens/values.js';
 import { emfFont, emfText, emfFontFamilies } from './emf-text.js';
 import { prepareMetafileFonts } from './metafile-reviewed-fonts.js';
 import { vectorImage } from './vector-image-effects.js';
@@ -33,7 +34,7 @@ function parse(bytes, pixelEffects, inspectText) {
   // Each record consumes at least its eight-byte header. Bound the declared
   // count by the already bounded input, rather than rejecting detailed artwork.
   if(header.getUint32(44,true)!==0x10000 || length!==bytes.length || expected<3 || expected>Math.floor(length/8) || !handles) fail('invalid record table');
-  let state={window:[0,0,1,1],viewport:[0,0,1,1],world:identity,mode:1,current:[0,0],pen:{color:'#000000',width:1,style:0},brush:'#ffffff',fill:'evenodd',clips:[],miter:10,miterBits:0,textColor:'#000000',textAlign:0,backgroundMode:2,font:null};
+  let state={window:[0,0,1,1],viewport:[0,0,1,1],world:identity,mode:1,current:[0,0],pen:{color:'#000000',width:1,style:0},brush:C_FFFFFF,fill:'evenodd',clips:[],miter:10,miterBits:0,textColor:'#000000',textAlign:0,backgroundMode:2,font:null};
   const objects=new Map(),stack=[],defs=[],paint=[],textFonts=new Map();
   const dual={started:false,ended:false};
   const textMiterPaths=[];let hasTextRecord=false;
@@ -115,7 +116,7 @@ function parse(bytes, pixelEffects, inspectText) {
     else if(type===95){if(u(16)||u(24)||u(48))fail('pattern or custom pen');put(u(8),pen(u(28),u(32),u(36),u(40)));}
     else if(type===37){
       const id=u(8),stock=id>>>31,kind=id&0x7fffffff;
-      const object=stock?(kind<=5?{type:'brush',color:['#ffffff','#c0c0c0','#808080','#404040','#000000','none'][kind]}:kind<=8?pen(kind===8?5:0,1,0,kind===6?0xffffff:0):[10,11,12,13,14,16,17].includes(kind)?{type:'font',stock:true}:null):objects.get(id);
+      const object=stock?(kind<=5?{type:'brush',color:[C_C0C0C0, C_C0C0C0, '#808080', '#404040', '#000000', 'none'][kind]}:kind<=8?pen(kind===8?5:0,1,0,kind===6?0xffffff:0):[10,11,12,13,14,16,17].includes(kind)?{type:'font',stock:true}:null):objects.get(id);
       if(!object)fail('unsupported selected object');if(object.type==='pen')state.pen=object;else if(object.type==='font')state.font=object;else state.brush=object.color;
     } else if(type===40){if(!objects.delete(u(8)))fail('missing deleted object');}
     // Preserve both encodings: text-bearing picture-effect playback

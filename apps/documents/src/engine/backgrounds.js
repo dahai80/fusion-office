@@ -1,3 +1,4 @@
+import { C_FFFFFF } from '../tokens/values.js';
 import { normalizeColor, paintColor } from './colors.js';
 
 // ECMA-376 Part 1 §17.18.40, including its exact dark/gray sRGB values.
@@ -11,13 +12,13 @@ export function checkedShading(value) {
   return value === 'foreground' ? value : normalizeColor(value);
 }
 export const cellShadingFill = value => !value || value === 'auto' ? null : runBackground({ shading: value });
-export function runBackground(style, background = '#FFFFFF') {
+export function runBackground(style, background = C_FFFFFF) {
   const highlight = HIGHLIGHTS[style.highlight];
   if (highlight) return `#${highlight}`;
   return foregroundBackground(style, background);
 }
 // Automatic ink resolves against shading, ignoring highlight overlays.
-export function foregroundBackground(style, background = '#FFFFFF') {
+export function foregroundBackground(style, background = C_FFFFFF) {
   if (style.shading === 'foreground') return paintColor('auto', background);
   return style.shading && style.shading !== 'auto' ? `#${style.shading}` : background;
 }

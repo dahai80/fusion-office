@@ -6,6 +6,7 @@ import {DocxPackage} from '../src/engine/docx.js';
 import {TextDocument} from '../src/engine/model.js';
 import {chartSegments,chartScale,paintChart} from '../src/engine/canvas-charts.js';
 import { expectBodyEditParts } from './helpers/expect-body-edit-parts.js';
+import { C_b3b3b3 } from './tokens/colors.js';
 let dom;
 beforeAll(()=>{dom=new JSDOM();globalThis.DOMParser=dom.window.DOMParser;globalThis.XMLSerializer=dom.window.XMLSerializer;});
 afterAll(()=>{dom.window.close();delete globalThis.DOMParser;delete globalThis.XMLSerializer;});
@@ -16,13 +17,13 @@ it.each(refs)('matches the native reference stack geometry, colors and axis tick
  const pkg=await DocxPackage.open(source(r.name)),chart=data(pkg),rects=[],outlines=[],labels=[];
  const ctx={fontKerning:'none',save(){},restore(){},scale(){},measureText:t=>({width:t.length*6}),fillRect(x,y,w,h){rects.push({color:this.fillStyle.toLowerCase(),x,y,w,h});},strokeRect(x,y,w,h){outlines.push({color:this.strokeStyle,x,y,w,h});},fillText(t){labels.push(t);},beginPath(){},moveTo(){},lineTo(){},stroke(){}};
  paintChart(ctx,chart,576,384);
- const plot=outlines.find(b=>b.color==='#b3b3b3'&&b.w>200&&b.h>100);
+ const plot=outlines.find(b=>b.color===C_b3b3b3&&b.w>200&&b.h>100);
  const bars=rects.map(b=>({...b,x:(b.x-plot.x)/plot.w,y:(b.y-plot.y)/plot.h,w:b.w/plot.w,h:b.h/plot.h}));
  expect(bars).toHaveLength(r.bars.length);
  const used=new Set();
  for(const b of bars){const match=r.bars.findIndex((v,i)=>!used.has(i)&&v.color===b.color&&['x','y','w','h'].every(k=>Math.abs(v[k]-b[k])<.001));expect(match,JSON.stringify(b)).toBeGreaterThanOrEqual(0);used.add(match);}
  expect(labels.filter(t=>/^-?\d+%?$/.test(t))).toEqual(r.ticks);
- expect(outlines.filter(b=>b.color!=='#b3b3b3').map(b=>b.color).sort()).toEqual(r.outlines.map(b=>b.color).sort());
+ expect(outlines.filter(b=>b.color!==C_b3b3b3).map(b=>b.color).sort()).toEqual(r.outlines.map(b=>b.color).sort());
 });
 it('normalizes each category by absolute values and accumulates signs independently',()=>{
  const series=[{values:[2,-2,0]},{values:[-3,4,0]},{values:[5,-4,0]}];

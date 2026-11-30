@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import { C_6d7f91 } from '../tokens/colors.js';
 
 for(const fixture of ['print-row-width-phase','print-paper-phase','print-high-row-phase','print-paper-height-phase','print-tie-phase']){
  for(const axis of ['horizontal','vertical'])test(`native section ${axis} border geometry: ${fixture}`,async({page},info)=>{
@@ -52,7 +53,7 @@ test('printSheets uses each section paper width and preserves source/screen geom
  for(const [file,hash]of [['control.docx',native.sourceSha256],['cases.json',native.casesSha256],['native.pdf',native.pdfSha256]])
   expect(createHash('sha256').update(readFileSync(root+file)).digest('hex')).toBe(hash);
  await page.goto('/playground.html');
- const result=await page.evaluate(async bytes=>{
+ const result=await page.evaluate(async ({bytes, T}) => {
   const {openCanvasDocument}=await import('/src/engine/open-document.js');
   const {CanvasEditor}=await import('/src/engine/canvas-editor.js');
   const {pkg,images}=await openCanvasDocument(Uint8Array.from(bytes));
@@ -61,7 +62,7 @@ test('printSheets uses each section paper width and preserves source/screen geom
   try{
    const screen=editor.canvases.map(c=>c.toDataURL()),layout=JSON.stringify(editor.layout),rectangles=new Map();
    CanvasRenderingContext2D.prototype.fillRect=function(x,y,w,h){
-    if(this.fillStyle.toLowerCase()==='#6d7f91'){
+    if(this.fillStyle.toLowerCase()===T.C_6d7f91){
      if(!rectangles.has(this.canvas))rectangles.set(this.canvas,[]);
      rectangles.get(this.canvas).push([x*.75,y*.75,w*.75,h*.75]);
     }
@@ -75,7 +76,7 @@ test('printSheets uses each section paper width and preserves source/screen geom
    editor.setZoom(2);const second=editor.printSheets().map(c=>c.toDataURL());
    return {bounds,screenUnchanged,sourceUnchanged:layout===JSON.stringify(editor.layout),printSame:JSON.stringify(first)===JSON.stringify(second)};
   }finally{CanvasRenderingContext2D.prototype.fillRect=original;editor.destroy();host.remove();}
- },[...source]);
+ },{bytes: [...source], T: {C_6d7f91: C_6d7f91}});
  await info.attach('actual-section-print-ink',{body:JSON.stringify(result,null,2),contentType:'application/json'});
  expect(result.bounds).toHaveLength(8);expect(result.screenUnchanged).toBe(true);expect(result.sourceUnchanged).toBe(true);expect(result.printSame).toBe(true);
  for(const [i,edges]of result.bounds.entries())for(const [index,edge]of [0,2].entries())

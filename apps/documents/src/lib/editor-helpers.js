@@ -1,3 +1,4 @@
+import { C_0563c1, C_fff } from '../tokens/values.js';
 /** App-authored helpers retained for export/import utilities during the canvas migration. */
 import { isMod } from '../ui/dom.js';
 import { readDocumentText } from './document-text.js';
@@ -121,7 +122,7 @@ export function printShell(title, bodyHtml, { pageWidthIn = 8.5, pageHeightIn = 
     /* The engine writes no direction on a right-to-left paragraph: each block reads its own from its first strong character. */
     p, li, td, th, h1, h2, h3, h4, h5, h6 { unicode-bidi: plaintext; }
 @page { size: ${width}in ${height}in; margin: 1in; }
-html, body { margin: 0; background: #fff; color: #000; }
+html, body { margin: 0; background: ${C_fff}; color: #000; }
 body { font-family: Arial, Helvetica, sans-serif; font-size: 12pt; line-height: 1.35; max-width: ${Math.max(2, Math.round((width - 2) * 100) / 100)}in; margin: 0 auto; padding: 0.5in 20px; overflow-wrap: break-word; }
 @media print { body { padding: 0.5in 0; } }
 p { margin: 0 0 8pt; }
@@ -129,7 +130,7 @@ h1, h2, h3, h4 { margin: 14pt 0 6pt; line-height: 1.2; }
 table { border-collapse: collapse; width: 100%; margin: 6pt 0; }
 td, th { border: 1px solid #000; padding: 3pt 5pt; vertical-align: top; }
 img { max-width: 100%; height: auto; }
-a { color: #0563c1; }
+a { color: ${C_0563c1}; }
 sup.note-ref { line-height: 0; }
 sup.note-ref a, .footnote .note-number { text-decoration: none; }
 .footnotes { margin-top: 18pt; font-size: 10pt; }

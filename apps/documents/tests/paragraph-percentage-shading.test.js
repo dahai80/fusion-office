@@ -6,6 +6,7 @@ import {unzipSync,strFromU8} from 'fflate';
 import {DocxPackage} from '../src/engine/docx.js';
 import {TextDocument} from '../src/engine/model.js';
 import {paragraphBackgroundRect} from '../src/engine/paragraph-backgrounds.js';
+import { C_FFFFFF } from '../src/tokens/colors.js';
 const root='tests/fixtures/paragraph-percentage-shading/';
 const refs=JSON.parse(readFileSync(root+'reference.json','utf8'));
 const cases=JSON.parse(readFileSync(root+'cases.json','utf8'));
@@ -22,7 +23,7 @@ it(`${ref.source}: matches every native percentage, automatic and nil sample`,as
  const p=await DocxPackage.open(readFileSync(root+ref.source)),d=model(p);
  cases.forEach((c,i)=>{
   const p=d.paragraphs.find(p=>p.runs.map(r=>r.text).join('').startsWith(c.label+' '));expect(p,c.label).toBeTruthy();
-  const value=p.format.paragraphShading,base=c.context==='dark-cell'||ref.source==='dark.docx'?'#224466':'#FFFFFF';
+  const value=p.format.paragraphShading,base=c.context==='dark-cell'||ref.source==='dark.docx'?'#224466':C_FFFFFF;
   const rect=paragraphBackgroundRect({y:40,height:20,paragraphBackground:{value,x:0,width:200,before:0,after:0}},{width:300,height:400,top:0,bottom:0,background:base});
   const expected='#'+ref.rows[i].rgb.map(n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();expect(rect.color,c.label).toBe(expected);
  });

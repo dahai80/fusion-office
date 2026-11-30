@@ -7,6 +7,7 @@ import {DocxPackage} from '../src/engine/docx.js';
 import {TextDocument} from '../src/engine/model.js';
 import {refreshConditionalTable} from '../src/engine/conditional-table-formatting.js';
 import { expectBodyEditParts } from './helpers/expect-body-edit-parts.js';
+import { C_D0E0F0, C_F0D0E0 } from './tokens/colors.js';
 
 let dom;
 beforeAll(()=>{dom=new JSDOM();globalThis.DOMParser=dom.window.DOMParser;globalThis.XMLSerializer=dom.window.XMLSerializer;});
@@ -56,7 +57,7 @@ it('omits last-row run and cell properties when the same row is a first row',asy
     const expected=native.pages[i].origins.find(o=>o.text===`Cell${j+1}`);
     expect(run.bold,`page ${i+1} cell ${j+1}`).toBe(/Bold/.test(expected.font));
     expect(run.italic,`page ${i+1} cell ${j+1}`).toBe(/Italic|Oblique/.test(expected.font));
-    expect(cell.fill).toBe([0,1,4].includes(i)?'#D0E0F0':'#F0D0E0');
+    expect(cell.fill).toBe([0,1,4].includes(i)?C_D0E0F0:C_F0D0E0);
   }
 });
 

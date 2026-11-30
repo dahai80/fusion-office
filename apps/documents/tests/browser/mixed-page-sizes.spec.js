@@ -4,6 +4,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {unzipSync,zipSync,strToU8,strFromU8} from 'fflate';
 import {reopenDocx} from './helpers/reopen-docx.js';
+import { C_2676aa } from '../tokens/colors.js';
 const source='public/fixtures/mixed-page-sizes.docx';
 const reference=JSON.parse(readFileSync('tests/fixtures/mixed-page-sizes/reference.json','utf8'));
 test('renders and edits mixed paper sizes with native reference geometry',async({page},info)=>{
@@ -52,7 +53,7 @@ test('sizes an inserted image against its landscape section and restores the sou
  await page.goto('/playground.html');await showAllTools(page);await page.getByLabel('Open DOCX file').setInputFiles(source);
  const input=page.getByRole('textbox',{name:'Document text'});await expect(input).toHaveValue(/^Section 1 opening/);
  const original=await input.inputValue();await input.focus();await input.evaluate(el=>{const at=el.value.indexOf('Section 2 opening');el.setSelectionRange(at,at+'Section 2 opening'.length);el.dispatchEvent(new Event('select',{bubbles:true}));});
- const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=2000;c.height=100;const x=c.getContext('2d');x.fillStyle='#2676aa';x.fillRect(0,0,c.width,c.height);return c.toDataURL().split(',')[1];});
+ const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=2000;c.height=100;const x=c.getContext('2d');x.fillStyle=C_2676aa;x.fillRect(0,0,c.width,c.height);return c.toDataURL().split(',')[1];});
  await page.getByLabel('Insert image file').setInputFiles({name:'wide.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
  await expect(input).toHaveValue(original.replace('Section 2 opening','\ufffc'));
  const save=async name=>{const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download .docx',exact:true}).click();const path=info.outputPath(name+'.docx');await(await pending).saveAs(path);return path;};

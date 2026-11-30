@@ -1,3 +1,4 @@
+import { C_fff } from '../tokens/values.js';
 import { el, isComposing } from '../ui/dom.js';
 import { iconEl } from '../ui/icons.js';
 import { openMenu } from '../ui/menu.js';
@@ -208,7 +209,7 @@ export function createNavigationPane(api) {
         thumb.width = Math.round(THUMB_WIDTH * scale); thumb.height = Math.round(THUMB_WIDTH * ratio * scale);
         thumb.style.width = `${THUMB_WIDTH}px`; thumb.style.height = `${Math.round(THUMB_WIDTH * ratio)}px`;
         const ctx = thumb.getContext('2d');
-        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, thumb.width, thumb.height);
+        ctx.fillStyle = C_fff; ctx.fillRect(0, 0, thumb.width, thumb.height);
         if (source.width) ctx.drawImage(source, 0, 0, thumb.width, thumb.height);
       });
     });

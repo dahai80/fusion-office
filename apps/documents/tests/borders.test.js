@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { borderPayload, applyParagraphBorders, shadeParagraphs, isEmptyParagraph, insertHorizontalRule, BORDER_SIDE_PRESETS, BORDER_STYLES, BORDER_WIDTHS } from '../src/lib/borders.js';
+import { C_0000ff, C_ff0000, C_ffff00 } from './tokens/colors.js';
 
 const fakeApi = () => {
   const calls = [];
@@ -12,7 +13,7 @@ const fakeApi = () => {
 
 describe('borderPayload', () => {
   it('converts points to eighths and a missing color to automatic', () => {
-    expect(borderPayload({ style: 'double', widthPt: 1.5, color: '#ff0000', spacePt: 1 })).toEqual({ style: 'double', size: 12, space: 1, color: 'ff0000' });
+    expect(borderPayload({ style: 'double', widthPt: 1.5, color: C_ff0000, spacePt: 1 })).toEqual({ style: 'double', size: 12, space: 1, color: 'ff0000' });
     expect(borderPayload({})).toEqual({ style: 'single', size: 6, space: 1, color: 'auto' });
     expect(borderPayload({ widthPt: 0, spacePt: -2 }).size).toBe(6);
     expect(borderPayload({ widthPt: 0.1 }).size).toBe(2);
@@ -29,7 +30,7 @@ describe('borderPayload', () => {
 describe('applyParagraphBorders', () => {
   it('clears old lines then draws the preset sides on every paragraph', async () => {
     const api = fakeApi();
-    await applyParagraphBorders(api, ['p1', 'p2'], { preset: 'topBottom', style: 'dashed', widthPt: 1, color: '#0000ff' });
+    await applyParagraphBorders(api, ['p1', 'p2'], { preset: 'topBottom', style: 'dashed', widthPt: 1, color: C_0000ff });
     const p1 = api.calls.filter((c) => c.target.nodeId === 'p1');
     expect(p1.map((c) => `${c.name}:${c.side}`)).toEqual(['clearBorder:all', 'setBorder:top', 'setBorder:bottom']);
     expect(p1[1]).toMatchObject({ style: 'dashed', size: 8, color: '0000ff', target: { kind: 'block', nodeType: 'paragraph', nodeId: 'p1' } });
@@ -54,7 +55,7 @@ describe('applyParagraphBorders', () => {
 describe('shadeParagraphs', () => {
   it('fills or clears', async () => {
     const api = fakeApi();
-    await shadeParagraphs(api, ['p1'], '#ffff00');
+    await shadeParagraphs(api, ['p1'], C_ffff00);
     await shadeParagraphs(api, ['p2'], null);
     expect(api.calls).toEqual([
       { name: 'setShading', target: { kind: 'block', nodeType: 'paragraph', nodeId: 'p1' }, fill: 'ffff00', pattern: 'clear' },

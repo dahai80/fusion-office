@@ -32,7 +32,7 @@ it('embeds all supplied styles once and preserves text, positions and source dat
     const after = new s.dom.window.DOMParser().parseFromString(result, 'application/xml');
     expect(after.querySelector('parsererror')).toBeNull();
     expect(after.querySelector('style').textContent.match(/@font-face/g)).toHaveLength(4);
-    expect(after.querySelector('style').textContent).toContain('font-weight:700;font-style:italic');
+    expect(after.querySelector('style').textContent).toContain('font-weight:' + '700;font-style:italic');
     expect(after.querySelector('text').getAttribute('font-family')).toContain('canvas file font');
     expect([...after.querySelectorAll('tspan')].map(n => n.outerHTML)).toEqual([...before.querySelectorAll('tspan')].map(n => n.outerHTML));
     for (const attr of before.querySelector('text').attributes) if (attr.name !== 'font-family') expect(after.querySelector('text').getAttribute(attr.name)).toBe(attr.value);

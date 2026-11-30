@@ -6,6 +6,7 @@ import {DocxPackage} from '../src/engine/docx.js';
 import {parseXml} from '../src/engine/docx-xml.js';
 import {readDiagramDrawing,DGM} from '../src/engine/docx-diagram-drawing.js';
 import {drawingColor} from '../src/engine/docx-drawing-style.js';
+import { C_8040C0, C_CC4422 } from './tokens/colors.js';
 const bytes=readFileSync('tests/fixtures/diagram-drawings/control.docx');
 let dom;
 beforeAll(()=>{dom=new JSDOM();globalThis.DOMParser=dom.window.DOMParser;globalThis.XMLSerializer=dom.window.XMLSerializer;});
@@ -19,7 +20,7 @@ it('renders saved geometry only in read-only preview and preserves every source 
   expect(pkg.readOnly).toBe(true);
   const scenes=Object.values(pkg.assets).filter(a=>a.scene).map(a=>a.scene);
   expect(scenes).toHaveLength(3);
-  expect(scenes.map(s=>s.children[0].fill)).toEqual(['#228844','#8040C0','#CC4422']);
+  expect(scenes.map(s=>s.children[0].fill)).toEqual(['#228844',C_8040C0,C_CC4422]);
   expect(scenes[0]).toMatchObject({width:2540000,height:1270000,childWidth:2540000,childHeight:1270000});
   expect(pkg.parts).toEqual(unsupported);
   expect(()=>pkg.export()).toThrow('read-only');

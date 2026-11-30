@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { onTab, downloadDocx } from './helpers/editor-tools.js';
 import { reopenDocx } from './helpers/reopen-docx.js';
+import { C_2244aa, C_aa2244 } from '../tokens/colors.js';
 
 const pixel = (page, x, y) => page.locator('canvas.canvas-page').first().evaluate((c, [x, y]) => {
   const scale = c.width / c.getBoundingClientRect().width;
@@ -75,7 +76,7 @@ test('makes and modifies a table style of the document', async ({ page }) => {
   await dialog.getByLabel('Style name').fill('Report');
   await dialog.getByLabel('Apply formatting to').selectOption('firstRow');
   await dialog.getByLabel('No fill').uncheck();
-  await dialog.getByLabel('Fill color').fill('#aa2244');
+  await dialog.getByLabel('Fill color').fill(C_aa2244);
   await dialog.getByLabel('Bold').check();
   await dialog.getByRole('button', { name: 'OK' }).click();
   await expect(dialog).toBeHidden();
@@ -87,7 +88,7 @@ test('makes and modifies a table style of the document', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Modify Table Style…' }).click();
   const modify = page.getByRole('dialog', { name: 'Modify Table Style' });
   await modify.getByLabel('Apply formatting to').selectOption('firstRow');
-  await modify.getByLabel('Fill color').fill('#2244aa');
+  await modify.getByLabel('Fill color').fill(C_2244aa);
   await modify.getByRole('button', { name: 'OK' }).click();
   await expect.poll(() => pixel(page, at.x + 60, at.y + 3)).toEqual([0x22, 0x44, 0xAA]);
 });

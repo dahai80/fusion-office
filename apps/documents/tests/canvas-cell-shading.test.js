@@ -8,6 +8,8 @@ import { layoutDocument, caretRect, hitTest, selectionRects } from '../src/engin
 import { pageGeometry } from '../src/engine/page-settings.js';
 import { cellContext, tableCells, verticalMerges } from '../src/engine/tables.js';
 import { paragraphBackgrounds } from '../src/engine/paragraph-backgrounds.js';
+import { C_55AA77, C_C2D69B, C_CCAAEE, C_FFFF00 } from './tokens/colors.js';
+import { C_DDEEFF } from '../src/tokens/colors.js';
 
 let dom;
 beforeAll(() => { dom = new JSDOM(''); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
@@ -34,9 +36,9 @@ const geometry = result => ({ pages: result.pageCount, widths: result.tableWidth
 it('resolves atomic style chains, themes, solid foregrounds and explicit resets with exact no-edit export', async () => {
   const pkg = await DocxPackage.open(source), doc = model(pkg);
   for (const [text, shading, fill] of [
-    ['Inherited theme', 'C2D69B', '#C2D69B'], ['Direct blue', 'DDEEFF', '#DDEEFF'], ['No fill', 'auto', null],
+    ['Inherited theme', 'C2D69B', C_C2D69B], ['Direct blue', 'DDEEFF', C_DDEEFF], ['No fill', 'auto', null],
     ['Solid foreground', '224466', '#224466'], ['Automatic foreground', 'foreground', '#000000'], ['Atomic clear', 'auto', null],
-    ['Nil inherited', 'C2D69B', '#C2D69B'], ['Style no fill', 'auto', null], ['Still no fill', 'auto', null],
+    ['Nil inherited', 'C2D69B', C_C2D69B], ['Style no fill', 'auto', null], ['Still no fill', 'auto', null],
   ]) expect(cell(doc, text), text).toMatchObject({ shading, fill });
   expect(cell(doc, 'Inherited theme')).toMatchObject({ inheritedShading: 'C2D69B', shadingExplicit: false });
   expect(cell(doc, 'No fill')).toMatchObject({ inheritedShading: 'C2D69B', shadingExplicit: true });
@@ -58,9 +60,9 @@ it('edits fills and restores inheritance with byte-exact full undo and selection
   const bytes = await save(pkg, doc), reopened = model(await DocxPackage.open(bytes));
   expect(cell(reopened, 'Inherited theme')).toMatchObject({ shading: '224466', shadingExplicit: true });
   expect(cell(reopened, 'Direct blue')).toMatchObject({ shading: 'C2D69B', shadingExplicit: false });
-  expect(cell(reopened, 'No fill').fill).toBe('#55AA77'); sameParts(unzipSync(bytes), pkg.parts, ['word/document.xml']);
+  expect(cell(reopened, 'No fill').fill).toBe(C_55AA77); sameParts(unzipSync(bytes), pkg.parts, ['word/document.xml']);
   doc.undo(); doc.undo(); doc.undo(); expect(doc.snapshot()).toEqual(before); sameParts(unzipSync(await save(pkg, doc)), pkg.parts);
-  doc.redo(); doc.redo(); doc.redo(); expect(cell(doc, 'No fill').fill).toBe('#55AA77');
+  doc.redo(); doc.redo(); doc.redo(); expect(cell(doc, 'No fill').fill).toBe(C_55AA77);
 });
 
 it('preserves ignored nil until explicitly replaced or removed, even by its current inherited RGB', async () => {
@@ -80,8 +82,8 @@ it('changes every physical vertical-merge segment and preserves fills when split
   expect(group.every(c => c.shading === 'CCAAEE' && c.shadingExplicit)).toBe(true);
   const reopened = model(await DocxPackage.open(await save(pkg, doc)));
   expect(reopened.tables[2].rows.map(r => r.cells[0].shading)).toEqual(['CCAAEE', 'CCAAEE', 'CCAAEE']);
-  const before = doc.snapshot(); doc.splitCell(); expect(doc.tables[2].rows.every(r => r.cells[0].fill === '#CCAAEE')).toBe(true);
-  doc.undo(); expect(doc.snapshot()).toEqual(before); doc.deleteTablePart('row'); expect(cell(doc, 'Vertical theme').fill).toBe('#CCAAEE');
+  const before = doc.snapshot(); doc.splitCell(); expect(doc.tables[2].rows.every(r => r.cells[0].fill === C_CCAAEE)).toBe(true);
+  doc.undo(); expect(doc.snapshot()).toEqual(before); doc.deleteTablePart('row'); expect(cell(doc, 'Vertical theme').fill).toBe(C_CCAAEE);
   doc.undo(); doc.setCellShading(null); expect(doc.tables[2].rows.every(r => r.cells[0].shading === 'C2D69B' && !r.cells[0].shadingExplicit)).toBe(true);
 });
 
@@ -92,14 +94,14 @@ it('keeps wrapping, page fragments, repeated header geometry, caret and selectio
   const after = layout(doc); expect(geometry(after)).toEqual(geometry(before)); expect(after.cells.every(c => c.fill === '#224466')).toBe(true);
   expect(caretRect(after, at)).toEqual(caret); expect(hitTest(after, caret.page, caret.x, caret.y + caret.height / 2)).toBe(at); expect(selectionRects(after, at, at + 5)).toEqual(rectangles);
   const backgrounds = paragraphBackgrounds(after.lines, after.page, after.cells), p = paragraph(doc, 'Paragraph layer');
-  expect(backgrounds.get(after.lines.find(l => l.paragraphId === p.id))).toMatchObject({ base: '#224466', rect: { color: '#FFFF00' } });
+  expect(backgrounds.get(after.lines.find(l => l.paragraphId === p.id))).toMatchObject({ base: '#224466', rect: { color: C_FFFF00 } });
   doc.undo(); expect(layout(doc)).toEqual(before);
 });
 
 it('paints an edited header and continued cell on every physical page without shading its transparent neighbor', async () => {
   const doc = model(await DocxPackage.open(source)); select(doc, 'Header theme'); doc.setCellShading('55AA77'); select(doc, 'Flowing theme.'); doc.setCellShading('224466');
   const result = layout(doc);
-  for (const [label, fill] of [['Header theme', '#55AA77'], ['Flowing theme. '.repeat(150), '#224466'], ['Short no fill', null]]) {
+  for (const [label, fill] of [['Header theme', C_55AA77], ['Flowing theme. '.repeat(150), '#224466'], ['Short no fill', null]]) {
     const boxes = result.cells.filter(c => c.id === cell(doc, label).id); expect(boxes.length).toBeGreaterThan(1); expect(boxes.every(c => c.fill === fill)).toBe(true);
   }
 });

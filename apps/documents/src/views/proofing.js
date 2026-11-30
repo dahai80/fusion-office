@@ -1,3 +1,4 @@
+import { C_E0221B } from '../tokens/values.js';
 import { el, isComposing } from '../ui/dom.js';
 import { iconEl } from '../ui/icons.js';
 import { engineApi } from '../lib/engine-api.js';
@@ -76,7 +77,7 @@ export function createProofing({ editor, pkg, error, onState = () => {} }) {
     if (results.layout !== layout) { results.layout = layout; results.rects = null; }
     results.rects ??= results.misspelled.flatMap(m => engineApi().selectionRects(layout, m.start, m.end).map(rect => ({ ...rect })));
     ctx.save();
-    ctx.strokeStyle = '#E0221B'; ctx.lineWidth = 1;
+    ctx.strokeStyle = C_E0221B; ctx.lineWidth = 1;
     for (const r of results.rects) {
       if (r.page !== index || r.width < 2) continue;
       // A wavy line along the bottom of the word's line box, as word processors draw it.

@@ -1,3 +1,4 @@
+import { C_2E8A6E, C_2F7F95, C_3B6FB6, C_5F7A2E, C_7A7A7A, C_7B5AA6, C_A04A73, C_A3762A, C_B5523B, C_C4314B } from '../tokens/values.js';
 /**
  * Review: comments in a markup column beside the pages.
  * Threads sit level with their anchors; the active thread's text is tinted more strongly. Every
@@ -12,7 +13,7 @@ import { renderMentions } from './mentions.js';
 
 export const MARKUP_VIEWS = [['simple', 'Simple Markup'], ['all', 'All Markup'], ['none', 'No Markup'], ['original', 'Original']];
 
-const AVATAR_COLORS = ['#3B6FB6', '#2E8A6E', '#B5523B', '#7B5AA6', '#A3762A', '#2F7F95', '#A04A73', '#5F7A2E'];
+const AVATAR_COLORS = [C_3B6FB6, C_2E8A6E, C_B5523B, C_7B5AA6, C_A3762A, C_2F7F95, C_A04A73, C_5F7A2E];
 const TINT = 'rgba(128,128,128,.16)', ACTIVE_TINT = 'rgba(240,188,70,.42)';
 let commentsShown = true;
 
@@ -454,7 +455,7 @@ export function createReview({ editor, pkg, host, error, author, onChange = () =
     const body = engine.session.body;
     body.revisionAuthor = author() || 'Author';
     for (const name of revisionAuthors(body.paragraphs)) if (!revisionView.authors.includes(name)) revisionView.authors.push(name);
-    const o = revisionView.options, barColor = o.changeBarColor && !['auto', 'author'].includes(o.changeBarColor) ? `#${o.changeBarColor}` : revisionView.mode === 'simple' ? '#C4314B' : '#7A7A7A';
+    const o = revisionView.options, barColor = o.changeBarColor && !['auto', 'author'].includes(o.changeBarColor) ? `#${o.changeBarColor}` : revisionView.mode === 'simple' ? C_C4314B : C_7A7A7A;
     engine.setMarginBars?.(['all', 'simple'].includes(revisionView.mode) && o.changeBars !== 'none' ? shownChanges(body.revisions) : [], barColor, o.changeBars === 'none' ? 'left' : o.changeBars || 'left');
     const label = markupButton?.querySelector('.ribbon-small-label'), name = MARKUP_VIEWS.find(([mode]) => mode === revisionView.mode)?.[1];
     if (label && name && label.textContent !== name) label.textContent = name;

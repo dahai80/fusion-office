@@ -1,3 +1,4 @@
+import { C_FFFFFF } from '../tokens/values.js';
 import { shapePathScale } from './shape-path-scale.js';
 import { outlinePadding, pathLineEnds, paintLineEnds, trimLineEnds, markedOutlinePainter } from './drawing-line-ends.js';
 import { paintImage } from './paint-image.js';
@@ -654,7 +655,7 @@ function rasterShape(asset, bitmaps, fontAlternatives, fieldContext, patternPlac
             const span = colors[i]; ctx.save();
             // Without a fontRef color, automatic shape text contrasts with
             // an opaque solid fill. Other fills retain the existing backdrop.
-            const background = typeof node.fill === 'string' && /^#[\da-f]{6}$/i.test(node.fill) ? node.fill : '#ffffff';
+            const background = typeof node.fill === 'string' && /^#[\da-f]{6}$/i.test(node.fill) ? node.fill : C_FFFFFF;
             ctx.fillStyle = paintColor(span.value, background);
             if (colors.length > 1) {
               const start = i === 0 ? clip.left - left : fragment.x + span.x;

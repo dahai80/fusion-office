@@ -1,3 +1,4 @@
+import { C_f2f2f2 } from '../tokens/values.js';
 /**
  * Table appearance beyond the engine's row and column commands: cell
  * background, border presets, even column widths, and where text sits in a
@@ -348,7 +349,7 @@ export async function distributeRows(api, tableNodeId) {
 /* ---------- Alternate rows ---------- */
 
 /** The light fill alternate rows get unless another color is picked. */
-export const BAND_COLOR = '#f2f2f2';
+export const BAND_COLOR = C_f2f2f2;
 
 /** Every cell of a table with its row and column, from the table API. */
 export async function tableCells(api, tableNodeId) {

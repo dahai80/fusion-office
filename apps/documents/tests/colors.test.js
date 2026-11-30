@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { normalizeHex, openColorMenu, TEXT_COLORS, HIGHLIGHT_COLORS } from '../src/ui/colors.js';
 import { closeMenu } from '../src/ui/menu.js';
+import { C_0000ff, C_00ff00, C_0F0, C_0b5394, C_0c343d, C_c0c0c0, C_abcdef, C_e6b8af, C_ff0000, C_ffff00 } from './tokens/colors.js';
 
 afterEach(() => { closeMenu(); document.body.replaceChildren(); });
 
@@ -20,13 +21,13 @@ function key(value) {
 
 describe('color values', () => {
   it('normalizes hex and opaque CSS colors without confusing transparency with black', () => {
-    expect(normalizeHex(' FF0000 ')).toBe('#ff0000');
-    expect(normalizeHex('#0F0')).toBe('#00ff00');
-    expect(normalizeHex('rgb(0, 0, 255)')).toBe('#0000ff');
+    expect(normalizeHex(' FF0000 ')).toBe(C_ff0000);
+    expect(normalizeHex(C_0F0)).toBe(C_00ff00);
+    expect(normalizeHex('rgb(0, 0, 255)')).toBe(C_0000ff);
     // A highlight stored in the file arrives by its name, in whichever case the reader reports it.
-    expect(normalizeHex('YELLOW')).toBe('#ffff00');
+    expect(normalizeHex('YELLOW')).toBe(C_ffff00);
     expect(normalizeHex('darkBlue')).toBe('#000080');
-    expect(normalizeHex('lightGray')).toBe('#c0c0c0');
+    expect(normalizeHex('lightGray')).toBe(C_c0c0c0);
     expect(normalizeHex('constructor')).toBeNull();
     expect(normalizeHex('rgba(0, 0, 0, 1)')).toBe('#000000');
     expect(normalizeHex('rgba(0, 0, 0, 0)')).toBeNull();
@@ -40,7 +41,7 @@ describe('color palette', () => {
   it('applies a preset or no color once and returns focus', () => {
     const p = palette({ colors: HIGHLIGHT_COLORS, label: 'Highlight color', noneLabel: 'No highlight' });
     p.menu.querySelector('[aria-label="Yellow"]').click();
-    expect(p.onPick).toHaveBeenCalledExactlyOnceWith('#ffff00');
+    expect(p.onPick).toHaveBeenCalledExactlyOnceWith(C_ffff00);
     expect(p.menu.isConnected).toBe(false);
     expect(document.activeElement).toBe(p.anchor);
     const n = palette({ noneLabel: 'No highlight' });
@@ -68,14 +69,14 @@ describe('color palette', () => {
     input.focus();
     window.dispatchEvent(new Event('blur'));
     expect(menu.isConnected).toBe(true);
-    for (const color of ['#123456', '#abcdef']) {
+    for (const color of ['#123456', C_abcdef]) {
       input.value = color;
       input.dispatchEvent(new Event('input', { bubbles: true }));
       input.dispatchEvent(new Event('change', { bubbles: true }));
     }
     expect(onPick).not.toHaveBeenCalled();
     menu.querySelector('button[type="submit"]').click();
-    expect(onPick).toHaveBeenCalledExactlyOnceWith('#abcdef');
+    expect(onPick).toHaveBeenCalledExactlyOnceWith(C_abcdef);
     expect(menu.isConnected).toBe(false);
   });
 
@@ -101,10 +102,10 @@ describe('color palette', () => {
     menu.querySelector('button[type="submit"]').click();
     expect(onPick).not.toHaveBeenCalled();
     expect(menu.isConnected).toBe(true);
-    input.value = '#0F0';
+    input.value = C_0F0;
     input.dispatchEvent(new Event('input', { bubbles: true }));
     menu.querySelector('button[type="submit"]').click();
-    expect(onPick).toHaveBeenCalledExactlyOnceWith('#00ff00');
+    expect(onPick).toHaveBeenCalledExactlyOnceWith(C_00ff00);
   });
 
   it('can apply the default custom black and cancels without a late picker change applying', () => {
@@ -142,9 +143,9 @@ describe('swatch names', () => {
       expect(new Set(names).size).toBe(colors.length);
     }
     expect(COLOR_NAMES['#980000']).toBe('Red berry');
-    expect(COLOR_NAMES['#e6b8af']).toBe('Pale red berry');
-    expect(COLOR_NAMES['#0b5394']).toBe('Darker blue');
-    expect(COLOR_NAMES['#0c343d']).toBe('Darkest cyan');
+    expect(COLOR_NAMES[C_e6b8af]).toBe('Pale red berry');
+    expect(COLOR_NAMES[C_0b5394]).toBe('Darker blue');
+    expect(COLOR_NAMES[C_0c343d]).toBe('Darkest cyan');
     const { menu } = palette({ colors: TEXT_COLORS, label: 'Text color' });
     const labels = [...menu.querySelectorAll('button.swatch')].map((b) => b.getAttribute('aria-label'));
     expect(labels.some((l) => l.startsWith('#'))).toBe(false);

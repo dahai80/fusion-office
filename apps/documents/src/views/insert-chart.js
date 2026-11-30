@@ -1,3 +1,4 @@
+import { C_fff } from '../tokens/values.js';
 /**
  * Insert → Chart: a chart type, a small data grid and a live preview. The chart is written as a
  * chart part (c:chartSpace, ECMA-376 Part 1 §21.2) with its data inline, referenced from an inline
@@ -78,7 +79,7 @@ export function openChartDialog({ initial = null, onInsert, onClose }) {
       preview.width = 440 * ratio; preview.height = 260 * ratio; preview.style.width = '440px'; preview.style.height = '260px';
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, 440, 260);
       const { paintChart } = await import('../engine/canvas-charts.js');
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 440, 260); paintChart(ctx, chart, 440, 260);
+      ctx.fillStyle = C_fff; ctx.fillRect(0, 0, 440, 260); paintChart(ctx, chart, 440, 260);
       status.textContent = ''; void fragmentAsset;
     } catch (e) { if (ticket === pending) status.textContent = e.message; }
   }

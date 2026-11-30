@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {unzipSync} from 'fflate';
+import { C_2050c0, C_7030a0, C_c02030 } from '../tokens/colors.js';
 
 for(const fixture of ['toc-pageref','toc-pageref-formatting','toc-hyperlink-style']) test(`preserves native cached field rendering and original download: ${fixture}`,async({page},info)=>{
  const source=`public/fixtures/${fixture}.docx`,ref=JSON.parse(readFileSync(`tests/fixtures/${fixture}/reference.json`));
@@ -25,14 +26,14 @@ for(const fixture of ['toc-pageref','toc-pageref-formatting','toc-hyperlink-styl
  }
  if(fixture.endsWith('formatting')){
   const paint=await page.evaluate(()=>window.fieldPaint);
-  expect(paint.some(p=>p.text==='First topic'&&p.font.includes('Times New Roman')&&p.font.includes('italic')&&p.color==='#7030a0')).toBe(true);
+  expect(paint.some(p=>p.text==='First topic'&&p.font.includes('Times New Roman')&&p.font.includes('italic')&&p.color===C_7030a0)).toBe(true);
   expect(paint.some(p=>p.text==='2'&&p.font.includes('Courier New')&&p.color==='#008040')).toBe(true);
  }
  if(fixture==='toc-hyperlink-style'){
   const paint=await page.evaluate(()=>window.fieldPaint);
   expect(paint.some(p=>p.text==='First topic'&&p.font.includes('Times New Roman')&&!p.font.includes('italic')&&p.color==='#000000')).toBe(true);
-  expect(paint.some(p=>p.text==='First topic'&&p.font.includes('italic')&&p.color==='#2050c0')).toBe(true);
-  expect(paint.some(p=>p.text==='Second topic'&&p.color==='#c02030')).toBe(true);
+  expect(paint.some(p=>p.text==='First topic'&&p.font.includes('italic')&&p.color===C_2050c0)).toBe(true);
+  expect(paint.some(p=>p.text==='Second topic'&&p.color===C_c02030)).toBe(true);
  }
  const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Download .docx',exact:true}).click();const saved=info.outputPath('noedit.docx');await(await pending).saveAs(saved);expect(unzipSync(readFileSync(saved))).toEqual(unzipSync(readFileSync(source)));
  for(const[i,data]of(await page.locator('canvas.canvas-page').evaluateAll(cs=>cs.map(c=>c.toDataURL()))).entries())writeFileSync(info.outputPath(`page${i+1}.png`),Buffer.from(data.split(',')[1],'base64'));

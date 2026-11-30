@@ -1,3 +1,4 @@
+import { C_DDEEFF } from '../tokens/values.js';
 import { el } from '../ui/dom.js';
 import { openModal } from '../ui/modal.js';
 
@@ -7,7 +8,7 @@ export function openCellShading(value, apply, onClose) {
   const kind = el('select.input', { 'aria-label': 'Cell fill' },
     ...[['mixed', 'Mixed — keep'], ['color', 'Color'], ['auto', 'No fill'], ['foreground', 'Automatic foreground'], ['inherit', 'Inherit from table']].map(([value, label]) => el('option', { value, disabled: value === 'mixed' }, label)));
   kind.value = value === null ? 'mixed' : ['auto', 'foreground'].includes(value) ? value : 'color';
-  const color = el('input.input', { type: 'color', value: kind.value === 'color' ? '#' + value : '#DDEEFF', 'aria-label': 'RGB cell fill' });
+  const color = el('input.input', { type: 'color', value: kind.value === 'color' ? '#' + value : C_DDEEFF, 'aria-label': 'RGB cell fill' });
   const initialKind = kind.value, initialColor = color.value;
   const refresh = () => { color.disabled = kind.value !== 'color'; }; kind.addEventListener('change', refresh); refresh();
   const error = el('p.field-error', { role: 'alert', hidden: true });

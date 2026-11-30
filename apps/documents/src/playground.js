@@ -6,6 +6,7 @@ import { createDocx } from './engine/docx.js';
 import { paragraph } from './engine/model.js';
 import { parseLink } from './collab/protocol.js';
 import { localGuest } from './views/collab.js';
+import { confirmDialog } from './ui/modal.js';
 
 /** The local harness uses no cloud SDK or account. All files stay in this tab. */
 class LocalDocument extends EventTarget {
@@ -28,7 +29,7 @@ const open = async (name, blob, { initial = false, collab = null } = {}) => {
   }
   catch (e) { document.getElementById('playground-error').textContent = e.message; return; }
   if (token !== request) return;
-  if (!initial && current?.doc.dirty && !window.confirm('Open another document? Download your current changes first if you want to keep them.')) return;
+  if (!initial && current?.doc.dirty && !(await confirmDialog({ title: 'Open another document?', message: 'Download your current changes first if you want to keep them.', confirmLabel: 'Open' }))) return;
   current?.destroy();
   const doc = new LocalDocument(name, blob);
   if (collab) { doc.collab = collab; doc.setSaving(false); }

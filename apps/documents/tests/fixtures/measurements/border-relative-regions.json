@@ -2,7 +2,7 @@
   "status": "rejected",
   "candidateCanonicalSha256": "1bff00a2dcad249451f1ce3ddd62d801dcd61fdbd5c78efa4d05ca8381a9522d",
   "baselineBorderCanonicalSha256": "e46d90c45a32ee8d61da4e4a86013ec6c06f4281183846c67b3ed76f437879e1",
-  "baselineEditorCanonicalSha256": "426f415e411b8f7ea7d829eb51560a649a776f1b0fb768f9d4246934a11a4b09",
+  "baselineEditorCanonicalSha256": "c255db7ef4c339f386fa619347222ba8d1b86377d150fdd8ab046c9deb4d5863",
   "cleanReferenceSha256": "c965fb51755e0288dd10cdc290b48c716986c54bc3cfa32c10ca6f5c29f5eba9",
   "edgeEvidenceCanonicalSha256": "4660270a333796b446e7454d677d57ffd274d00b12c65d9b7ae9eedad6a95793",
   "edgeSummary": {

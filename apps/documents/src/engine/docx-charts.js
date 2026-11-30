@@ -1,3 +1,4 @@
+import { C_4472c4, C_a5a5a5, C_d0d0d0, C_ed7d31 } from '../tokens/values.js';
 // Original DrawingML cached column-chart reader. Source chart parts are immutable.
 import { parseXml } from './docx-xml.js';
 import { UnsupportedDocumentError } from './errors.js';
@@ -105,7 +106,7 @@ function axis(n, kind, scheme, text, fonts, { position = kind === 'category' ? '
   const grid = child(n, 'majorGridlines'); check(grid, ['spPr']);
   const lineColor = (props, fallback) => { const style = shape(props, null, scheme); return child(props, 'ln', A) ? style.line : fallback; };
   const labelText = readChartText(child(n, 'txPr'), text, scheme, fonts);
-  return { id: integer(val(n, 'axId'), 'axis ID', 4294967295), cross: integer(val(n, 'crossAx'), 'cross axis', 4294967295), line: lineColor(child(n, 'spPr'), '#777777'), grid: grid ? lineColor(child(grid, 'spPr'), '#d0d0d0') : null, ticks: val(n, 'majorTickMark', 'out') === 'out', ...(numberFormat ? { numberFormat } : {}), ...(labelText ? { text: labelText } : {}), ...(between.length > 1 ? { crossBetween } : {}) };
+  return { id: integer(val(n, 'axId'), 'axis ID', 4294967295), cross: integer(val(n, 'crossAx'), 'cross axis', 4294967295), line: lineColor(child(n, 'spPr'), '#777777'), grid: grid ? lineColor(child(grid, 'spPr'), C_d0d0d0) : null, ticks: val(n, 'majorTickMark', 'out') === 'out', ...(numberFormat ? { numberFormat } : {}), ...(labelText ? { text: labelText } : {}), ...(between.length > 1 ? { crossBetween } : {}) };
 }
 
 // Markers are explicit circles or none; automatic symbols cycle by series.
@@ -400,7 +401,7 @@ export function readChart(parts, reference, readSchemeColor, readFonts) {
       const categories = cache(child(n, 'cat'), 'str'), values = cache(child(n, 'val'), 'num');
       if (categories.length !== values.length) fail('different category and value counts');
       const invert = choice(val(n, 'invertIfNegative', '1'), ['0', '1', 'false', 'true'], 'negative inversion');
-      return { order, name, categories, values, invertIfNegative: invert === '1' || invert === 'true', ...shape(child(n, 'spPr'), ['#4472c4', '#ed7d31', '#a5a5a5'][index % 3], scheme) };
+      return { order, name, categories, values, invertIfNegative: invert === '1' || invert === 'true', ...shape(child(n, 'spPr'), [C_4472c4, C_ed7d31, C_a5a5a5][index % 3], scheme) };
     }
     // Other chart types have no palette fallback here: series paint is explicit.
     const props = child(n, 'spPr');

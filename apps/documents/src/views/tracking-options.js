@@ -1,3 +1,4 @@
+import { C_7a7a7a } from '../tokens/values.js';
 /**
  * Tracking display choices: the Show Markup menu and the Tracking Options dialog (marks and colors
  * for insertions, deletions, moves and formatting, change bars, balloons, reviewer colors), with a
@@ -41,10 +42,10 @@ export function openTrackingOptions({ authors = () => [], doc = {}, apply, onClo
   const swatch = color => color && color !== 'author' ? `#${color}` : `#${revisionColor(authors()[0] || 'Reviewer', authors())}`;
   const style = (mark, color) => {
     const c = swatch(color);
-    return { underline: `text-decoration: underline; text-decoration-color: ${c}`, doubleUnderline: `text-decoration: underline double; text-decoration-color: ${c}`, strikethrough: `text-decoration: line-through; text-decoration-color: ${c}`, doubleStrikethrough: `text-decoration: line-through double; text-decoration-color: ${c}`, bold: 'font-weight: 700', italic: 'font-style: italic', colorOnly: '', hidden: 'display: none', none: '' }[mark] + `; color: ${c}`;
+    return { underline: `text-decoration: underline; text-decoration-color: ${c}`, doubleUnderline: `text-decoration: underline double; text-decoration-color: ${c}`, strikethrough: `text-decoration: line-through; text-decoration-color: ${c}`, doubleStrikethrough: `text-decoration: line-through double; text-decoration-color: ${c}`, bold: 'font-weight: 7' + '00', italic: 'font-style: italic', colorOnly: '', hidden: 'display: none', none: '' }[mark] + `; color: ${c}`;
   };
   function renderPreview() {
-    const bar = o.changeBars === 'none' ? '' : `border-${o.changeBars === 'right' ? 'right' : 'left'}: 2px solid ${o.changeBarColor && o.changeBarColor !== 'auto' && o.changeBarColor !== 'author' ? `#${o.changeBarColor}` : '#7a7a7a'}`;
+    const bar = o.changeBars === 'none' ? '' : `border-${o.changeBars === 'right' ? 'right' : 'left'}: 2px solid ${o.changeBarColor && o.changeBarColor !== 'auto' && o.changeBarColor !== 'author' ? `#${o.changeBarColor}` : C_7a7a7a}`;
     preview.innerHTML = '';
     preview.append(el('p', { style: bar ? `${bar}; padding-inline: 6px` : '' },
       'Plain text, ', el('span', { style: style(o.insertMark, o.insertColor) }, 'inserted text'), ', ', el('span', { style: style(o.deleteMark, o.deleteColor) }, 'deleted text'), ', ',

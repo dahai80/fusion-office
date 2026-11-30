@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {unzipSync} from 'fflate';
 import {reopenDocx} from './helpers/reopen-docx.js';
+import { C_abcdef } from '../tokens/colors.js';
 const reference=JSON.parse(readFileSync('tests/fixtures/solid-fill-display/reference.json','utf8'));
 for(const native of reference.observations)test(`${native.control} opaque thin fills match native screen profiles through print, edit and undo`,async({page},info)=>{
  test.setTimeout(120000);
@@ -50,7 +51,7 @@ test('opaque rectangle screen painting preserves clipping and caller state and r
   const asset={width:.5,height:24,scene:{type:'shape',width:4762.5,height:228600,fill:'#669748',paths:[{fill:true,width:1,height:1,points:[['M',0,0],['L',1,0],['L',1,1],['L',0,1],['Z']]}]}};
   const image=await decodeShape(asset,new Map()),reserved=image.rasterPixelCount,c=new OffscreenCanvas(20,60),ctx=c.getContext('2d');
   try{
-   ctx.fillStyle='#123456';ctx.strokeStyle='#abcdef';ctx.setTransform(2,0,0,2,0,0);
+   ctx.fillStyle='#123456';ctx.strokeStyle=C_abcdef;ctx.setTransform(2,0,0,2,0,0);
    const clip=new Path2D();clip.rect(0,0,1,24);ctx.clip(clip);
    const state=()=>JSON.stringify([ctx.getTransform(),ctx.fillStyle,ctx.strokeStyle,ctx.globalAlpha,ctx.globalCompositeOperation]);
    const before=state(),painted=image.paintDisplay(ctx,.75,0,.5,24,{bitmapDisplayScale:2}),sameState=state()===before;

@@ -5,6 +5,7 @@ import { DocxPackage, createDocx, WRITING_STYLES } from '../src/engine/docx.js';
 import { TextDocument, paragraph } from '../src/engine/model.js';
 import { buildShape, shapeParams, shapeDrawingXml, SHAPE_PRESETS, LINE_PRESETS, EMU_PER_INCH } from '../src/engine/authored-shapes.js';
 import { PRESET_GEOMETRIES } from '../src/engine/preset-geometries.js';
+import { C_FF0000 } from './tokens/colors.js';
 
 let dom;
 beforeAll(() => { dom = new JSDOM(); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
@@ -72,7 +73,7 @@ describe('authored shapes', () => {
     expect(reopened.readOnly).toBeFalsy();
     expect(saved.anchor).toMatchObject({ horizontal: 'column', vertical: 'paragraph', x: 914400, y: 0, behind: true, order: 4 });
     expect(shapeParams(saved)).toEqual({ preset: 'hexagon', fill: 'FF0000', line: null, lineWidth: 12700 });
-    expect(reopened.assets[saved.assetId].scene.fill).toBe('#FF0000');
+    expect(reopened.assets[saved.assetId].scene.fill).toBe(C_FF0000);
   });
 });
 

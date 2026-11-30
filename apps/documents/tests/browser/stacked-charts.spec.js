@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {unzipSync} from 'fflate';
 import {reopenDocx} from './helpers/reopen-docx.js';
 import {expectBodyEditParts} from './helpers/expect-body-edit-parts.js';
+import { C_b3b3b3, C_ffffff } from '../tokens/colors.js';
 const refs=['stacked-charts','chart-colors','chart-metadata'].flatMap(folder=>JSON.parse(readFileSync(`tests/fixtures/${folder}/reference.json`,'utf8')).map(r=>({...r,folder}))).filter(r=>r.name!=='chart-metadata-order');
 const textRefs=JSON.parse(readFileSync('tests/fixtures/chart-metadata/native-text.json','utf8'));
 for(const r of refs)test(`renders and preserves native stack segments: ${r.name}`,async({page},info)=>{
@@ -13,7 +14,7 @@ for(const r of refs)test(`renders and preserves native stack segments: ${r.name}
  expect(createHash('sha256').update(readFileSync(`tests/fixtures/${r.folder}/${r.name}.pdf`)).digest('hex')).toBe(r.pdfSha256);
  await page.goto('/playground.html');await page.getByLabel('Open DOCX file').setInputFiles(source);
  const input=page.getByRole('textbox',{name:'Document text'});await expect(input).toHaveValue(/After chart/);await expect(input).toHaveJSProperty('readOnly',false);
- const colors=[...new Set([...r.bars,...r.outlines].map(b=>b.color).filter(c=>!['#ffffff','#000000'].includes(c)))];
+ const colors=[...new Set([...r.bars,...r.outlines].map(b=>b.color).filter(c=>![C_ffffff,'#000000'].includes(c)))];
  const fills=new Set(r.bars.map(b=>b.color));
  const blended=colors.filter(c=>!fills.has(c)).map(c=>({key:parseInt(c.slice(1),16),rgb:c.slice(1).match(/../g).map(v=>parseInt(v,16))}));
  const check=async()=>{await expect(page.locator('canvas.canvas-page')).toHaveCount(1);await expect(page.locator('#playground-error')).toBeEmpty();
@@ -27,7 +28,7 @@ for(const r of refs)test(`renders and preserves native stack segments: ${r.name}
    return Math.min(...counts.values());
   },{colors,blended})).toBeGreaterThan(50);
  };await check();
- const actual=await page.evaluate(async b=>{
+ const actual=await page.evaluate(async ({b, T}) => {
   const {DocxPackage}=await import('/src/engine/docx.js'),{paintChart}=await import('/src/engine/canvas-charts.js');
   const pkg=await DocxPackage.open(Uint8Array.from(atob(b),c=>c.charCodeAt(0))),chart=Object.values(pkg.assets).find(a=>a.chart).chart;
   const canvas=document.createElement('canvas');canvas.width=576;canvas.height=384;const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,576,384);
@@ -35,9 +36,9 @@ for(const r of refs)test(`renders and preserves native stack segments: ${r.name}
   ctx.fillRect=(x,y,w,h)=>{bars.push({color:ctx.fillStyle.toLowerCase(),x,y,w,h});fill(x,y,w,h);};
   ctx.strokeRect=(x,y,w,h)=>{outlines.push({color:ctx.strokeStyle,x,y,w,h});stroke(x,y,w,h);};
   ctx.fillText=(t,...a)=>{labels.push(t);textRuns.push({text:t,font:ctx.font,color:ctx.fillStyle,scale:ctx.getTransform().a});label(t,...a);};paintChart(ctx,chart,576,384);
-  const plot=outlines.find(b=>b.color==='#b3b3b3'&&b.w>200&&b.h>100);
-  return {bars:bars.map(b=>({...b,pixel:[...ctx.getImageData(Math.floor(b.x+b.w*.2),Math.floor(b.y+b.h/2),1,1).data],x:(b.x-plot.x)/plot.w,y:(b.y-plot.y)/plot.h,w:b.w/plot.w,h:b.h/plot.h})),outlines:outlines.filter(b=>b.color!=='#b3b3b3').map(b=>({...b,x:(b.x-plot.x)/plot.w,y:(b.y-plot.y)/plot.h,w:b.w/plot.w,h:b.h/plot.h})),ticks:labels.filter(t=>/^-?\d+%?$/.test(t)),textRuns,png:canvas.toDataURL()};
- },bytes.toString('base64'));
+  const plot=outlines.find(b=>b.color===T.C_b3b3b3&&b.w>200&&b.h>100);
+  return {bars:bars.map(b=>({...b,pixel:[...ctx.getImageData(Math.floor(b.x+b.w*.2),Math.floor(b.y+b.h/2),1,1).data],x:(b.x-plot.x)/plot.w,y:(b.y-plot.y)/plot.h,w:b.w/plot.w,h:b.h/plot.h})),outlines:outlines.filter(b=>b.color!==T.C_b3b3b3).map(b=>({...b,x:(b.x-plot.x)/plot.w,y:(b.y-plot.y)/plot.h,w:b.w/plot.w,h:b.h/plot.h})),ticks:labels.filter(t=>/^-?\d+%?$/.test(t)),textRuns,png:canvas.toDataURL()};
+ },{b: bytes.toString('base64'), T: {C_b3b3b3: C_b3b3b3}});
  expect(actual.ticks).toEqual(r.ticks);expect(actual.bars).toHaveLength(r.bars.length);
  for(const ref of textRefs.find(t=>t.name===r.name)?.labels||[]){const run=actual.textRuns.find(t=>t.text===ref.text);expect(run.font).toContain(ref.font.startsWith('Arial')?'Arial':'Cambria');expect(/bold|700/.test(run.font)).toBe(/Bold/.test(ref.font));expect(/italic/.test(run.font)).toBe(/Italic/.test(ref.font));expect(Math.abs(Number(/([\d.]+)px/.exec(run.font)[1])*run.scale*.75-ref.size)).toBeLessThan(.05);}
  const used=new Set();for(const b of actual.bars){const i=r.bars.findIndex((v,i)=>!used.has(i)&&v.color===b.color&&['x','y','w','h'].every(k=>Math.abs(v[k]-b[k])<.001));expect(i,JSON.stringify(b)).toBeGreaterThanOrEqual(0);used.add(i);expect(b.pixel).toEqual([...b.color.slice(1).match(/../g).map(v=>parseInt(v,16)),255]);}

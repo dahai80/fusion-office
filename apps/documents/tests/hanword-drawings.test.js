@@ -10,6 +10,7 @@ import { modelToDocx } from '../src/lib/hwp/docx.js';
 import { prepareHanwordImages } from '../src/lib/hwp/prepare-images.js';
 import { hwp, hwpx, paragraph, concat, record, u16, u32, controlText, string } from './helpers/hwp-fixtures.js';
 import { bmp, imageHwpx, picture, png } from './helpers/image-fixtures.js';
+import { C_0000ff, C_ff0000 } from './tokens/colors.js';
 
 const matrix = (values = [1, 0, 0, 0, 1, 0]) => {
   const bytes = Buffer.alloc(48); values.forEach((value, i) => bytes.writeDoubleLE(value, i * 8)); return bytes;
@@ -252,8 +253,8 @@ describe('text boxes holding drawings', () => {
   });
 
   it('writes no drawing into a text box for a table whose cells would draw one', () => {
-    const header = '<hh:borderFill id="1"><hh:slash type="CENTER" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:rightBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:topBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:bottomBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:diagonal type="SOLID" width="0.12 mm" color="#ff0000"/></hh:borderFill>'
-      + '<hh:borderFill id="2"><hh:fillBrush><hh:gradation type="LINEAR" angle="90" centerX="0" centerY="0" step="50" colorNum="2" stepCenter="50" alpha="0"><hh:color value="#ff0000"/><hh:color value="#0000ff"/></hh:gradation></hh:fillBrush></hh:borderFill>';
+    const header = '<hh:borderFill id="1"><hh:slash type="CENTER" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:rightBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:topBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:bottomBorder type="SOLID" width="0.12 mm" color="#000000"/><hh:diagonal type="SOLID" width="0.12 mm" color="' + C_ff0000 + '"/></hh:borderFill>'
+      + '<hh:borderFill id="2"><hh:fillBrush><hh:gradation type="LINEAR" angle="90" centerX="0" centerY="0" step="50" colorNum="2" stepCenter="50" alpha="0"><hh:color value="' + C_ff0000 + '"/><hh:color value="' + C_0000ff + '"/></hh:gradation></hh:fillBrush></hh:borderFill>';
     const cell = (col, fill, text) => `<hp:tc borderFillIDRef="${fill}"><hp:subList><hp:p><hp:run><hp:t>${text}</hp:t></hp:run></hp:p></hp:subList><hp:cellAddr colAddr="${col}" rowAddr="0"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="6000" height="2000"/></hp:tc>`;
     const table = `<hp:tbl rowCnt="1" colCnt="2"><hp:sz width="12000" height="2000"/><hp:pos treatAsChar="1"/><hp:tr>${cell(0, 1, 'slash')}${cell(1, 2, '')}</hp:tr></hp:tbl>`;
     const { document, files } = xml(parseHwpx(hwpx({ header, sections: [`<hp:p><hp:run>${box(table)}<hp:t>title</hp:t></hp:run></hp:p>`] })));

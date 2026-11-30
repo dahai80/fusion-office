@@ -3,6 +3,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {unzipSync} from 'fflate';
 import {reopenDocx} from './helpers/reopen-docx.js';
+import { C_fff } from '../../src/tokens/colors.js';
 
 const folder='tests/fixtures/shape-display-resolution/';
 const source=folder+'control.docx';
@@ -32,7 +33,7 @@ test('high-DPI thin outlines match the native screen footprint',async({page})=>{
 
 test('physical raster retains the original native PDF antialiasing profiles',async({page})=>{
  await page.goto('/playground.html');
- const actual=await page.evaluate(async({bytes,profiles})=>{
+ const actual=await page.evaluate(async({bytes,profiles,T})=>{
   const {DocxPackage}=await import('/src/engine/docx.js');
   const {decodeShape}=await import('/src/engine/canvas-shapes.js');
   const {paintDecodedImage}=await import('/src/engine/images.js');
@@ -42,11 +43,11 @@ test('physical raster retains the original native PDF antialiasing profiles',asy
   // Explicit physical-raster fallback; screen hinting has its own native oracle.
   const view=image.forPage(undefined,{x:96,y:100*4/3,width:asset.width,height:asset.height,pixelRatio:4,axisAligned:false});
   const canvas=new OffscreenCanvas(3264,4224),ctx=canvas.getContext('2d');
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.scale(4,4);
+  ctx.fillStyle=T.C_fff;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.scale(4,4);
   paintDecodedImage(ctx,view,96,100*4/3,asset.width,asset.height);
   const result=profiles.map(p=>Array.from({length:p.ink.length},(_,i)=>255-ctx.getImageData(p.x+i,p.y,1,1).data[0]));
   image.close();return result;
- },{bytes:[...readFileSync(source)],profiles:reference.profiles});
+ },{bytes:[...readFileSync(source)],profiles:reference.profiles,T:{C_fff: C_fff}});
  for(const [i,p] of reference.profiles.entries())for(const [j,ink] of p.ink.entries())expect(Math.abs(actual[i][j]-ink),`profile ${i}, pixel ${j}`).toBeLessThanOrEqual(2);
 });
 test('high-DPI control preserves editable source and unrelated parts through undo and reopen',async({page},info)=>{
@@ -86,16 +87,16 @@ test('high-DPI pattern tiles keep native physical cell size and page phase',asyn
  const patternFolder='tests/fixtures/pattern-fills/',ref=JSON.parse(readFileSync(patternFolder+'reference.json'));
  const bytes=readFileSync(patternFolder+'controls.docx');expect(createHash('sha256').update(bytes).digest('hex')).toBe(ref.sourceSha256);
  await page.goto('/playground.html');
- const samples=await page.evaluate(async encoded=>{
+ const samples=await page.evaluate(async ({encoded, T}) => {
   const {DocxPackage}=await import('/src/engine/docx.js'),{decodeShape}=await import('/src/engine/canvas-shapes.js'),{paintDecodedImage}=await import('/src/engine/images.js');
   const pkg=await DocxPackage.open(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))),samples=[];
   for(const asset of Object.values(pkg.assets).filter(a=>a.scene).slice(0,54)){
    const image=await decodeShape(asset,new Map(),pkg.styles.fontAlternatives),canvas=new OffscreenCanvas(128,128),ctx=canvas.getContext('2d');
-   ctx.fillStyle='#fff';ctx.fillRect(0,0,128,128);ctx.scale(4,4);paintDecodedImage(ctx,image,0,0,asset.width,asset.height);
+   ctx.fillStyle=T.C_fff;ctx.fillRect(0,0,128,128);ctx.scale(4,4);paintDecodedImage(ctx,image,0,0,asset.width,asset.height);
    const sample=[];for(let y=0;y<8;y++)for(let x=0;x<8;x++)sample.push(...ctx.getImageData((16+x)*4+2,(16+y)*4+2,1,1).data.slice(0,3));
    samples.push(sample);image.close();
   }return samples;
- },bytes.toString('base64'));
+ },{encoded: bytes.toString('base64'), T: {C_fff: C_fff}});
  expect(samples).toHaveLength(54);
  for(const [i,sample] of samples.entries()){
   const expected=[...Buffer.from(ref.pages[i].sample96,'hex')];

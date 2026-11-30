@@ -24,10 +24,10 @@ test('anchored swatches preserve selection, show current colors, and support und
   await menu.getByRole('menuitemradio', { name: 'Red', exact: true }).click();
   await expect(input).toBeFocused();
   expect(await input.evaluate(el => [el.selectionStart, el.selectionEnd])).toEqual([0, 8]);
-  await expect(color).toHaveAttribute('title', 'Text color: #FF0000');
+  await expect(color).toHaveAttribute('title', `Text color: ${C_FF0000}`);
   await expect(color.locator('.canvas-color-indicator')).toHaveCSS('background-color', 'rgb(255, 0, 0)');
   await tool(page, 'Undo').click(); await expect(color).toHaveAttribute('title', 'Text color: Automatic');
-  await tool(page, 'Redo').click(); await expect(color).toHaveAttribute('title', 'Text color: #FF0000');
+  await tool(page, 'Redo').click(); await expect(color).toHaveAttribute('title', `Text color: ${C_FF0000}`);
   await highlight.click(); await palette(page, 'Text highlight').getByRole('menuitemradio', { name: 'Yellow', exact: true }).click();
   await expect(input).toBeFocused(); await expect(highlight).toHaveAttribute('title', 'Text highlight: Yellow');
   await highlight.click(); await expect(page.getByRole('menuitemradio', { name: 'Yellow', exact: true })).toHaveAttribute('aria-checked', 'true');
@@ -38,7 +38,7 @@ test('anchored swatches preserve selection, show current colors, and support und
   await menu.getByLabel('Custom text color hex value').fill('#123456');
   // A palette the pointer opened closes back to where the keyboard was: here the document.
   await page.keyboard.press('Escape'); await expect(input).toBeFocused();
-  await expect(color).toHaveAttribute('title', 'Text color: #FF0000');
+  await expect(color).toHaveAttribute('title', `Text color: ${C_FF0000}`);
   await color.click(); await color.click(); await expect(menu).toHaveCount(0);
   await highlight.click(); await page.getByRole('textbox', { name: 'Document name' }).click();
   await expect(palette(page, 'Text highlight')).toHaveCount(0);
@@ -55,7 +55,7 @@ test('supports keyboard swatches for both palettes without dialogs', async ({ pa
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('menuitemradio', { name: 'Red', exact: true })).toBeFocused();
   await page.keyboard.press('Enter'); await expect(input).toBeFocused();
-  await expect(color).toHaveAttribute('title', 'Text color: #FF0000');
+  await expect(color).toHaveAttribute('title', `Text color: ${C_FF0000}`);
   // The Format menu no longer nests the palettes (it follows the desktop word processor's Format
   // menu); the highlight palette is reached from its ribbon button with the keyboard instead.
   const item = tool(page, 'Text highlight');

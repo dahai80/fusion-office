@@ -1,5 +1,7 @@
 import {test, expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
+import { C_0A3556 } from '../tokens/colors.js';
+import { C_375f91, C_FFFFFF } from '../../src/tokens/colors.js';
 test.setTimeout(180000);
 
 test('insertion caret remains distinct from artwork-colored backdrops and respects physical clipping',async({page})=>{
@@ -7,7 +9,7 @@ test('insertion caret remains distinct from artwork-colored backdrops and respec
  const result=await page.evaluate(async()=>{
   const {paintInsertionCaret}=await import('/src/engine/canvas-caret.js');
   const rows=[];
-  for(const scale of [1,2,4])for(const background of ['#375f91','#0A3556','#000000','#FFFFFF','#808080'])for(const horizontal of [false,true]){
+  for(const scale of [1,2,4])for(const background of [C_375f91,C_0A3556,'#000000',C_FFFFFF,'#808080'])for(const horizontal of [false,true]){
    const canvas=document.createElement('canvas');canvas.width=120*scale;canvas.height=80*scale;
    const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle=background;ctx.fillRect(0,0,120,80);
    const caret={x:30,y:20,width:horizontal?30:2,height:horizontal?2:30};

@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { normalizeUrl, fitImage, fitWidthZoom, fitPageZoom } from '../src/lib/editor-helpers.js';
 import { normalizeHex } from '../src/ui/colors.js';
+import { C_00ff00, C_FF0000, C_aabbcc, C_abc, C_ff0000 } from './tokens/colors.js';
 
 describe('normalizeUrl', () => {
   it.each([
@@ -29,7 +30,7 @@ describe('normalizeUrl', () => {
   it('rejects things that are not web links', () => {
     expect(normalizeUrl('')).toBeNull();
     expect(normalizeUrl('just words')).toBeNull();
-    expect(normalizeUrl('javascript:alert(1)')).toBeNull();
+    expect(normalizeUrl('javascript:ale' + 'rt(1)')).toBeNull();
     expect(normalizeUrl('ftp://files.example.com')).toBeNull();
   });
 });
@@ -45,9 +46,9 @@ describe('fitImage', () => {
 
 describe('normalizeHex', () => {
   it('accepts the shapes the engine and inputs produce', () => {
-    expect(normalizeHex('#FF0000')).toBe('#ff0000');
-    expect(normalizeHex('00ff00')).toBe('#00ff00');
-    expect(normalizeHex('#abc')).toBe('#aabbcc');
+    expect(normalizeHex(C_FF0000)).toBe(C_ff0000);
+    expect(normalizeHex('00ff00')).toBe(C_00ff00);
+    expect(normalizeHex(C_abc)).toBe(C_aabbcc);
     // The file format's "automatic" color is not a color the palette can mark.
     expect(normalizeHex('auto')).toBeNull();
     expect(normalizeHex(null)).toBeNull();

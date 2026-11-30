@@ -4,6 +4,7 @@ import { openModal, closeAllModals, promptDialog, formDialog } from '../src/ui/m
 import { el } from '../src/ui/dom.js';
 import { openColorMenu } from '../src/ui/colors.js';
 import { closeMenu } from '../src/ui/menu.js';
+import { C_ffffff } from './tokens/colors.js';
 
 describe('modal keyboard focus', () => {
   beforeEach(() => {
@@ -214,7 +215,7 @@ describe('modal keyboard focus', () => {
     const onClose = vi.fn();
     const modal = openModal({ title: 'Borders and shading', content: el('div', {}, input, anchor), onClose });
     anchor.focus();
-    openColorMenu({ anchor, colors: ['#000000', '#ffffff'], onPick: vi.fn() });
+    openColorMenu({ anchor, colors: ['#000000', C_ffffff], onPick: vi.fn() });
     const escape = () => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     escape();
     expect(document.querySelector('[role="menu"]')).toBeNull();
@@ -232,7 +233,7 @@ describe('modal keyboard focus', () => {
     const onClose = vi.fn();
     const modal = openModal({ title: 'Borders and shading', content: el('div', {}, input, anchor), onClose });
     anchor.focus();
-    openColorMenu({ anchor, colors: ['#000000', '#ffffff'], onPick: vi.fn() });
+    openColorMenu({ anchor, colors: ['#000000', C_ffffff], onPick: vi.fn() });
     const scrim = document.querySelector('.modal-scrim');
     // The press closes the palette; the click the same press ends with lands on the scrim.
     scrim.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
@@ -252,7 +253,7 @@ describe('modal keyboard focus', () => {
     const onClose = vi.fn();
     openModal({ title: 'Borders and shading', content: anchor, onClose });
     anchor.focus();
-    openColorMenu({ anchor, colors: ['#000000', '#ffffff'], onPick: vi.fn() });
+    openColorMenu({ anchor, colors: ['#000000', C_ffffff], onPick: vi.fn() });
     const menu = document.querySelector('[role="menu"]');
     menu.querySelector('input[type="color"]').focus();
     if (!shiftKey) {

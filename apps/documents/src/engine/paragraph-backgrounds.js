@@ -1,3 +1,4 @@
+import { C_FFFFFF } from '../tokens/values.js';
 import { runBackground } from './backgrounds.js';
 
 /** Final physical bounds, after pagination, cell placement and header repeats. */
@@ -12,7 +13,7 @@ export function paragraphBackgroundRect(line, page, cell) {
   if (line.cellClip && bottom <= y) return null;
   // Native paragraph solid/auto shading is black, including on dark pages
   // and cells. This differs from automatic glyph/run-background contrast.
-  return { x, y, width: Math.max(0, right - x), height: Math.max(0, bottom - y), color: band.value==='foreground'?'#000000':runBackground({ shading: band.value }, cell?.fill || page.background || '#FFFFFF') };
+  return { x, y, width: Math.max(0, right - x), height: Math.max(0, bottom - y), color: band.value==='foreground'?'#000000':runBackground({ shading: band.value }, cell?.fill || page.background || C_FFFFFF) };
 }
 
 /** Union each paragraph fragment so tall glyphs and decorations between its
@@ -31,7 +32,7 @@ export function paragraphBackgrounds(lines, page, cells) {
         rect = previous;
       } else groups.set(key, rect);
     }
-    result.set(line, { rect, base: cell?.fill || page.background || '#FFFFFF' });
+    result.set(line, { rect, base: cell?.fill || page.background || C_FFFFFF });
   }
   return result;
 }

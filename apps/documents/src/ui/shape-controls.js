@@ -1,3 +1,4 @@
+import { C_44546A, C_D9E3F0 } from '../tokens/values.js';
 import { el } from './dom.js';
 import { openMenu, closeMenu } from './menu.js';
 import { SHAPE_PRESETS, buildShape, EMU_PER_INCH } from '../engine/authored-shapes.js';
@@ -15,10 +16,10 @@ export function drawShapeThumbnail(canvas, preset, { size = 22 } = {}) {
   try { scene = buildShape({ id: 1, name: 'thumb', preset, width: Math.round(entry[3] * EMU_PER_INCH), height: Math.round(entry[4] * EMU_PER_INCH), fill: 'D9E3F0', line: '44546A', lineWidth: 12700, assetId: 'thumb' }).asset.scene; }
   catch { return; }
   const w = scene.width || 1, h = scene.height || 1, scale = (size - 4) / Math.max(w, h || w), ox = (size - w * scale) / 2, oy = (size - (h || 0) * scale) / 2;
-  ctx.lineWidth = 1.25; ctx.strokeStyle = '#44546A'; ctx.fillStyle = '#D9E3F0'; ctx.lineJoin = 'round';
+  ctx.lineWidth = 1.25; ctx.strokeStyle = C_44546A; ctx.fillStyle = C_D9E3F0; ctx.lineJoin = 'round';
   let from = null, to = null; // the last segment drawn, for a line's arrowhead
   // A line has no fill to stand on, so it takes the theme's line colour to show on a dark menu too.
-  if (!scene.height) ctx.strokeStyle = getComputedStyle(canvas.isConnected ? canvas : document.documentElement).getPropertyValue('--ed-shape-line').trim() || '#44546A';
+  if (!scene.height) ctx.strokeStyle = getComputedStyle(canvas.isConnected ? canvas : document.documentElement).getPropertyValue('--ed-shape-line').trim() || C_44546A;
   for (const path of scene.paths || []) {
     // Each path has its own coordinate space, stretched over the shape's frame.
     const px = w / (path.width || w) * scale, py = (h || 0) / (path.height || h || 1) * scale;

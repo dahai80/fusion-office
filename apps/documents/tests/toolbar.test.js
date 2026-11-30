@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createToolbar, normalizeAlignment, normalizeFontSize, isUsable, styleLabel, TABLE_ACTIONS, stepFontSize } from '../src/ui/toolbar.js';
 import { fakeUi } from './helpers/fake-ui.js';
 import { closeMenu } from '../src/ui/menu.js';
+import { C_ff0000, C_ffff00 } from './tokens/colors.js';
 
 afterEach(() => { closeMenu(); document.body.replaceChildren(); });
 
@@ -235,10 +236,10 @@ describe('createToolbar', () => {
     tb = createToolbar({ onMutate, focusEditor });
     document.body.append(tb.el);
     tb.bind(ui);
-    for (const [id, value] of [['text-color', '#ff0000'], ['highlight-color', '#ffff00'], ['text-color', null], ['highlight-color', null]]) {
+    for (const [id, value] of [['text-color', C_ff0000], ['highlight-color', C_ffff00], ['text-color', null], ['highlight-color', null]]) {
       tb.el.querySelector(`[data-cmd="${id}"]`).click();
       const menu = document.querySelector('.menu');
-      if (value) menu.querySelector(`[aria-label="${value === '#ff0000' ? 'Red' : 'Yellow'}"]`).click();
+      if (value) menu.querySelector(`[aria-label="${value === C_ff0000 ? 'Red' : 'Yellow'}"]`).click();
       else menu.querySelector('.menu-item').click();
       await Promise.resolve();
       expect(ui.executed.at(-1)).toEqual({ id, payload: value });
@@ -346,7 +347,7 @@ describe('color selection preservation', () => {
     } else menu.querySelector(value ? '[aria-label="Yellow"]' : '.menu-item').click();
   }
 
-  it.each(['text-color', 'highlight-color'].flatMap(id => [false, true].flatMap(empty => ['#ffff00', '#123456', null].map(value => ({ id, empty, value })))))('restores the original selection for $id ($value, caret=$empty)', async ({ id, empty, value }) => {
+  it.each(['text-color', 'highlight-color'].flatMap(id => [false, true].flatMap(empty => [C_ffff00, '#123456', null].map(value => ({ id, empty, value })))))('restores the original selection for $id ($value, caret=$empty)', async ({ id, empty, value }) => {
     const { ui, tb, snapshot, onMutate, onColorError } = setup({ empty });
     const selections = [];
     ui.commands.get(id).executeAsync = vi.fn(async () => { selections.push(ui.selection.getSnapshot()); return { success: true }; });
@@ -381,7 +382,7 @@ describe('color selection preservation', () => {
     expect(document.querySelector('.menu')).toBeNull();
     settle(snapshot); await flush();
     ui.selection.set({ status: 'ready', empty: true, selectionTarget: caret });
-    choose('#ffff00'); await flush();
+    choose(C_ffff00); await flush();
     expect(ui.selection.restore).toHaveBeenCalledWith(snapshot);
     tb.unbind();
   });
@@ -390,7 +391,7 @@ describe('color selection preservation', () => {
     const { ui, tb, onMutate, onColorError } = setup();
     ui.selection.restore.mockReturnValue({ ok: false, reason: 'target-unresolved' });
     tb.el.querySelector('[data-cmd="highlight-color"]').click();
-    choose('#ffff00'); await flush();
+    choose(C_ffff00); await flush();
     expect(ui.executed).toEqual([]);
     expect(onMutate).not.toHaveBeenCalled();
     expect(onColorError).toHaveBeenCalledOnce();

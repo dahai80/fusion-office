@@ -10,7 +10,7 @@ test.beforeEach(async ({page}) => {
     const {CanvasEditor} = await import('/src/engine/canvas-editor.js');
     const {paragraph} = await import('/src/engine/model.js');
     const host = document.createElement('div');
-    host.style.cssText = 'position:fixed;inset:0;overflow:auto;background:#ddd';
+    host.style.cssText = 'position:fixed;inset:0;overflow:auto;background:${C_ddd}';
     document.body.replaceChildren(host);
     const words = 'The quick brown fox jumps over the lazy dog while every page stays in view. ';
     window.editor = new CanvasEditor(host, {paragraphs: Array.from({length: 1000}, (_, i) => paragraph(`Paragraph ${i}. ${words.repeat(3)}`))});

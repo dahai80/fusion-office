@@ -5,6 +5,7 @@ import { DocxPackage } from '../src/engine/docx.js';
 import { TextDocument } from '../src/engine/model.js';
 import { paintChart } from '../src/engine/canvas-charts.js';
 import { CHART_TYPES, CHART_CONTENT_TYPE, CHART_RELATIONSHIP_TYPE, chartSpaceXml, chartDataFromXml, defaultChartData } from '../src/engine/chart-builder.js';
+import { C_abcdef } from './tokens/colors.js';
 
 let dom;
 beforeAll(() => { dom = new JSDOM(); globalThis.DOMParser = dom.window.DOMParser; globalThis.XMLSerializer = dom.window.XMLSerializer; });
@@ -73,7 +74,7 @@ it('keeps user data, colors, legend choice and absent titles', async () => {
   const data = { type: 'bar-stacked', title: '', legend: null, categories: ['North', 'South'], series: [{ name: 'Q1', values: [1.5, -2], color: '123456' }, { name: 'Q2', values: [3, 4], color: 'ABCDEF' }] };
   const xml = chartSpaceXml(data), chart = chartOf(await DocxPackage.open(chartDocx(xml)));
   expect(chart.title).toBeUndefined(); expect(chart.legend).toBe(false);
-  expect(chart.series.map(s => s.fill)).toEqual(['#123456', '#abcdef']);
+  expect(chart.series.map(s => s.fill)).toEqual(['#123456', C_abcdef]);
   expect(chart.categoryAxis.id).not.toBe(chart.valueAxis.id);
   expect(chartDataFromXml(xml)).toEqual({ ...data, style: 2 });
   const pie = { type: 'pie', title: 'Share', legend: 'b', categories: ['A', 'B', 'C'], series: [{ name: 'Mix', values: [1, 2, 3], color: '112233', colors: ['112233', '445566', '778899'] }] };

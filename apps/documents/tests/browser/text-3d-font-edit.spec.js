@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { C_D02030 } from '../tokens/colors.js';
 
 test.use({ permissions: ['local-fonts'] });
 test('changing the font of beveled text prepares its outlines and preserves undo', async ({ page }) => {
@@ -36,7 +37,7 @@ test('changing the font of beveled text prepares its outlines and preserves undo
     const { paintText3d } = await import('/src/engine/canvas-text-3d.js');
     const fragment = editor.layout.lines.flatMap(line => line.fragments).find(f => f.fontFamily === 'Times New Roman');
     const canvas = document.createElement('canvas'); canvas.width = 600; canvas.height = 300;
-    const ctx = canvas.getContext('2d'); ctx.fillStyle = '#D02030';
+    const ctx = canvas.getContext('2d'); ctx.fillStyle = C_D02030;
     const painted = paintText3d(ctx, fragment.text, 20, 200, fragment);
     editor.undo();
     const restored = JSON.stringify(editor.model.paragraphs) === JSON.stringify(before.paragraphs);

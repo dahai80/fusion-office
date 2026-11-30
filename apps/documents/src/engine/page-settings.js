@@ -1,3 +1,4 @@
+import { C_FFFFFF } from '../tokens/values.js';
 import { normalizeColor } from './colors.js';
 import { sectionColumnIntervals } from './section-columns.js';
 import { checkedPageBorders } from './page-borders.js';
@@ -91,7 +92,7 @@ export function pageGeometry(settings = DEFAULT_PAGE_SETTINGS) {
   return {
     width: width / 15, height: height / 15, gap: 24,
     ...(p.mirrorMargins && !bookFold ? { mirror: true } : {}),
-    background: p.background === 'auto' ? '#FFFFFF' : `#${p.background}`,
+    background: p.background === 'auto' ? C_FFFFFF : `#${p.background}`,
     backgroundPicture: p.backgroundPicture,
     pageBorders: p.pageBorders,
     bordersDoNotSurroundHeader: p.bordersDoNotSurroundHeader, bordersDoNotSurroundFooter: p.bordersDoNotSurroundFooter,

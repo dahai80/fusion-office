@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
+import { C_fff } from '../../src/tokens/colors.js';
 const source='public/fixtures/shape-edge-spacing.docx';
 const reference=JSON.parse(readFileSync('tests/fixtures/shape-edge-spacing/reference.json','utf8'));
 test.use({deviceScaleFactor:3});
@@ -49,7 +50,7 @@ for(const missingFont of [false,true]) test(`matches native shape-edge spacing a
   // Keep the existing baseline, clipping and native Arial comparisons below.
   const nativeBands=await page.evaluate(({cases,paint})=>cases.map((c,i)=>{
    const scale=8/3,canvas=new OffscreenCanvas(Math.ceil(200*scale),Math.ceil(110*scale)),ctx=canvas.getContext('2d');
-   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.fillStyle=C_fff;ctx.fillRect(0,0,canvas.width,canvas.height);
    ctx.scale(2,2);ctx.beginPath();ctx.rect(8,8,188*4/3,98*4/3);ctx.clip();
    paint[i].forEach((p,j)=>{ctx.font=p.font;ctx.fillStyle=p.color;ctx.fillText(p.text,8,(c.baselines[j]-c.y)*4/3);});
    const data=ctx.getImageData(0,0,canvas.width,canvas.height).data,bands=[];
