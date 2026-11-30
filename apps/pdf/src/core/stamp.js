@@ -12,19 +12,20 @@ import {
   setStrokingColor,
 } from 'pdf-lib';
 import { color } from './document.js';
+import { STAMP_GREEN, STAMP_BLUE, STAMP_RED, STAMP_AMBER } from '../tokens/colors.js';
 import { checkedFontData } from './font-data.js';
 import { fitSignature, pathOperators, turnOperators, typedOutline } from './signature.js';
 
 export const MAX_STAMP_TEXT = 30;
 export const STAMP_PRESETS = [
-  { text: 'APPROVED', hex: '#2e8b3d' },
-  { text: 'REVIEWED', hex: '#0b63c4' },
-  { text: 'COMPLETED', hex: '#2e8b3d' },
-  { text: 'FINAL', hex: '#0b63c4' },
-  { text: 'DRAFT', hex: '#d92626' },
-  { text: 'CONFIDENTIAL', hex: '#d92626' },
-  { text: 'VOID', hex: '#d92626' },
-  { text: 'SIGN HERE', hex: '#c7811a' },
+  { text: 'APPROVED', hex: STAMP_GREEN },
+  { text: 'REVIEWED', hex: STAMP_BLUE },
+  { text: 'COMPLETED', hex: STAMP_GREEN },
+  { text: 'FINAL', hex: STAMP_BLUE },
+  { text: 'DRAFT', hex: STAMP_RED },
+  { text: 'CONFIDENTIAL', hex: STAMP_RED },
+  { text: 'VOID', hex: STAMP_RED },
+  { text: 'SIGN HERE', hex: STAMP_AMBER },
 ];
 /** Frame geometry in the outline's units of 1000 per em. */
 const FRAME = { padX: 170, padY: 40, thickness: 70, radius: 140, stroke: 16 };

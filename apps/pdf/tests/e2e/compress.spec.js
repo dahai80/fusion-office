@@ -1,3 +1,4 @@
+import { C_4080ff, C_ff8040 } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -50,8 +51,8 @@ async function photoPdf({ separateImages = false } = {}) {
   const canvas = createCanvas(2400, 1800);
   const context = canvas.getContext('2d');
   const gradient = context.createLinearGradient(0, 0, 2400, 1800);
-  gradient.addColorStop(0, '#ff8040');
-  gradient.addColorStop(1, '#4080ff');
+  gradient.addColorStop(0, C_ff8040);
+  gradient.addColorStop(1, C_4080ff);
   context.fillStyle = gradient;
   context.fillRect(0, 0, 2400, 1800);
   for (let i = 0; i < 300; i++) {

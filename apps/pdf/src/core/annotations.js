@@ -10,6 +10,7 @@
  * ("12 0 R"), as for notes; an edit can change an ID when a shared annotation is split off.
  */
 import { PDFDict, PDFHexString, PDFName, PDFNumber, PDFRef, PDFString } from 'pdf-lib';
+import { SHAPE_RED, INK_BLUE } from '../tokens/colors.js';
 import {
   annotationForEdit,
   annotationList,
@@ -178,7 +179,7 @@ function textBoxStyle({
   fontSize = 12,
   color = '#000000',
   fill = null,
-  borderColor = '#e5322d',
+  borderColor = SHAPE_RED,
   borderWidth = 1,
   dash = null,
   align = 'left',
@@ -307,7 +308,7 @@ export function addShapeAnnotation(doc, page, options = {}) {
   if (!shape)
     throw new Error('Choose a rectangle, ellipse, line, arrow, polygon, polyline, or cloud.');
   const {
-    color = '#e5322d',
+    color = SHAPE_RED,
     fill = null,
     width = 1,
     opacity,
@@ -383,7 +384,7 @@ function strokesArg(strokes) {
 /** Add a pencil drawing (Ink) of one or more strokes, smoothed through their points. */
 export function addInkAnnotation(doc, page, options = {}) {
   page = pageAt(doc, page);
-  const { color = '#1a5fb4', width = 2, opacity, author, text: body } = options;
+  const { color = INK_BLUE, width = 2, opacity, author, text: body } = options;
   const strokes = strokesArg(options.strokes);
   const dict = baseDict(doc, page, 'Ink', {
     author,

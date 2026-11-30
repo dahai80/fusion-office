@@ -1,3 +1,4 @@
+import { C_ffff00 } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, PDFHexString, PDFName, PDFString, StandardFonts } from 'pdf-lib';
 import { addNote } from '../../src/core/notes.js';
@@ -41,7 +42,7 @@ test('the Comments tab lists notes and highlights by page and jumps to each', as
   doc.addPage([400, 400]);
   addHighlight(doc, 0, {
     quads: [rectQuad({ x: 40, y: 294, width: 120, height: 20 })],
-    hex: '#ffff00',
+    hex: C_ffff00,
   });
   addNote(doc, 1, { x: 100, y: 300, text: 'Please double-check the totals', author: 'Ada' });
   await openPdf(page, doc);
@@ -71,7 +72,7 @@ test('the Comments tab lists notes and highlights by page and jumps to each', as
   await tabsAgain.getByRole('tab', { name: /Comments/ }).click();
   await page.getByRole('group', { name: 'Comments' }).getByRole('button').nth(0).click();
   await expect(page.locator('.page-caption')).toHaveText('Page 1 of 2');
-  await expect(page.getByLabel('Highlight color', { exact: true })).toHaveValue('#ffff00');
+  await expect(page.getByLabel('Highlight color', { exact: true })).toHaveValue(C_ffff00);
   // Deleting the highlight refreshes the list.
   await page.getByRole('button', { name: 'Delete highlight', exact: true }).click();
   await settled(page);
@@ -230,7 +231,7 @@ test('a locked highlight chosen in the Comments tab opens its page without edit 
   doc.addPage([400, 400]);
   addHighlight(doc, 1, {
     quads: [rectQuad({ x: 40, y: 294, width: 120, height: 20 })],
-    hex: '#ffff00',
+    hex: C_ffff00,
   });
   // ReadOnly: the markup may be shown but not changed.
   doc

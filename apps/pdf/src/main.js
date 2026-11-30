@@ -1,4 +1,7 @@
 import './style.css';
+import { THEME_RED } from './tokens/colors.js';
+
+document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_RED);
 import './shell/shell.css';
 import './glass-icons.css';
 import {

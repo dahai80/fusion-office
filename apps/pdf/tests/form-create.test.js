@@ -1,3 +1,5 @@
+import { C_0000ff, C_bfbfbf, C_eeeeff } from './tokens/colors.js';
+import { REDACT_RED } from '../src/tokens/colors.js';
 import { afterEach, expect, it, vi } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import { PDFArray, PDFDict, PDFDocument, PDFName, StandardFonts, degrees, rgb } from 'pdf-lib';
@@ -276,7 +278,7 @@ it('creates every field type, read back by pdf-lib and PDF.js', async () => {
   expect(listed[9].props).toMatchObject({
     label: 'Reset',
     action: 'reset',
-    backgroundColor: '#bfbfbf',
+    backgroundColor: C_bfbfbf,
   });
   expect(listed[11].props).toMatchObject({ format: 'date', dateFormat: 'mm/dd/yyyy' });
 });
@@ -419,9 +421,9 @@ it('updates properties and redraws the fields', async () => {
     comb: true,
     alignment: 'center',
     tooltip: 'Postal code',
-    borderColor: '#ff0000',
-    backgroundColor: '#eeeeff',
-    textColor: '#0000ff',
+    borderColor: REDACT_RED,
+    backgroundColor: C_eeeeff,
+    textColor: C_0000ff,
     fontSize: 'auto',
     font: 'Courier',
     required: true,
@@ -437,9 +439,9 @@ it('updates properties and redraws the fields', async () => {
     comb: true,
     alignment: 'center',
     tooltip: 'Postal code',
-    borderColor: '#ff0000',
-    backgroundColor: '#eeeeff',
-    textColor: '#0000ff',
+    borderColor: REDACT_RED,
+    backgroundColor: C_eeeeff,
+    textColor: C_0000ff,
     fontSize: 0,
     font: 'Courier',
     required: true,
@@ -742,7 +744,7 @@ it('lists fields made by other tools', async () => {
     ['legacy.text', 'text', 0],
     ['legacy.box', 'checkbox', 0],
   ]);
-  expect(listed[0].props).toMatchObject({ value: 'old', borderColor: '#0000ff' });
+  expect(listed[0].props).toMatchObject({ value: 'old', borderColor: C_0000ff });
   await updateFormField(doc, 'legacy.box', { checked: true, style: 'square' });
   const bytes = await doc.save();
   expect((await PDFDocument.load(bytes)).getForm().getCheckBox('legacy.box').isChecked()).toBe(

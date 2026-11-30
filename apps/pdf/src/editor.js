@@ -1,3 +1,4 @@
+import { HIGHLIGHT_YELLOW, SHAPE_RED, MARKUP_GREEN, MARKUP_RED, REDACT_RED, WHITE } from './tokens/colors.js';
 import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'virtual:pdf-worker-url';
 import { PDFDocument } from 'pdf-lib';
@@ -294,10 +295,10 @@ export function createEditor({
   }
   // Text and drawings share a color; highlights and notes keep their own.
   const toolColors = {
-    mark: '#111111',
-    highlight: '#f2c438',
-    note: '#f2c438',
-    comment: '#e5322d',
+    mark: INK,
+    highlight: HIGHLIGHT_YELLOW,
+    note: HIGHLIGHT_YELLOW,
+    comment: SHAPE_RED,
   };
   // Comments drawn as annotations: text boxes, callouts, shapes, and the pencil.
   const COMMENT_TOOLS = ['textbox', 'callout', 'cshape', 'pencil', 'measure'];
@@ -1636,7 +1637,7 @@ export function createEditor({
       ? 'Drag to measure a distance.'
       : `Click each corner of the ${measureMode.value === 'area' ? 'area' : 'path'}; double-click or press Enter to finish, Escape to start over.`;
   // Text markup: a highlight, an underline, or a strikethrough, each with its usual color.
-  const MARKUP_COLORS = { highlight: '#f2c438', underline: '#2d9d5c', strikeout: '#dc3c3c' };
+  const MARKUP_COLORS = { highlight: HIGHLIGHT_YELLOW, underline: MARKUP_GREEN, strikeout: MARKUP_RED };
   const markupKind = el(
     'select',
     {
@@ -1670,7 +1671,7 @@ export function createEditor({
   async function setMarkup(kind) {
     if (markupKind.value !== kind) {
       markupKind.value = kind;
-      toolColors.highlight = MARKUP_COLORS[kind] || '#ff0000';
+      toolColors.highlight = MARKUP_COLORS[kind] || REDACT_RED;
       labelMarkupButton();
     }
     await setTool('highlight');
@@ -9288,7 +9289,7 @@ export function createEditor({
           text: label,
           fontSize,
           color: toolColors.comment,
-          fill: '#ffffff',
+          fill: WHITE,
           borderWidth: 0,
           align: 'center',
           author,
@@ -9394,7 +9395,7 @@ export function createEditor({
     text.addEventListener('change', () => apply({ contents: text.value }));
     const color = el('input', {
       type: 'color',
-      value: entry.color || '#e5322d',
+      value: entry.color || SHAPE_RED,
       'aria-label': entry.subtype === 'FreeText' ? 'Text color' : 'Color',
       disabled: !editable,
       onchange: () => apply({ color: color.value }),
@@ -9402,7 +9403,7 @@ export function createEditor({
     const fillable = ['Square', 'Circle', 'Polygon', 'FreeText'].includes(entry.subtype);
     const fill = el('input', {
       type: 'color',
-      value: entry.fill || '#ffffff',
+      value: entry.fill || WHITE,
       'aria-label': 'Fill color',
       disabled: !editable,
       onchange: () => apply({ fill: fill.value }),
@@ -9657,7 +9658,7 @@ export function createEditor({
     const readOnly = checkbox('field-readonly', 'Read only', props.readOnly);
     const border = el('input', { type: 'color', value: props.borderColor || '#000000' });
     const noBorder = checkbox('field-no-border', 'No border', !props.borderColor);
-    const fill = el('input', { type: 'color', value: props.backgroundColor || '#ffffff' });
+    const fill = el('input', { type: 'color', value: props.backgroundColor || WHITE });
     const noFill = checkbox('field-no-fill', 'No fill', !props.backgroundColor);
     const fontSize = el('input', {
       class: 'input',

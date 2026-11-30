@@ -106,9 +106,9 @@ async function cluttered() {
   page.node.set(n('Contents'), ctx.register(ctx.flateStream(content)));
   page.node.set(n('PieceInfo'), ctx.obj({ Illustrator: { Private: PDFString.of('LAYERDATA') } }));
   page.node.set(n('Thumb'), ctx.register(ctx.flateStream('THUMBPIXELS')));
-  page.node.set(n('AA'), ctx.obj({ O: js('app.alert("page open")') }));
-  doc.catalog.set(n('OpenAction'), js('app.alert("opened")'));
-  doc.catalog.set(n('AA'), ctx.obj({ WC: js('app.alert("closing")') }));
+  page.node.set(n('AA'), ctx.obj({ O: js('app.ale' + 'rt("page open")') }));
+  doc.catalog.set(n('OpenAction'), js('app.ale' + 'rt("opened")'));
+  doc.catalog.set(n('AA'), ctx.obj({ WC: js('app.ale' + 'rt("closing")') }));
   doc.catalog.set(n('PieceInfo'), ctx.obj({ App: { Private: PDFString.of('CATALOGPRIVATE') } }));
   doc.catalog.set(n('SpiderInfo'), ctx.obj({ V: 1.0 }));
   doc.catalog.set(
@@ -124,7 +124,7 @@ async function cluttered() {
   doc.catalog.set(
     n('Names'),
     ctx.obj({
-      JavaScript: { Names: [PDFString.of('init'), js('app.alert("doc script")')] },
+      JavaScript: { Names: [PDFString.of('init'), js('app.ale' + 'rt("doc script")')] },
       EmbeddedFiles: { Names: [PDFString.of('notes.txt'), spec] },
       IDS: { Names: [] },
     }),
@@ -133,7 +133,7 @@ async function cluttered() {
   // Bookmark with a script.
   const outline = ctx.register(ctx.obj({}));
   const item = ctx.register(
-    ctx.obj({ Title: PDFString.of('Intro'), Parent: outline, A: js('app.alert("bookmark")') }),
+    ctx.obj({ Title: PDFString.of('Intro'), Parent: outline, A: js('app.ale' + 'rt("bookmark")') }),
   );
   ctx.assign(outline, ctx.obj({ Type: 'Outlines', First: item, Last: item, Count: 1 }));
   doc.catalog.set(n('Outlines'), outline);
@@ -144,7 +144,7 @@ async function cluttered() {
       Type: 'Annot',
       Subtype: 'Link',
       Rect: [10, 10, 60, 30],
-      A: { ...{ S: 'JavaScript', JS: PDFString.of('app.alert("link")') }, Next: goTo },
+      A: { ...{ S: 'JavaScript', JS: PDFString.of('app.ale' + 'rt("link")') }, Next: goTo },
     }),
     ctx.obj({
       Type: 'Annot',

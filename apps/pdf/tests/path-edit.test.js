@@ -1,3 +1,5 @@
+import { C_0099ff, C_00ff00, C_ff00ff } from './tokens/colors.js';
+import { REDACT_RED } from '../src/tokens/colors.js';
 import { expect, it } from 'vitest';
 import { PDFDocument, PDFName, rgb } from 'pdf-lib';
 import { createCanvas } from '@napi-rs/canvas';
@@ -202,7 +204,7 @@ it('saves a new freehand stroke as one connected editable path after reopening',
   doc.addPage([400, 400]);
   drawMark(doc, 0, {
     type: 'ink',
-    hex: '#0099ff',
+    hex: C_0099ff,
     width: 4,
     points: [
       { x: 40, y: 40 },
@@ -227,12 +229,12 @@ it('changes fill, stroke and width only on the selected native path without leak
   const doc = await raw('1 0 0 rg 0 0 1 RG 2 w 40 220 80 60 re B 240 220 80 60 re B');
   const original = inspectPaths(doc, 0),
     before = await raster(await doc.save());
-  editPath(doc, 0, original[0], { style: { fill: '#00ff00', stroke: '#ff00ff', width: 8 } });
+  editPath(doc, 0, original[0], { style: { fill: C_00ff00, stroke: C_ff00ff, width: 8 } });
   const bytes = await doc.save(),
     paths = inspectPaths(await PDFDocument.load(bytes), 0),
     after = await raster(bytes);
-  expect(pathColorHex(paths[0].state.fill)).toBe('#00ff00');
-  expect(pathColorHex(paths[0].state.stroke)).toBe('#ff00ff');
+  expect(pathColorHex(paths[0].state.fill)).toBe(C_00ff00);
+  expect(pathColorHex(paths[0].state.stroke)).toBe(C_ff00ff);
   expect(paths[0].state.width).toBe(8);
   expect(paths[1].state.fill).toBe(original[1].state.fill);
   expect(paths[1].state.stroke).toBe(original[1].state.stroke);
@@ -254,7 +256,7 @@ it('changes fill, stroke and width only on the selected native path without leak
 it('validates styling, preserves no-op CMYK/gray colors, and rejects strokes outside a clip frame', async () => {
   const doc = await raw('q 0 0 100 100 re W n .4 G 0 1 1 0 k 2 w 2 2 40 40 re B Q');
   const entry = inspectPaths(doc, 0)[0];
-  expect(editPath(doc, 0, entry, { style: { stroke: '#666666', fill: '#ff0000', width: 2 } })).toBe(
+  expect(editPath(doc, 0, entry, { style: { stroke: '#666666', fill: REDACT_RED, width: 2 } })).toBe(
     false,
   );
   expect(() => editPath(doc, 0, entry, { style: { width: 8 } })).toThrow('frame');
@@ -538,11 +540,11 @@ it.each(['clip', 'form'])(
     }
     const paths = inspectPaths(doc, 0).filter((entry) => entry.editable);
     expect(paths).toHaveLength(2);
-    editPath(doc, 0, paths[0], { style: { fill: '#ff0000' } });
+    editPath(doc, 0, paths[0], { style: { fill: REDACT_RED } });
     const next = inspectPaths(await PDFDocument.load(await doc.save()), 0).filter(
       (entry) => entry.editable,
     );
-    expect(pathColorHex(next[0].state.fill)).toBe('#ff0000');
+    expect(pathColorHex(next[0].state.fill)).toBe(REDACT_RED);
     expect(next[1].source).toBe(paths[1].source);
     expect(next[1].transform).toEqual(paths[1].transform);
   },
@@ -552,7 +554,7 @@ it('saves long freehand strokes without exceeding the JavaScript argument limit'
   const doc = await PDFDocument.create();
   doc.addPage([400, 400]);
   const points = Array.from({ length: 150000 }, (_, i) => ({ x: 40 + (i % 80), y: 40 + (i % 60) }));
-  drawMark(doc, 0, { type: 'ink', hex: '#0099ff', width: 2, points });
+  drawMark(doc, 0, { type: 'ink', hex: C_0099ff, width: 2, points });
   const reopened = await PDFDocument.load(await doc.save());
   const paths = inspectPaths(reopened, 0);
   expect(paths).toHaveLength(1);

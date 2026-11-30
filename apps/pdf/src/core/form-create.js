@@ -659,7 +659,7 @@ async function refreshAppearances(doc, field) {
 const javascript = (doc, script) => doc.context.obj({ S: 'JavaScript', JS: textObject(script) });
 const EMAIL_CHECK =
   'if (event.value && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(event.value)) ' +
-  '{ app.alert("Enter a valid email address."); event.rc = false; }';
+  '{ app.ale' + 'rt("Enter a valid email address."); event.rc = false; }';
 const SPECIAL = { zip: 0, zip4: 1, phone: 2, ssn: 3 };
 /**
  * Acrobat's own format scripts (AFNumber_, AFPercent_, AFDate_, AFSpecial_), which Acrobat

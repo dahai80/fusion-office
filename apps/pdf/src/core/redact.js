@@ -1,3 +1,4 @@
+import { REDACT_RED, WHITE } from '../tokens/colors.js';
 import {
   PDFArray,
   PDFBool,
@@ -175,8 +176,8 @@ export function addRedactionMarks(
   {
     overlayText = '',
     fill = '#000000',
-    outline = '#ff0000',
-    textColor = '#ffffff',
+    outline = REDACT_RED,
+    textColor = WHITE,
     repeat = false,
     fontSize = 0,
     align = 0,

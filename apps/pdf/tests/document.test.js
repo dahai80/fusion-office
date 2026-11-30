@@ -1,3 +1,5 @@
+import { C_ffff00 } from './tokens/colors.js';
+import { STAMP_RED } from '../src/tokens/colors.js';
 import { describe, it, expect, vi } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import {
@@ -566,7 +568,7 @@ describe('page operations persist correctly', () => {
     drawMark(d, 0, {
       type: 'highlight',
       rect: { x: 12, y: 50, width: 100, height: 20 },
-      hex: '#ffff00',
+      hex: C_ffff00,
     });
     drawMark(d, 0, {
       type: 'ink',
@@ -594,7 +596,7 @@ describe('page operations persist correctly', () => {
       shape: 'cross',
       rect: { x: 0, y: 0, width: 10, height: 10 },
       width: 1,
-      hex: '#d92626',
+      hex: STAMP_RED,
     });
     const reopened = await PDFDocument.load(await d.save());
     const content = reopened

@@ -1,3 +1,5 @@
+import { C_0000ff, C_00aa00, C_1144cc } from './tokens/colors.js';
+import { REDACT_RED, STAMP_RED } from '../src/tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, PDFName, PDFNumber, PDFString } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -28,13 +30,13 @@ test('existing underline and strikethrough annotations remain editable after reo
   pdfPage.drawText('Strike me', { x: 40, y: 200, size: 20 });
   addHighlight(doc, 0, {
     quads: [[40, 320, 180, 320, 40, 296, 180, 296]],
-    hex: '#d92626',
+    hex: STAMP_RED,
     kind: 'underline',
     text: 'Underline me',
   });
   addHighlight(doc, 0, {
     quads: [[40, 220, 130, 220, 40, 196, 130, 196]],
-    hex: '#1144cc',
+    hex: C_1144cc,
     kind: 'strikeout',
     text: 'Strike me',
   });
@@ -44,15 +46,15 @@ test('existing underline and strikethrough annotations remain editable after reo
   const bytes = new Uint8Array(await readFile(await (await pending).path()));
   const exported = listHighlights(await PDFDocument.load(bytes), 0);
   expect(exported.map((entry) => [entry.kind, entry.hex, entry.text])).toEqual([
-    ['underline', '#d92626', 'Underline me'],
-    ['strikeout', '#1144cc', 'Strike me'],
+    ['underline', STAMP_RED, 'Underline me'],
+    ['strikeout', C_1144cc, 'Strike me'],
   ]);
   // Reopen: the markups are selectable in Select, recolorable, and deletable.
   await page.getByRole('button', { name: 'Back to your PDFs', exact: true }).click();
   await openPdf(page, await PDFDocument.load(bytes));
   await page.getByRole('button', { name: 'Edit underline: Underline me', exact: true }).click();
   const panel = page.getByRole('group', { name: 'Edit underline' });
-  await panel.getByLabel('Underline color').fill('#00aa00');
+  await panel.getByLabel('Underline color').fill(C_00aa00);
   await expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'false');
   await page.getByRole('button', { name: 'Edit strikethrough: Strike me', exact: true }).click();
   await page.getByRole('button', { name: 'Delete strikethrough', exact: true }).click();
@@ -63,7 +65,7 @@ test('existing underline and strikethrough annotations remain editable after reo
     await PDFDocument.load(await readFile(await (await again).path())),
     0,
   );
-  expect(final.map((entry) => [entry.kind, entry.hex])).toEqual([['underline', '#00aa00']]);
+  expect(final.map((entry) => [entry.kind, entry.hex])).toEqual([['underline', C_00aa00]]);
 });
 
 test('Highlight only exposes highlighting and its keyboard placement creates a highlight', async ({
@@ -105,7 +107,7 @@ for (const [kind, label] of [
     addHighlight(doc, 0, {
       kind,
       text: 'Imported mark',
-      hex: '#ff0000',
+      hex: REDACT_RED,
       quads: [[40, 220, 130, 220, 40, 196, 130, 196]],
     });
     const dict = doc.context.lookup(doc.getPage(0).node.Annots().get(0));
@@ -115,7 +117,7 @@ for (const [kind, label] of [
     await openPdf(page, doc);
     await page.getByRole('button', { name: `Edit ${label}: Imported mark`, exact: true }).click();
     const title = label[0].toUpperCase() + label.slice(1);
-    await page.getByLabel(`${title} color`, { exact: true }).fill('#0000ff');
+    await page.getByLabel(`${title} color`, { exact: true }).fill(C_0000ff);
     await expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'false');
     const readMark = async () => {
       const pending = page.waitForEvent('download');
@@ -123,13 +125,13 @@ for (const [kind, label] of [
       const saved = await PDFDocument.load(await readFile(await (await pending).path()));
       return listHighlights(saved, 0)[0];
     };
-    expect(await readMark()).toMatchObject({ hex: '#0000ff', opacity: 0.7 });
+    expect(await readMark()).toMatchObject({ hex: C_0000ff, opacity: 0.7 });
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'false');
-    expect(await readMark()).toMatchObject({ hex: '#ff0000', opacity: 0.7 });
+    expect(await readMark()).toMatchObject({ hex: REDACT_RED, opacity: 0.7 });
     await page.getByRole('button', { name: 'Redo', exact: true }).click();
     await expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'false');
-    expect(await readMark()).toMatchObject({ hex: '#0000ff', opacity: 0.7 });
+    expect(await readMark()).toMatchObject({ hex: C_0000ff, opacity: 0.7 });
   });
 
 for (const [kind, label] of [
@@ -158,13 +160,13 @@ for (const [kind, label] of [
     await expect(target).toBeVisible();
     await target.click();
     const title = label[0].toUpperCase() + label.slice(1);
-    await page.getByLabel(`${title} color`, { exact: true }).fill('#1144cc');
+    await page.getByLabel(`${title} color`, { exact: true }).fill(C_1144cc);
     await expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'false');
     const pending = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Download', exact: true }).click();
     const saved = await PDFDocument.load(await readFile(await (await pending).path()));
     const annotation = saved.context.lookup(saved.getPage(0).node.Annots().get(0));
-    expect(listHighlights(saved, 0)[0]).toMatchObject({ hex: '#1144cc', text: 'Locked words' });
+    expect(listHighlights(saved, 0)[0]).toMatchObject({ hex: C_1144cc, text: 'Locked words' });
     expect(annotation.lookup(PDFName.of('RC')).decodeText()).toBe(richText);
     expect(annotation.lookup(PDFName.of('F')).asNumber()).toBe(4 | 512);
     await target.click();

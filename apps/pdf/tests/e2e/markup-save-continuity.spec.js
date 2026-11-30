@@ -1,3 +1,4 @@
+import { C_0000ff, C_00aa00, C_ffff00 } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { addHighlight, listHighlights, MARKUP_KINDS } from '../../src/core/highlight.js';
@@ -22,7 +23,7 @@ async function openMarkup(
     addHighlight(doc, index, {
       kind,
       text: index ? 'Destination' : 'Original',
-      hex: '#ffff00',
+      hex: C_ffff00,
       quads: [[120, 100, 200, 100, 120, 80, 200, 80]],
     });
   }
@@ -46,7 +47,7 @@ async function openMarkup(
   const picker = page.getByLabel(`${label[0].toUpperCase() + label.slice(1)} color`, {
     exact: true,
   });
-  await expect(picker).toHaveValue('#ffff00');
+  await expect(picker).toHaveValue(C_ffff00);
   await page.waitForTimeout(200);
   return { paper, target, picker };
 }
@@ -79,7 +80,7 @@ for (const [kind, { label }] of Object.entries(MARKUP_KINDS))
     }) => {
       const { picker } = await openMarkup(page, { kind });
       await holdMarkupSave(page, fails);
-      await picker.fill('#00aa00');
+      await picker.fill(C_00aa00);
       await expect.poll(() => page.evaluate(() => !!window.releaseMarkupSave)).toBe(true);
       const remove = page.getByRole('button', { name: `Delete ${label}`, exact: true });
       const colorLocked = await picker.isDisabled();
@@ -88,10 +89,10 @@ for (const [kind, { label }] of Object.entries(MARKUP_KINDS))
         page.getByRole('button', { name: `Close ${label} editor`, exact: true }),
       ).toBeEnabled();
       // An enabled native color control must not accept a value that the pending save discards.
-      if (!colorLocked) await picker.fill('#0000ff');
+      if (!colorLocked) await picker.fill(C_0000ff);
       const pendingColor = await picker.inputValue();
       await page.evaluate(() => window.releaseMarkupSave());
-      const savedColor = fails ? '#ffff00' : '#00aa00';
+      const savedColor = fails ? C_ffff00 : C_00aa00;
       if (fails) await expect(page.locator('#toast')).toHaveText('Delayed markup save failed.');
       await expect(picker).toHaveValue(savedColor);
       await expect(picker).toBeFocused();
@@ -101,15 +102,15 @@ for (const [kind, { label }] of Object.entries(MARKUP_KINDS))
       expect({ colorLocked, deleteLocked, pendingColor }).toEqual({
         colorLocked: true,
         deleteLocked: true,
-        pendingColor: '#00aa00',
+        pendingColor: C_00aa00,
       });
       await expect(picker).toBeEnabled();
       await expect(remove).toBeEnabled();
       if (fails) {
-        await picker.fill('#00aa00');
-        await expect(picker).toHaveValue('#00aa00');
+        await picker.fill(C_00aa00);
+        await expect(picker).toHaveValue(C_00aa00);
         expect(listHighlights(await exportedPdf(page), 0).map((mark) => mark.hex)).toEqual([
-          '#00aa00',
+          C_00aa00,
         ]);
       }
     });
@@ -130,18 +131,18 @@ for (const [kind, { label }] of Object.entries(MARKUP_KINDS))
       if (moved) await settings.focus();
       await page.evaluate(() => window.releaseMarkupSave());
       await expect(page.locator('#toast')).toHaveText('Delayed markup save failed.');
-      await expect(picker).toHaveValue('#ffff00');
+      await expect(picker).toHaveValue(C_ffff00);
       await expect(remove).toBeEnabled();
       await expect(moved ? settings : remove).toBeFocused();
       expect(listHighlights(await exportedPdf(page), 0).map((mark) => mark.hex)).toEqual([
-        '#ffff00',
+        C_ffff00,
       ]);
       await remove.press('Enter');
       await expect(target).toHaveCount(0);
       expect(listHighlights(await exportedPdf(page), 0)).toEqual([]);
       await page.getByRole('button', { name: 'Undo', exact: true }).click();
       expect(listHighlights(await exportedPdf(page), 0).map((mark) => mark.hex)).toEqual([
-        '#ffff00',
+        C_ffff00,
       ]);
       await page.getByRole('button', { name: 'Redo', exact: true }).click();
       expect(listHighlights(await exportedPdf(page), 0)).toEqual([]);
@@ -160,7 +161,7 @@ for (const [kind, { label }] of Object.entries(MARKUP_KINDS))
       const review = page.getByLabel('Review (on page)', { exact: true });
       if (field) await review.fill('Reviewed');
       await holdMarkupSave(page, true);
-      await picker.fill('#00aa00');
+      await picker.fill(C_00aa00);
       await expect.poll(() => page.evaluate(() => !!window.releaseMarkupSave)).toBe(true);
       await expect(picker).toBeDisabled();
       await expect(
@@ -177,7 +178,7 @@ for (const [kind, { label }] of Object.entries(MARKUP_KINDS))
       }
       await page.evaluate(() => window.releaseMarkupSave());
       await expect(page.locator('#toast')).toHaveText('Delayed markup save failed.');
-      await expect(picker).toHaveValue('#ffff00');
+      await expect(picker).toHaveValue(C_ffff00);
       await expect(page.locator('.properties-sidebar')).not.toHaveClass(/is-switching/);
       await expect(moved ? settings : review).toBeFocused();
       if (moved) expect(await page.evaluate(() => !!window.markupFocusLost)).toBe(false);
@@ -185,14 +186,14 @@ for (const [kind, { label }] of Object.entries(MARKUP_KINDS))
       else {
         await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled();
         expect(listHighlights(await exportedPdf(page), 0).map((mark) => mark.hex)).toEqual([
-          '#ffff00',
+          C_ffff00,
         ]);
       }
-      await picker.fill('#00aa00');
+      await picker.fill(C_00aa00);
       await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeEnabled();
-      await expect(picker).toHaveValue('#00aa00');
+      await expect(picker).toHaveValue(C_00aa00);
       const exported = await exportedPdf(page);
-      expect(listHighlights(exported, 0).map((mark) => mark.hex)).toEqual(['#00aa00']);
+      expect(listHighlights(exported, 0).map((mark) => mark.hex)).toEqual([C_00aa00]);
       if (field) expect(exported.getForm().getTextField('Review').getText()).toBe('Reviewed');
     });
 
@@ -214,7 +215,7 @@ for (const key of ['=', '2'])
       };
       requestAnimationFrame(sample);
     });
-    await picker.fill('#00aa00');
+    await picker.fill(C_00aa00);
     await expect.poll(() => page.evaluate(() => !!window.releaseMarkupSave)).toBe(true);
     await page.keyboard.press(`ControlOrMeta+${key}`);
     await page.evaluate(() => window.releaseMarkupSave());
@@ -241,7 +242,7 @@ for (const key of ['=', '2'])
     expect(
       widths.filter((width) => Math.abs(width - before) > 0.5 && Math.abs(width - expected) > 0.5),
     ).toEqual([]);
-    expect(listHighlights(await exportedPdf(page), 0).map((mark) => mark.hex)).toEqual(['#00aa00']);
+    expect(listHighlights(await exportedPdf(page), 0).map((mark) => mark.hex)).toEqual([C_00aa00]);
   });
 
 test('queued Undo after a pending markup recolor restores the original color once', async ({
@@ -249,7 +250,7 @@ test('queued Undo after a pending markup recolor restores the original color onc
 }) => {
   const { picker } = await openMarkup(page);
   await holdMarkupSave(page);
-  await picker.fill('#00aa00');
+  await picker.fill(C_00aa00);
   await expect.poll(() => page.evaluate(() => !!window.releaseMarkupSave)).toBe(true);
   await page.keyboard.press('ControlOrMeta+z');
   await page.evaluate(() => window.releaseMarkupSave());
@@ -257,10 +258,10 @@ test('queued Undo after a pending markup recolor restores the original color onc
   await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled();
   await expect(page.locator('.properties-sidebar')).toHaveClass(/is-empty/);
   await expect(page.locator('.properties-sidebar')).not.toHaveClass(/is-switching/);
-  expect(listHighlights(await exportedPdf(page), 0).map((mark) => mark.hex)).toEqual(['#ffff00']);
+  expect(listHighlights(await exportedPdf(page), 0).map((mark) => mark.hex)).toEqual([C_ffff00]);
   await page.getByRole('button', { name: 'Redo', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeEnabled();
-  expect(listHighlights(await exportedPdf(page), 0).map((mark) => mark.hex)).toEqual(['#00aa00']);
+  expect(listHighlights(await exportedPdf(page), 0).map((mark) => mark.hex)).toEqual([C_00aa00]);
 });
 
 test('page navigation during a markup recolor releases its old dock and preserves newer focus', async ({
@@ -268,7 +269,7 @@ test('page navigation during a markup recolor releases its old dock and preserve
 }) => {
   const { picker } = await openMarkup(page, { pages: 2 });
   await holdMarkupSave(page);
-  await picker.fill('#00aa00');
+  await picker.fill(C_00aa00);
   await expect.poll(() => page.evaluate(() => !!window.releaseMarkupSave)).toBe(true);
   const number = page.getByLabel('Page number', { exact: true });
   await number.fill('2');
@@ -282,8 +283,8 @@ test('page navigation during a markup recolor releases its old dock and preserve
   await expect(page.locator('.properties-sidebar')).toHaveClass(/is-empty/);
   await expect(page.locator('.properties-sidebar')).not.toHaveClass(/is-switching/);
   const exported = await exportedPdf(page);
-  expect(listHighlights(exported, 0).map((mark) => mark.hex)).toEqual(['#00aa00']);
-  expect(listHighlights(exported, 1).map((mark) => mark.hex)).toEqual(['#ffff00']);
+  expect(listHighlights(exported, 0).map((mark) => mark.hex)).toEqual([C_00aa00]);
+  expect(listHighlights(exported, 1).map((mark) => mark.hex)).toEqual([C_ffff00]);
 });
 
 for (const viewportWidth of [390, 850])
@@ -329,7 +330,7 @@ for (const viewportWidth of [390, 850])
             };
             requestAnimationFrame(sample);
           });
-          await picker.fill('#00aa00');
+          await picker.fill(C_00aa00);
           await expect.poll(() => page.evaluate(() => !!window.releaseMarkupSave)).toBe(true);
           await expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'true');
           expect(
@@ -343,8 +344,8 @@ for (const viewportWidth of [390, 850])
           await expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'false');
           if (fails) {
             await expect(page.locator('#toast')).toHaveText('Delayed markup save failed.');
-            await expect(picker).toHaveValue('#ffff00');
-          } else await expect(picker).toHaveValue('#00aa00');
+            await expect(picker).toHaveValue(C_ffff00);
+          } else await expect(picker).toHaveValue(C_00aa00);
           await expect(target).toHaveAttribute('aria-pressed', 'true');
           await expect(picker).toBeFocused();
           await expect(page.locator('.properties-sidebar')).not.toHaveClass(/is-switching/);
@@ -365,9 +366,9 @@ for (const viewportWidth of [390, 850])
           await page.getByRole('button', { name: 'Download', exact: true }).click();
           const exported = await PDFDocument.load(await readFile(await (await pending).path()));
           expect(listHighlights(exported, 0).map((mark) => [mark.kind, mark.hex])).toEqual([
-            [kind, fails ? '#ffff00' : '#00aa00'],
+            [kind, fails ? C_ffff00 : C_00aa00],
           ]);
-          const editedColor = '#00aa00';
+          const editedColor = C_00aa00;
           if (fails) {
             await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled();
             await picker.fill(editedColor);
@@ -381,7 +382,7 @@ for (const viewportWidth of [390, 850])
           await expect(page.getByRole('button', { name: 'Redo', exact: true })).toBeEnabled();
           await target.evaluate((node) => node.focus({ preventScroll: true }));
           await page.keyboard.press('Enter');
-          await expect(picker).toHaveValue('#ffff00');
+          await expect(picker).toHaveValue(C_ffff00);
           await page.getByRole('button', { name: 'Redo', exact: true }).click();
           await expect(page.getByRole('button', { name: 'Undo', exact: true })).toBeEnabled();
           await target.evaluate((node) => node.focus({ preventScroll: true }));

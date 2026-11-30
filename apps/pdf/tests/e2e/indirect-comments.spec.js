@@ -1,3 +1,4 @@
+import { C_1144cc } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, PDFName, PDFNumber } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -44,12 +45,12 @@ for (const [kind, label] of [
       const title = label[0].toUpperCase() + label.slice(1);
       if (kind === 'note')
         await page.getByLabel('Note text', { exact: true }).fill('Updated comment');
-      await page.getByLabel(`${title} color`, { exact: true }).fill('#1144cc');
+      await page.getByLabel(`${title} color`, { exact: true }).fill(C_1144cc);
       await clickAway(page);
       const read = kind === 'note' ? listNotes : listHighlights;
       const text = kind === 'note' ? 'Updated comment' : 'Imported comment';
       const saved = await exported(page);
-      expect(read(saved, 0)[0]).toMatchObject({ hex: '#1144cc', text });
+      expect(read(saved, 0)[0]).toMatchObject({ hex: C_1144cc, text });
       await target(text).click();
       await page.getByRole('button', { name: `Delete ${label}`, exact: true }).click();
       await expect(target(text)).toHaveCount(0);
@@ -61,9 +62,9 @@ for (const [kind, label] of [
       await page.getByRole('button', { name: 'Undo', exact: true }).click();
       await expect(target(text)).toBeVisible();
       const restored = await exported(page);
-      expect(read(restored, 0)[0]).toMatchObject({ hex: '#1144cc', text });
+      expect(read(restored, 0)[0]).toMatchObject({ hex: C_1144cc, text });
       await page.getByRole('button', { name: 'Back to your PDFs', exact: true }).click();
       await openPdf(page, restored);
       await target(text).click();
-      await expect(page.getByLabel(`${title} color`, { exact: true })).toHaveValue('#1144cc');
+      await expect(page.getByLabel(`${title} color`, { exact: true })).toHaveValue(C_1144cc);
     });

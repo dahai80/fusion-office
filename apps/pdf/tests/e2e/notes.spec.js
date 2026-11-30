@@ -1,3 +1,5 @@
+import { C_0000ff, C_1144cc } from './tokens/colors.js';
+import { HIGHLIGHT_YELLOW, REDACT_RED } from '../src/tokens/colors.js';
 import { clickAway } from './editing-helpers.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, PDFHexString, PDFName, PDFNumber, PDFString } from 'pdf-lib';
@@ -50,7 +52,7 @@ test('the Note tool leaves a sticky note that can be read, edited, recolored, an
   const target = page.getByRole('button', { name: 'Edit note: Check this figure', exact: true });
   await expect(target).toBeVisible();
   expect(await exportedNotes(page)).toEqual([
-    { text: 'Check this figure', hex: '#f2c438', author: 'test-user', x: 100, y: 300 },
+    { text: 'Check this figure', hex: HIGHLIGHT_YELLOW, author: 'test-user', x: 100, y: 300 },
   ]);
   // In Select the note opens for reading and editing.
   await page.getByRole('button', { name: 'Select', exact: true }).click();
@@ -59,10 +61,10 @@ test('the Note tool leaves a sticky note that can be read, edited, recolored, an
   await expect(edit.locator('.note-meta')).toContainText('test-user');
   await expect(edit.getByLabel('Note text')).toHaveValue('Check this figure');
   await edit.getByLabel('Note text').fill('Changed my mind');
-  await edit.getByLabel('Note color').fill('#1144cc');
+  await edit.getByLabel('Note color').fill(C_1144cc);
   await clickAway(page);
   await settled(page);
-  expect(await exportedNotes(page)).toMatchObject([{ text: 'Changed my mind', hex: '#1144cc' }]);
+  expect(await exportedNotes(page)).toMatchObject([{ text: 'Changed my mind', hex: C_1144cc }]);
   await page.getByRole('button', { name: 'Edit note: Changed my mind', exact: true }).click();
   await page.getByRole('button', { name: 'Delete note', exact: true }).click();
   await settled(page);
@@ -137,7 +139,7 @@ test('notes from other editors show an icon, open with their author, and stay ed
   await target.click();
   const edit = page.getByRole('group', { name: 'Edit note' });
   await expect(edit.locator('.note-meta')).toContainText('Reviewer');
-  await expect(edit.getByLabel('Note color')).toHaveValue('#ff0000');
+  await expect(edit.getByLabel('Note color')).toHaveValue(REDACT_RED);
   // Opening a note whose text ends in a newline is not an edit.
   await expect(edit.getByLabel('Note text')).toHaveValue('From another reader');
   await expect(page.locator('.save-status')).toHaveText('Local file');
@@ -146,7 +148,7 @@ test('notes from other editors show an icon, open with their author, and stay ed
   await clickAway(page);
   await settled(page);
   expect(await exportedNotes(page)).toEqual([
-    { text: 'Answered', hex: '#ff0000', author: 'Reviewer', x: 50, y: 350 },
+    { text: 'Answered', hex: REDACT_RED, author: 'Reviewer', x: 50, y: 350 },
   ]);
   // The edited note now carries an appearance and no longer needs the stand-in icon.
   await expect(page.locator('.note-target svg')).toHaveCount(0);
@@ -170,7 +172,7 @@ test('content-locked notes can be read, recolored, and removed without editing t
   const panel = page.getByRole('group', { name: 'Edit note', exact: true });
   await expect(panel.getByLabel('Note text')).toHaveAttribute('readonly', '');
   await expect(panel.getByLabel('Note text')).toHaveValue('Locked words');
-  await panel.getByLabel('Note color').fill('#1144cc');
+  await panel.getByLabel('Note color').fill(C_1144cc);
   await panel.getByRole('button', { name: 'Close note', exact: true }).click();
   await settled(page);
   const pending = page.waitForEvent('download');
@@ -179,7 +181,7 @@ test('content-locked notes can be read, recolored, and removed without editing t
   const note = saved.context.lookup(saved.getPage(0).node.Annots().get(0));
   expect(note.lookup(PDFName.of('Contents')).decodeText()).toBe(' Locked words\n');
   expect(note.lookup(PDFName.of('RC')).decodeText()).toBe(richText);
-  expect(listNotes(saved, 0)[0].hex).toBe('#1144cc');
+  expect(listNotes(saved, 0)[0].hex).toBe(C_1144cc);
   await page.getByRole('button', { name: 'Edit note: Locked words', exact: true }).click();
   await panel.getByRole('button', { name: 'Delete note', exact: true }).click();
   await settled(page);
@@ -219,7 +221,7 @@ test('a note with locked properties still permits text edits, export, undo and r
     y: 300,
     width: 60,
     height: 50,
-    hex: '#f2c438',
+    hex: HIGHLIGHT_YELLOW,
   });
   const exported = saved.context.lookup(saved.getPage(0).node.Annots().get(0));
   expect(exported.lookup(PDFName.of('F')).asNumber()).toBe(4 | 128);
@@ -272,7 +274,7 @@ for (const flags of [0, 512]) {
       await openPdf(page, doc);
       await page.locator('.note-target').click();
       const panel = page.getByRole('group', { name: 'Edit note', exact: true });
-      await panel.getByLabel('Note color').fill('#1144cc');
+      await panel.getByLabel('Note color').fill(C_1144cc);
       await panel.getByRole('button', { name: 'Close note', exact: true }).click();
       await expect(panel).toHaveCount(0);
       await settled(page);
@@ -281,13 +283,13 @@ for (const flags of [0, 512]) {
       const saved = await PDFDocument.load(await readFile(await (await pending).path()));
       const exported = saved.context.lookup(saved.getPage(0).node.Annots().get(0));
       expect(exported.lookup(PDFName.of('Contents')).decodeText()).toBe(contents);
-      expect(listNotes(saved, 0)[0].hex).toBe('#1144cc');
+      expect(listNotes(saved, 0)[0].hex).toBe(C_1144cc);
       await page.getByRole('button', { name: 'Undo', exact: true }).click();
       await settled(page);
-      expect((await exportedNotes(page))[0].hex).toBe('#f2c438');
+      expect((await exportedNotes(page))[0].hex).toBe(HIGHLIGHT_YELLOW);
       await page.getByRole('button', { name: 'Redo', exact: true }).click();
       await settled(page);
-      expect((await exportedNotes(page))[0].hex).toBe('#1144cc');
+      expect((await exportedNotes(page))[0].hex).toBe(C_1144cc);
     });
   }
 }
@@ -354,7 +356,7 @@ test('recoloring a translucent note preserves its appearance opacity through exp
   await page.goto('/#library');
   const doc = await PDFDocument.create();
   doc.addPage([400, 400]);
-  addNote(doc, 0, { x: 100, y: 300, text: 'Translucent note', hex: '#ff0000' });
+  addNote(doc, 0, { x: 100, y: 300, text: 'Translucent note', hex: REDACT_RED });
   const dict = doc.context.lookup(doc.getPage(0).node.Annots().get(0));
   dict.set(PDFName.of('CA'), PDFNumber.of(0.5));
   const stream = doc.context.flateStream('/GS gs 1 0 0 rg 0 0 20 20 re f', {
@@ -366,7 +368,7 @@ test('recoloring a translucent note preserves its appearance opacity through exp
   dict.set(PDFName.of('AP'), doc.context.obj({ N: doc.context.register(stream) }));
   await openPdf(page, doc);
   await page.getByRole('button', { name: 'Edit note: Translucent note', exact: true }).click();
-  await page.getByLabel('Note color', { exact: true }).fill('#0000ff');
+  await page.getByLabel('Note color', { exact: true }).fill(C_0000ff);
   await page.getByRole('button', { name: 'Close note', exact: true }).click();
   await settled(page);
   const checkExport = async (hex) => {
@@ -391,13 +393,13 @@ test('recoloring a translucent note preserves its appearance opacity through exp
       }),
     ).toBe(true);
   };
-  await checkExport('#0000ff');
+  await checkExport(C_0000ff);
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await settled(page);
-  await checkExport('#ff0000');
+  await checkExport(REDACT_RED);
   await page.getByRole('button', { name: 'Redo', exact: true }).click();
   await settled(page);
-  await checkExport('#0000ff');
+  await checkExport(C_0000ff);
 });
 
 test('recoloring an imported note preserves note and popup bounds through export and history', async ({
@@ -422,7 +424,7 @@ test('recoloring an imported note preserves note and popup bounds through export
   };
   const before = await bounds();
   await target.click();
-  await page.getByLabel('Note color', { exact: true }).fill('#0000ff');
+  await page.getByLabel('Note color', { exact: true }).fill(C_0000ff);
   await page.getByRole('button', { name: 'Close note', exact: true }).click();
   await settled(page);
   const checkExport = async (hex) => {
@@ -440,11 +442,11 @@ test('recoloring an imported note preserves note and popup bounds through export
         .map((n) => n.asNumber()),
     ).toEqual([180, 100, 350, 280]);
   };
-  await checkExport('#0000ff');
+  await checkExport(C_0000ff);
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await settled(page);
-  await checkExport('#f2c438');
+  await checkExport(HIGHLIGHT_YELLOW);
   await page.getByRole('button', { name: 'Redo', exact: true }).click();
   await settled(page);
-  await checkExport('#0000ff');
+  await checkExport(C_0000ff);
 });

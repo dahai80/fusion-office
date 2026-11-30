@@ -1,3 +1,4 @@
+import { SHORT_WHITE, WHITE } from '../src/tokens/colors.js';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -59,7 +60,7 @@ async function render(bytes, scale) {
   const viewport = page.getViewport({ scale });
   const canvas = createCanvas(Math.round(viewport.width), Math.round(viewport.height));
   const context = canvas.getContext('2d');
-  context.fillStyle = '#ffffff';
+  context.fillStyle = WHITE;
   context.fillRect(0, 0, canvas.width, canvas.height);
   await page.render({ canvasContext: context, viewport }).promise;
   return canvas;
@@ -146,7 +147,7 @@ describe('OCR end to end', () => {
   it('can be canceled, and recognizes again afterwards', async () => {
     const canvas = createCanvas(600, 120);
     const context = canvas.getContext('2d');
-    context.fillStyle = '#fff';
+    context.fillStyle = SHORT_WHITE;
     context.fillRect(0, 0, 600, 120);
     context.fillStyle = '#000';
     context.font = '40px sans-serif';

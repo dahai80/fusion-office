@@ -1,3 +1,4 @@
+import { C_36c, C_c33 } from './tokens/colors.js';
 import { describe, expect, it } from 'vitest';
 import { PDFDocument, PDFName, PDFNumber, PDFString, StandardFonts, rgb } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -32,9 +33,9 @@ async function untaggedPdf({ pages = 1 } = {}) {
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const canvas = createCanvas(40, 30);
   const context = canvas.getContext('2d');
-  context.fillStyle = '#c33';
+  context.fillStyle = C_c33;
   context.fillRect(0, 0, 40, 30);
-  context.fillStyle = '#36c';
+  context.fillStyle = C_36c;
   context.fillRect(10, 8, 20, 14);
   const picture = await doc.embedPng(canvas.toBuffer('image/png'));
   for (let n = 0; n < pages; n++) {

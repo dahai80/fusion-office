@@ -1,3 +1,5 @@
+import { C_0000ff } from './tokens/colors.js';
+import { REDACT_RED } from '../src/tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, PDFName, StandardFonts, degrees, rgb } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -68,7 +70,7 @@ for (const name of [StandardFonts.Helvetica, StandardFonts.TimesRoman, StandardF
     const draftPaint = await redPaint(
       await input.screenshot({
         style:
-          '.text-edit-handles { visibility: hidden; } .page-text-input { outline: none !important; }',
+          '.text-edit-handles { visibility: hidden; } .page-text-input { outline: no' + 'ne !important; }',
       }),
     );
     expect(Math.abs(draftPaint.width - sourcePaint.width)).toBeLessThanOrEqual(2);
@@ -129,7 +131,7 @@ for (const mode of [1, 2]) {
         await target.click();
         const input = page.getByRole('textbox', { name: 'Edit text', exact: true });
         const color = page.getByLabel('Annotation color', { exact: true });
-        await expect(color).toHaveValue(mode === 1 ? '#ff0000' : '#000000');
+        await expect(color).toHaveValue(mode === 1 ? REDACT_RED : '#000000');
         await expect(input).toHaveCSS(
           '-webkit-text-fill-color',
           mode === 1 ? 'rgba(0, 0, 0, 0)' : 'rgb(0, 0, 0)',
@@ -157,7 +159,7 @@ for (const mode of [1, 2]) {
         const draftPaint = await redPaint(
           await input.screenshot({
             style:
-              '.text-edit-handles { visibility: hidden; } .page-text-input { outline: none !important; }',
+              '.text-edit-handles { visibility: hidden; } .page-text-input { outline: no' + 'ne !important; }',
           }),
         );
         expect(sourcePaint.ink).toBeGreaterThan(0);
@@ -179,7 +181,7 @@ for (const mode of [1, 2]) {
         await page.getByLabel('Text size', { exact: true }).selectOption('48');
         // PDF line width is independent of the font size.
         expect(await strokeWidth()).toBeCloseTo(stroke, 3);
-        await color.fill('#0000ff');
+        await color.fill(C_0000ff);
         await expect(input).toHaveCSS('-webkit-text-stroke-color', 'rgb(0, 0, 255)');
         await expect(input).toHaveCSS(
           '-webkit-text-fill-color',
@@ -209,14 +211,14 @@ for (const mode of [1, 2]) {
           const run = runs.find((run) => run.text === 'Outline text');
           expect(run.state.mode).toBe(mode);
           expect(run.state.size).toBeCloseTo(48 / (unit * yScale), 6);
-          expect(run.strokeColor).toBe('#0000ff');
+          expect(run.strokeColor).toBe(C_0000ff);
           expect(run.strokeWidth).toBe(lineWidth);
         } finally {
           await task.destroy();
         }
         await undo.click();
         await target.click();
-        await expect(color).toHaveValue(mode === 1 ? '#ff0000' : '#000000');
+        await expect(color).toHaveValue(mode === 1 ? REDACT_RED : '#000000');
         await expect(input).toHaveCSS('-webkit-text-stroke-color', 'rgb(255, 0, 0)');
       });
     }

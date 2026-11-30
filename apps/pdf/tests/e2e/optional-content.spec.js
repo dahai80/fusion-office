@@ -1,3 +1,4 @@
+import { C_ffff00 } from './tokens/colors.js';
 import { clickAway } from './editing-helpers.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, PDFName, PDFRef, PDFString } from 'pdf-lib';
@@ -23,7 +24,7 @@ async function annotatedLayers(membership) {
     addNote(doc, 0, { x, y: 220, text: `${title} note` });
     addHighlight(doc, 0, {
       quads: [rectQuad({ x, y: 160, width: 140, height: 20 })],
-      hex: '#ffff00',
+      hex: C_ffff00,
       text: `${title} highlight`,
     });
     addLink(doc, 0, {

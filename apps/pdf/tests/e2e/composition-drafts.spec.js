@@ -1,3 +1,4 @@
+import { HIGHLIGHT_YELLOW } from '../src/tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -92,7 +93,7 @@ for (const existing of [false, true]) {
   }) => {
     const doc = await PDFDocument.create();
     doc.addPage([400, 500]);
-    if (existing) addNote(doc, 0, { x: 100, y: 350, text: 'Original note', hex: '#f2c438' });
+    if (existing) addNote(doc, 0, { x: 100, y: 350, text: 'Original note', hex: HIGHLIGHT_YELLOW });
     await start(page, doc);
     if (existing)
       await page.getByRole('button', { name: 'Edit note: Original note', exact: true }).click();

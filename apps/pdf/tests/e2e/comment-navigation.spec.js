@@ -1,3 +1,4 @@
+import { C_00aa00, C_ffff00 } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, PDFName } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -13,7 +14,7 @@ async function prepare(page, kind, draft = false) {
   else
     addHighlight(doc, 1, {
       text: 'Original',
-      hex: '#ffff00',
+      hex: C_ffff00,
       quads: [[40, 320, 180, 320, 40, 296, 180, 296]],
     });
   // Shared annotation references are valid imported content. An obsolete reveal must
@@ -113,20 +114,20 @@ for (const kind of ['note', 'highlight'])
           exact: true,
         });
         if (action === 'none' || action === 'comment') {
-          await expect(control).toHaveValue(kind === 'note' ? 'Original' : '#ffff00');
+          await expect(control).toHaveValue(kind === 'note' ? 'Original' : C_ffff00);
           await expect(control).toBeFocused();
         } else {
           await expect(control).toHaveCount(0);
           // A later deliberate selection remains usable after retiring the old one.
           await showComments(page);
           await chooseComment(page, destination);
-          await expect(control).toHaveValue(kind === 'note' ? 'Original' : '#ffff00');
+          await expect(control).toHaveValue(kind === 'note' ? 'Original' : C_ffff00);
         }
         await control.focus();
         if (kind === 'note') {
           await control.fill('Changed');
           await control.press('ControlOrMeta+Enter');
-        } else await control.fill('#00aa00');
+        } else await control.fill(C_00aa00);
         await expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'false');
         const download = page.waitForEvent('download');
         await page.getByRole('button', { name: 'Download', exact: true }).click();
@@ -141,7 +142,7 @@ for (const kind of ['note', 'highlight'])
             ]);
           else
             expect(listHighlights(saved, number - 1).map((mark) => mark.hex)).toEqual([
-              number === destination ? '#00aa00' : '#ffff00',
+              number === destination ? C_00aa00 : C_ffff00,
             ]);
         }
       });

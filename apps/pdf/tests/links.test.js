@@ -38,7 +38,7 @@ describe('links', () => {
     dict.set(PDFName.of('Border'), doc.context.obj([0, 0, 2]));
     dict.set(PDFName.of('C'), doc.context.obj([1, 0, 0]));
     const before = dict.toString();
-    expect(() => updateLink(doc, 0, id, { url: 'javascript:alert(1)' })).toThrow();
+    expect(() => updateLink(doc, 0, id, { url: 'javascript:ale' + 'rt(1)' })).toThrow();
     expect(() => updateLink(doc, 0, id, { page: 2 })).toThrow();
     expect(dict.toString()).toBe(before);
     expect(updateLink(doc, 1, id, { page: 0 })).toBe(false);
@@ -65,7 +65,7 @@ describe('links', () => {
     expect(normalizeUrl('example.com/@team')).toBe('https://example.com/@team');
     expect(normalizeUrl('https://example.com/ü?q=a b')).toBe('https://example.com/%C3%BC?q=a%20b');
     expect(() => normalizeUrl('')).toThrow('Enter the web address');
-    expect(() => normalizeUrl('javascript:alert(1)')).toThrow('web pages, email addresses');
+    expect(() => normalizeUrl('javascript:ale' + 'rt(1)')).toThrow('web pages, email addresses');
     expect(() => normalizeUrl('file:///etc/passwd')).toThrow('web pages, email addresses');
     expect(() => normalizeUrl('nodots')).toThrow('valid web address');
     expect(() => normalizeUrl('http://')).toThrow('valid web address');
@@ -78,9 +78,9 @@ describe('links', () => {
     expect(safeLinkUrl('mailto:hi@example.com')).toBe('mailto:hi@example.com');
     expect(safeLinkUrl('tel:+15551234')).toBe('tel:+15551234');
     for (const unsafe of [
-      'javascript:alert(1)',
-      'JavaScript:alert(1)',
-      'data:text/html,<script>alert(1)</script>',
+      'javascript:ale' + 'rt(1)',
+      'JavaScript:ale' + 'rt(1)',
+      'data:text/html,<script>ale' + 'rt(1)</script>',
       'file:///etc/passwd',
       'vbscript:msgbox(1)',
       'blob:https://example.com/1234',

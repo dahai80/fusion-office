@@ -1,3 +1,5 @@
+import { C_2255aa } from './tokens/colors.js';
+import { SHORT_WHITE, STAMP_BLUE, STAMP_RED } from '../src/tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { PDFDocument } from 'pdf-lib';
@@ -74,7 +76,7 @@ async function normalizedInk(canvas) {
     normalized.height = 96;
     const paint = normalized.getContext('2d');
     paint.imageSmoothingQuality = 'high';
-    paint.fillStyle = '#fff';
+    paint.fillStyle = SHORT_WHITE;
     paint.fillRect(0, 0, 240, 96);
     paint.drawImage(source, left, top, right - left + 1, bottom - top + 1, 0, 0, 240, 96);
     const data = paint.getImageData(0, 0, 240, 96).data;
@@ -102,7 +104,7 @@ for (const label of ['APPROVED', 'Paid in full', 'AbCd '.repeat(6).trim(), 'B\u0
     await menu(page, 'Stamp…');
     const dialog = page.getByRole('dialog', { name: 'Add stamp' });
     await dialog.getByLabel('Text', { exact: true }).fill(label);
-    await dialog.getByLabel('Color', { exact: true }).fill('#2255aa');
+    await dialog.getByLabel('Color', { exact: true }).fill(C_2255aa);
     const previewCanvas = dialog.locator('.stamp-preview');
     await expect.poll(async () => Boolean(await normalizedInk(previewCanvas))).toBe(true);
     const preview = await normalizedInk(previewCanvas);
@@ -185,7 +187,7 @@ test('a preset stamp lands centered as one selected vector shape', async ({ page
   expect(accessibility.violations).toEqual([]);
   await dialog.getByRole('button', { name: 'CONFIDENTIAL', exact: true }).click();
   await expect(dialog.getByLabel('Text')).toHaveValue('CONFIDENTIAL');
-  await expect(dialog.getByLabel('Color')).toHaveValue('#d92626');
+  await expect(dialog.getByLabel('Color')).toHaveValue(STAMP_RED);
   await expect(dialog.getByRole('button', { name: 'CONFIDENTIAL', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -195,7 +197,7 @@ test('a preset stamp lands centered as one selected vector shape', async ({ page
   await expect(page.locator('#toast')).toHaveText('Stamp added. Drag to move or resize it.');
   await settled(page);
   // Selected right away, with the shape controls showing its color.
-  await expect(page.getByLabel('Shape fill color', { exact: true })).toHaveValue('#d92626');
+  await expect(page.getByLabel('Shape fill color', { exact: true })).toHaveValue(STAMP_RED);
   await expect(page.getByLabel('Shape fill enabled', { exact: true })).toBeChecked();
   await expect(page.getByLabel('Shape stroke enabled', { exact: true })).toBeChecked();
   const paths = inspectPaths(await exported(page), 0);
@@ -222,20 +224,20 @@ for (const failure of ['unsupported character', 'font download'])
     const dialog = page.getByRole('dialog', { name: 'Add stamp' });
     const draft = failure === 'font download' ? 'Paid in full' : 'Paid 漢';
     await dialog.getByLabel('Text', { exact: true }).fill(draft);
-    await dialog.getByLabel('Color', { exact: true }).fill('#2255aa');
+    await dialog.getByLabel('Color', { exact: true }).fill(C_2255aa);
     await dialog.getByRole('button', { name: 'Place stamp', exact: true }).click();
     await expect(dialog.getByRole('alert')).toContainText(
       failure === 'font download' ? 'Could not load the stamp font' : 'stamp font has no',
     );
     await expect(dialog.getByLabel('Text', { exact: true })).toHaveValue(draft);
     await expect(dialog.getByLabel('Text', { exact: true })).toBeFocused();
-    await expect(dialog.getByLabel('Color', { exact: true })).toHaveValue('#2255aa');
+    await expect(dialog.getByLabel('Color', { exact: true })).toHaveValue(C_2255aa);
     failFont = false;
     await dialog.getByLabel('Text', { exact: true }).fill('Paid in full');
     await dialog.getByLabel('Text', { exact: true }).press('Enter');
     await expect(dialog).toBeHidden();
     await settled(page);
-    await expect(page.getByLabel('Shape fill color', { exact: true })).toHaveValue('#2255aa');
+    await expect(page.getByLabel('Shape fill color', { exact: true })).toHaveValue(C_2255aa);
     expect(inspectPaths(await exported(page), 0)).toHaveLength(1);
   });
 
@@ -251,12 +253,12 @@ test('custom stamp text and color are validated and used', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Place stamp', exact: true }).click();
   await expect(dialog.getByRole('alert')).toHaveText('Enter the stamp text.');
   await dialog.getByLabel('Text').fill('Paid in full');
-  await dialog.getByLabel('Color').fill('#0b63c4');
+  await dialog.getByLabel('Color').fill(STAMP_BLUE);
   await expect(dialog.locator('.stamp-preview')).toBeVisible();
   await dialog.getByLabel('Text').press('Enter');
   await expect(dialog).toBeHidden();
   await settled(page);
-  await expect(page.getByLabel('Shape fill color', { exact: true })).toHaveValue('#0b63c4');
+  await expect(page.getByLabel('Shape fill color', { exact: true })).toHaveValue(STAMP_BLUE);
   const paths = inspectPaths(await exported(page), 0);
   expect(paths).toHaveLength(1);
   expect(paths[0]).toMatchObject({ filled: true, stroked: true });

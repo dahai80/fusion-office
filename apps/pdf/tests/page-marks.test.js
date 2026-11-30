@@ -1,3 +1,4 @@
+import { REDACT_RED } from '../src/tokens/colors.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, PDFName, decodePDFRawStream, degrees, rgb } from 'pdf-lib';
@@ -250,7 +251,7 @@ describe('watermarks', () => {
       text: 'DRAFT',
       layout: 'horizontal',
       size: 'small',
-      hex: '#ff0000',
+      hex: REDACT_RED,
       opacity: 1,
     });
     await addWatermark(doc, [1], {

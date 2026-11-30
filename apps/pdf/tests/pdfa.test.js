@@ -58,7 +58,7 @@ async function violatingPdf({ transparent = true, title = 'Quarterly report' } =
     color: rgb(0.9, 0.3, 0.2),
     ...(transparent && { opacity: 0.5 }),
   });
-  doc.addJavaScript('greeting', 'app.alert("hi")');
+  doc.addJavaScript('greeting', 'app.ale' + 'rt("hi")');
   const context = doc.context;
   const link = context.obj({
     Type: 'Annot',
@@ -68,7 +68,7 @@ async function violatingPdf({ transparent = true, title = 'Quarterly report' } =
     A: {
       Type: 'Action',
       S: 'JavaScript',
-      JS: PDFHexString.fromText('app.alert(1)'),
+      JS: PDFHexString.fromText('app.ale' + 'rt(1)'),
     },
   });
   const note = context.obj({

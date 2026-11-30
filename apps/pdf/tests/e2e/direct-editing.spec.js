@@ -1,3 +1,4 @@
+import { C_ffff00 } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, rgb, degrees, StandardFonts, PDFName } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -29,8 +30,8 @@ async function openDocument(page, { rich = false, rotation = 0 } = {}) {
     ),
   );
   sheet.drawImage(png, { x: 300, y: 280, width: 60, height: 60 });
-  addNote(doc, 0, { x: 340, y: 400, text: 'Review note', hex: '#ffff00' });
-  addHighlight(doc, 0, { quads: [[50, 430, 230, 430, 50, 410, 230, 410]], hex: '#ffff00' });
+  addNote(doc, 0, { x: 340, y: 400, text: 'Review note', hex: C_ffff00 });
+  addHighlight(doc, 0, { quads: [[50, 430, 230, 430, 50, 410, 230, 410]], hex: C_ffff00 });
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: /Open a PDF/ }).click();
   await (

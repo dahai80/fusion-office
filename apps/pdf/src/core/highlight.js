@@ -1,3 +1,4 @@
+import { HIGHLIGHT_YELLOW } from '../tokens/colors.js';
 import { PDFDict, PDFName, PDFNumber, PDFHexString } from 'pdf-lib';
 import {
   annotationForEdit,
@@ -142,7 +143,7 @@ function annotationName() {
 export function addHighlight(
   doc,
   index,
-  { quads, hex = '#f2c438', text = '', kind = 'highlight' },
+  { quads, hex = HIGHLIGHT_YELLOW, text = '', kind = 'highlight' },
 ) {
   if (!MARKUP_KINDS[kind]) throw new Error('Choose a highlight, underline, or strikethrough.');
   const page = doc.getPage(index);

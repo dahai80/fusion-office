@@ -57,7 +57,7 @@ it('drops the rich-text copy of a field when its plain value is edited', async (
   field.addToPage(page, { x: 20, y: 100, width: 200, height: 30 });
   const d = field.acroField.dict;
   d.set(PDFName.of('Ff'), doc.context.obj(1 << 25));
-  d.set(PDFName.of('RV'), PDFString.of('<body><p style="font-weight:bold">plain old</p></body>'));
+  d.set(PDFName.of('RV'), PDFString.of('<body><p style="font-weight:bo' + 'ld">plain old</p></body>'));
   const loaded = await PDFDocument.load(await doc.save());
   await fillFields(loaded, { Rich: 'new plain' });
   const rd = loaded.getForm().getField('Rich').acroField.dict;

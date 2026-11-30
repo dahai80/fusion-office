@@ -1,3 +1,5 @@
+import { C_ffff00 } from './tokens/colors.js';
+import { HIGHLIGHT_YELLOW, REDACT_RED } from '../src/tokens/colors.js';
 import { commentPdf } from './fixtures/indirect-comments.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFile } from 'node:fs/promises';
@@ -52,9 +54,9 @@ async function reviewed() {
   field.addToPage(page, { x: 40, y: 280, width: 220, height: 30, font });
   addHighlight(doc, 0, {
     quads: [rectQuad({ x: 40, y: 336, width: 150, height: 18 })],
-    hex: '#ffff00',
+    hex: C_ffff00,
   });
-  addNote(doc, 0, { x: 300, y: 340, text: 'Check spelling', hex: '#f2c438', author: 'Grace' });
+  addNote(doc, 0, { x: 300, y: 340, text: 'Check spelling', hex: HIGHLIGHT_YELLOW, author: 'Grace' });
   addLink(doc, 0, { rect: { x: 40, y: 40, width: 100, height: 20 }, url: 'example.com' });
   return PDFDocument.load(await doc.save());
 }
@@ -330,7 +332,7 @@ describe('flattening without losing unpainted content', () => {
       addHighlight(doc, 0, {
         kind,
         quads: [rectQuad({ x: 20, y: 40, width: 100, height: 20 })],
-        hex: '#ff0000',
+        hex: REDACT_RED,
       });
       const dict = doc.context.lookup(doc.getPage(0).node.Annots().get(0));
       const before = await view(await doc.save());

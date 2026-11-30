@@ -1,3 +1,4 @@
+import { C_00aa00, C_1144cc } from './tokens/colors.js';
 import { expect, it } from 'vitest';
 import { PDFDocument, PDFName } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -9,9 +10,9 @@ for (const kind of ['note', 'highlight'])
     it(`reads and edits a ${kind} with indirect ${key} numbers`, async () => {
       const doc = await PDFDocument.create();
       doc.addPage([400, 400]);
-      if (kind === 'note') addNote(doc, 0, { x: 100, y: 300, text: 'Original', hex: '#1144cc' });
+      if (kind === 'note') addNote(doc, 0, { x: 100, y: 300, text: 'Original', hex: C_1144cc });
       else
-        addHighlight(doc, 0, { quads: [[40, 220, 130, 220, 40, 196, 130, 196]], hex: '#1144cc' });
+        addHighlight(doc, 0, { quads: [[40, 220, 130, 220, 40, 196, 130, 196]], hex: C_1144cc });
       const dict = doc.context.lookup(doc.getPage(0).node.Annots().get(0));
       const field = key === 'color' ? 'C' : kind === 'note' ? 'Rect' : 'QuadPoints';
       const array = dict.lookup(PDFName.of(field));
@@ -39,8 +40,8 @@ for (const kind of ['note', 'highlight'])
       const edit = kind === 'note' ? editNote : editHighlight;
       const entries = list(loaded, 0);
       expect(entries).toHaveLength(1);
-      expect(entries[0].hex).toBe('#1144cc');
-      edit(loaded, 0, entries[0].id, { hex: '#00aa00' });
+      expect(entries[0].hex).toBe(C_1144cc);
+      edit(loaded, 0, entries[0].id, { hex: C_00aa00 });
       const saved = await PDFDocument.load(await loaded.save());
-      expect(list(saved, 0)[0].hex).toBe('#00aa00');
+      expect(list(saved, 0)[0].hex).toBe(C_00aa00);
     });

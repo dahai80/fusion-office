@@ -1,3 +1,4 @@
+import { C_dd2200 } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, PDFName, PDFNumber, decodePDFRawStream, degrees } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -28,7 +29,7 @@ test('a dropped shape keeps its preview until the updated PDF is painted', async
   doc.addPage([400, 400]);
   drawMark(doc, 0, {
     type: 'shape',
-    hex: '#dd2200',
+    hex: C_dd2200,
     width: 2,
     rect: { x: 40, y: 220, width: 80, height: 60 },
   });

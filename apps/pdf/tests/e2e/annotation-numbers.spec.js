@@ -1,3 +1,4 @@
+import { C_00aa00, C_1144cc } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, PDFName } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -28,11 +29,11 @@ for (const kind of ['note', 'highlight'])
       await page.goto('/#library');
       const doc = await PDFDocument.create();
       doc.addPage([400, 400]);
-      if (kind === 'note') addNote(doc, 0, { x: 100, y: 300, text: 'Referenced', hex: '#1144cc' });
+      if (kind === 'note') addNote(doc, 0, { x: 100, y: 300, text: 'Referenced', hex: C_1144cc });
       else
         addHighlight(doc, 0, {
           quads: [[40, 220, 130, 220, 40, 196, 130, 196]],
-          hex: '#1144cc',
+          hex: C_1144cc,
           text: 'Referenced',
         });
       const dict = doc.context.lookup(doc.getPage(0).node.Annots().get(0));
@@ -53,17 +54,17 @@ for (const kind of ['note', 'highlight'])
       const color = page.getByLabel(kind === 'note' ? 'Note color' : 'Highlight color', {
         exact: true,
       });
-      await expect(color).toHaveValue('#1144cc');
-      await color.fill('#00aa00');
+      await expect(color).toHaveValue(C_1144cc);
+      await color.fill(C_00aa00);
       if (kind === 'note')
         await page.getByRole('button', { name: 'Close note', exact: true }).click();
       await expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'false');
       const pending = page.waitForEvent('download');
       await page.getByRole('button', { name: 'Download', exact: true }).click();
       const saved = await PDFDocument.load(await readFile(await (await pending).path()));
-      expect((kind === 'note' ? listNotes : listHighlights)(saved, 0)[0].hex).toBe('#00aa00');
+      expect((kind === 'note' ? listNotes : listHighlights)(saved, 0)[0].hex).toBe(C_00aa00);
       await page.getByRole('button', { name: 'Undo', exact: true }).click();
       await expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'false');
       await target.click();
-      await expect(color).toHaveValue('#1144cc');
+      await expect(color).toHaveValue(C_1144cc);
     });

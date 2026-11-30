@@ -1,3 +1,4 @@
+import { C_00aa00, C_ffff00 } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -20,7 +21,7 @@ for (const [kind, { label }] of Object.entries(MARKUP_KINDS))
         addHighlight(doc, 0, {
           kind,
           text: 'Original',
-          hex: '#ffff00',
+          hex: C_ffff00,
           quads: [[40, 320, 180, 320, 40, 296, 180, 296]],
         });
         const chooser = page.waitForEvent('filechooser');
@@ -52,7 +53,7 @@ for (const [kind, { label }] of Object.entries(MARKUP_KINDS))
         });
         if (action === 'color') {
           await picker.focus();
-          await picker.fill('#00aa00');
+          await picker.fill(C_00aa00);
         } else {
           const button = page.getByRole('button', { name: `Delete ${label}`, exact: true });
           await button.focus();
@@ -63,7 +64,7 @@ for (const [kind, { label }] of Object.entries(MARKUP_KINDS))
         if (moved) await settings.focus();
         await page.evaluate(() => window.releaseMarkup());
         await expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'false');
-        if (action === 'color') await expect(picker).toHaveValue('#00aa00');
+        if (action === 'color') await expect(picker).toHaveValue(C_00aa00);
         else await expect(target).toHaveCount(0);
         await expect(
           moved ? settings : action === 'color' ? picker : page.locator('.drawing-overlay'),
@@ -76,11 +77,11 @@ for (const [kind, { label }] of Object.entries(MARKUP_KINDS))
             0,
           ).map(({ kind, hex, text }) => ({ kind, hex, text }));
         };
-        const edited = action === 'color' ? [{ kind, hex: '#00aa00', text: 'Original' }] : [];
+        const edited = action === 'color' ? [{ kind, hex: C_00aa00, text: 'Original' }] : [];
         expect(await marks()).toEqual(edited);
         await page.getByRole('button', { name: 'Undo', exact: true }).click();
         await expect(target).toBeVisible();
-        expect(await marks()).toEqual([{ kind, hex: '#ffff00', text: 'Original' }]);
+        expect(await marks()).toEqual([{ kind, hex: C_ffff00, text: 'Original' }]);
         await page.getByRole('button', { name: 'Redo', exact: true }).click();
         await expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'false');
         expect(await marks()).toEqual(edited);

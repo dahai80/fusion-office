@@ -1,3 +1,5 @@
+import { C_ffff00 } from './tokens/colors.js';
+import { HIGHLIGHT_YELLOW, REDACT_RED } from '../src/tokens/colors.js';
 import { describe, expect, it } from 'vitest';
 import { PDFDocument, PDFName, PDFNumber, PDFString, rgb } from 'pdf-lib';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
@@ -23,9 +25,9 @@ describe('collecting comments', () => {
     first.drawText('Hello', { x: 20, y: 200, size: 12 });
     addHighlight(doc, 0, {
       quads: [rectQuad({ x: 20, y: 195, width: 40, height: 14 })],
-      hex: '#ffff00',
+      hex: C_ffff00,
     });
-    addNote(doc, 1, { x: 50, y: 250, text: 'Check this figure', hex: '#f2c438', author: 'Ada' });
+    addNote(doc, 1, { x: 50, y: 250, text: 'Check this figure', hex: HIGHLIGHT_YELLOW, author: 'Ada' });
     addLink(doc, 0, { rect: { x: 0, y: 0, width: 50, height: 50 }, url: 'example.com' });
     first.node.addAnnot(
       doc.context.register(
@@ -46,12 +48,12 @@ describe('collecting comments', () => {
       [0, 'Square'],
       [1, 'Text'],
     ]);
-    expect(comments[0]).toMatchObject({ kind: 'Highlight', reveal: 'highlight', hex: '#ffff00' });
+    expect(comments[0]).toMatchObject({ kind: 'Highlight', reveal: 'highlight', hex: C_ffff00 });
     expect(comments[1]).toMatchObject({
       kind: 'Rectangle',
       text: 'Boxed',
       author: 'Grace',
-      hex: '#ff0000',
+      hex: REDACT_RED,
     });
     expect(comments[1].date.toISOString()).toBe('2026-09-14T12:00:00.000Z');
     expect(comments[2]).toMatchObject({

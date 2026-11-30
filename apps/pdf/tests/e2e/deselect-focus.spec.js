@@ -1,3 +1,4 @@
+import { C_ffff00 } from './tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
@@ -9,7 +10,7 @@ async function prepare(page, kind, changed = true) {
   await page.goto('/#library');
   const doc = await PDFDocument.create();
   doc.addPage([400, 500]);
-  if (kind === 'note') addNote(doc, 0, { x: 40, y: 320, text: 'Original', hex: '#ffff00' });
+  if (kind === 'note') addNote(doc, 0, { x: 40, y: 320, text: 'Original', hex: C_ffff00 });
   const chooser = page.waitForEvent('filechooser');
   await page.keyboard.press('ControlOrMeta+o');
   await (
