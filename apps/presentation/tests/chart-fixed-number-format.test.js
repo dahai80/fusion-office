@@ -14,6 +14,7 @@ import {
   fixedNumberAxisMaximums,
 } from "./chart-fixed-number-fixture.js";
 import { chartRoot, workbook } from "./chart-copy-fixture.js";
+import { C_2468AC, C_AF2568 } from '../src/tokens/colors.js';
 
 function labels(f, color) {
   const result = [];
@@ -41,8 +42,8 @@ describe("native fixed-number chart formats", () => {
       expect(svg).not.toContain("<&>");
       expect(svg).toContain("&lt;&amp;&gt;");
       if (kind === "radar")
-        expect(labels(f, "#2468AC")).toContain("-20,000.00<&>");
-      expect(labels(f, "#AF2568")).toEqual([
+        expect(labels(f, C_2468AC)).toContain("-20,000.00<&>");
+      expect(labels(f, C_AF2568)).toEqual([
         "-12,345.60<&>",
         "0.00<&>",
         "12,345.60<&>",
@@ -70,11 +71,11 @@ describe("native fixed-number chart formats", () => {
             chart.spec.dataLabels.numberFormatSourceLinked,
           ).toBeUndefined();
         }
-        expect(labels({ p: deck, slide }, "#AF2568")).toContain("12345.60");
-        expect(labels({ p: deck, slide }, "#AF2568")).toContain("12,345.60");
+        expect(labels({ p: deck, slide }, C_AF2568)).toContain("12345.60");
+        expect(labels({ p: deck, slide }, C_AF2568)).toContain("12,345.60");
         const rendered = labels(
           { p: deck, slide },
-          kind === "radar" ? "#2468AC" : "#AF2568",
+          kind === "radar" ? C_2468AC : C_AF2568,
         );
         expect(rendered).toContain(kind === "radar" ? "20000.00" : "12345.60");
         expect(rendered).toContain(
@@ -96,10 +97,10 @@ describe("native fixed-number chart formats", () => {
         delete spec.dataLabels.numberFormatSourceLinked;
         P.setChartSpec({ shape: f.shape, spec }, spec);
         const book = workbook(f.p, f.shape).data.slice();
-        expect(labels(f, "#AF2568")).toContain(expected);
+        expect(labels(f, C_AF2568)).toContain(expected);
         const saved = await P.loadPresentation(await P.savePresentation(f.p));
         expect(
-          labels({ p: saved, slide: P.getSlides(saved)[0] }, "#AF2568"),
+          labels({ p: saved, slide: P.getSlides(saved)[0] }, C_AF2568),
         ).toContain(expected);
         expect(
           workbook(saved, P.getSlideCharts(P.getSlides(saved)[0])[0].shape)
@@ -120,9 +121,9 @@ describe("native fixed-number chart formats", () => {
         const f = chartFixedNumberDeck({ kind, format });
         const before = P.getShapeChartSpec(f.shape),
           book = workbook(f.p, f.shape).data.slice();
-        expect(labels(f, "#AF2568")).toEqual(expected);
+        expect(labels(f, C_AF2568)).toEqual(expected);
         if (!["pie", "doughnut"].includes(kind)) {
-          const axis = labels(f, "#2468AC");
+          const axis = labels(f, C_2468AC);
           expect(axis).toHaveLength(5);
           expect(axis).toContain(expected[1]);
           expect(axis).toContain(fixedNumberAxisMaximums[index]);
@@ -151,10 +152,10 @@ describe("native fixed-number chart formats", () => {
           expect(chart.spec).toEqual(before);
           expect(workbook(p, chart.shape).data).toEqual(book);
           if (kind === "radar")
-            expect(labels({ p, slide }, "#2468AC")).toContain(
+            expect(labels({ p, slide }, C_2468AC)).toContain(
               source === "0.00" ? "20000.00" : "20,000.00",
             );
-          expect(labels({ p, slide }, "#AF2568")).toContain(expected);
+          expect(labels({ p, slide }, C_AF2568)).toContain(expected);
           expect(P.validatePresentation(p)).toEqual([]);
         };
         const q = createDeck("blank"),

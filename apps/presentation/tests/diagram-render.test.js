@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { P } from "../src/model.js";
 import { renderSlideToSvg } from "../lib/pptx-preview/src/index.ts";
 import { renderedDiagramDeck as fixture } from "./diagram-render-fixture.js";
+import { C_A12BCD } from '../src/tokens/colors.js';
 
 const render = (pres, mode = "svg") =>
   renderSlideToSvg(pres, P.getSlides(pres)[0], {
@@ -70,7 +71,7 @@ describe("saved SmartArt rendering", () => {
       expect(svg).toContain("translate(96.00 192.00)");
       expect(svg).toContain('fill="#123456"');
       expect(svg).toContain("Rendered");
-      expect(svg).toContain("#A12BCD");
+      expect(svg).toContain(C_A12BCD);
       expect(svg).not.toContain("data-pptx-diagram-issues");
       // The saved shape remains 192x96, not scaled to the 576x384 frame.
       expect(svg).toContain(

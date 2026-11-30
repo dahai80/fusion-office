@@ -1,12 +1,21 @@
 import { test, expect } from "@playwright/test";
 import { P, createDeck, shape, text } from "../src/model.js";
+import { C_2266CC, C_22AA66 } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_2266CC, C_22AA66 });
+});
 
 // A slide whose box flies in on the first click, whose list builds a
 // paragraph at a time, and whose box spins after the list.
 function animatedDeck() {
   const pres = createDeck("blank");
   const slide = P.getSlides(pres)[0];
-  const box = shape(slide, 1, 1, 2, 1.5, "#2266cc");
+  const box = shape(slide, 1, 1, 2, 1.5, C_2266CC);
   const list = text(slide, "First\nSecond", 5, 1, 5, 3);
   const id = (s) => String(P.getShapeId(s));
   P.setSlideAnimations(slide, [
@@ -117,7 +126,7 @@ test("clicking a trigger object plays its effects", async ({ page }) => {
   const slide = P.getSlides(pres)[0];
   const button = shape(slide, 1, 5, 2, 1, "#444444");
   P.renameShape(button, "Reveal button");
-  const card = shape(slide, 5, 1, 3, 2, "#22aa66");
+  const card = shape(slide, 5, 1, 3, 2, C_22AA66);
   P.setSlideAnimations(slide, [
     {
       shapeId: String(P.getShapeId(card)),

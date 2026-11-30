@@ -10,6 +10,7 @@ import {
   parseXml,
   serializeFragment,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_0000FF, C_00FFAA, C_00FFFF, C_AAFF00, C_CC3300, C_FF0000, C_FF6600, C_FFCC00 } from '../src/tokens/colors.js';
 
 const color = (xml) =>
   parseXml(`<a:solidFill xmlns:a="${NS.dml}">${xml}</a:solidFill>`).root
@@ -142,8 +143,8 @@ describe("SmartArt palette color interpolation", () => {
     const from = color('<a:hslClr hue="0" sat="0" lum="50000"/>'),
       to = rgb("0000FF");
     expect(resolve(sample(from, to, 0.2))).toBe("#996600");
-    expect(resolve(sample(from, to, 0.6))).toBe("#CC3300");
-    expect(resolve(sample(from, to, 1))).toBe("#FF0000");
+    expect(resolve(sample(from, to, 0.6))).toBe(C_CC3300);
+    expect(resolve(sample(from, to, 1))).toBe(C_FF0000);
   });
 
   it("samples every interval of a multicolor cycle without RGB interpolation", () => {
@@ -155,12 +156,12 @@ describe("SmartArt palette color interpolation", () => {
         resolve(sampleDiagramColors(list, i, 6)),
       ),
     ).toEqual([
-      "#FF0000",
-      "#AAFF00",
-      "#00FFAA",
-      "#0000FF",
-      "#00FFAA",
-      "#AAFF00",
+      C_FF0000,
+      C_AAFF00,
+      C_00FFAA,
+      C_0000FF,
+      C_00FFAA,
+      C_AAFF00,
     ]);
   });
 
@@ -171,12 +172,12 @@ describe("SmartArt palette color interpolation", () => {
     const to = color('<a:schemeClr val="accent3"/>');
     const before = [from, to].map(serializeFragment);
     const theme = {
-      accent1: "#0000FF",
-      accent2: "#FF0000",
-      accent3: "#0000FF",
+      accent1: C_0000FF,
+      accent2: C_FF0000,
+      accent3: C_0000FF,
     };
     expect(resolve(sample(from, to), theme, { accent1: "accent2" })).toBe(
-      "#00FFFF",
+      C_00FFFF,
     );
     expect([from, to].map(serializeFragment)).toEqual(before);
   });
@@ -189,7 +190,7 @@ describe("SmartArt palette color interpolation", () => {
       '<a:sysClr val="windowText" lastClr="FF0000"/>',
     ];
     for (const xml of red)
-      expect(resolve(sample(color(xml), rgb("00FF00"), 0.4))).toBe("#FFCC00");
+      expect(resolve(sample(color(xml), rgb("00FF00"), 0.4))).toBe(C_FFCC00);
   });
 
   it("interpolates alpha after applying each endpoint's alpha transformations", () => {
@@ -202,7 +203,7 @@ describe("SmartArt palette color interpolation", () => {
       resolveDrawingOpacity(resolveDiagramColor(sample(from, to, i / 5), null)),
     );
     expect(opacity).toEqual([0.25, 0.35, 0.45, 0.55, 0.65, 0.75]);
-    expect(resolve(sample(from, to, 0.2))).toBe("#FF6600");
+    expect(resolve(sample(from, to, 0.2))).toBe(C_FF6600);
   });
 
   it("keeps interval starts and singleton/repeat entries as original theme XML", () => {

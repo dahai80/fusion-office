@@ -1,10 +1,11 @@
+import { C_4E79A7, C_76B7B2, C_E15759, C_F28E2B, C_fff } from '../tokens/colors.js';
 // Small schematic drawings of each chart type, for the chart type pickers.
 // They are drawn here from the type's shape (bars, lines, slices...) in the
 // deck's accent colours; the large preview beside them is a real render.
 
 const W = 64,
   H = 48;
-const DEFAULT_ACCENTS = ["#4E79A7", "#F28E2B", "#76B7B2", "#E15759"];
+const DEFAULT_ACCENTS = [C_4E79A7, C_F28E2B, C_76B7B2, C_E15759];
 
 const rect = (x, y, w, h, fill) =>
   `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0, w).toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" fill="${fill}"/>`;
@@ -118,7 +119,7 @@ function pie(c, { hole = 0, explode = false } = {}) {
         [x3, y3] = p(a0, r * hole);
       d += `L${x2} ${y2}A${r * hole} ${r * hole} 0 ${large} 0 ${x3} ${y3}Z`;
     } else d += `L${cx + ox} ${cy + oy}Z`;
-    out += `<path d="${d}" fill="${c[i % c.length]}" stroke="var(--surface, #fff)" stroke-width="0.8"/>`;
+    out += `<path d="${d}" fill="${c[i % c.length]}" stroke="var(--surface, ${C_fff})" stroke-width="0.8"/>`;
     a0 = a1;
   });
   return out;

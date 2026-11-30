@@ -23,8 +23,9 @@ import {
   serializeXml,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_2F8541, C_376CA8, C_675A24, C_6D3BA8, C_845B20, C_C493D6, C_E85239, C_ECF5E9, C_F5CE6C } from '../src/tokens/colors.js';
 const names = ["Alpha", "Beta", "Gamma"],
-  colors = ["#E85239", "#2F8541", "#376CA8"],
+  colors = [C_E85239, C_2F8541, C_376CA8],
   child = (e, n) => firstChildElement(e, qname("c", n, NS.chart)),
   attr = (e, n) => getAttrValue(e, qname("", n, ""));
 function paint(f) {
@@ -226,12 +227,12 @@ for (const kind of [
     );
     const before = paint(f);
     expect(before.texts).toEqual([]);
-    expect(before.svg).not.toContain("#ECF5E9");
+    expect(before.svg).not.toContain(C_ECF5E9);
     const surface = before.nodes.find(
-      (e) => e.name.localName === "rect" && attr(e, "fill") === "#F5CE6C",
+      (e) => e.name.localName === "rect" && attr(e, "fill") === C_F5CE6C,
     );
     expect(surface).toBeDefined();
-    expect(attr(surface, "stroke")).toBe("#845B20");
+    expect(attr(surface, "stroke")).toBe(C_845B20);
     expect(before.svg).not.toMatch(/unsupported|no data|NaN|Infinity/);
     const p = await P.loadPresentation(await P.savePresentation(f.p)),
       slide = P.getSlides(p)[0];
@@ -242,17 +243,17 @@ for (const kind of [
     expect(P.validatePresentation(p)).toEqual([]);
   });
 
-for (const fill of [undefined, null, "#C493D6"])
+for (const fill of [undefined, null, C_C493D6])
   it(`all missing caches preserve transparent/default/solid chart surface ${fill}`, () => {
     const f = chartCacheAvailabilityDeck({
       indices: [0, 1, 2],
       chartAreaFill: fill,
-      chartAreaStrokeColor: "#675A24",
+      chartAreaStrokeColor: C_675A24,
       roundedCorners: true,
     });
     const r = paint(f),
       surface = r.nodes.find(
-        (e) => e.name.localName === "rect" && attr(e, "stroke") === "#675A24",
+        (e) => e.name.localName === "rect" && attr(e, "stroke") === C_675A24,
       );
     expect(attr(surface, "fill")).toBe(fill ?? "none");
     expect(attr(surface, "rx")).toBe("6");
@@ -396,7 +397,7 @@ for (const kind of ["column", "bar"])
           {
             name: "Overlay",
             values: [3, 5, 2, 4],
-            color: "#6D3BA8",
+            color: C_6D3BA8,
             ...(kind === "column" ? { chartKind: "line" } : {}),
             secondaryAxis: !secondary,
           },

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { unzipSync } from "fflate";
 import { connectorDeck } from "./connector-fixture.js";
 import { P, createDeck, parseDeck, preview } from "../src/model.js";
+import { C_00A040, C_1267B2 } from '../src/tokens/colors.js';
 
 const svg = (p, s = P.getSlides(p)[0]) =>
   decodeURIComponent(preview(p, s).split(",").slice(1).join(","));
@@ -38,7 +39,7 @@ describe("connector outline visibility", () => {
     const inherited = await parseDeck(await connectorDeck("line", "inherit"));
     expect(paths(inherited)[0]).not.toContain('stroke="none"');
     const solid = await parseDeck(await connectorDeck("line", "solid"));
-    expect(paths(solid).at(-1)).toContain('stroke="#1267B2"');
+    expect(paths(solid).at(-1)).toContain('stroke="' + C_1267B2 + '"');
     expect(paths(solid).at(-1)).toContain('stroke-width="4.00"');
     expect(svg(solid)).toContain("marker-start=");
     expect(svg(solid)).toContain("marker-end=");
@@ -74,9 +75,9 @@ describe("connector outline visibility", () => {
         paths(reloaded, last).every((x) => x.includes('stroke="none"')),
       ).toBe(true);
       const shape = P.getSlideShapes(last)[0];
-      P.setShapeStroke(shape, { color: "#00A040", widthEmu: P.pt(2) });
+      P.setShapeStroke(shape, { color: C_00A040, widthEmu: P.pt(2) });
       expect(
-        paths(reloaded, last).some((x) => x.includes('stroke="#00A040"')),
+        paths(reloaded, last).some((x) => x.includes('stroke="' + C_00A040 + '"')),
       ).toBe(true);
     }
   });

@@ -9,6 +9,7 @@ import {
   measureText,
   rasterize,
 } from "./render.js";
+import { C_5F5F5F } from '../tokens/colors.js';
 
 const abortError = () => new DOMException("Export cancelled.", "AbortError");
 const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -109,7 +110,7 @@ export async function exportPdf({
         if (item.frame)
           out.rect(item.x, item.y, item.w, item.h, {
             width: 0.75,
-            color: "#5f5f5f",
+            color: C_5F5F5F,
           });
         const s = slides[item.slide];
         if (!bookmarked.has(item.slide) && layout !== "handouts") {

@@ -1,5 +1,6 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { P, createDeck } from "../src/model.js";
+import { C_FFFFFF } from '../src/tokens/colors.js';
 
 // Eight 32px-wide solid PNG swatches, including partial and zero alpha.
 export const duotoneSamples = [
@@ -23,7 +24,7 @@ export async function duotoneDeck({
   first = colorXml("204080"),
   second = colorXml("E0A030"),
   kind = "picture",
-  background = "#FFFFFF",
+  background = C_FFFFFF,
   level = "slide",
 } = {}) {
   const p = createDeck("blank"),

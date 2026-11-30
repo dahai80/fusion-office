@@ -10,11 +10,12 @@ import {
   walkElements,
   getAttrValue,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_00FFFF, C_23916F, C_548BD2, C_9932CC, C_B63874, C_FFFFFF } from '../src/tokens/colors.js';
 const child = (e, n, ns = NS.chart) => firstChildElement(e, qname("", n, ns));
 const attribute = (e, n) => getAttrValue(e, qname("", n, ""));
 const kinds = ["bar", "column", "line", "area", "pie", "doughnut"];
-const fill = "#23916F",
-  line = "#B63874";
+const fill = C_23916F,
+  line = C_B63874;
 function fixture(kind = "column", series = {}, spec = {}) {
   const p = createDeck("blank"),
     slide = P.getSlides(p)[0],
@@ -286,8 +287,8 @@ describe("independent native chart series outlines", () => {
       },
     );
   it.each([
-    ['<a:prstClr val="darkOrchid"/>', "#9932CC"],
-    ['<a:srgbClr val="FF0000"><a:inv/></a:srgbClr>', "#00FFFF"],
+    ['<a:prstClr val="darkOrchid"/>', C_9932CC],
+    ['<a:srgbClr val="FF0000"><a:inv/></a:srgbClr>', C_00FFFF],
   ])(
     "resolves native outline colors and transforms: %s",
     (native, expected) => {
@@ -416,7 +417,7 @@ describe("independent native chart series outlines", () => {
               chartKind: "line",
               secondaryAxis: true,
               values: [40, -20, 70],
-              color: "#548BD2",
+              color: C_548BD2,
               lineColor: line,
               lineWidthEmu: 38100,
             },
@@ -473,7 +474,7 @@ describe("independent native chart series outlines", () => {
         }
       if (kind === "pie" || kind === "doughnut")
         for (const node of nodes) {
-          expect(attribute(node, "stroke")).toBe("#FFFFFF");
+          expect(attribute(node, "stroke")).toBe(C_FFFFFF);
           expect(Number(attribute(node, "stroke-width"))).toBe(0.6);
         }
       expect(spec.values).toEqual([4, -2, 7]);

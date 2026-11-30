@@ -9,6 +9,7 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_23916F, C_E85239, C_ECF5E9, C_F4F0E8 } from '../src/tokens/colors.js';
 
 const frames = [
   { x: 72, y: 72, w: 720, h: 360 },
@@ -26,7 +27,7 @@ function fixture(kind, frame, mode, strokeWidth = 12700) {
       spec: {
         kind,
         categories: ["Alpha", "Beta", "Gamma", "Delta"],
-        series: [{ name: "First", values: [2, 4, 3, 5], color: "#E85239" }],
+        series: [{ name: "First", values: [2, 4, 3, 5], color: C_E85239 }],
         textStyle: {
           font: frame.w === 900 ? "Times New Roman" : "Arial",
           sizePt: frame.w === 360 ? 32 : 9,
@@ -47,10 +48,10 @@ function fixture(kind, frame, mode, strokeWidth = 12700) {
         valueAxisMinorTickMark: "none",
         valueAxisMajorGridlines: false,
         valueAxisMinorGridlines: false,
-        chartAreaFill: "#F4F0E8",
+        chartAreaFill: C_F4F0E8,
         chartAreaStrokeColor: null,
-        plotAreaFill: "#ECF5E9",
-        plotAreaStrokeColor: "#23916F",
+        plotAreaFill: C_ECF5E9,
+        plotAreaStrokeColor: C_23916F,
         plotAreaStrokeWidthEmu: strokeWidth,
       },
     });
@@ -61,7 +62,7 @@ function plot(p, slide, measureText) {
     nodes = [];
   walkElements(parseXml(svg).root, (e) => nodes.push(e));
   const box = nodes.find(
-    (e) => e.name.localName === "rect" && attr(e, "fill") === "#ECF5E9",
+    (e) => e.name.localName === "rect" && attr(e, "fill") === C_ECF5E9,
   );
   return {
     svg,

@@ -7,6 +7,7 @@ import {
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
 import { readPatternFixture } from "./pattern-opacity-fixture.js";
+import { C_23A87D, C_9147BC } from '../src/tokens/colors.js';
 
 const densities = [
   [5, 2],
@@ -116,8 +117,8 @@ describe("native percentage pattern coverage", () => {
         shape = P.getSlideShapes(copy)[0];
       P.setShapePatternFill(shape, {
         preset: `pct${pct}`,
-        foreground: "#9147BC/alpha=33333",
-        background: "#23A87D/alpha=70001",
+        foreground: C_9147BC + "/alpha=33333",
+        background: C_23A87D + "/alpha=70001",
       });
       expect(preview(f.pres, f.slide)).toBe(before);
       const loaded = await P.loadPresentation(await P.savePresentation(target)),
@@ -125,8 +126,8 @@ describe("native percentage pattern coverage", () => {
       expect(P.getShapePatternFill(loaded, P.getSlideShapes(slide)[0])).toEqual(
         {
           preset: `pct${pct}`,
-          foreground: "#9147BC",
-          background: "#23A87D",
+          foreground: C_9147BC,
+          background: C_23A87D,
           foregroundOpacity: 0.33333,
           backgroundOpacity: 0.70001,
         },

@@ -11,9 +11,10 @@ import {
   walkElements,
   getAttrValue,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_A138C4 } from '../src/tokens/colors.js';
 const child = (e, n) => firstChildElement(e, qname("", n, NS.chart));
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
-const color = "#A138C4";
+const color = C_A138C4;
 const categories = ["North", "East", "South", "West", "Central"];
 function fixture(spec = {}) {
   const p = createDeck("blank"),

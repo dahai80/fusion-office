@@ -54,6 +54,7 @@ import {
 } from "./draw/ink-ai.js";
 import { playInkReplay } from "./draw/ink-replay.js";
 import { createRuler } from "./draw/ruler.js";
+import { C_E9D3A8 } from './tokens/colors.js';
 
 export { INK_NAME };
 const PT = 12700;
@@ -708,7 +709,7 @@ export function createDrawTools({
       p.type === "highlighter"
         ? `<path d="M6 2h8v14l-2 4H8l-2-4z" class="ink-pen-body"/><path d="M8 20h4l-1 6H9z" fill="${c}" class="ink-pen-edge"/><rect x="6" y="8" width="8" height="4" fill="${c}"/>`
         : p.type === "pencil"
-          ? `<path d="M7 2h6v16H7z" class="ink-pen-body"/><path d="M7 18h6l-3 8z" fill="#e9d3a8" class="ink-pen-edge"/><path d="M9 23.3h2L10 26z" fill="${c}"/><path d="M8.5 2v16M11.5 2v16" class="ink-pen-edge"/><rect x="7" y="9" width="6" height="3" fill="${c}"/>`
+          ? `<path d="M7 2h6v16H7z" class="ink-pen-body"/><path d="M7 18h6l-3 8z" fill="${C_E9D3A8}" class="ink-pen-edge"/><path d="M9 23.3h2L10 26z" fill="${c}"/><path d="M8.5 2v16M11.5 2v16" class="ink-pen-edge"/><rect x="7" y="9" width="6" height="3" fill="${c}"/>`
           : `<path d="M7 2h6v16l-3 8-3-8z" class="ink-pen-body"/><path d="M8.2 21h3.6L10 26z" fill="${c}"/><rect x="7" y="9" width="6" height="4" fill="${c}"/>${p.texture === "dotted" ? `<path d="M10 28.5h0M13 28.5h0M7 28.5h0" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>` : ""}`;
     return svg;
   }

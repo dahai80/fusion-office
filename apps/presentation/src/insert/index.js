@@ -28,6 +28,7 @@ import { createZoomFeatures } from "./zoom.js";
 import { createActionFeatures } from "./actions.js";
 import { createObjectFeatures } from "./object.js";
 import { createShowExtras } from "./show.js";
+import { C_1F2937, C_2563EB } from '../tokens/colors.js';
 
 const hex = (value, fallback) => {
   const v = String(value || "").replace("#", "");
@@ -58,9 +59,9 @@ export function createInsertFeatures(host) {
       }
     },
     inkColor: () =>
-      hex(host.theme()?.ink, hex(ctx.themeColors()?.dark1, "#1F2937")),
+      hex(host.theme()?.ink, hex(ctx.themeColors()?.dark1, C_1F2937)),
     accentColor: () =>
-      hex(host.theme()?.accent, hex(ctx.themeColors()?.accent1, "#2563EB")),
+      hex(host.theme()?.accent, hex(ctx.themeColors()?.accent1, C_2563EB)),
     pruneMedia: (slide) => pruneUnusedMedia(host.doc().pres, slide),
     dedupe: (slide) => dedupeSlideMedia(host.doc().pres, slide),
     readImage: host.readImage,

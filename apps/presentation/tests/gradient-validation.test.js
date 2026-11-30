@@ -3,13 +3,14 @@ import { unzipSync } from "fflate";
 import { P, createDeck, parseDeck } from "../src/model.js";
 import { setGradientFill } from "../lib/pptx/src/internal/drawingml/fill.ts";
 import { parseXml } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_ABCDEF, C_FFFFFF } from '../src/tokens/colors.js';
 
 const good = { offset: 0, color: "#123456" };
 const invalidStops = [
   { offset: 1, color: "not-a-color" },
   { offset: 1, color: "scheme:missing" },
-  { offset: NaN, color: "#FFFFFF" },
-  { offset: 1.1, color: "#FFFFFF" },
+  { offset: NaN, color: C_FFFFFF },
+  { offset: 1.1, color: C_FFFFFF },
 ];
 const fills = [
   '<a:solidFill><a:srgbClr val="654321"/></a:solidFill>',
@@ -32,7 +33,7 @@ describe("gradient mutation validation", () => {
         expect(host).toEqual(before);
       }
       // The same object remains usable after a rejected replacement.
-      setGradientFill(host, { stops: [good, { offset: 1, color: "#ABCDEF" }] });
+      setGradientFill(host, { stops: [good, { offset: 1, color: C_ABCDEF }] });
       expect(
         host.children
           .filter((node) => node.kind === "element")
@@ -55,7 +56,7 @@ describe("gradient mutation validation", () => {
       });
       if (gradient)
         P.setShapeGradientFill(shape, {
-          stops: [good, { offset: 1, color: "#ABCDEF" }],
+          stops: [good, { offset: 1, color: C_ABCDEF }],
         });
       else P.setShapeFill(shape, "#654321");
       const expected = await parseDeck(await P.savePresentation(p));

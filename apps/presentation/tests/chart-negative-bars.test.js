@@ -8,6 +8,7 @@ import {
   specToGrid,
   switchRowColumn,
 } from "../src/charts/chart-data.js";
+import { C_23916F, C_FFFFFF } from '../src/tokens/colors.js';
 
 const bars = (svg, fill) =>
   [...svg.matchAll(/<rect clip-path="[^"]*"[^>]*>/g)]
@@ -21,16 +22,16 @@ describe("negative bars", () => {
     const { p, slide } = chartSeriesOutlineDeck();
     // The outline decks set false: every bar, the negative one included,
     // keeps its fill and outline.
-    expect(bars(svgOf(p, slide), "#23916F")).toHaveLength(6);
-    expect(bars(svgOf(p, slide), "#FFFFFF")).toHaveLength(0);
+    expect(bars(svgOf(p, slide), C_23916F)).toHaveLength(6);
+    expect(bars(svgOf(p, slide), C_FFFFFF)).toHaveLength(0);
     for (const chart of P.getSlideCharts(slide))
       P.setChartSpec(chart, {
         ...chart.spec,
         series: chart.spec.series.map(({ invertIfNegative, ...s }) => s),
       });
     // Omission is the native "inverted" default.
-    expect(bars(svgOf(p, slide), "#23916F")).toHaveLength(4);
-    expect(bars(svgOf(p, slide), "#FFFFFF")).toHaveLength(2);
+    expect(bars(svgOf(p, slide), C_23916F)).toHaveLength(4);
+    expect(bars(svgOf(p, slide), C_FFFFFF)).toHaveLength(2);
   });
 
   it("bars the chart tools make are not inverted, and existing bars keep their setting", () => {

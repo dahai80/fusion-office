@@ -15,6 +15,7 @@ import {
   firstChildElement,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_00AA77, C_CC55AA, C_E85239, C_FFFFFF } from '../src/tokens/colors.js';
 const kinds = [
   "bar",
   "column",
@@ -134,7 +135,7 @@ for (const kind of points)
           shapes.has(e.name.localName) &&
           // A point spPr owns its outline independently of the series.
           attr(e, "stroke") === "none" &&
-          attr(e, "fill") === (fill === "solid" ? "none" : "#CC55AA"),
+          attr(e, "fill") === (fill === "solid" ? "none" : C_CC55AA),
       );
       expect(targets.length).toBeGreaterThanOrEqual(
         ["pie", "doughnut"].includes(kind) ? 2 : 1,
@@ -146,14 +147,14 @@ const signed = (negativeColor) => [
   {
     name: "Signed",
     values: [-2, 4, -3],
-    color: "#E85239",
+    color: C_E85239,
     negativeColor,
     invertIfNegative: true,
     lineColor: null,
   },
 ];
 for (const kind of ["bar", "column"])
-  for (const negativeColor of ["#00AA77", "#FFFFFF", undefined])
+  for (const negativeColor of [C_00AA77, C_FFFFFF, undefined])
     it(`${kind} noFill suppresses ordinary and ${negativeColor ?? "default"} inverted bodies without inventing a legacy outline`, () => {
       const f = chartNoFillDeck({ kind, series: signed(negativeColor) }),
         r = paint(f),
@@ -175,7 +176,7 @@ for (const kind of ["bar", "column"])
             fill,
             pointFill: fill === "solid" ? "none" : "solid",
             pointIndex,
-            series: signed("#00AA77"),
+            series: signed(C_00AA77),
           }),
           bars = paint(f).nodes.filter(
             (e) => e.name.localName === "rect" && attr(e, "clip-path"),
@@ -184,11 +185,11 @@ for (const kind of ["bar", "column"])
         expect(bars.map((e) => attr(e, "fill"))).toEqual(
           fill === "solid"
             ? pointIndex === 0
-              ? ["none", "#E85239", "#00AA77"]
-              : ["#00AA77", "none", "#00AA77"]
+              ? ["none", C_E85239, C_00AA77]
+              : [C_00AA77, "none", C_00AA77]
             : pointIndex === 0
-              ? ["#FFFFFF", "none", "none"]
-              : ["none", "#CC55AA", "none"],
+              ? [C_FFFFFF, "none", "none"]
+              : ["none", C_CC55AA, "none"],
         );
         if (fill === "none" && pointIndex === 0) {
           expect(attr(bars[0], "fill-opacity")).toBe("0.25");
@@ -282,7 +283,7 @@ it("out-of-cache noFill points stay sparse and an outline noFill does not suppre
       fill: "solid",
       pointFill: "none",
       pointIndex: 4096,
-      series: signed("#00AA77"),
+      series: signed(C_00AA77),
     }),
     view = chartRenderingView(f.shape);
   expect(view.seriesOpacities[0].points).toBeUndefined();

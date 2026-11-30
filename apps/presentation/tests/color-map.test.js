@@ -6,6 +6,7 @@ import { parseRPrLikeElement } from "../lib/pptx/src/api/fn/shape-color.ts";
 import { createMappedColorDeck } from "./fixtures.js";
 import { resolveTextBodyModel } from "../lib/pptx-preview/src/render-slide.ts";
 import { defaultMeasurer } from "../lib/pptx-preview/src/index.ts";
+import { C_FFFFFF } from '../src/tokens/colors.js';
 
 async function mappedDeck() {
   return parseDeck(await createMappedColorDeck({ highlight: true }));
@@ -78,7 +79,7 @@ describe("mapped text colors", () => {
       defaultMeasurer,
       "#000000",
     );
-    expect(model.paraData[0].runs[0].fmt.color).toBe("#FFFFFF");
+    expect(model.paraData[0].runs[0].fmt.color).toBe(C_FFFFFF);
   });
 
   it.each([
@@ -283,7 +284,7 @@ describe("mapped text colors", () => {
       shape = firstShape(pres);
     const other = await mappedDeck();
     expect(P.getShapeRunFormatEffective(pres, shape, 0, 0).color).toBe(
-      "#FFFFFF",
+      C_FFFFFF,
     );
     const master = P._internalPackageOf(pres).getPart(
       "/ppt/slideMasters/slideMaster1.xml",
@@ -296,7 +297,7 @@ describe("mapped text colors", () => {
     );
     expect(
       P.getShapeRunFormatEffective(other, firstShape(other), 0, 0).color,
-    ).toBe("#FFFFFF");
+    ).toBe(C_FFFFFF);
   });
 
   it("applies transforms after mapping and avoids map lookup for literal colors", () => {
@@ -409,10 +410,10 @@ describe("mapped shape and background paint", () => {
       expect(P.getShapePatternFill(deck, s)).toEqual({
         preset: "pct50",
         foreground: "#808080",
-        background: "#FFFFFF",
+        background: C_FFFFFF,
       });
       expect(P.getShapeEffectsEffective(deck, s)).toEqual([
-        { kind: "glow", color: "#FFFFFF", radiusEmu: 12700 },
+        { kind: "glow", color: C_FFFFFF, radiusEmu: 12700 },
         {
           kind: "outerShdw",
           color: "#808080",
@@ -445,7 +446,7 @@ describe("mapped shape and background paint", () => {
       theme = P.getPresentationTheme(pres);
     const before = unzipSync(await P.savePresentation(pres));
     expect(P.getShapeImageDuotone(pres, shape)).toEqual({
-      firstColor: "#FFFFFF",
+      firstColor: C_FFFFFF,
       secondColor: theme.light2,
     });
     expect(
@@ -572,7 +573,7 @@ describe("mapped field formatting", () => {
     expect(P.getShapeRunCount(shape, 0)).toBe(1);
     expect(P.getShapeRunText(shape, 0, 0)).toBe("Mapped text");
     expect(P.getShapeFieldFormatEffective(pres, shape, 0, 0)).toMatchObject({
-      color: "#FFFFFF",
+      color: C_FFFFFF,
       size: 12,
       font: "Arial",
     });
@@ -589,7 +590,7 @@ describe("mapped field formatting", () => {
     );
     P.refreshPresentationFields(pres, new Date(2026, 8, 16));
     const svg = decodeURIComponent(preview(pres, slide));
-    expect(svg).toContain('fill="#FFFFFF">9/16/26</tspan>');
+    expect(svg).toContain('fill="' + C_FFFFFF + '">9/16/26</tspan>');
     expect(svg).toContain(
       `fill="${P.getPresentationTheme(pres).light2}">1</tspan>`,
     );

@@ -10,6 +10,7 @@ import {
   resolveDrawingColor,
   resolveDrawingColorRgb,
 } from "../lib/pptx/src/api/fn/shape-color.ts";
+import { C_6699FF, C_AEAEC9, C_AEC9AE, C_C9AEAE, C_CC3300 } from '../src/tokens/colors.js';
 
 // Exact full-coverage text colors from native reference PNG exports. The
 // near-gray controls deliberately differ by less than one sRGB byte: rounding
@@ -21,19 +22,19 @@ const controls = [
   ],
   [
     '<a:hslClr hue="0" sat="0" lum="50000"><a:satOff val="60000"/></a:hslClr>',
-    "#CC3300",
+    C_CC3300,
   ],
   [
     '<a:scrgbClr r="50000" g="50001" b="50000"><a:satOff val="20000"/></a:scrgbClr>',
-    "#AEC9AE",
+    C_AEC9AE,
   ],
   [
     '<a:scrgbClr r="50000" g="50000" b="50001"><a:satOff val="20000"/></a:scrgbClr>',
-    "#AEAEC9",
+    C_AEAEC9,
   ],
   [
     '<a:scrgbClr r="50001" g="50000" b="50000"><a:satOff val="20000"/></a:scrgbClr>',
-    "#C9AEAE",
+    C_C9AEAE,
   ],
   [
     '<a:hslClr hue="7200000" sat="1" lum="50000"><a:satOff val="20000"/></a:hslClr>',
@@ -41,7 +42,7 @@ const controls = [
   ],
   [
     '<a:hslClr hue="0" sat="0" lum="50000"><a:satOff val="-20000"/></a:hslClr>',
-    "#6699FF",
+    C_6699FF,
   ],
   [
     '<a:scrgbClr r="50000" g="0" b="0"><a:shade val="50000"/></a:scrgbClr>',

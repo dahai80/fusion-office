@@ -9,12 +9,13 @@ import {
   firstChildElement,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_19304D, C_245A87, C_FF0000, C_FFFFFF } from '../src/tokens/colors.js';
 const child = (r, n, ns = NS.chart) => firstChildElement(r, qname("", n, ns));
 const bytes = (s) => new TextEncoder().encode(s);
 const baseSpec = {
   kind: "bar",
   categories: ["East", "West"],
-  series: [{ name: "Units", values: [3, 8], color: "#FFFFFF" }],
+  series: [{ name: "Units", values: [3, 8], color: C_FFFFFF }],
 };
 function fixture(spec = {}) {
   const p = createDeck("blank"),
@@ -134,30 +135,30 @@ describe("native chart and plot-area paint", () => {
   it("keeps fill and outline choices independent when solid, absent and noFill paints are mixed", async () => {
     const f = fixture({
       chartAreaFill: null,
-      chartAreaStrokeColor: "#19304D",
-      plotAreaFill: "#245A87",
+      chartAreaStrokeColor: C_19304D,
+      plotAreaFill: C_245A87,
       plotAreaStrokeColor: null,
     });
     expect(paints(P.getShapeChartSpec(f.shape))).toEqual([
       null,
-      "#19304D",
-      "#245A87",
+      C_19304D,
+      C_245A87,
       null,
     ]);
     const loaded = await P.loadPresentation(await P.savePresentation(f.p));
     expect(paints(P.getSlideCharts(P.getSlides(loaded)[0])[0].spec)).toEqual([
       null,
-      "#19304D",
-      "#245A87",
+      C_19304D,
+      C_245A87,
       null,
     ]);
   });
   it("updates solid area paint to noFill and back through chart editing", () => {
     const f = fixture({
-      chartAreaFill: "#19304D",
-      chartAreaStrokeColor: "#FFFFFF",
-      plotAreaFill: "#245A87",
-      plotAreaStrokeColor: "#FF0000",
+      chartAreaFill: C_19304D,
+      chartAreaStrokeColor: C_FFFFFF,
+      plotAreaFill: C_245A87,
+      plotAreaStrokeColor: C_FF0000,
     });
     const first = P.getShapeChartSpec(f.shape);
     P.setChartSpec(

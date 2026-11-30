@@ -1,3 +1,4 @@
+import { C_fff } from '../tokens/colors.js';
 // Compress Pictures: each embedded picture is resampled to no more pixels
 // than its largest use on a slide needs at the chosen resolution, cropped
 // areas can be deleted, and the result is re-encoded in its own format.
@@ -191,7 +192,7 @@ export async function compressPictureParts(
     context.imageSmoothingQuality = "high";
     const jpeg = entry.contentType === "image/jpeg";
     if (jpeg) {
-      context.fillStyle = "#fff";
+      context.fillStyle = C_fff;
       context.fillRect(0, 0, plan.width, plan.height);
     }
     context.drawImage(

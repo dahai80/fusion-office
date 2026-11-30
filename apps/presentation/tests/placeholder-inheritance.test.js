@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { P, createDeck, parseDeck, preview } from "../src/model.js";
+import { C_0000FF, C_FF0000 } from '../src/tokens/colors.js';
 
 const ph = (type, idx) =>
   `<p:ph${type == null ? "" : ` type="${type}"`}${idx == null ? "" : ` idx="${idx}"`}/>`;
@@ -118,11 +119,11 @@ describe("placeholder inheritance identities", () => {
     },
   );
   it.each([
-    ["title", 32, "center", "#0000FF"],
-    ["ctrTitle", 32, "center", "#0000FF"],
+    ["title", 32, "center", C_0000FF],
+    ["ctrTitle", 32, "center", C_0000FF],
     ["dt", 16, "center", "#800080"],
     ["ftr", 18, "right", "#008080"],
-    ["sldNum", 12, "right", "#FF0000"],
+    ["sldNum", 12, "right", C_FF0000],
   ])("matches the %s master type", async (type, size, align, color) => {
     const f = await fixture({ type });
     expect(format(f)).toMatchObject({ size, color });
@@ -205,7 +206,7 @@ describe("placeholder inheritance identities", () => {
     ).toMatchObject({ kind: "solid", color: "#008000" });
     expect(
       P.getShapeStrokeEffective(unassigned.pres, unassigned.shape),
-    ).toMatchObject({ kind: "solid", color: "#0000FF" });
+    ).toMatchObject({ kind: "solid", color: C_0000FF });
     expect(
       P.getShapeEffectsEffective(unassigned.pres, unassigned.shape)[0].kind,
     ).toBe("glow");
@@ -235,7 +236,7 @@ describe("placeholder inheritance identities", () => {
     });
     expect(P.getShapeStrokeEffective(f.pres, f.shape)).toEqual({
       kind: "solid",
-      color: "#0000FF",
+      color: C_0000FF,
       widthEmu: 25400,
     });
     expect(P.getShapeEffectsEffective(f.pres, f.shape)[0].kind).toBe("glow");

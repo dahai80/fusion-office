@@ -2,6 +2,15 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { P, createDeck, parseDeck, shape } from "../src/model.js";
 import { synthesizeSound } from "../src/transitions/sounds.js";
+import { C_2266CC, C_CC6622 } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_2266CC, C_CC6622 });
+});
 
 // Effect sounds and the "hide" after-effects, from the Effect Options dialog
 // to the file and the slide show.
@@ -67,8 +76,8 @@ test("an effect with a sound plays it and hides on the next click", async ({
 }) => {
   const pres = createDeck("blank");
   const slide = P.getSlides(pres)[0];
-  const a = shape(slide, 1, 1, 2, 1.5, "#2266cc");
-  const b = shape(slide, 5, 1, 2, 1.5, "#cc6622");
+  const a = shape(slide, 1, 1, 2, 1.5, C_2266CC);
+  const b = shape(slide, 5, 1, 2, 1.5, C_CC6622);
   const relId = P.addSlideAnimationSound(
     slide,
     synthesizeSound("pop"),
@@ -111,7 +120,7 @@ test("Effect Options adds a sound and an after-effect that are saved", async ({
   );
   const pres = createDeck("blank");
   const slide = P.getSlides(pres)[0];
-  const a = shape(slide, 1, 1, 2, 1.5, "#2266cc");
+  const a = shape(slide, 1, 1, 2, 1.5, C_2266CC);
   P.setSlideAnimations(slide, [fade(P.getShapeId(a))]);
   await load(page, pres);
   const tab = page.getByRole("tab", { name: "Animations", exact: true });

@@ -4,6 +4,7 @@ import { P, parseDeck, createDeck } from "../src/model.js";
 import { renderSlideToSvg } from "../lib/pptx-preview/src/index.ts";
 import { imagePaintFixture } from "./image-paint-fixture.js";
 import { geometryImage } from "./geometry-fixture.js";
+import { C_2C5C8C, C_40C080, C_FFFFFF } from '../src/tokens/colors.js';
 const first = (p) => P.getSlideShapes(P.getSlides(p)[0])[0];
 const resolve = (p) => P.getShapeImagePaintEffective(p, first(p));
 const svg = (p) => renderSlideToSvg(p, P.getSlides(p)[0]);
@@ -78,8 +79,8 @@ describe("effective image paint", () => {
     expect(paint.grayscale).toBe(true);
     expect(paint.biLevelThreshold).toBe(30);
     expect(paint.duotone).toEqual({
-      firstColor: "#2C5C8C",
-      secondColor: "#FFFFFF",
+      firstColor: C_2C5C8C,
+      secondColor: C_FFFFFF,
     });
   });
   it("keeps missing resources diagnosed and never resolves an image in a different owner's scope", async () => {
@@ -114,7 +115,7 @@ describe("effective image paint", () => {
         paint = resolve(p);
       if (svgMode === "valid") {
         expect(paint.format).toBe("svg");
-        expect(strFromU8(paint.bytes)).toContain('fill="#40C080"');
+        expect(strFromU8(paint.bytes)).toContain('fill="' + C_40C080 + '"');
       } else {
         expect(paint.format).toBe("png");
         expect(paint.bytes).toEqual(new Uint8Array(geometryImage));

@@ -28,6 +28,7 @@ import { nativePatternPaths } from "../../lib/pptx-preview/src/pattern-cells.ts"
 import { TEXTURES, textureBytes } from "./textures.js";
 import { imageSize } from "./image-size.js";
 import { revealFormatSection } from "./pane-frame.js";
+import { C_3B2A17, C_F2E3C6, C_FFFFFF } from '../tokens/colors.js';
 
 export const PATTERNS = [
   "pct5",
@@ -268,7 +269,7 @@ const FOCUS_DIRECTIONS = [
 ];
 
 /** A pattern drawn small, for the pattern picker. */
-export function patternSwatch(preset, fg = "#000000", bg = "#FFFFFF") {
+export function patternSwatch(preset, fg = "#000000", bg = C_FFFFFF) {
   const paths = nativePatternPaths(preset);
   const node = el("span", {
     class: "fmt-pattern-swatch",
@@ -382,7 +383,7 @@ function fillSection(ctx, obj, edit, theme, extra = {}) {
             P.setShapePatternFill(s, {
               preset: "pct50",
               foreground: current,
-              background: "#FFFFFF",
+              background: C_FFFFFF,
             });
           else if (v === "picture")
             P.setShapeImageFill(s, textureBytes(TEXTURES[0][0]));
@@ -716,7 +717,7 @@ function patternEditor(ctx, obj, edit, theme) {
   const { P } = ctx;
   const pat = P.getShapePatternFillEffective(ctx.pres(), obj);
   const fg = hexOf(pat?.foreground ?? pat?.fg ?? "#000000", theme);
-  const bg = hexOf(pat?.background ?? pat?.bg ?? "#FFFFFF", theme);
+  const bg = hexOf(pat?.background ?? pat?.bg ?? C_FFFFFF, theme);
   const preset = pat?.preset ?? "pct50";
   const write = (next) =>
     edit((s) =>
@@ -1987,7 +1988,7 @@ export function recolorPresets(theme) {
   return [
     ["No recolor", { kind: "none" }],
     ["Grayscale", { kind: "grayscale" }],
-    ["Sepia", { kind: "duotone", dark: "#3B2A17", light: "#F2E3C6" }],
+    ["Sepia", { kind: "duotone", dark: C_3B2A17, light: C_F2E3C6 }],
     ["Washout", { kind: "washout" }],
     ["Black and white: 25%", { kind: "blackWhite", threshold: 0.25 }],
     ["Black and white: 50%", { kind: "blackWhite", threshold: 0.5 }],

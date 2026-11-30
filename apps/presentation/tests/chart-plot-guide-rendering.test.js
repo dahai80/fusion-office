@@ -17,8 +17,9 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_1B7CA3, C_425EA8, C_D85532, C_F7F9FB } from '../src/tokens/colors.js';
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
-const color = "#1B7CA3";
+const color = C_1B7CA3;
 function paint(f) {
   const svg = decodeURIComponent(
       preview(f.p, f.slide).split(",").slice(1).join(","),
@@ -26,7 +27,7 @@ function paint(f) {
     elements = [];
   walkElements(parseXml(svg).root, (e) => elements.push(e));
   const plot = elements.find(
-    (e) => e.name.localName === "rect" && attr(e, "fill") === "#F7F9FB",
+    (e) => e.name.localName === "rect" && attr(e, "fill") === C_F7F9FB,
   );
   return {
     svg,
@@ -42,7 +43,7 @@ function paint(f) {
 const make = (groups, options = {}) =>
   chartPlotGuidesDeck({
     groups,
-    plotAreaFill: "#F7F9FB",
+    plotAreaFill: C_F7F9FB,
     valueAxisCrossBetween: "between",
     categoryAxisTickLabelPos: "none",
     valueAxisTickLabelPos: "none",
@@ -88,13 +89,13 @@ describe("native plot guide geometry", () => {
                       name: "First",
                       values: [8, null, 14, 38],
                       markerSymbol: "none",
-                      color: "#D85532",
+                      color: C_D85532,
                     },
                     {
                       name: "Second",
                       values: [25, 11, null, 19],
                       markerSymbol: "none",
-                      color: "#425EA8",
+                      color: C_425EA8,
                     },
                   ],
                 },
@@ -156,7 +157,7 @@ describe("native plot guide geometry", () => {
         dropLines: true,
         categoryAxisMajorTickMark: "none",
         categoryAxisMinorTickMark: "none",
-        plotAreaFill: "#F7F9FB",
+        plotAreaFill: C_F7F9FB,
       });
       const r = paint(f),
         view = chartRenderingView(f.shape),

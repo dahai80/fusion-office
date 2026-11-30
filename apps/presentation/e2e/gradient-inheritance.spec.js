@@ -2,6 +2,15 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { P, createDeck, parseDeck } from "../src/model.js";
+import { C_0000FF, C_00FF00, C_FF0000 } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_0000FF, C_00FF00, C_FF0000 });
+});
 
 test("partial gradients retain inheritance through clipboard and .pptx download", async ({
   page,
@@ -25,9 +34,9 @@ test("partial gradients retain inheritance through clipboard and .pptx download"
   P.setShapeGradientFill(shape, {
     angleDeg: 0,
     stops: [
-      { offset: 0, color: "#FF0000" },
-      { offset: 0.5, color: "#00FF00" },
-      { offset: 1, color: "#0000FF" },
+      { offset: 0, color: C_FF0000 },
+      { offset: 0.5, color: C_00FF00 },
+      { offset: 1, color: C_0000FF },
     ],
   });
   const files = unzipSync(await P.savePresentation(p)),

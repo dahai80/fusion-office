@@ -12,8 +12,9 @@ import {
   qname,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_2F8541, C_376CA8, C_E85239 } from '../src/tokens/colors.js';
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
-const colors = ["#E85239", "#2F8541", "#376CA8"];
+const colors = [C_E85239, C_2F8541, C_376CA8];
 function keys(f, metrics) {
   const result = [];
   walkElements(

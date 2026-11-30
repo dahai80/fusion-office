@@ -68,6 +68,7 @@ import {
   isXYChartKind,
   xyWorkbookPlan,
 } from "../../internal/chartml/xy-workbook.ts";
+import { C_4472C4 } from '../../../../../src/tokens/colors.js';
 import {
   NS,
   type XmlElement,
@@ -228,7 +229,7 @@ const checkChartColor = (
   if (value === null || value === undefined) return;
   if (typeof value !== "string" || parseSrgbHex(value) === null) {
     throw new Error(
-      `${label}: invalid chart color ${JSON.stringify(value)} — expected an sRGB hex like "#4472C4" or "4472C4"`,
+      `${label}: invalid chart color ${JSON.stringify(value)} — expected an sRGB hex like "${C_4472C4}" or "4472C4"`,
     );
   }
 };

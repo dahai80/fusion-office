@@ -55,6 +55,7 @@ import {
   sizeRotationDialog,
 } from "./arrange.js";
 import { imageSize } from "./image-size.js";
+import { C_4472C4, C_FFFFFF } from '../tokens/colors.js';
 
 // A slide image's background paint taken out, so copied objects become a
 // picture of just themselves.
@@ -62,7 +63,7 @@ export function withoutBackground(url) {
   const prefix = "data:image/svg+xml;charset=utf-8,";
   if (!url.startsWith(prefix)) return url;
   const svg = decodeURIComponent(url.slice(prefix.length)).replace(
-    /(<svg\b[^>]*>(?:<style>[\s\S]*?<\/style>)?(?:<defs>[\s\S]*?<\/defs>)?)(?:<rect width="[^"]+" height="[^"]+" fill="#FFFFFF"\/>)?<rect width="[^"]+" height="[^"]+" fill="[^"]+"(?: fill-opacity="[^"]+")?\/>/,
+    /(<svg\b[^>]*>(?:<style>[\s\S]*?<\/style>)?(?:<defs>[\s\S]*?<\/defs>)?)(?:<rect width="[^"]+" height="[^"]+" fill=C_FFFFFF\/>)?<rect width="[^"]+" height="[^"]+" fill="[^"]+"(?: fill-opacity="[^"]+")?\/>/,
     "$1",
   );
   return prefix + encodeURIComponent(svg);
@@ -310,7 +311,7 @@ export function createFormatTools(ctx) {
       apply3D: (patch) =>
         remember("3-D", () => eachSelected((s) => P.setShape3D(s, patch))),
       openOptions: (section) => openPaneSection(section),
-      accentColor: (token) => cssColor(`scheme:${token}`, theme()) || "#4472C4",
+      accentColor: (token) => cssColor(`scheme:${token}`, theme()) || C_4472C4,
     };
   }
   function openPaneSection(section) {

@@ -11,10 +11,11 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_2F8541, C_376CA8, C_E85239 } from '../src/tokens/colors.js';
 
 const forward = ["Alpha", "Beta", "Gamma"],
   reverse = [...forward].reverse(),
-  colors = { Alpha: "#E85239", Beta: "#2F8541", Gamma: "#376CA8" };
+  colors = { Alpha: C_E85239, Beta: C_2F8541, Gamma: C_376CA8 };
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 function legend(f) {
   const entries = [];

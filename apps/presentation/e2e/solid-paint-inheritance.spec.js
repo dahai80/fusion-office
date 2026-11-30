@@ -13,6 +13,15 @@ import {
   solidPaintCases,
   solidPaintInheritanceFixture,
 } from "../tests/solid-paint-inheritance-fixture.js";
+import { C_182F44, C_FFFFFF } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_182F44, C_FFFFFF });
+});
 async function load(page, bytes) {
   const back = page.getByRole("button", { name: "Back to presentations" });
   if (await back.isVisible()) await back.click();
@@ -133,8 +142,8 @@ test("inherited fill and outline transforms keep their appearance through object
   const copied = await download(page);
   for (const sh of P.getSlideShapes(P.getSlides(copied)[0])) {
     retainedLuminance(sh);
-    expect(P.getShapeFillColorResolved(copied, sh)).toBe("#182F44");
-    expect(P.getShapeStrokeColorResolved(copied, sh)).toBe("#182F44");
+    expect(P.getShapeFillColorResolved(copied, sh)).toBe(C_182F44);
+    expect(P.getShapeStrokeColorResolved(copied, sh)).toBe(C_182F44);
   }
   await objects.nth(0).click();
   await objects.nth(1).click({ modifiers: ["Shift"] });
@@ -146,7 +155,7 @@ test("inherited fill and outline transforms keep their appearance through object
   const returned = await download(page);
   for (const sh of P.getSlideShapes(P.getSlides(returned)[0]).slice(-2)) {
     retainedLuminance(sh);
-    expect(P.getShapeFillColorResolved(returned, sh)).toBe("#182F44");
+    expect(P.getShapeFillColorResolved(returned, sh)).toBe(C_182F44);
   }
 });
 
@@ -159,10 +168,10 @@ test("inherited transformed paint informs color controls and readable new shape 
   await shape.click();
   await inspector(page);
   await expect(page.locator('input[aria-label="Fill color"]')).toHaveValue(
-    "#182f44",
+    C_182F44.toLowerCase(),
   );
   await expect(page.locator('input[aria-label="Border color"]')).toHaveValue(
-    "#182f44",
+    C_182F44.toLowerCase(),
   );
   if (page.viewportSize().width <= 1150)
     await page
@@ -176,7 +185,7 @@ test("inherited transformed paint informs color controls and readable new shape 
   const saved = await download(page),
     s = P.getSlides(saved)[0],
     sh = P.getSlideShapes(s)[2];
-  expect(P.getShapeRunFormatEffective(saved, sh, 0, 0).color).toBe("#FFFFFF");
+  expect(P.getShapeRunFormatEffective(saved, sh, 0, 0).color).toBe(C_FFFFFF);
   expect(P.getShapeFill(sh).kind).toBe("inherit");
-  expect(P.getShapeFillColorResolvedEffective(saved, sh)).toBe("#182F44");
+  expect(P.getShapeFillColorResolvedEffective(saved, sh)).toBe(C_182F44);
 });

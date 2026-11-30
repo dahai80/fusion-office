@@ -10,13 +10,14 @@ import {
   serializeXml,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_2F8541, C_376CA8, C_B6327E, C_B89613, C_E85239 } from '../src/tokens/colors.js';
 
 export const ringColors = [
-  "#E85239",
-  "#2F8541",
-  "#376CA8",
-  "#B6327E",
-  "#B89613",
+  C_E85239,
+  C_2F8541,
+  C_376CA8,
+  C_B6327E,
+  C_B89613,
 ];
 const child = (e, n) => firstChildElement(e, qname("c", n, NS.chart));
 

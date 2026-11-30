@@ -9,6 +9,7 @@ import {
   qname,
   serializeXml,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_FFFFFF } from '../src/tokens/colors.js';
 
 const c = (name) => qname("c", name, NS.chart);
 const roundTrip = (spec) =>
@@ -41,7 +42,7 @@ describe("chart data table", () => {
     const root = buildChartSpaceDoc(
       base("column", {
         dataTable: { showHorzBorder: true, showKeys: true },
-        plotAreaFill: "#FFFFFF",
+        plotAreaFill: C_FFFFFF,
       }),
     ).root;
     const area = firstChildElement(

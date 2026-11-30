@@ -10,6 +10,7 @@ import {
   qname,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_ABCDEF } from '../src/tokens/colors.js';
 const child = (node, name, ns = NS.chart) =>
   firstChildElement(node, qname("", name, ns));
 const keys = [
@@ -115,7 +116,7 @@ describe("native chart axis and gridline paint", () => {
   it.each(keys)(
     "keeps %s noFill independent of the other solid strokes",
     (key) => {
-      const expected = { ...paint("#ABCDEF"), [key]: null },
+      const expected = { ...paint(C_ABCDEF), [key]: null },
         f = fixture({ ...flags, ...expected });
       expect(getPaint(f.shape)).toEqual(expected);
     },

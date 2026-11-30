@@ -4,11 +4,12 @@ import { P, parseDeck, createDeck } from "../src/model.js";
 import { renderSlideToSvg } from "../lib/pptx-preview/src/index.ts";
 import { zeroAxisFixture } from "./zero-axis-fixture.js";
 import { renderedDiagramDeck } from "./diagram-render-fixture.js";
+import { C_1267B2 } from '../src/tokens/colors.js';
 const first = (p) => P.getSlideShapes(P.getSlides(p)[0])[0];
 const svg = (p) =>
   renderSlideToSvg(p, P.getSlides(p)[0], { stableDefinitionIds: true });
 const coloredPath = (s) =>
-  (s.match(/<path\b[^>]*>/g) ?? []).find((p) => p.includes('stroke="#1267B2"'));
+  (s.match(/<path\b[^>]*>/g) ?? []).find((p) => p.includes('stroke="' + C_1267B2 + '"'));
 
 describe("zero-axis shape paths", () => {
   it.each(

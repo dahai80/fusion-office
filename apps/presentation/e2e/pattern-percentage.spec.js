@@ -1,4 +1,13 @@
 import { test, expect } from "@playwright/test";
+import { C_FFFFFF } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_FFFFFF });
+});
 
 for (const gradientRendering of ["svg", "css"])
   test(`percentage pattern cells retain native density and physical pitch in ${gradientRendering}`, async ({
@@ -29,7 +38,7 @@ for (const gradientRendering of ["svg", "css"])
           P.setShapePatternFill(sh, {
             preset: `pct${pct}`,
             foreground: "#000000",
-            background: "#FFFFFF",
+            background: C_FFFFFF,
           });
         }
         const image = new Image();

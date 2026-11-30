@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { P, createDeck, parseDeck, preview } from "../src/model.js";
+import { C_0000BC, C_00FF00, C_BC0000, C_FF0000, C_FF7878, C_FFFFFF } from '../src/tokens/colors.js';
 
 const gradient = (
   colors,
@@ -15,7 +16,7 @@ const colors = [
   scheme('<a:shade val="50000"/>'),
 ];
 // Independent native solid-color controls verify the transform pipeline.
-const expected = ["#898989", "#FF7878", "#0000BC"];
+const expected = ["#898989", C_FF7878, C_0000BC];
 const fills = (source) =>
   [...source.matchAll(/<stop\b[^>]*stop-color="([^"]+)"/g)].map((m) => m[1]);
 const svg = (p, s = P.getSlides(p)[0]) =>
@@ -40,7 +41,7 @@ async function fixture({
   P.setShapeGradientFill(sh, {
     stops: [
       { offset: 0, color: "#000000" },
-      { offset: 1, color: "#FFFFFF" },
+      { offset: 1, color: C_FFFFFF },
     ],
   });
   const files = unzipSync(await P.savePresentation(p));
@@ -120,7 +121,7 @@ describe("gradient stop color resolution", () => {
     const shape = P.getSlideShapes(s)[0];
     expect(P.getShapeGradientFill(shape).stops.map((s) => s.color)).toEqual([
       "#000000",
-      "#FF0000",
+      C_FF0000,
       "scheme:accent1",
     ]);
     expect(
@@ -161,7 +162,7 @@ describe("gradient stop color resolution", () => {
             : P.getSlideMasterBackgroundGradientFill(p, layout, context);
       expect(read().stops.map((s) => s.color)).toEqual([
         "#000000",
-        "#FF0000",
+        C_FF0000,
         "scheme:accent1",
       ]);
       expect(
@@ -189,11 +190,11 @@ describe("gradient stop color resolution", () => {
     expect(
       P.getShapeGradientFillEffective(p, P.getSlideShapes(s)[0]).stops,
     ).toEqual([
-      { offset: 0, color: "#BC0000" },
-      { offset: 0.25, color: "#00FF00" },
-      { offset: 1, color: "#0000BC" },
+      { offset: 0, color: C_BC0000 },
+      { offset: 0.25, color: C_00FF00 },
+      { offset: 1, color: C_0000BC },
     ]);
-    expect(fills(svg(p))).toEqual(["#BC0000", "#00FF00", "#0000BC"]);
+    expect(fills(svg(p))).toEqual([C_BC0000, C_00FF00, C_0000BC]);
   });
   it("preserves unresolved scheme tokens when a theme is unavailable", async () => {
     const { p, s } = await fixture({ background: 0 });
@@ -201,7 +202,7 @@ describe("gradient stop color resolution", () => {
       P.getSlideBackgroundGradientFill(s, { theme: null }).stops.map(
         (s) => s.color,
       ),
-    ).toEqual(["#898989", "#FF7878", "scheme:accent1"]);
+    ).toEqual(["#898989", C_FF7878, "scheme:accent1"]);
   });
   it("retains native transforms through edit, copy in both directions, export and reload", async () => {
     const { p, s, grad } = await fixture();

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { strFromU8, unzipSync } from "fflate";
 import { P, createDeck, parseDeck, preview } from "../src/model.js";
 import { duotoneDeck, colorXml } from "./duotone-fixture.js";
+import { C_00FF00, C_BC00FF, C_BCBCBC, C_E0A030, C_FF0000 } from '../src/tokens/colors.js';
 const svg = (p, s = P.getSlides(p)[0]) =>
   decodeURIComponent(preview(p, s).split(",").slice(1).join(","));
 
@@ -15,7 +16,7 @@ describe("DrawingML picture duotone", () => {
         before = unzipSync(await P.savePresentation(p));
       expect(P.getShapeImageDuotone(p, sh)).toEqual({
         firstColor: "#204080",
-        secondColor: "#E0A030",
+        secondColor: C_E0A030,
       });
       const markup = svg(p);
       expect(markup).toContain('color-interpolation-filters="sRGB"');
@@ -40,20 +41,20 @@ describe("DrawingML picture duotone", () => {
   );
   it("accepts all DrawingML color forms, including transforms", async () => {
     for (const [first, expected] of [
-      ['<a:scrgbClr r="50000" g="0" b="100000"/>', "#BC00FF"],
-      ['<a:hslClr hue="7200000" sat="100%" lum="50%"/>', "#00FF00"],
+      ['<a:scrgbClr r="50000" g="0" b="100000"/>', C_BC00FF],
+      ['<a:hslClr hue="7200000" sat="100%" lum="50%"/>', C_00FF00],
       [
         '<a:sysClr val="window" lastClr="FFFFFF"><a:shade val="50000"/></a:sysClr>',
-        "#BCBCBC",
+        C_BCBCBC,
       ],
-      ['<a:prstClr val="red"/>', "#FF0000"],
+      ['<a:prstClr val="red"/>', C_FF0000],
       [colorXml("808080"), "#808080"],
     ]) {
       const p = await parseDeck(await duotoneDeck({ first })),
         sh = P.getSlideShapes(P.getSlides(p)[0])[0];
       expect(P.getShapeImageDuotone(p, sh)).toEqual({
         firstColor: expected,
-        secondColor: "#E0A030",
+        secondColor: C_E0A030,
       });
     }
   });
@@ -99,8 +100,8 @@ describe("DrawingML picture duotone", () => {
       expect(P.getShapeRotation(P.getSlideShapes(copy)[0])).toBe(13);
       for (const sh of P.getSlideShapes(copy))
         expect(P.getShapeImageDuotone(reopened, sh)).toEqual({
-          firstColor: "#BC00FF",
-          secondColor: "#E0A030",
+          firstColor: C_BC00FF,
+          secondColor: C_E0A030,
         });
       expect(svg(reopened, copy)).toBe(svg(p, slide));
     }

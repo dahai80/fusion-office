@@ -6,6 +6,7 @@ import {
   triangleGeometry,
   presetGeometry,
 } from "./geometry-fixture.js";
+import { C_FF0000 } from '../src/tokens/colors.js';
 const shapeOf = (pres) => P.getSlideShapes(P.getSlides(pres)[0])[0];
 const svgOf = (pres) =>
   decodeURIComponent(
@@ -119,7 +120,7 @@ describe("picture and inherited geometry", () => {
       expect(svg).toContain(
         '<ellipse cx="288.00" cy="192.00" rx="192.00" ry="96.00"',
       );
-      expect(svg).toContain('stroke="#FF0000" stroke-width="2.67"');
+      expect(svg).toContain('stroke="' + C_FF0000 + '" stroke-width="2.67"');
       expect(svg).toContain('transform="rotate(30 288.00 192.00)"');
       if (shapeKind === "picture")
         expect(svg).toContain(

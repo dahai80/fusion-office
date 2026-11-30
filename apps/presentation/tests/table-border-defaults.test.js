@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { P, createDeck, parseDeck } from "../src/model.js";
 import { renderSlideToSvg } from "../lib/pptx-preview/src/index.ts";
 import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate";
+import { C_0000FF, C_00CC00, C_FF0000 } from '../src/tokens/colors.js';
 
 const id = "{4A724BE7-CAB5-4BDD-8656-778F8D8C5632}";
 const solid = (color) =>
@@ -102,7 +103,7 @@ describe("table border defaults and replacement", () => {
       own: { content: solid("0000FF") },
     });
     expect(cellStyle(f).borders.left).toEqual({
-      color: "#0000FF",
+      color: C_0000FF,
       widthEmu: 9525,
       dash: null,
       opacity: 1,
@@ -112,7 +113,7 @@ describe("table border defaults and replacement", () => {
     expect(
       lines(f).every(
         (s) =>
-          s.includes('stroke="#0000FF"') &&
+          s.includes('stroke="' + C_0000FF + '"') &&
           s.includes('stroke-width="1.00"') &&
           !s.includes("stroke-dasharray") &&
           !s.includes("stroke-opacity"),
@@ -125,12 +126,12 @@ describe("table border defaults and replacement", () => {
       firstRow: borderStyle(`<a:ln>${solid("0000FF")}</a:ln>`),
     });
     expect(cellStyle(f).borders.top).toMatchObject({
-      color: "#0000FF",
+      color: C_0000FF,
       widthEmu: 9525,
       dash: null,
     });
     expect(cellStyle(f, 1, 0).borders.bottom).toMatchObject({
-      color: "#FF0000",
+      color: C_FF0000,
       widthEmu: 38100,
       dash: "dash",
     });
@@ -139,14 +140,14 @@ describe("table border defaults and replacement", () => {
       firstRow: borderStyle("<a:ln/>"),
     });
     expect(cellStyle(empty).borders.top.noFill).toBe(true);
-    expect(cellStyle(empty, 1, 0).borders.bottom.color).toBe("#FF0000");
+    expect(cellStyle(empty, 1, 0).borders.bottom.color).toBe(C_FF0000);
   });
   it("keeps defaults on sides omitted from a partial style", async () => {
     const f = await fixture({
       whole: borderStyle(`<a:ln w="25400">${solid("00CC00")}</a:ln>`, ["top"]),
     });
     expect(cellStyle(f).borders.top).toMatchObject({
-      color: "#00CC00",
+      color: C_00CC00,
       widthEmu: 25400,
     });
     expect(cellStyle(f).borders.left).toMatchObject({

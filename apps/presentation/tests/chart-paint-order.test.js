@@ -15,12 +15,13 @@ import {
   serializeXml,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_167E9B, C_2051BB, C_2F8541, C_376CA8, C_9152BD, C_A3472B, C_CC3344, C_D9B231, C_DF9031, C_E85239 } from '../src/tokens/colors.js';
 
-const C = "#A3472B",
-  V = "#9152BD",
-  G = "#167E9B",
-  D = "#2051BB";
-const seriesColors = ["#E85239", "#2F8541", "#376CA8"];
+const C = C_A3472B,
+  V = C_9152BD,
+  G = C_167E9B,
+  D = C_2051BB;
+const seriesColors = [C_E85239, C_2F8541, C_376CA8];
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 function fixture(kind, direction, grouping = "clustered", extra = {}) {
   return chartLegendLayoutDeck({
@@ -71,7 +72,7 @@ function paint(f) {
     axes: indices(
       (e) =>
         e.name.localName === "line" &&
-        [C, V, "#DF9031"].includes(attr(e, "stroke")),
+        [C, V, C_DF9031].includes(attr(e, "stroke")),
     ),
     labels: indices((e) => isText(e) && [C, V].includes(attr(e, "fill"))),
     data: indices((e) => isText(e) && attr(e, "fill") === D),
@@ -85,7 +86,7 @@ function paint(f) {
     points: indices(
       (e) =>
         !isText(e) &&
-        ["#116699", "#D9B231", "#CC3344"].some(
+        ["#116699", C_D9B231, C_CC3344].some(
           (c) => attr(e, "fill") === c || attr(e, "stroke") === c,
         ),
     ),
@@ -127,7 +128,7 @@ for (const direction of ["minMax", "maxMin"])
     it(`column/line combo ${direction}, secondary=${secondaryAxis}, shares label layers across groups`, () => {
       const r = paint(
         fixture("column", direction, "clustered", {
-          secondaryValueAxisLineColor: "#DF9031",
+          secondaryValueAxisLineColor: C_DF9031,
           series: [
             { name: "Columns", values: [2, 6, 3, 5], color: seriesColors[0] },
             {

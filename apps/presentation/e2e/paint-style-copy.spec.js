@@ -2,6 +2,15 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { P, parseDeck, MIME } from "../src/model.js";
 import { paintStyleFixture } from "../tests/paint-style-copy-fixture.js";
+import { C_315E87 } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_315E87 });
+});
 
 const fileMenu = (page) =>
   page
@@ -73,7 +82,7 @@ test("picture clipboard keeps inherited native paint in both directions through 
     return (await fetch(img.src)).text();
   });
   expect(svg).toContain("<clipPath");
-  expect(svg.match(/stroke="#315E87"/g)).toHaveLength(1);
+  expect(svg.match(new RegExp("stroke=\"" + C_315E87 + "\"", "g"))).toHaveLength(1);
   await objects.first().click();
   await page.keyboard.press("Control+c");
   await page.getByRole("button", { name: "Back to presentations" }).click();
@@ -88,7 +97,7 @@ test("picture clipboard keeps inherited native paint in both directions through 
   shapes = P.getSlideShapes(P.getSlides(saved)[0]);
   expect(P.getShapeStrokeEffective(saved, shapes[1])).toMatchObject({
     kind: "solid",
-    color: "#315E87",
+    color: C_315E87,
     widthEmu: 180000,
   });
   expect(P.getShapeStrokeDash(shapes[1])).toBe("dash");
@@ -100,7 +109,7 @@ test("picture clipboard keeps inherited native paint in both directions through 
     });
   expect(returnedSvg).toContain("stroke-dasharray=");
   expect(P.getShapeEffectsEffective(saved, shapes[1])).toMatchObject([
-    { kind: "glow", color: "#315E87", radiusEmu: 160000 },
+    { kind: "glow", color: C_315E87, radiusEmu: 160000 },
   ]);
   expect(P.getShapeGeometryEffective(saved, shapes[1])).toEqual(
     P.getShapeGeometryEffective(destination.pres, destination.shape),

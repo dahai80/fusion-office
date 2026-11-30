@@ -1,6 +1,7 @@
 import { chartRadarLabelDeck } from "./chart-radar-label-fixture.js";
+import { C_2468AC, C_E5E7EB, C_E85239 } from '../src/tokens/colors.js';
 
-export const radarAxisColor = "#2468AC";
+export const radarAxisColor = C_2468AC;
 // Tick values and labels are independently checked in the native reference.
 export const radarAxisCases = [
   {
@@ -141,7 +142,7 @@ export function chartRadarAxisDeck(c, radarStyle = "marker") {
     categories: ["North", "East", "South", "West"],
     valueAxis: c.axis,
     valueAxisMajorGridlines: true,
-    valueAxisMajorGridlineColor: "#E5E7EB",
+    valueAxisMajorGridlineColor: C_E5E7EB,
     valueAxisMajorGridlineWidthEmu: 4762,
     valueAxisTickLabelPos: c.tickLabelPos,
     valueAxisLabelStyle: { font: "Arial", sizePt: 12, color: radarAxisColor },
@@ -149,7 +150,7 @@ export function chartRadarAxisDeck(c, radarStyle = "marker") {
       {
         name: "Units",
         values: [0.2, 0.4, 0.6, 0.8].map((v) => c.axis.min + v * span),
-        color: "#E85239",
+        color: C_E85239,
         numberFormat: c.source,
       },
     ],

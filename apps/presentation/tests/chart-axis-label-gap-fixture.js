@@ -11,6 +11,7 @@ import {
   qname,
   serializeXml,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_376CA8, C_E85239, C_ECF5E9 } from '../src/tokens/colors.js';
 
 export const labelGapColors = ["#604020", "#804040"];
 export function chartAxisLabelGapDeck({
@@ -35,7 +36,7 @@ export function chartAxisLabelGapDeck({
     legend: undefined,
     categories: ["A", "B", "C", "D"],
     textStyle: { font: "Arial", sizePt: 12 },
-    plotAreaFill: "#ECF5E9",
+    plotAreaFill: C_ECF5E9,
     chartAreaStrokeColor: null,
     categoryAxisHidden: !bar,
     valueAxisHidden: bar,
@@ -54,14 +55,14 @@ export function chartAxisLabelGapDeck({
     valueAxisLabelRotationDeg: angle,
     valueAxis: { min: 0, max: 6, majorUnit: 2 },
     series: [
-      { name: "First", values: [2, 4, 3, 5], color: "#E85239" },
+      { name: "First", values: [2, 4, 3, 5], color: C_E85239 },
       ...(secondary
         ? [
             {
               name: "Second",
               values: [3, 2, 4, 1],
               secondaryAxis: true,
-              color: "#376CA8",
+              color: C_376CA8,
             },
           ]
         : []),

@@ -29,6 +29,7 @@ import {
   themeTile,
 } from "./thumbnails.js";
 import "./themes.css";
+import { C_ddd } from '../tokens/colors.js';
 
 const CUSTOM_COLORS_KEY = "presentation:custom-color-schemes";
 const CUSTOM_FONTS_KEY = "presentation:custom-font-schemes";
@@ -595,7 +596,7 @@ export function createThemeTools(host) {
         tabindex: -1,
         "aria-label": style.name,
         title: `${style.name}. Right-click to apply to selected slides.`,
-        style: `background:${colors.dk1 ? fillCss(style.fill, colors, i?.dark) : "#ddd"}`,
+        style: `background:${colors.dk1 ? fillCss(style.fill, colors, i?.dark) : C_ddd}`,
         onclick: run(() => applyBackgroundStyle(style, false)),
         oncontextmenu: (e) => {
           e.preventDefault();

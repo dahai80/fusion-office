@@ -20,6 +20,7 @@ import {
   documentFontStamp,
 } from "./document-font-resources.js";
 import { slideFieldStamp, slideHasDateFields } from "./slide-fields.js";
+import { C_4472C4, C_C00000, C_FF0000, C_FFFF00, C_FFFFFF, C_fff } from './tokens/colors.js';
 import {
   P,
   MIME,
@@ -2974,7 +2975,7 @@ async function rasterizeSlide(pres, s, previews) {
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext("2d");
-  context.fillStyle = "#ffffff";
+  context.fillStyle = C_FFFFFF;
   context.fillRect(0, 0, width, height);
   context.drawImage(image, 0, 0, width, height);
   const blob = await new Promise((resolve) =>
@@ -3819,7 +3820,7 @@ function fixTextContrast(shape) {
     if (!colors) return SKIP_MUTATION;
     const color = legibleColor(
       colors.background,
-      [THEMES[theme].ink, "#000000", "#FFFFFF"],
+      [THEMES[theme].ink, "#000000", C_FFFFFF],
       4.5,
     );
     formatText(target, { color });
@@ -4941,8 +4942,8 @@ function changeCase(mode) {
 // The colour commands remember the colour last applied with each and show it
 // on the button's face.
 const lastColors = {
-  text: { value: "#C00000", hex: "#C00000" },
-  highlight: { value: "#FFFF00", hex: "#FFFF00" },
+  text: { value: C_C00000, hex: C_C00000 },
+  highlight: { value: C_FFFF00, hex: C_FFFF00 },
   fill: { value: "scheme:accent1", hex: null },
   line: { value: "scheme:tx1", hex: null },
   textOutline: { value: "scheme:tx1", hex: null },
@@ -5286,7 +5287,7 @@ function shapeStyleChoices() {
         label: `${rowLabel} - ${name}`,
         style,
         render: () => {
-          const fill = themeHex(style.fill) || "#fff";
+          const fill = themeHex(style.fill) || C_fff;
           const line =
             style.line === "none"
               ? "transparent"
@@ -5749,7 +5750,7 @@ function wordArtMenu() {
         el(
           "span",
           {
-            style: `color:${hex};${shadow ? "text-shadow:1px 1px 2px rgb(0 0 0 / .35);" : ""}${hex.toUpperCase() === "#FFFFFF" ? "-webkit-text-stroke:1px #4472c4;" : ""}font-weight:${format.bold ? 700 : 400}`,
+            style: `color:${hex};${shadow ? "text-shadow:1px 1px 2px rgb(0 0 0 / .35);" : ""}${hex.toUpperCase() === C_FFFFFF ? "-webkit-text-stroke:1px " + C_4472C4 + ";" : ""}font-weight:${format.bold ? 700 : 400}`,
           },
           "A",
         ),
@@ -6732,13 +6733,13 @@ function tableStyleChoices() {
     label: style.name,
     render: () => {
       const accent =
-        themeHex(`scheme:${style.accent || "accent1"}`) || "#4472C4";
+        themeHex(`scheme:${style.accent || "accent1"}`) || C_4472C4;
       const sample = el("span", {
         class: `table-sample ${style.grid ? "grid" : ""}`,
       });
       if (style.plain) {
         for (let i = 0; i < 16; i++)
-          sample.append(el("span", { style: "background:#fff" }));
+          sample.append(el("span", { style: "background:${C_fff}" }));
         return sample;
       }
       for (let r = 0; r < 4; r++)
@@ -6750,7 +6751,7 @@ function tableStyleChoices() {
                   ? `background:${style.dark ? "#000" : accent}`
                   : r % 2
                     ? `background:${modulate(accent, 20000, 80000)}`
-                    : `background:${style.light ? "#fff" : modulate(accent, 40000, 60000)}`,
+                    : `background:${style.light ? C_fff : modulate(accent, 40000, 60000)}`,
             }),
           );
       return sample;
@@ -9643,7 +9644,7 @@ function defaultShapeTextFormat(obj) {
   return {
     font: "Arial",
     size: 18,
-    color: legibleColor(surface, [THEMES[theme].ink, "#ffffff"], 4.5),
+    color: legibleColor(surface, [THEMES[theme].ink, C_FFFFFF], 4.5),
   };
 }
 // Gives a plain shape its text body before an edit that needs one.
@@ -14828,7 +14829,7 @@ async function present(options = {}) {
   );
   const laser = createSlideLaserPointer(frame, {
     appearance: () =>
-      P.getSlideShowLaserColor(pres) ?? { color: "#FF0000", opacity: 1 },
+      P.getSlideShowLaserColor(pres) ?? { color: C_FF0000, opacity: 1 },
     onError: pointerError,
   });
   function pointerError(error) {

@@ -1,5 +1,6 @@
 import { P, createDeck } from "../src/model.js";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
+import { C_FFFFFF } from '../src/tokens/colors.js';
 const blue = '<a:schemeClr val="accent1"/>',
   dark = '<a:schemeClr val="accent1"><a:lumMod val="50000"/></a:schemeClr>';
 const sf = (c) => `<a:solidFill>${c}</a:solidFill>`,
@@ -111,7 +112,7 @@ export async function solidPaintInheritanceFixture() {
       w: P.inches(2.6),
       h: P.inches(1.5),
     });
-    P.setShapeFill(sh, "#FFFFFF");
+    P.setShapeFill(sh, C_FFFFFF);
     P.setShapeStroke(sh, { color: "#000000", widthEmu: P.pt(6) });
     P.addSlideTextBox(s, {
       x: P.inches(x),

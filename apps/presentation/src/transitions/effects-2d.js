@@ -1,3 +1,4 @@
+import { C_fff } from '../tokens/colors.js';
 // Transitions drawn with the 2D canvas: each effect paints one frame of the
 // change from slide A (the one leaving) to slide B (the one arriving) at
 // progress q, from 0 (all A) to 1 (all B).
@@ -306,10 +307,10 @@ export const EFFECTS_2D = {
     const peak = 0.38;
     if (q < peak) {
       draw(g, g.A);
-      black(g, easeIn(q / peak), "#fff");
+      black(g, easeIn(q / peak), C_fff);
     } else {
       draw(g, g.B);
-      black(g, Math.pow(1 - (q - peak) / (1 - peak), 1.6), "#fff");
+      black(g, Math.pow(1 - (q - peak) / (1 - peak), 1.6), C_fff);
     }
   },
   dissolve(g) {

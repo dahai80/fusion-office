@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { P, createDeck } from "../src/model.js";
 import { renderSlideToSvg } from "../lib/pptx-preview/src/index.ts";
 import { readShapeDiagram } from "../lib/pptx/src/api/fn/diagram-read.ts";
+import { C_FF0000, C_FF8800, C_FFFFFF } from '../src/tokens/colors.js';
 
 const PNG = Uint8Array.from(
   atob(
@@ -107,7 +108,7 @@ describe("SmartArt shape formatting", () => {
     const format = {
       geom: "ellipse",
       scale: 1.2,
-      fill: "#FF8800",
+      fill: C_FF8800,
       line: "scheme:accent2/lumMod=75000",
       lineWidth: 25400,
       effects: {
@@ -116,7 +117,7 @@ describe("SmartArt shape formatting", () => {
     };
     const textStyle = {
       fill: "#112233",
-      outline: "#FFFFFF",
+      outline: C_FFFFFF,
       outlineWidth: 12700,
     };
     const before = P.getSmartArtShapes(frame).find((s) => s.key === "0/node");
@@ -155,7 +156,7 @@ describe("SmartArt Format tab helpers", async () => {
     layout: "tiles",
     items: [
       { text: "A", level: 0 },
-      { text: "B", level: 0, format: { node: { fill: "#FF0000" } } },
+      { text: "B", level: 0, format: { node: { fill: C_FF0000 } } },
     ],
     colors: "accent1",
     style: "flat",
@@ -165,7 +166,7 @@ describe("SmartArt Format tab helpers", async () => {
     expect(a.items[0].format).toEqual({ node: { scale: 1.1 } });
     const b = withShapeFormat(a, "1/node", (f) => ({ ...f, line: "none" }));
     expect(b.items[1].format).toEqual({
-      node: { fill: "#FF0000", line: "none" },
+      node: { fill: C_FF0000, line: "none" },
     });
     const c = withShapeFormat(b, "1/node", () => null);
     expect(c.items[1].format).toBeUndefined();
@@ -177,7 +178,7 @@ describe("SmartArt Format tab helpers", async () => {
     const styled = withTextStyle(model, 0, () =>
       wordArtTextStyle({
         color: "#112233",
-        outline: { color: "#ffffff", widthEmu: 12700 },
+        outline: { color: C_FFFFFF, widthEmu: 12700 },
         effects: {
           shadow: {
             color: "#000000",
@@ -191,7 +192,7 @@ describe("SmartArt Format tab helpers", async () => {
     );
     expect(styled.items[0].textStyle).toEqual({
       fill: "#112233",
-      outline: "#FFFFFF",
+      outline: C_FFFFFF,
       outlineWidth: 12700,
       effects: {
         shadow: {

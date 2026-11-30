@@ -5,6 +5,15 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { strFromU8, unzipSync } from "fflate";
+import { C_2255AA, C_FF0000, C_FFCC00 } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_2255AA, C_FF0000, C_FFCC00 });
+});
 
 test.setTimeout(120_000);
 
@@ -33,9 +42,9 @@ async function start(page) {
       c.width = 640;
       c.height = 360;
       const g = c.getContext("2d");
-      g.fillStyle = "#2255aa";
+      g.fillStyle = C_2255AA;
       g.fillRect(0, 0, 640, 360);
-      g.fillStyle = "#ffcc00";
+      g.fillStyle = C_FFCC00;
       g.fillRect(100, 100, 200, 100);
       const stream = c.captureStream(10);
       setInterval(() => g.fillRect(100, 100, 200, 100), 100);
@@ -198,7 +207,7 @@ test("icons are inserted as SVG pictures, restyled, and converted to shapes", as
       const { files } = await download(page);
       return Object.entries(files)
         .filter(([n]) => n.endsWith(".svg"))
-        .some(([, b]) => /stroke="#FF0000"/i.test(strFromU8(b)));
+        .some(([, b]) => new RegExp("stroke=\"" + C_FF0000 + "\"", "i").test(strFromU8(b)));
     })
     .toBe(true);
 

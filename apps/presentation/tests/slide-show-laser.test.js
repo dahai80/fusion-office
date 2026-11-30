@@ -9,6 +9,7 @@ import {
   laserCompatibilityDeck,
   LASER_EXTENSION,
 } from "./slide-laser-fixture.js";
+import { C_0000FF, C_00FF00, C_123ABC, C_148A2B, C_CDCDCD, C_FF0000 } from '../src/tokens/colors.js';
 
 const encode = (text) => new TextEncoder().encode(text);
 const decode = (text) => new TextDecoder().decode(text);
@@ -21,13 +22,13 @@ describe("authored laser pointer color", () => {
     expect(laser(laserDeck())).toBeNull();
   });
   it.each([
-    ['<a:srgbClr val="148a2b"/>', "#148A2B"],
-    ['<a:prstClr val="blue"/>', "#0000FF"],
+    ['<a:srgbClr val="148a2b"/>', C_148A2B],
+    ['<a:prstClr val="blue"/>', C_0000FF],
     ['<a:sysClr val="windowText" lastClr="102030"/>', "#102030"],
-    ['<a:scrgbClr r="100000" g="0" b="0"/>', "#FF0000"],
-    ['<a:hslClr hue="7200000" sat="100000" lum="50000"/>', "#00FF00"],
+    ['<a:scrgbClr r="100000" g="0" b="0"/>', C_FF0000],
+    ['<a:hslClr hue="7200000" sat="100000" lum="50000"/>', C_00FF00],
     // DrawingML tint interpolates linear RGB before converting back to sRGB.
-    ['<a:srgbClr val="808080"><a:tint val="50000"/></a:srgbClr>', "#CDCDCD"],
+    ['<a:srgbClr val="808080"><a:tint val="50000"/></a:srgbClr>', C_CDCDCD],
   ])("resolves DrawingML color %s", (xml, color) => {
     expect(laser(laserDeck(xml))).toEqual({ color, opacity: 1 });
   });
@@ -51,7 +52,7 @@ describe("authored laser pointer color", () => {
     rels.items.find((rel) => rel.type.endsWith("/theme")).target =
       "../themes/chosen.xml";
     pkg.setRels(main, rels);
-    expect(laser(pres)).toEqual({ color: "#123ABC", opacity: 1 });
+    expect(laser(pres)).toEqual({ color: C_123ABC, opacity: 1 });
   });
   it("retains ordered alpha transforms separately from RGB", () => {
     expect(
@@ -83,7 +84,7 @@ describe("authored laser pointer color", () => {
     const pres = laserDeck('<a:prstClr val="blue"/>');
     pres[INTERNAL_PACKAGE].getPart(partName("/ppt/theme/theme1.xml")).data =
       encode("<broken");
-    expect(laser(pres)).toEqual({ color: "#0000FF", opacity: 1 });
+    expect(laser(pres)).toEqual({ color: C_0000FF, opacity: 1 });
   });
   it("keeps destination-owned laser settings through slide transfer in both directions", async () => {
     const source = laserDeck('<a:prstClr val="blue"/>'),
@@ -96,7 +97,7 @@ describe("authored laser pointer color", () => {
     );
     P.importSlide(source, copied, P.getSlideLayout(slide));
     expect(laser(await parseDeck(await P.savePresentation(source)))).toEqual({
-      color: "#0000FF",
+      color: C_0000FF,
       opacity: 1,
     });
     expect(laser(await parseDeck(await P.savePresentation(target)))).toEqual({
@@ -124,7 +125,7 @@ describe("authored laser pointer color", () => {
           "</p:extLst></mc:Choice><mc:Fallback/></mc:AlternateContent>",
         ),
     );
-    expect(laser(pres)).toEqual({ color: "#0000FF", opacity: 1 });
+    expect(laser(pres)).toEqual({ color: C_0000FF, opacity: 1 });
   });
   it.each([false, true])(
     "keeps color, selection and timing on the same compatibility branch (unknown p14: %s)",
@@ -196,13 +197,13 @@ describe("authored laser pointer color", () => {
     const pres = laserDeck('<a:prstClr val="blue"/>'),
       other = laserDeck('<a:prstClr val="green"/>');
     const before = unzipSync(await P.savePresentation(pres));
-    expect(laser(pres).color).toBe("#0000FF");
+    expect(laser(pres).color).toBe(C_0000FF);
     expect(unzipSync(await P.savePresentation(pres))).toEqual(before);
     props(pres).data = encode(
       decode(props(pres).data).replace('val="blue"', 'val="red"'),
     );
     expect(laser(await parseDeck(await P.savePresentation(pres))).color).toBe(
-      "#FF0000",
+      C_FF0000,
     );
     expect(laser(other).color).toBe("#008000");
   });

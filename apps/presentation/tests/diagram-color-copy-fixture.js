@@ -1,6 +1,7 @@
 import { P } from "../src/model.js";
 import { renderedDiagramDeck } from "./diagram-render-fixture.js";
 import { NS } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_4179B2, C_8329A5, C_EFF1F3 } from '../src/tokens/colors.js';
 
 export const encode = (text) => new TextEncoder().encode(text);
 export const decode = (part) => new TextDecoder().decode(part.data);
@@ -17,9 +18,9 @@ export async function sourceDeck() {
   const { pres, frame, diagram } = await renderedDiagramDeck();
   P.setPresentationTheme(pres, {
     dark1: "#213141",
-    light1: "#EFF1F3",
-    accent1: "#4179B2",
-    accent2: "#8329A5",
+    light1: C_EFF1F3,
+    accent1: C_4179B2,
+    accent2: C_8329A5,
   });
   diagram.colors.part.data = encode(
     `<dgm:colorsDef ${namespaces}><dgm:styleLbl name="text"><dgm:txFillClrLst meth="cycle" hueDir="cw">${scheme()}${scheme("accent2")}</dgm:txFillClrLst><dgm:fillClrLst meth="span">${scheme()}${scheme("accent2")}</dgm:fillClrLst></dgm:styleLbl></dgm:colorsDef>`,

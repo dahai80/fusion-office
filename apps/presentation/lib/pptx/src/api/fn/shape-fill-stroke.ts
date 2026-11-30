@@ -62,6 +62,7 @@ import {
   type SlideShapeData,
 } from "../_internal-symbols.ts";
 import { commitAndRefresh, requireSpPr, setOpcDefault } from "./_helpers.ts";
+import { C_0000FF, C_FF0000 } from '../../../../../src/tokens/colors.js';
 // ---------------------------------------------------------------------------
 // Shape mutation — geometry.
 
@@ -145,7 +146,7 @@ export const setShapeFill = (shape: SlideShapeData, color: string): void => {
  * Example: red → blue top-to-bottom:
  *
  *   setShapeGradientFill(shape, {
- *     stops: [{ offset: 0, color: '#FF0000' }, { offset: 1, color: '#0000FF' }],
+ *     stops: [{ offset: 0, color: '' + C_FF0000 + '' }, { offset: 1, color: '' + C_0000FF + '' }],
  *     angleDeg: 90,
  *   });
  */

@@ -10,6 +10,7 @@ import {
   menu,
   start,
 } from "./format-helpers.js";
+import { C_0070C0, C_FF0000 } from '../src/tokens/colors.js';
 
 test.setTimeout(90_000);
 
@@ -56,7 +57,7 @@ test("the Font dialog sets the face, underline, effects and character spacing", 
     italic: true,
     size: 32,
     underline: "dbl",
-    underlineColor: "#FF0000",
+    underlineColor: C_FF0000,
     strike: "dblStrike",
     cap: "small",
     spc: 200,
@@ -156,7 +157,7 @@ test("the bullet gallery, the numbering gallery and the Bullets and Numbering di
     startAt: 5,
   });
   expect(P.getParagraphBulletFormat(shapes[0], 0)).toMatchObject({
-    color: "#0070C0",
+    color: C_0070C0,
     sizePct: 1.2,
   });
 });

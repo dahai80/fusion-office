@@ -10,6 +10,7 @@ import {
 } from "../lib/pptx/src/internal/xml/index.ts";
 import { P, createDeck, parseDeck } from "../src/model.js";
 import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate";
+import { C_F04080 } from '../src/tokens/colors.js';
 const children = (e) => e.children.filter((c) => c.kind === "element");
 
 describe("namespace closure when serializing edited XML", () => {
@@ -170,7 +171,7 @@ describe("cross-deck styles with different namespace prefixes", () => {
         P.getTableStyleResolver(target, copied).cell(
           P.getTableCell(copied, 0, 0),
         ).fill,
-      ).toMatchObject({ color: "#F04080" });
+      ).toMatchObject({ color: C_F04080 });
       const output = await P.savePresentation(target),
         reload = await parseDeck(output);
       for (const s of P.getSlides(reload))
@@ -179,7 +180,7 @@ describe("cross-deck styles with different namespace prefixes", () => {
             P.getTableStyleResolver(reload, table).cell(
               P.getTableCell(table, 0, 0),
             ).fill,
-          ).toMatchObject({ color: "#F04080" });
+          ).toMatchObject({ color: C_F04080 });
       const parts = unzipSync(output),
         copiedSlide = parseFragment(
           strFromU8(parts["ppt/slides/slide2.xml"]).replace(

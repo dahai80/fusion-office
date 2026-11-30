@@ -2,13 +2,14 @@ import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { P, createDeck, parseDeck, shape, text } from "../src/model.js";
+import { C_2266CC } from '../src/tokens/colors.js';
 
 const SHOTS = process.env.ANIM_SHOTS || "";
 
 function twoShapes() {
   const pres = createDeck("blank");
   const slide = P.getSlides(pres)[0];
-  shape(slide, 1, 1.5, 2.5, 1.6, "#2266cc");
+  shape(slide, 1, 1.5, 2.5, 1.6, C_2266CC);
   text(slide, "Alpha\nBeta\nGamma", 5.5, 1.5, 5, 3);
   return pres;
 }

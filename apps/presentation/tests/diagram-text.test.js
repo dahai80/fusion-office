@@ -16,6 +16,7 @@ import {
   serializeFragment,
 } from "../lib/pptx/src/internal/xml/index.ts";
 import { REL_TYPES } from "../lib/pptx/src/internal/presentationml/index.ts";
+import { C_0000FF, C_00FF00, C_FE0100, C_FF0000, C_FFFF00 } from '../src/tokens/colors.js';
 
 const child = (el, name, ns = NS.dml) =>
   el && firstChildElement(el, qname("", name, ns));
@@ -321,13 +322,13 @@ describe("SmartArt text materialization", () => {
       count: 3,
     });
     P.setPresentationTheme(pres, {
-      accent1: "#0000FF",
-      accent2: "#FF0000",
-      accent3: "#00FF00",
+      accent1: C_0000FF,
+      accent2: C_FF0000,
+      accent3: C_00FF00,
     });
     expect(materializeDiagramText(view, { accent1: "accent2" })).toEqual([]);
     expect(P.getShapeRunFormatEffective(pres, shape, 0, 0).color).toBe(
-      "#FFFF00",
+      C_FFFF00,
     );
   });
 
@@ -364,15 +365,15 @@ describe("SmartArt text materialization", () => {
       count: 2,
     });
     P.setPresentationTheme(pres, {
-      accent1: "#0000FF",
+      accent1: C_0000FF,
       accent2: "#808080",
-      accent3: "#00FF00",
+      accent3: C_00FF00,
     });
     expect(materializeDiagramText(view, { accent1: "accent2" })).toEqual([]);
     // Native SmartArt executes hue/saturation/luminance offsets even at the
     // last entry; an achromatic start does not become the literal endpoint.
     expect(P.getShapeRunFormatEffective(pres, shape, 0, 0).color).toBe(
-      "#FE0100",
+      C_FE0100,
     );
   });
 

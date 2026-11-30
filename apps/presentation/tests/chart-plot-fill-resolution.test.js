@@ -24,6 +24,7 @@ import {
   qname,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_182D73, C_19ACBE, C_316A98, C_3F3F3F, C_4BACC6, C_4F81BD, C_8064A2, C_9BBB59, C_A714C9, C_C0504D, C_E7E7E7, C_F79646 } from '../src/tokens/colors.js';
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const child = (e, n) => firstChildElement(e, qname("", n, NS.chart));
 const paint = (f) => chartRenderingView(f.shape).plotAreaPaint;
@@ -65,12 +66,12 @@ const tint = (hex, t) =>
     .join("")
     .toUpperCase();
 const accents = [
-  "#4F81BD",
-  "#C0504D",
-  "#9BBB59",
-  "#8064A2",
-  "#4BACC6",
-  "#F79646",
+  C_4F81BD,
+  C_C0504D,
+  C_9BBB59,
+  C_8064A2,
+  C_4BACC6,
+  C_F79646,
 ];
 for (const variant of [undefined, "office2010"])
   for (let style = 1; style <= 48; style++)
@@ -82,12 +83,12 @@ for (const variant of [undefined, "office2010"])
           .data.slice();
       const color =
         style <= 34
-          ? "#E7E7E7"
+          ? C_E7E7E7
           : style <= 40
             ? variant
               ? tint(accents[style - 35], 0.2)
               : accents[style - 35]
-            : "#3F3F3F";
+            : C_3F3F3F;
       expect(paint(f)).toEqual(
         style <= 32 ? { kind: "none" } : { kind: "solid", color, opacity: 1 },
       );
@@ -117,7 +118,7 @@ for (const kind of ["pie", "doughnut"])
       it(`${kind} ${style} paints only an explicit plot surface`, () =>
         expect(paint(chartAreaPaintDeck({ kind, style, plotFill }))).toEqual(
           plotFill
-            ? { kind: "solid", color: "#19ACBE", opacity: 1 }
+            ? { kind: "solid", color: C_19ACBE, opacity: 1 }
             : { kind: "none" },
         ));
 for (const kind of [
@@ -139,7 +140,7 @@ for (const kind of [
       });
       expect(paint(f)).toEqual(
         plotFill
-          ? { kind: "solid", color: "#19ACBE", opacity: 1 }
+          ? { kind: "solid", color: C_19ACBE, opacity: 1 }
           : { kind: "none" },
       );
     });
@@ -151,7 +152,7 @@ for (const kind of ["radar", "scatter"])
         parseXml(`<c:style xmlns:c="${NS.chart}" val="33"/>`).root,
       ),
     );
-    expect(paint(f)).toEqual({ kind: "solid", color: "#E7E7E7", opacity: 1 });
+    expect(paint(f)).toEqual({ kind: "solid", color: C_E7E7E7, opacity: 1 });
   });
 for (const style of [2, 33, 40, 41])
   for (const [kind, plotFill] of [
@@ -175,16 +176,16 @@ for (const style of [2, 33, 40, 41])
       expect(p.kind).toBe(kind);
       expect(chartRenderingView(f.shape).areaPaint).toEqual({
         kind: "solid",
-        color: "#A714C9",
+        color: C_A714C9,
         opacity: 1,
       });
       if (kind === "solid") {
-        expect(p).toEqual({ kind, color: "#316A98", opacity: 0.4 });
+        expect(p).toEqual({ kind, color: C_316A98, opacity: 0.4 });
         expect(
           nodes(f).some(
             (e) =>
               e.name.localName === "rect" &&
-              attr(e, "fill") === "#316A98" &&
+              attr(e, "fill") === C_316A98 &&
               attr(e, "fill-opacity") === "0.4",
           ),
         ).toBe(true);
@@ -215,7 +216,7 @@ for (const themeOwner of ["layout", "slide", "chart"])
           base =
             style === 40
               ? accents[5]
-              : tint("#182D73", style === 33 ? 0.2 : 0.95);
+              : tint(C_182D73, style === 33 ? 0.2 : 0.95);
         expect(p.kind).toBe(kind);
         if (kind === "solid")
           expect(p).toEqual({ kind, color: base, opacity: 0.25 });
@@ -223,7 +224,7 @@ for (const themeOwner of ["layout", "slide", "chart"])
           // Preserve transform precision until the final byte color.
           expect(p.gradient.stops[0].color).toBe(
             tint(
-              style === 40 ? accents[5] : "#182D73",
+              style === 40 ? accents[5] : C_182D73,
               0.6 * (style === 40 ? 1 : style === 33 ? 0.2 : 0.95),
             ),
           );
@@ -241,7 +242,7 @@ it("a foreign plot spPr cannot override a qualified automatic fill", () => {
       ).root,
     ),
   );
-  expect(paint(f)).toEqual({ kind: "solid", color: "#3F3F3F", opacity: 1 });
+  expect(paint(f)).toEqual({ kind: "solid", color: C_3F3F3F, opacity: 1 });
 });
 it("plot gradient/pattern/image do not round their corners when the chart frame is rounded", () => {
   for (const plotFill of [areaGradient, areaPattern, areaImage]) {
@@ -264,7 +265,7 @@ it("missing numeric caches retain the chart frame without drawing its explicit p
   });
   setNativeChartCache(f, { indices: [0, 1, 2] });
   expect(paint(f).kind).toBe("solid");
-  expect(renderSlideToSvg(f.p, f.slide)).not.toContain("#19ACBE");
+  expect(renderSlideToSvg(f.p, f.slide)).not.toContain(C_19ACBE);
 });
 for (const [kind, options] of [
   ["automatic", { style: 40, variant: "office2010" }],

@@ -15,6 +15,15 @@ import {
   createGeometryDeck,
   presetGeometry,
 } from "../tests/geometry-fixture.js";
+import { C_4080C0, C_C08040, C_F0A060 } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_4080C0, C_C08040, C_F0A060 });
+});
 
 async function start(page) {
   await page.route("/puter-sdk.js", (r) =>
@@ -285,12 +294,12 @@ test("gradient, pattern and image faces share fill coordinates and preserve alph
               stops: [
                 {
                   offset: 0,
-                  color: "#4080C0",
+                  color: C_4080C0,
                   opacity: kind === "gradientAlpha" ? 1 : 0.5,
                 },
                 {
                   offset: 1,
-                  color: "#F0A060",
+                  color: C_F0A060,
                   opacity: kind === "gradientAlpha" ? 0.2 : 0.5,
                 },
               ],
@@ -304,8 +313,8 @@ test("gradient, pattern and image faces share fill coordinates and preserve alph
                   : kind === "patternMotif"
                     ? "sphere"
                     : "pct50",
-              foreground: "#4080C0",
-              background: "#C08040",
+              foreground: C_4080C0,
+              background: C_C08040,
             });
         }
         const shapes = P.getSlideShapes(s);

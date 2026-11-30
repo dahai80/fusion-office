@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { P, createDeck, parseDeck } from "../src/model.js";
 import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate";
+import { C_3050E0, C_30AB70, C_AB3070, C_E03050 } from '../src/tokens/colors.js';
 
 const customId = "{568D3BE3-C1B2-42EB-99CE-1C9FA5B39818}";
 const builtinId = "{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}";
@@ -73,7 +74,7 @@ describe("imported table style identity", () => {
       const slides = [P.getSlides(target)[0]];
       for (const p of [red, green, red])
         slides.push(P.importSlide(target, P.getSlides(p)[0], layout));
-      const expected = ["#3050E0", "#E03050", "#208040", "#E03050"];
+      const expected = [C_3050E0, C_E03050, "#208040", C_E03050];
       slides.forEach((slide, i) =>
         expect(fill(target, slide)).toMatchObject({ color: expected[i] }),
       );
@@ -125,7 +126,7 @@ describe("imported table style identity", () => {
           P.getTableStyleResolver(reloaded, t).cell(P.getTableCell(t, 0, 0))
             .fill.color,
       ),
-    ).toEqual(["#30AB70", "#AB3070"]);
+    ).toEqual([C_30AB70, C_AB3070]);
     const ids = inlineIds(unzipSync(await P.savePresentation(reloaded)));
     expect(ids).toHaveLength(1);
     expect(ids[0]).not.toBe(customId);

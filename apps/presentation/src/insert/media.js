@@ -22,10 +22,11 @@ import {
   MAX_BYTES,
   mediaType,
 } from "./media-types.js";
+import { C_2563EB, C_94A3B8, C_EEF2F7 } from '../tokens/colors.js';
 export { AUDIO_ACCEPT, VIDEO_ACCEPT, START_LABELS, mediaType };
 
 // A speaker for audio objects, drawn here.
-export const SPEAKER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="14" fill="#EEF2F7" stroke="#94A3B8" stroke-width="2"/><path d="M14 26h8l12-10v32L22 38h-8z" fill="#2563EB"/><path d="M40 24c3.5 4.5 3.5 11.5 0 16M45 19c6 7.5 6 18.5 0 26" fill="none" stroke="#2563EB" stroke-width="3.5" stroke-linecap="round"/></svg>`;
+export const SPEAKER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="14" fill="${C_EEF2F7}" stroke="${C_94A3B8}" stroke-width="2"/><path d="M14 26h8l12-10v32L22 38h-8z" fill="${C_2563EB}"/><path d="M40 24c3.5 4.5 3.5 11.5 0 16M45 19c6 7.5 6 18.5 0 26" fill="none" stroke="${C_2563EB}" stroke-width="3.5" stroke-linecap="round"/></svg>`;
 
 function loadMedia(url, kind) {
   return new Promise((resolve, reject) => {

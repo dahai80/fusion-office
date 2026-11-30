@@ -1,5 +1,14 @@
 import { test, expect } from "@playwright/test";
 import { textOpacityDeck } from "../tests/text-opacity-fixture.js";
+import { C_CC2244 } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_CC2244 });
+});
 const stub = async (page) =>
   page.route("/puter-sdk.js", (r) =>
     r.fulfill({
@@ -106,7 +115,7 @@ test("text transparency survives app clipboard and downloaded PPTX", async ({
   for (const shape of shapes) {
     expect(P.getShapeText(shape)).toBe("Edited transparent text");
     expect(P.getShapeRunFormatEffective(p, shape, 0, 0)).toMatchObject({
-      color: "#CC2244",
+      color: C_CC2244,
       colorOpacity: 0.4,
     });
   }

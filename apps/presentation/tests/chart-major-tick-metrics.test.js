@@ -14,10 +14,11 @@ import {
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
 import { setChartAxisGridDeclarations } from "./chart-axis-grid-fixture.js";
-const C = "#326C18",
-  V = "#A3472B",
-  CL = "#D9276C",
-  VL = "#17589B";
+import { C_17589B, C_2F8541, C_326C18, C_8B4513, C_A3472B, C_D9276C, C_E85239 } from '../src/tokens/colors.js';
+const C = C_326C18,
+  V = C_A3472B,
+  CL = C_D9276C,
+  VL = C_17589B;
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const num = (e, n) => +attr(e, n);
 const faces = [
@@ -39,7 +40,7 @@ function fixture(kind = "column", extra = {}) {
     kind,
     legend: undefined,
     categories: ["A", "B", "C"],
-    series: [{ name: "Units", values: [1, 3, 5], color: "#E85239" }],
+    series: [{ name: "Units", values: [1, 3, 5], color: C_E85239 }],
     valueAxis: { min: 0, max: 6, majorUnit: 2 },
     categoryAxisLabelStyle: { font: "Arial", sizePt: 18, color: CL },
     valueAxisLabelStyle: { font: "Arial", sizePt: 18, color: VL },
@@ -181,7 +182,7 @@ describe("font-sized major axis ticks", () => {
   for (const kind of ["column", "bar"])
     for (const mode of ["out", "in", "cross", "none"])
       it(`${kind} combo ${mode} keeps primary modes and secondary clearance independent`, () => {
-        const SC = "#8B4513";
+        const SC = C_8B4513;
         const f = fixture(kind, {
           categoryAxisTickLabelPos: "none",
           valueAxisMajorTickMark: mode,
@@ -190,11 +191,11 @@ describe("font-sized major axis ticks", () => {
           secondaryValueAxisTickLabelPos: "high",
           secondaryValueAxisCrosses: "max",
           series: [
-            { name: "Primary", values: [1, 3, 5], color: "#E85239" },
+            { name: "Primary", values: [1, 3, 5], color: C_E85239 },
             {
               name: "Secondary",
               values: [20, 40, 30],
-              color: "#2F8541",
+              color: C_2F8541,
               chartKind: kind === "column" ? "line" : "bar",
               secondaryAxis: true,
             },

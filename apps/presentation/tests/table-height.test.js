@@ -11,6 +11,7 @@ import {
   renderSlideToSvg,
 } from "../lib/pptx-preview/src/index.ts";
 import { unzipSync, zipSync, strFromU8, strToU8 } from "fflate";
+import { C_123ABC } from '../src/tokens/colors.js';
 
 const pt = (n) => n * 12700;
 const measureText = (text, f) => ({
@@ -48,7 +49,7 @@ function fixture(size = 18, lines = 3, minimum = 7.2, margin = 3.6) {
       });
     }
   P.setTableCellTextFormat(P.getTableCell(table, 0, 0), { size });
-  P.setTableCellFill(P.getTableCell(table, 0, 0), "#123ABC");
+  P.setTableCellFill(P.getTableCell(table, 0, 0), C_123ABC);
   return { pres, slide, table };
 }
 const heightsPt = (pres, table) =>
@@ -89,7 +90,7 @@ describe("table content minimum heights", () => {
           ...options,
           textLayout,
         });
-        const cell = svg.match(/<rect[^>]*height="([^"]+)"[^>]*fill="#123ABC"/);
+        const cell = svg.match(new RegExp("<rect[^>]*height=\"([^\"]+)\"[^>]*fill=\"" + C_123ABC + "\""));
         expect(cell).not.toBeNull();
         expect(Number(cell[1]) * 0.75).toBeCloseTo(expected, 2);
       }

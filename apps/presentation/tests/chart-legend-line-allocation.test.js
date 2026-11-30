@@ -13,6 +13,7 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_2F8541, C_845B20, C_E85239, C_FFF0D1 } from '../src/tokens/colors.js';
 
 // Filled legend bounds measured from a PDF export of the controls, in CSS
 // pixels. The native controls vary font, fractional point size,
@@ -112,13 +113,13 @@ function fixture(font, sizePt, position, lines, last = false) {
     legend: {
       position,
       textStyle: { font, sizePt },
-      fill: "#FFF0D1",
-      strokeColor: "#845B20",
+      fill: C_FFF0D1,
+      strokeColor: C_845B20,
     },
     series: names.map((name, i) => ({
       name,
       values: [1 + i, 2, 4, 3],
-      color: ["#E85239", "#2F8541"][i],
+      color: [C_E85239, C_2F8541][i],
       markerSymbol: "none",
     })),
   });
@@ -135,7 +136,7 @@ function render(p, slide) {
   return {
     svg,
     legend: nodes.find(
-      (e) => e.name.localName === "rect" && attr(e, "fill") === "#FFF0D1",
+      (e) => e.name.localName === "rect" && attr(e, "fill") === C_FFF0D1,
     ),
     label: (text) =>
       nodes.find(
@@ -146,10 +147,10 @@ function render(p, slide) {
     keys: nodes.filter(
       (e) =>
         (e.name.localName === "rect" &&
-          ["#E85239", "#2F8541"].includes(attr(e, "fill")) &&
+          [C_E85239, C_2F8541].includes(attr(e, "fill")) &&
           attr(e, "width") === attr(e, "height")) ||
         (e.name.localName === "line" &&
-          ["#E85239", "#2F8541"].includes(attr(e, "stroke"))),
+          [C_E85239, C_2F8541].includes(attr(e, "stroke"))),
     ),
   };
 }

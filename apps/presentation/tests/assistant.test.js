@@ -27,6 +27,7 @@ import { solidPaintInheritanceFixture } from "./solid-paint-inheritance-fixture.
 import { parseDeck } from "../src/model.js";
 import { unzipSync } from "fflate";
 import { NS } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_182F44, C_F5F3EE } from '../src/tokens/colors.js';
 
 const gateway = vi.hoisted(() => ({ events: [], error: null, calls: [] }));
 
@@ -74,7 +75,7 @@ function envFor(pres, { index = 0, selection = [] } = {}) {
     },
     setText: (obj, value) => P.setShapeText(obj, value),
     textColor: () => "#202420",
-    slideBackground: () => ({ kind: "solid", color: "#F5F3EE" }),
+    slideBackground: () => ({ kind: "solid", color: C_F5F3EE }),
     fitTable: () => {},
     applyTheme: () => false,
     replaceIn: (shape, regex, replacement) => {
@@ -178,8 +179,8 @@ describe("assistant tools", () => {
       const row = rows.find((line) =>
         line.includes(`id ${P.getShapeId(shapes[index])},`),
       );
-      expect(row).toContain("fill #182F44");
-      expect(row).toContain("outline #182F44 6pt");
+      expect(row).toContain("fill " + C_182F44);
+      expect(row).toContain("outline " + C_182F44 + " 6pt");
     }
     expect(read.changed).toBe(false);
     expect(unzipSync(await P.savePresentation(pres))).toEqual(before);

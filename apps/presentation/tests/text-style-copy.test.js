@@ -4,6 +4,7 @@ import { P, createDeck, parseDeck } from "../src/model.js";
 import { textStyleFixture } from "./text-style-copy-fixture.js";
 import { renderSlideToSvg } from "../lib/pptx-preview/src/index.ts";
 import { NS, parseXml } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_193C64 } from '../src/tokens/colors.js';
 
 const format = (f, level = 0) =>
   P.getShapeRunFormatEffective(f.pres, f.shape, level, 0);
@@ -148,7 +149,7 @@ describe("source text styles across copy boundaries", () => {
       source.shape = P.getSlideShapes(source.slide)[0];
       const expected = {
         font: idx === "major" ? "Georgia" : "Verdana",
-        color: "#193C64",
+        color: C_193C64,
         colorOpacity: 0.45,
       };
       expect(format(source)).toMatchObject(expected);

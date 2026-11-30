@@ -6,6 +6,7 @@ import { geometryImage } from "./geometry-fixture.js";
 import { shapePropertySources } from "../lib/pptx/src/api/fn/shape-property-sources.ts";
 import { shapeStyleReference } from "../lib/pptx/src/api/fn/shape-style-reference.ts";
 import { serializeFragment } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_AA2200, C_AAABAE, C_ABAEAA, C_AEABAA, C_EDE8E7 } from '../src/tokens/colors.js';
 const svg = (f) =>
   decodeURIComponent(preview(f.pres, f.slide).split(",").slice(1).join(","));
 const read = (f) => ({
@@ -22,21 +23,21 @@ describe("read-only theme style references", () => {
       const f = await shapeStyleDeck({ level }),
         before = unzipSync(await P.savePresentation(f.pres));
       // Native tint retains 20% of the base in linear light; shade then
-      // halves that result. Transform order gives #AEABAA, not shade→tint.
+      // halves that result. Transform order gives AEABAA, not shade→tint.
       expect(read(f)).toMatchObject({
         fill: { kind: "solid", opacity: 0.6 },
         stroke: { kind: "solid", widthEmu: 30000, opacity: 0.6 },
-        fillColor: "#AEABAA",
-        strokeColor: "#AEABAA",
+        fillColor: C_AEABAA,
+        strokeColor: C_AEABAA,
         effects: [
-          { kind: "glow", color: "#AEABAA", radiusEmu: 20000, opacity: 0.6 },
+          { kind: "glow", color: C_AEABAA, radiusEmu: 20000, opacity: 0.6 },
         ],
       });
       expect(P.getShapeFill(f.shape)).toEqual({ kind: "inherit" });
       expect(P.getShapeStroke(f.shape)).toEqual({ kind: "inherit" });
       expect(P.getShapeEffects(f.pres, f.shape)).toEqual([]);
-      expect(svg(f)).toContain('fill="#AEABAA"');
-      expect(svg(f)).toContain('stroke="#AEABAA"');
+      expect(svg(f)).toContain('fill="' + C_AEABAA + '"');
+      expect(svg(f)).toContain('stroke="' + C_AEABAA + '"');
       expect(svg(f)).toContain('stroke-width="3.15"');
       expect(svg(f)).toContain("stroke-dasharray=");
       expect(unzipSync(await P.savePresentation(f.pres))).toEqual(before);
@@ -60,7 +61,7 @@ describe("read-only theme style references", () => {
         expect(markup).toContain("<linearGradient");
         expect(
           P.getShapeGradientFillEffective(f.pres, f.shape).stops[0],
-        ).toMatchObject({ color: "#EDE8E7", opacity: 0.6 });
+        ).toMatchObject({ color: C_EDE8E7, opacity: 0.6 });
       }
       if (fill === 3) {
         expect(P.getShapeImagePaintEffective(f.pres, f.shape).bytes).toEqual(
@@ -72,13 +73,13 @@ describe("read-only theme style references", () => {
         expect(P.getShapePatternFill(f.pres, f.shape)).toBeNull();
         expect(P.getShapePatternFillEffective(f.pres, f.shape)).toEqual({
           preset: "pct25",
-          foreground: "#EDE8E7",
+          foreground: C_EDE8E7,
           background: "#228844",
           foregroundOpacity: 0.6,
         });
         expect(markup).toContain("<pattern");
       }
-      if (fill === 1002) expect(markup).toContain('fill="#AA2200"');
+      if (fill === 1002) expect(markup).toContain('fill="' + C_AA2200 + '"');
     },
   );
   it.each([0, 1000])("explicit no fill %s blocks ancestors", async (fill) => {
@@ -193,12 +194,12 @@ describe("read-only theme style references", () => {
     rels.items.find((r) => r.type.endsWith("/theme")).target =
       "../theme/alternate.xml";
     pkg.setRels(master, rels);
-    expect(read(f).fillColor).toBe("#AAABAE");
+    expect(read(f).fillColor).toBe(C_AAABAE);
     const alternate = pkg.getPart("/ppt/theme/alternate.xml");
     alternate.data = strToU8(
       strFromU8(alternate.data).replace("204080", "408020"),
     );
-    expect(read(f).fillColor).toBe("#ABAEAA");
+    expect(read(f).fillColor).toBe(C_ABAEAA);
   });
   it("composes reference and matrix alpha transforms in order for effects", async () => {
     const f = await shapeStyleDeck({
@@ -227,7 +228,7 @@ describe("read-only theme style references", () => {
     );
     const before = part.data.slice();
     expect(read(f).stroke).toMatchObject({ widthEmu: 60000 });
-    expect(read(f).strokeColor).toBe("#AEABAA");
+    expect(read(f).strokeColor).toBe(C_AEABAA);
     expect(part.data).toEqual(before);
     const target = createDeck("blank"),
       copiedSlide = P.importSlide(
@@ -244,7 +245,7 @@ describe("read-only theme style references", () => {
         target,
         P.getSlideShapes(copiedSlide)[0],
       ),
-    ).toBe("#AEABAA");
+    ).toBe(C_AEABAA);
   });
 
   it("does not bind colors inside opaque extension payloads", async () => {
@@ -263,7 +264,7 @@ describe("read-only theme style references", () => {
       "lnRef",
     ).element;
     expect(serializeFragment(entry)).toContain('<a:schemeClr val="phClr"/>');
-    expect(read(f).strokeColor).toBe("#AEABAA");
+    expect(read(f).strokeColor).toBe(C_AEABAA);
   });
   it("keeps paint through edit, save, formatting-preserving copy and return", async () => {
     const f = await shapeStyleDeck({ fill: 1001 });

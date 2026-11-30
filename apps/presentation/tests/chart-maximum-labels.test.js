@@ -14,6 +14,7 @@ import {
   qname,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_123ABC } from '../src/tokens/colors.js';
 
 const child = (e, name) => firstChildElement(e, qname("c", name, NS.chart));
 const attr = (e, name) => e && getAttrValue(e, qname("", name, ""));
@@ -38,7 +39,7 @@ const labels = (f) => {
       decodeURIComponent(preview(f.p, f.slide).split(",").slice(1).join(",")),
     ).root,
     (e) => {
-      if (e.name.localName === "text" && attr(e, "fill") === "#123ABC")
+      if (e.name.localName === "text" && attr(e, "fill") === C_123ABC)
         out.push(
           e.children
             .filter((n) => n.kind === "text")

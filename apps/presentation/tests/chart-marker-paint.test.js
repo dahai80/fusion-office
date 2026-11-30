@@ -16,6 +16,7 @@ import {
   qname,
   getAttrValue,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_934A26, C_CC3344, C_D9B231, C_EA7423, C_F8F3EB } from '../src/tokens/colors.js';
 const child = (e, n) => firstChildElement(e, qname("c", n, NS.chart)),
   a = (e, n) => firstChildElement(e, qname("a", n, NS.dml)),
   attr = (e, n) => getAttrValue(e, qname("", n, ""));
@@ -53,7 +54,7 @@ function render(f) {
     marks: nodes.filter(
       (e) =>
         ["circle", "rect", "polygon"].includes(e.name.localName) &&
-        ["#EA7423", "#349185", "#CC3344"].includes(attr(e, "stroke")),
+        [C_EA7423, "#349185", C_CC3344].includes(attr(e, "stroke")),
     ),
   };
 }
@@ -99,15 +100,15 @@ describe("independent chart marker paint and point units", () => {
         r = render(f);
       expect(spec.kind).toBe(kind);
       expect(spec.series.map(fields)).toEqual([
-        ["circle", 6, "#116699", "#EA7423", 9525],
-        ["square", 12, "#D9B231", "#349185", 19050],
-        ["diamond", 24, null, "#CC3344", 38100],
+        ["circle", 6, "#116699", C_EA7423, 9525],
+        ["square", 12, C_D9B231, "#349185", 19050],
+        ["diamond", 24, null, C_CC3344, 38100],
       ]);
       // Three points per series plus their three legend keys share marker paint.
       expect(r.marks).toHaveLength(12);
-      for (const [i, color] of ["#EA7423", "#349185", "#CC3344"].entries())
+      for (const [i, color] of [C_EA7423, "#349185", C_CC3344].entries())
         for (const node of r.marks.filter((e) => attr(e, "stroke") === color)) {
-          expect(attr(node, "fill")).toBe(["#116699", "#D9B231", "none"][i]);
+          expect(attr(node, "fill")).toBe(["#116699", C_D9B231, "none"][i]);
           expect(Number(attr(node, "stroke-width"))).toBe([1, 2, 4][i]);
         }
       const circles = r.marks.filter((e) => e.name.localName === "circle"),
@@ -191,10 +192,10 @@ describe("independent chart marker paint and point units", () => {
   });
   for (const [field, value] of [
     ["markerFill", null],
-    ["markerFill", "#934A26"],
+    ["markerFill", C_934A26],
     ["markerFill", undefined],
     ["markerStrokeColor", null],
-    ["markerStrokeColor", "#934A26"],
+    ["markerStrokeColor", C_934A26],
     ["markerStrokeColor", undefined],
     ["markerStrokeWidthEmu", 0],
     ["markerStrokeWidthEmu", 50800],
@@ -378,7 +379,7 @@ describe("independent chart marker paint and point units", () => {
                 values: [1, 2, 3],
                 markerSymbol: symbol,
                 markerFill,
-                markerStrokeColor: "#EA7423",
+                markerStrokeColor: C_EA7423,
                 markerStrokeWidthEmu: 19050,
               },
             ],
@@ -387,7 +388,7 @@ describe("independent chart marker paint and point units", () => {
         if (symbol === "dash") {
           const bodies = r.nodes.filter(
             (e) =>
-              e.name.localName === "rect" && attr(e, "stroke") === "#EA7423",
+              e.name.localName === "rect" && attr(e, "stroke") === C_EA7423,
           );
           expect(bodies).toHaveLength(3);
           for (const body of bodies) {
@@ -396,7 +397,7 @@ describe("independent chart marker paint and point units", () => {
           }
         } else {
           const crosses = r.nodes.filter(
-            (e) => e.name.localName === "g" && attr(e, "stroke") === "#EA7423",
+            (e) => e.name.localName === "g" && attr(e, "stroke") === C_EA7423,
           );
           expect(crosses).toHaveLength(3);
           for (const cross of crosses) {
@@ -453,7 +454,7 @@ describe("independent chart marker paint and point units", () => {
     const f = chartLineMarkersDeck({
         legend: {
           position: "b",
-          fill: "#F8F3EB",
+          fill: C_F8F3EB,
           strokeColor: null,
           textStyle: { sizePt: 1 },
         },
@@ -463,7 +464,7 @@ describe("independent chart marker paint and point units", () => {
             values: [1, 2],
             markerSymbol: "circle",
             markerFill: "#116699",
-            markerStrokeColor: "#EA7423",
+            markerStrokeColor: C_EA7423,
           },
         ],
       }),
@@ -472,7 +473,7 @@ describe("independent chart marker paint and point units", () => {
         (e) => e.name.localName === "circle" && Number(attr(e, "r")) === 4.5,
       ),
       back = r.nodes.find(
-        (e) => e.name.localName === "rect" && attr(e, "fill") === "#F8F3EB",
+        (e) => e.name.localName === "rect" && attr(e, "fill") === C_F8F3EB,
       );
     expect(Number(attr(key, "stroke-width"))).toBe(1);
     expect(Number(attr(back, "x"))).toBeLessThanOrEqual(
@@ -489,7 +490,7 @@ describe("independent chart marker paint and point units", () => {
           name: "Only paint",
           values: [1, 2],
           markerFill: null,
-          markerStrokeColor: "#CC3344",
+          markerStrokeColor: C_CC3344,
           markerStrokeWidthEmu: 9525,
         },
       ],
@@ -498,7 +499,7 @@ describe("independent chart marker paint and point units", () => {
       undefined,
       undefined,
       null,
-      "#CC3344",
+      C_CC3344,
       9525,
     ]);
     const c = P.getSlideCharts(f.slide)[0];

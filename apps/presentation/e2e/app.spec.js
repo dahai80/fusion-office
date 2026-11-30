@@ -47,6 +47,15 @@ import {
   withArchiveComment,
   withBackslashPaths,
 } from "../tests/fixtures.js";
+import { C_0000BC, C_0000FF, C_00AA00, C_18222B, C_2C3B45, C_315C48, C_4F81BD, C_AA0000, C_B9D8A0, C_C00000, C_C44730, C_CC0000, C_DCE5DA, C_EDE0E8, C_F08B73, C_F0F4FC, C_F1F5EE, C_F5F3EE, C_F6F0F4, C_FCF1EB, C_FF0000, C_FF7878, C_FFFFFF } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_0000BC, C_0000FF, C_00AA00, C_18222B, C_2C3B45, C_315C48, C_4F81BD, C_AA0000, C_B9D8A0, C_C00000, C_C44730, C_CC0000, C_DCE5DA, C_EDE0E8, C_F08B73, C_F0F4FC, C_F1F5EE, C_F5F3EE, C_F6F0F4, C_FCF1EB, C_FF0000, C_FF7878, C_FFFFFF });
+});
 
 test("transformed gradient stops survive clipboard copying and .pptx download", async ({
   page,
@@ -63,8 +72,8 @@ test("transformed gradient stops survive clipboard copying and .pptx download", 
   });
   P.setShapeGradientFill(shape, {
     stops: [
-      { offset: 0, color: "#FF0000" },
-      { offset: 1, color: "#0000FF" },
+      { offset: 0, color: C_FF0000 },
+      { offset: 1, color: C_0000FF },
     ],
   });
   const files = unzipSync(await P.savePresentation(p)),
@@ -126,14 +135,14 @@ test("transformed gradient stops survive clipboard copying and .pptx download", 
   expect(P.getSlideShapes(slide)).toHaveLength(2);
   for (const sh of P.getSlideShapes(slide)) {
     expect(P.getShapeGradientFill(sh).stops.map((stop) => stop.color)).toEqual([
-      "#FF0000",
-      "#0000FF",
+      C_FF0000,
+      C_0000FF,
     ]);
     expect(
       P.getShapeGradientFillEffective(restored, sh).stops.map(
         (stop) => stop.color,
       ),
-    ).toEqual(["#FF7878", "#0000BC"]);
+    ).toEqual([C_FF7878, C_0000BC]);
   }
   const xml = new TextDecoder().decode(
     unzipSync(bytes)[P.getSlidePartName(slide).slice(1)],
@@ -188,13 +197,13 @@ test("mapped text and paint colors survive editing, copying, and PNG and .pptx d
   await expect(object).toHaveCount(1);
   for (const layer of ["slide", "layout", "master"])
     expect(decodeURIComponent(await image.getAttribute("src"))).toContain(
-      `fill="#FFFFFF">Mapped ${layer}</tspan>`,
+      `fill="${C_FFFFFF}">Mapped ${layer}</tspan>`,
     );
   await object.click();
   await paneTab(page, "Text Options", "Text");
   await expect(
     panel(page).locator('.color-field:has(input[aria-label="Text color"])'),
-  ).toHaveText("#FFFFFF");
+  ).toHaveText(C_FFFFFF);
   const close = page.getByRole("button", { name: "Close format panel" });
   if (await close.isVisible()) await close.click();
   await object.dblclick();
@@ -267,13 +276,13 @@ test("mapped text and paint colors survive editing, copying, and PNG and .pptx d
   const shapes = P.getSlideShapes(P.getSlides(restored)[0]);
   expect(shapes).toHaveLength(2);
   expect(P.getShapeRunFormat(shapes[0], 0, 0).color).toBe("tx1");
-  expect(P.getShapeRunFormat(shapes[1], 0, 0).color).toBe("#FFFFFF");
+  expect(P.getShapeRunFormat(shapes[1], 0, 0).color).toBe(C_FFFFFF);
   for (const shape of shapes) {
     expect(P.getShapeText(shape)).toBe("Edited mapping");
     expect(P.getShapeFillColorResolved(restored, shape)).toBe("#000000");
-    expect(P.getShapeStrokeColorResolved(restored, shape)).toBe("#FFFFFF");
+    expect(P.getShapeStrokeColorResolved(restored, shape)).toBe(C_FFFFFF);
     expect(P.getShapeRunFormatEffective(restored, shape, 0, 0).color).toBe(
-      "#FFFFFF",
+      C_FFFFFF,
     );
   }
   const parts = unzipSync(bytes);
@@ -2332,7 +2341,9 @@ test("canvas text edits, object movement, and themes survive export", async ({
   const loaded = await parseDeck(
     new Uint8Array(await readFile(await download.path())),
   );
-  expect(P.getSlideBackground(P.getSlides(loaded)[0]).color).toBe("#18222B");
+  expect(P.getSlideBackground(P.getSlides(loaded)[0]).color).toBe(
+    C_18222B.toUpperCase(),
+  );
   expect(P.getSlideText(P.getSlides(loaded)[0])).toContain("A clear new title");
 });
 
@@ -4147,8 +4158,8 @@ test("section text keeps its contrast when switching between light and dark pale
 }) => {
   await story(page);
   for (const [theme, color] of [
-    ["Midnight", "#18222b"],
-    ["Studio", "#ffffff"],
+    ["Midnight", C_18222B],
+    ["Studio", C_FFFFFF],
   ]) {
     await themeDialog(page);
     await page.getByRole("button", { name: theme, exact: true }).click();
@@ -4164,7 +4175,9 @@ test("section text keeps its contrast when switching between light and dark pale
       new Uint8Array(await readFile(await (await downloaded).path())),
     );
     for (const obj of P.getSlideShapes(P.getSlides(loaded).at(-1))) {
-      expect(P.getShapeRunFormat(obj, 0, 0).color.toLowerCase()).toBe(color);
+      expect(P.getShapeRunFormat(obj, 0, 0).color.toLowerCase()).toBe(
+        color.toLowerCase(),
+      );
     }
   }
 });
@@ -4458,7 +4471,7 @@ for (const restore of ["undo", "recovery"]) {
     );
     expect(
       P.getSlideBackground(P.getSlides(loaded)[0]).color.toLowerCase(),
-    ).toBe("#f0f4fc");
+    ).toBe(C_F0F4FC);
   });
 }
 
@@ -7945,9 +7958,9 @@ test("new text and shapes stay legible on dark and accent slide backgrounds", as
   };
   const slides = P.getSlides(loaded);
   // Dark background: light ink and the accent fill.
-  expect(colors(slides[0])).toEqual(["#f1f5ee", "#b9d8a0"]);
+  expect(colors(slides[0])).toEqual([C_F1F5EE, C_B9D8A0]);
   // Accent background: dark ink and the panel fill instead of accent on accent.
-  expect(colors(slides[4])).toEqual(["#18222b", "#2c3b45"]);
+  expect(colors(slides[4])).toEqual([C_18222B, C_2C3B45]);
 });
 
 test("the slide navigator keeps the active slide in view when it changes", async ({
@@ -8010,7 +8023,7 @@ test("adjusting a color picker is one undo step and keeps the picker input in pl
   await expect(page.locator(".object-hit")).toHaveCount(8);
   await inspector(page);
   const fill = page.locator('input[aria-label="Fill color"]');
-  await expect(fill).toHaveValue("#315c48");
+  await expect(fill).toHaveValue(C_315C48);
   await page.evaluate(async () => {
     const input = document.querySelector('input[aria-label="Fill color"]');
     window.__fillInput = input;
@@ -8040,7 +8053,7 @@ test("adjusting a color picker is one undo step and keeps the picker input in pl
   // One undo reverts the whole burst; the next removes the rectangle itself.
   await undo.click();
   await reselect();
-  await expect(fill).toHaveValue("#315c48");
+  await expect(fill).toHaveValue(C_315C48);
   await page.getByRole("button", { name: "Redo", exact: true }).click();
   await reselect();
   await expect(fill).toHaveValue("#333333");
@@ -8057,7 +8070,7 @@ test("adjusting a color picker is one undo step and keeps the picker input in pl
   await expect(fill).toHaveValue("#333333");
   await undo.click();
   await reselect();
-  await expect(fill).toHaveValue("#315c48");
+  await expect(fill).toHaveValue(C_315C48);
   await undo.click();
   await expect(page.locator(".object-hit")).toHaveCount(7);
   await expect(undo).toBeDisabled();
@@ -8220,7 +8233,7 @@ test("the fill field says when a shape has no fill instead of showing a fallback
   const fillLabel = page.locator(
     '.color-field:has(input[aria-label="Fill color"]) span',
   );
-  await expect(fillLabel).toHaveText("#315C48");
+  await expect(fillLabel).toHaveText(C_315C48.toUpperCase());
   const fillField = page.locator(
     '.color-field:has(input[aria-label="Fill color"])',
   );
@@ -8241,7 +8254,7 @@ test("the fill field says when a shape has no fill instead of showing a fallback
   await page.evaluate(() =>
     document.querySelector('[data-object="3"]').click(),
   );
-  await expect(fillLabel).toHaveText("#DCE5DA");
+  await expect(fillLabel).toHaveText(C_DCE5DA.toUpperCase());
 });
 
 test("the browser brand color follows the effective appearance", async ({
@@ -8250,24 +8263,24 @@ test("the browser brand color follows the effective appearance", async ({
   await page.emulateMedia({ colorScheme: "dark" });
   await start(page);
   const themeColor = page.locator('meta[name="theme-color"]');
-  await expect(themeColor).toHaveAttribute("content", "#f08b73");
+  await expect(themeColor).toHaveAttribute("content", C_F08B73);
   await page.emulateMedia({ colorScheme: "light" });
-  await expect(themeColor).toHaveAttribute("content", "#c44730");
+  await expect(themeColor).toHaveAttribute("content", C_C44730);
   // An explicit choice overrides the system setting and persists.
   await page.getByRole("button", { name: "Account and settings" }).click();
   await page.getByRole("menuitem", { name: "Appearance", exact: true }).click();
   await page.getByRole("combobox", { name: "Color mode" }).selectOption("dark");
-  await expect(themeColor).toHaveAttribute("content", "#f08b73");
+  await expect(themeColor).toHaveAttribute("content", C_F08B73);
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await page.reload();
-  await expect(themeColor).toHaveAttribute("content", "#f08b73");
+  await expect(themeColor).toHaveAttribute("content", C_F08B73);
   await page.emulateMedia({ colorScheme: "dark" });
   await page.getByRole("button", { name: "Account and settings" }).click();
   await page.getByRole("menuitem", { name: "Appearance", exact: true }).click();
   await page
     .getByRole("combobox", { name: "Color mode" })
     .selectOption("light");
-  await expect(themeColor).toHaveAttribute("content", "#c44730");
+  await expect(themeColor).toHaveAttribute("content", C_C44730);
 });
 
 test("dropping an image while editing inserts it on the current slide", async ({
@@ -8800,10 +8813,10 @@ for (const action of ["Align left", "Remove fill", "retyped X position"]) {
 }
 
 for (const [card, title, background] of [
-  ["A new perspective A warmer point of view", "A new perspective", "#FCF1EB"],
-  ["The pitch Make your next move", "The pitch", "#F0F4FC"],
-  ["The big idea A clear, considered story", "The big idea", "#F5F3EE"],
-  ["Blank presentation A fresh canvas", "Untitled presentation", "#F5F3EE"],
+  ["A new perspective A warmer point of view", "A new perspective", C_FCF1EB],
+  ["The pitch Make your next move", "The pitch", C_F0F4FC],
+  ["The big idea A clear, considered story", "The big idea", C_F5F3EE],
+  ["Blank presentation A fresh canvas", "Untitled presentation", C_F5F3EE],
 ]) {
   test(`the “${card.split(" ").slice(0, 3).join(" ")}” card names its presentation after itself`, async ({
     page,
@@ -8813,7 +8826,9 @@ for (const [card, title, background] of [
     await expect(page.locator(".document-title")).toHaveText(title);
     await expect(page).toHaveTitle(`${title} | Presentation`);
     await inspector(page);
-    await expect(page.locator(".color-field span")).toHaveText(background);
+    await expect(page.locator(".color-field span")).toHaveText(
+      background.toUpperCase(),
+    );
     await page.getByRole("button", { name: "Back to presentations" }).click();
     await expect(
       page.locator(".file-row strong", { hasText: title }),
@@ -9330,8 +9345,8 @@ test("the format panel shows the color an imported theme fill resolves to", asyn
   await page.locator('[data-object="0"]').click();
   await inspector(page);
   const fill = page.locator('.color-field:has(input[aria-label="Fill color"])');
-  await expect(fill).toHaveText("#4F81BD");
-  await expect(fill.locator("input")).toHaveValue("#4f81bd");
+  await expect(fill).toHaveText(C_4F81BD);
+  await expect(fill.locator("input")).toHaveValue(C_4F81BD.toLowerCase());
   await expect(fill).not.toHaveClass(/empty/);
 });
 
@@ -9348,7 +9363,7 @@ test("grouped shapes are selected, moved, and measured where the slide shows the
     h: P.inches(1),
   });
   const rect = P.addSlideTextBox(slide, { ...box(1), text: "Grouped" });
-  P.setShapeFill(rect, "#ff0000");
+  P.setShapeFill(rect, C_FF0000);
   P.setShapeTextFormat(rect, { size: 18 });
   const group = P.groupShapes(
     [rect, P.addSlideShape(slide, { ...box(3.5), preset: "ellipse" })],
@@ -9603,13 +9618,13 @@ test("transformed backgrounds agree across the swatch, duplication, PNG and .ppt
   const image = page.locator(".slide-image");
   const svg = await image.getAttribute("src");
   expect(decodeURIComponent(svg)).toContain(
-    'fill="#EDE0E8" fill-opacity="0.5"',
+    'fill="' + C_EDE0E8 + '" fill-opacity="0.5"',
   );
   await inspector(page);
   const background = page.locator(
     '.color-field:has(input[aria-label="Background color"])',
   );
-  await expect(background).toHaveText("#F6F0F4");
+  await expect(background).toHaveText(C_F6F0F4);
   const close = page.getByRole("button", { name: "Close format panel" });
   if (await close.isVisible()) await close.click();
   await openBarMenu(page, "Slide");
@@ -9618,7 +9633,7 @@ test("transformed backgrounds agree across the swatch, duplication, PNG and .ppt
     .click();
   await expect(page.locator("#slide-position")).toHaveText("Slide 2 of 2");
   expect(decodeURIComponent(await image.getAttribute("src"))).toContain(
-    'fill="#EDE0E8" fill-opacity="0.5"',
+    'fill="' + C_EDE0E8 + '" fill-opacity="0.5"',
   );
   await openFileMenu(page);
   const pngDownload = page.waitForEvent("download");
@@ -9655,7 +9670,7 @@ test("transformed backgrounds agree across the swatch, duplication, PNG and .ppt
         theme: P.getPresentationTheme(restored),
         clrMap: P.getEffectiveColorMap(slide),
       }),
-    ).toEqual({ kind: "solid", color: "#EDE0E8", opacity: 0.5 });
+    ).toEqual({ kind: "solid", color: C_EDE0E8, opacity: 0.5 });
   }
   // Rendering and duplicating must not flatten the theme, transforms or alpha.
   const parts = unzipSync(bytes);
@@ -9693,7 +9708,7 @@ test("inherited and theme slide backgrounds are reported and kept legible", asyn
   const background = page.locator(
     '.color-field:has(input[aria-label="Background color"])',
   );
-  await expect(background).toHaveText("#FFFFFF");
+  await expect(background).toHaveText(C_FFFFFF);
   await closePanel();
   await page.getByRole("button", { name: "Slide 2: Blank" }).click();
   await inspector(page);
@@ -9712,7 +9727,7 @@ test("inherited and theme slide backgrounds are reported and kept legible", asyn
     new Uint8Array(await readFile(await (await downloaded).path())),
   );
   const added = P.getSlideShapes(P.getSlides(loaded)[1])[0];
-  expect(P.getShapeRunFormat(added, 0, 0).color.toUpperCase()).toBe("#FFFFFF");
+  expect(P.getShapeRunFormat(added, 0, 0).color.toUpperCase()).toBe(C_FFFFFF);
 });
 
 test("a long username ends in an ellipsis instead of widening the home header", async ({
@@ -9935,12 +9950,12 @@ test("the inline editor takes the text's own font and colors when they stay read
     const color = document.querySelector(
       '#inspector input[aria-label="Text color"]',
     );
-    color.value = "#18222b";
+    color.value = C_18222B;
     color.dispatchEvent(new Event("change", { bubbles: true }));
   });
   await expect(
     page.locator('.color-field:has(input[aria-label="Text color"])'),
-  ).toHaveText("#18222B");
+  ).toHaveText(C_18222B.toUpperCase());
   if (
     await page.getByRole("button", { name: "Close format panel" }).isVisible()
   )
@@ -10001,7 +10016,7 @@ test("the format panel reads text that starts with an empty line", async ({
     h: P.inches(2),
     text: "\nHeadline",
   });
-  P.setShapeTextFormat(box, { bold: true, size: 40, color: "#AA0000" });
+  P.setShapeTextFormat(box, { bold: true, size: 40, color: C_AA0000 });
   const parts = unzipSync(await P.savePresentation(original));
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
@@ -10033,7 +10048,7 @@ test("the format panel reads text that starts with an empty line", async ({
   ).toHaveAttribute("aria-pressed", "true");
   await expect(
     page.locator('.color-field:has(input[aria-label="Text color"])'),
-  ).toHaveText("#AA0000");
+  ).toHaveText(C_AA0000);
 });
 
 test("keyboard focus survives duplicating and deleting objects", async ({
@@ -10459,7 +10474,7 @@ test("a plain shape takes text from a double-click or the format panel", async (
     ),
   );
   expect(svg).toContain("Inside");
-  expect(svg).toMatch(/fill="#ffffff"/i);
+  expect(svg).toMatch(new RegExp("fill=\"" + C_FFFFFF, "i"));
   // The panel's content field types into a shape too.
   await openShapeMenu(page);
   await page.getByRole("menuitem", { name: "Circle", exact: true }).click();
@@ -10582,10 +10597,10 @@ test("borders, line styles, and arrowheads are edited in the format panel", asyn
   await expect(
     format.locator('.color-field:has(input[aria-label="Border color"])'),
   ).toHaveText("No border");
-  await format.locator('input[aria-label="Border color"]').fill("#ff0000");
+  await format.locator('input[aria-label="Border color"]').fill(C_FF0000);
   await expect(
     format.locator('.color-field:has(input[aria-label="Border color"])'),
-  ).toHaveText("#FF0000");
+  ).toHaveText(C_FF0000);
   // A line once colored has its width and dash in the Line section.
   const width = format.getByRole("spinbutton", { name: "Line width" });
   await expect(width).toHaveValue("1");
@@ -10602,7 +10617,7 @@ test("borders, line styles, and arrowheads are edited in the format panel", asyn
         "",
       ),
     );
-  expect(await svg()).toMatch(/stroke="#ff0000"/i);
+  expect(await svg()).toMatch(new RegExp("stroke=\"" + C_FF0000, "i"));
   expect(await svg()).toContain("dasharray");
   // A line offers arrowheads at either end.
   const close = page.getByRole("button", { name: "Close format panel" });
@@ -10649,7 +10664,7 @@ test("borders, line styles, and arrowheads are edited in the format panel", asyn
   const [rectangle, arrow] = P.getSlideShapes(P.getSlides(loaded)[0]);
   expect(P.getShapeStroke(rectangle)).toEqual({
     kind: "solid",
-    color: "#FF0000",
+    color: C_FF0000,
     widthEmu: P.pt(3),
   });
   expect(P.getShapeStrokeDash(rectangle)).toBe("dash");
@@ -11918,7 +11933,7 @@ test("color, size, and font from the toolbar or panel apply to the selected text
   if (!useToolbar) await paneTab(page, "Text Options", "Text");
   const scope = useToolbar ? page.locator(".toolbar") : panel(page);
   // A color from the picker colors the word and leaves the editor open.
-  await scope.locator('input[aria-label="Text color"]').fill("#cc0000");
+  await scope.locator('input[aria-label="Text color"]').fill(C_CC0000);
   const spans = editor.locator("span");
   await expect(spans).toHaveCount(4);
   await expect(spans.nth(1)).toHaveText("room");
@@ -11964,12 +11979,12 @@ test("color, size, and font from the toolbar or panel apply to the selected text
   const runs = P.getShapeParagraphElements(title, 0);
   expect(runs.map((r) => r.text)).toEqual(["Make ", "room", " for"]);
   expect(runs[1].format).toMatchObject({
-    color: "#CC0000",
+    color: C_CC0000,
     size: 24,
     font: "Georgia",
   });
   expect(runs[0].format).toMatchObject({ size: 52, font: "Arial" });
-  expect(runs[0].format.color).not.toBe("#CC0000");
+  expect(runs[0].format.color).not.toBe(C_CC0000);
   await page.keyboard.press("Control+z");
   // A phone's panel lies over the slide; it goes before the next edit.
   const close = page.getByRole("button", { name: "Close format panel" });
@@ -12010,7 +12025,7 @@ test("text formatting, alignment, and a fill apply to the current table cell", a
   const size = format.getByRole("spinbutton", { name: "Font size" });
   await size.fill("24");
   await size.press("Enter");
-  await format.locator('input[aria-label="Text color"]').fill("#cc0000");
+  await format.locator('input[aria-label="Text color"]').fill(C_CC0000);
   await format
     .getByRole("button", { name: "Align center", exact: true })
     .click();
@@ -12018,7 +12033,7 @@ test("text formatting, alignment, and a fill apply to the current table cell", a
     .getByRole("button", { name: "Align bottom", exact: true })
     .click();
   await paneTab(page, "Table Options", "Table");
-  await format.locator('input[aria-label="Cell fill"]').fill("#00aa00");
+  await format.locator('input[aria-label="Cell fill"]').fill(C_00AA00);
   await paneTab(page, "Text Options");
   await expect(
     format.getByRole("button", { name: "Bold", exact: true }),
@@ -12071,11 +12086,11 @@ test("text formatting, alignment, and a fill apply to the current table cell", a
   expect(cellFormat(0, 0)).toMatchObject({
     bold: true,
     size: 24,
-    color: "#CC0000",
+    color: C_CC0000,
   });
   expect(P.getTableCellAlignment(P.getTableCell(saved, 0, 0))).toBe("ctr");
   expect(P.getTableCellAnchor(P.getTableCell(saved, 0, 0))).toBe("bottom");
-  expect(P.getTableCellFill(P.getTableCell(saved, 0, 0))).toBe("#00AA00");
+  expect(P.getTableCellFill(P.getTableCell(saved, 0, 0))).toBe(C_00AA00);
   expect(P.getTableCellText(P.getTableCell(saved, 1, 1))).toBe("Second");
   expect(cellFormat(1, 1)).toMatchObject({ italic: true, bold: true });
   expect(cellFormat(0, 1).bold).toBeFalsy();
@@ -14272,19 +14287,19 @@ test("the ribbon's font color applies a color already given to another object", 
     await paneTab(page, "Text Options", "Text");
   };
   await pick(1, true);
-  await expect(textColor()).toHaveText("#C00000");
+  await expect(textColor()).toHaveText(C_C00000);
   // The same color goes on a second object too.
   await pick(2, false);
-  await expect(textColor()).toHaveText("#C00000");
+  await expect(textColor()).toHaveText(C_C00000);
   // And again after an undo took it off.
   await closePanel();
   await page.locator('[data-object="2"]').click();
   await page.keyboard.press("Control+z");
   await page.locator('[data-object="2"]').click();
   await paneTab(page, "Text Options", "Text");
-  await expect(textColor()).not.toHaveText("#C00000");
+  await expect(textColor()).not.toHaveText(C_C00000);
   await pick(2, false);
-  await expect(textColor()).toHaveText("#C00000");
+  await expect(textColor()).toHaveText(C_C00000);
 });
 
 // A form with two number fields and no submit button ignores Enter, so the

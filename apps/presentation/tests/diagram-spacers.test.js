@@ -15,6 +15,7 @@ import { diagramSpacerDeck } from "./diagram-spacer-fixture.js";
 import { P, createDeck, preview } from "../src/model.js";
 import { readShapeDiagram } from "../lib/pptx/src/api/fn/diagram-read.ts";
 import { reflowShapeDiagram } from "../lib/pptx/src/api/fn/diagram-reflow.ts";
+import { C_1B52C1 } from '../src/tokens/colors.js';
 
 const directions = ["fromL", "fromR", "fromT", "fromB"];
 const horizontal = (direction) =>
@@ -287,7 +288,7 @@ describe("signed DiagramML space advances", () => {
       const source = render(p, P.getSlides(p)[0]);
       expect(source).toContain('data-pptx-diagram="semantic-layout"');
       expect(source).not.toContain("data-pptx-diagram-issues");
-      expect(source).toContain("#1B52C1");
+      expect(source).toContain(C_1B52C1);
       for (const text of ["West", "Central", "East"])
         expect(source).toContain(text);
       const target = createDeck("blank"),

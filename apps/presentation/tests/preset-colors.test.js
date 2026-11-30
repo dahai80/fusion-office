@@ -7,6 +7,7 @@ import {
   resolveDrawingColor,
   resolveDrawingOpacity,
 } from "../lib/pptx/src/api/fn/shape-color.ts";
+import { C_00E9E9, C_00FF00, C_2F4F4F, C_FAFAD2 } from '../src/tokens/colors.js';
 
 // RGB values measured from the vector fills of a PDF export of a test deck
 // covering all 190 XML enum values, including the 2010 aliases.
@@ -43,10 +44,10 @@ describe("DrawingML preset colors", () => {
     expect(resolveDrawingColor(color(name), null)).toBeNull();
   });
   it("keeps CSS-like names case-sensitive and uses the standard lime value", () => {
-    expect(resolveDrawingColor(color("lime"), null)).toBe("#00FF00");
+    expect(resolveDrawingColor(color("lime"), null)).toBe(C_00FF00);
     expect(resolveDrawingColor(color("green"), null)).toBe("#008000");
-    expect(resolveDrawingColor(color("dkSlateGrey"), null)).toBe("#2F4F4F");
-    expect(resolveDrawingColor(color("darkSlateGrey"), null)).toBe("#2F4F4F");
+    expect(resolveDrawingColor(color("dkSlateGrey"), null)).toBe(C_2F4F4F);
+    expect(resolveDrawingColor(color("darkSlateGrey"), null)).toBe(C_2F4F4F);
   });
   it("applies ordered transforms and opacity independently of theme mappings", () => {
     const node = color(
@@ -56,7 +57,7 @@ describe("DrawingML preset colors", () => {
     const before = structuredClone(node);
     expect(
       resolveDrawingColor(node, { accent1: "#123456" }, { red: "accent1" }),
-    ).toBe("#00E9E9");
+    ).toBe(C_00E9E9);
     expect(resolveDrawingOpacity(node)).toBe(0.2);
     expect(node).toEqual(before);
   });
@@ -84,17 +85,17 @@ describe("DrawingML preset colors", () => {
       s = P.getSlides(p)[0],
       shape = P.getSlideShapes(s)[0];
     const check = (pres, sh) => {
-      expect(P.getShapeFillColorResolved(pres, sh)).toBe("#00E9E9");
-      expect(P.getShapeStrokeColorResolved(pres, sh)).toBe("#00E9E9");
+      expect(P.getShapeFillColorResolved(pres, sh)).toBe(C_00E9E9);
+      expect(P.getShapeStrokeColorResolved(pres, sh)).toBe(C_00E9E9);
       expect(P.getShapeRunFormatEffective(pres, sh, 0, 0)).toMatchObject({
-        color: "#00E9E9",
-        highlight: "#FAFAD2",
+        color: C_00E9E9,
+        highlight: C_FAFAD2,
       });
     };
     const before = unzipSync(await P.savePresentation(p));
     check(p, shape);
-    expect(svg(p)).toContain('fill="#00E9E9"');
-    expect(svg(p)).toContain('stroke="#00E9E9"');
+    expect(svg(p)).toContain('fill="' + C_00E9E9 + '"');
+    expect(svg(p)).toContain('stroke="' + C_00E9E9 + '"');
     expect(unzipSync(await P.savePresentation(p))).toEqual(before);
     check(p, P.copyShape(s, shape));
     const target = createDeck("blank"),

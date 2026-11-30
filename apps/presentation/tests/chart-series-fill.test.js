@@ -21,6 +21,7 @@ import {
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
 import { nativeChartSeriesHosts } from "../lib/pptx/src/internal/chartml/native-data.ts";
+import { C_00AA77, C_1199AA, C_177FA7, C_23AA88, C_316BB0, C_4F81BD, C_5B9BD5, C_8064A2, C_9BBB59, C_AA8811, C_C0504D, C_CC55AA, C_D5244B, C_E85239, C_ED7D31, C_F4C642, C_FFFFFF } from '../src/tokens/colors.js';
 const kinds = [
     "bar",
     "column",
@@ -71,7 +72,7 @@ function stops(r, e) {
 const signed = {
   name: "Signed",
   values: [-2, 4, -3],
-  color: "#E85239",
+  color: C_E85239,
   lineColor: null,
   invertIfNegative: false,
 };
@@ -102,8 +103,8 @@ for (const kind of ["bar", "column", "pie", "doughnut", "bubble"]) {
       // Pie/doughnut default to varying category colors; the other kinds use
       // the series palette. Both keep their identity without a color scheme.
       const expected = ["pie", "doughnut"].includes(kind)
-        ? "#ED7D31"
-        : "#5B9BD5";
+        ? C_ED7D31
+        : C_5B9BD5;
       expect(r.visible.some((e) => attr(e, "fill") === expected)).toBe(true);
       expect(P.getShapeChartSpec(f.shape)).toEqual(spec);
       expect(
@@ -203,9 +204,9 @@ for (const kind of ["bar", "column"])
           pointPaint === "none"
             ? "none"
             : pointPaint === "solid"
-              ? "#CC55AA"
+              ? C_CC55AA
               : pointPaint === "empty"
-                ? "#4F81BD"
+                ? C_4F81BD
                 : expect.stringMatching(/^url\(#/),
         );
         const normal = rendered(
@@ -240,14 +241,14 @@ for (const kind of ["bar", "column"])
           r = rendered(f),
           b = bars(r);
         const normal = [
-            [0, "#D5244B", 1],
-            [0.35, "#F4C642", 1],
-            [1, "#177FA7", 1],
+            [0, C_D5244B, 1],
+            [0.35, C_F4C642, 1],
+            [1, C_177FA7, 1],
           ],
           reverse = [
-            [0, "#177FA7", 1],
-            [0.65, "#F4C642", 1],
-            [1, "#D5244B", 1],
+            [0, C_177FA7, 1],
+            [0.65, C_F4C642, 1],
+            [1, C_D5244B, 1],
           ];
         expect(stops(r, b[0])).toEqual(
           pointSwitch === false ? normal : reverse,
@@ -387,8 +388,8 @@ for (const kind of ["bar", "column"])
                 series: [
                   {
                     ...signed,
-                    negativeColor: "#00AA77",
-                    lineColor: "#316BB0",
+                    negativeColor: C_00AA77,
+                    lineColor: C_316BB0,
                     lineWidthEmu: 25400,
                   },
                 ],
@@ -399,19 +400,19 @@ for (const kind of ["bar", "column"])
               inverted = pointIndex === 0 && pointSwitch !== false;
             if (pointPaint === "idx") {
               expect(attr(own, "fill")).toMatch(/^url/);
-              expect(attr(own, "stroke")).toBe("#316BB0");
+              expect(attr(own, "stroke")).toBe(C_316BB0);
             } else {
               expect(attr(own, "fill")).toBe(
                 inverted
-                  ? "#FFFFFF"
+                  ? C_FFFFFF
                   : pointPaint === "empty"
-                    ? "#4F81BD"
-                    : "#CC55AA",
+                    ? C_4F81BD
+                    : C_CC55AA,
               );
               expect(attr(own, "stroke")).toBe(inverted ? "#000000" : "none");
               expect(attr(own, "fill-opacity")).toBeNull();
             }
-            expect(attr(b[2], "stroke")).toBe("#316BB0");
+            expect(attr(b[2], "stroke")).toBe(C_316BB0);
           });
 
 for (const kind of ["bar", "column"])
@@ -425,11 +426,11 @@ for (const kind of ["bar", "column"])
             pointIndex,
             pointLine,
             legend: { position: null },
-            series: [{ ...signed, lineColor: "#316BB0" }],
+            series: [{ ...signed, lineColor: C_316BB0 }],
           }),
           b = bars(rendered(f))[pointIndex];
         expect(attr(b, "stroke")).toBe(
-          mode === "solid" ? "#CC55AA" : pointIndex === 0 ? "#000000" : "none",
+          mode === "solid" ? C_CC55AA : pointIndex === 0 ? "#000000" : "none",
         );
         expect(Number(attr(b, "stroke-width"))).toBe(
           mode === "width" ? 50800 / 9525 : 1,
@@ -465,10 +466,10 @@ for (const kind of ["pie", "doughnut", "bubble"])
         for (const [i, s] of view.seriesOpacities.entries()) {
           const expected =
             kind === "bubble"
-              ? ["#4F81BD", "#C0504D", "#9BBB59"][i]
+              ? [C_4F81BD, C_C0504D, C_9BBB59][i]
               : varyColors
-                ? "#C0504D"
-                : "#4F81BD";
+                ? C_C0504D
+                : C_4F81BD;
           expect(s.pointBodies?.get(1)).toEqual({
             kind: "solid",
             color: expected,
@@ -558,14 +559,14 @@ for (const kind of ["bar", "column"])
           return list.sort((a, b) => a[0] - b[0]);
         };
         expect(retainedStops(b[1])).toEqual([
-          [0, "#D5244B", 0.1],
-          [0.35, "#F4C642", 0.5],
-          [1, "#177FA7", 0.9],
+          [0, C_D5244B, 0.1],
+          [0.35, C_F4C642, 0.5],
+          [1, C_177FA7, 0.9],
         ]);
         expect(retainedStops(b[0])).toEqual([
-          [0, "#177FA7", 0.9],
-          [0.65, "#F4C642", 0.5],
-          [1, "#D5244B", 0.1],
+          [0, C_177FA7, 0.9],
+          [0.65, C_F4C642, 0.5],
+          [1, C_D5244B, 0.1],
         ]);
       } else {
         const channels = (bar) => {
@@ -588,12 +589,12 @@ for (const kind of ["bar", "column"])
           });
         };
         expect(channels(b[1])).toEqual([
-          ["#23AA88", 0.2],
+          [C_23AA88, 0.2],
           ["#661133", 0.8],
         ]);
         expect(channels(b[0])).toEqual([
           ["#661133", 0.8],
-          ["#23AA88", 0.2],
+          [C_23AA88, 0.2],
         ]);
       }
     });
@@ -630,15 +631,15 @@ it("gradient and automatic point colors share chart-local color mapping and tran
   const view = chartRenderingView(f.shape),
     r = rendered(f);
   expect(view.seriesOpacities[0].body.gradient.stops[0]).toMatchObject({
-    color: "#8064A2",
+    color: C_8064A2,
     opacity: 0.25,
   });
   expect(view.seriesOpacities[0].pointBodies.get(1)).toEqual({
     kind: "solid",
-    color: "#8064A2",
+    color: C_8064A2,
     opacity: 1,
   });
-  expect(attr(bars(r)[1], "fill")).toBe("#8064A2");
+  expect(attr(bars(r)[1], "fill")).toBe(C_8064A2);
 });
 for (const paint of ["gradient", "pattern"])
   it(`explicit RGB and point edits replace native ${paint} atomically, preserving untouched series`, () => {
@@ -648,18 +649,18 @@ for (const paint of ["gradient", "pattern"])
     P.setChartSpec(chart, {
       ...chart.spec,
       series: chart.spec.series.map((s, i) =>
-        i ? s : { ...s, color: "#1199AA", pointColors: [null, "#AA8811"] },
+        i ? s : { ...s, color: C_1199AA, pointColors: [null, C_AA8811] },
       ),
     });
     const view = chartRenderingView(f.shape);
     expect(view.seriesOpacities[0].body).toEqual({
       kind: "solid",
-      color: "#1199AA",
+      color: C_1199AA,
       opacity: 1,
     });
     expect(view.seriesOpacities[0].pointBodies.get(1)).toEqual({
       kind: "solid",
-      color: "#AA8811",
+      color: C_AA8811,
       opacity: 1,
     });
     expect(view.seriesOpacities[1].body).toEqual(before);
@@ -687,7 +688,7 @@ for (const paint of ["gradient", "pattern"])
       r = rendered(f),
       b = bars(r);
     expect(b).toHaveLength(6);
-    for (const color of ["#C0504D", "#9BBB59"])
+    for (const color of [C_C0504D, C_9BBB59])
       expect(b.filter((e) => attr(e, "fill") === color)).toHaveLength(1);
     expect(b.filter((e) => attr(e, "fill")?.startsWith("url"))).toHaveLength(4);
     expect(P.getShapeChartSpec(f.shape).series.map((s) => s.color)).toEqual([
@@ -727,6 +728,6 @@ for (const index of [0, 1, 2])
         chartRenderingView(f.shape).seriesOpacities[0].pointBodies?.get(1),
       ).toMatchObject({
         kind: "solid",
-        color: ["#4F81BD", "#C0504D", "#9BBB59"][index],
+        color: [C_4F81BD, C_C0504D, C_9BBB59][index],
       });
     });

@@ -4,6 +4,7 @@
 // the faces the PDF writer uses.
 
 import { FRAME_COLOR } from "./page-layout.js";
+import { C_FFFFFF } from '../tokens/colors.js';
 
 const images = new Map();
 // The decoded picture for a slide render's URL, kept while it is in use.
@@ -33,7 +34,7 @@ export async function rasterize(src, width, height, colorMode = "color") {
   const image = await loadImage(src);
   const canvas = createCanvas(width, height);
   const context = canvas.getContext("2d");
-  context.fillStyle = "#ffffff";
+  context.fillStyle = C_FFFFFF;
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   applyColorMode(canvas, colorMode);

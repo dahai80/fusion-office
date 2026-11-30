@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { P, createDeck, preview } from "../src/model.js";
 import { renderSlideToSvg } from "../lib/pptx-preview/src/index.ts";
+import { C_2050C0, C_C02040 } from '../src/tokens/colors.js';
 
 const positions = [
   [0, 0.00001, 0.00002, 1],
@@ -23,7 +24,7 @@ function make(offsets, preset, alpha, tiled) {
     ...(tiled ? { tileRect: { left: 0.15, right: 0.45 } } : {}),
     stops: offsets.map((offset, i) => ({
       offset,
-      color: i < 2 ? "#C02040" : "#2050C0",
+      color: i < 2 ? C_C02040 : C_2050C0,
       opacity: alpha ? (i < 2 ? 0.2 : 0.8) : 1,
     })),
   });

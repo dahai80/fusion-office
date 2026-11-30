@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { P, createDeck } from "../src/model.js";
 import { unzipSync, strFromU8 } from "fflate";
+import { C_FFFF00 } from '../src/tokens/colors.js';
 
 // The ribbon's palette writes theme colours as lumMod/lumOff luminance
 // steps; they must reach the file as schemeClr children.
@@ -47,7 +48,7 @@ describe("sRGB colours with modifiers", () => {
       preset: "rect",
     });
     P.setShapeStroke(shape, {
-      color: "#FFFF00/alpha=50000",
+      color: C_FFFF00 + "/alpha=50000",
       widthEmu: P.pt(6),
     });
     P.setShapeFreeformPaths(shape, [

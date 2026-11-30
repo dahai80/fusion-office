@@ -5,6 +5,7 @@ import { backgroundThemeFixture } from "./background-theme-fixture.js";
 import { INTERNAL_PACKAGE } from "../lib/pptx/src/api/_internal-symbols.ts";
 import { resolveTarget } from "../lib/pptx/src/internal/opc/index.ts";
 import { REL_TYPES } from "../lib/pptx/src/internal/presentationml/index.ts";
+import { C_E6F4DA, C_EDE0E8 } from '../src/tokens/colors.js';
 
 const copy = (target, slide) =>
   P.importSlide(target, slide, importSlideTemplate(target, slide), {
@@ -54,7 +55,7 @@ it("uses the owning theme's light color when no background is authored", async (
   const target = createDeck("blank"),
     slide = copy(target, P.getSlides(source)[0]);
   expect(decodeURIComponent(preview(target, slide))).toContain(
-    'fill="#E6F4DA"',
+    'fill="' + C_E6F4DA + '"',
   );
 });
 
@@ -64,7 +65,7 @@ it("observes an owning-theme edit without changing the other master", async () =
     slide = copy(target, P.getSlides(source)[0]);
   const other = preview(target, P.getSlides(target)[0]);
   expect(decodeURIComponent(preview(target, slide))).toContain(
-    'fill="#EDE0E8"',
+    'fill="' + C_EDE0E8 + '"',
   );
   const pkg = target[INTERNAL_PACKAGE],
     layout = P.getSlideLayoutPartName(P.getSlideLayout(slide)),
@@ -84,7 +85,7 @@ it("observes an owning-theme edit without changing the other master", async () =
       .replace('val="A3648B"', 'val="208F42"'),
   );
   expect(decodeURIComponent(preview(target, slide))).not.toContain(
-    'fill="#EDE0E8"',
+    'fill="' + C_EDE0E8 + '"',
   );
   expect(preview(target, P.getSlides(target)[0])).toBe(other);
 });

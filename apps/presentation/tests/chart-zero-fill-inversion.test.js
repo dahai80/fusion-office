@@ -14,6 +14,7 @@ import {
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
 import { nativeChartSeriesHosts } from "../lib/pptx/src/internal/chartml/native-data.ts";
+import { C_00AA77, C_316BB0, C_FFFFFF } from '../src/tokens/colors.js';
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const child = (e, n, ns = NS.chart) =>
   e && firstChildElement(e, qname("", n, ns));
@@ -31,7 +32,7 @@ function paint(f) {
   };
 }
 for (const kind of ["bar", "column"])
-  for (const negativeColor of [undefined, "#FFFFFF", "#00AA77"])
+  for (const negativeColor of [undefined, C_FFFFFF, C_00AA77])
     for (const outline of ["none", "absent", "blue"])
       for (const opacity of [0, 0.35, 1])
         it(`${kind} ${negativeColor ?? "legacy"} alpha ${opacity} respects ${outline} outline and native inversion paint`, () => {
@@ -44,12 +45,12 @@ for (const kind of ["bar", "column"])
             { bars, black, svg } = paint(f);
           const autoWhite =
             negativeColor === undefined ||
-            (negativeColor === "#FFFFFF" && opacity !== 0);
+            (negativeColor === C_FFFFFF && opacity !== 0);
           expect(black).toHaveLength(outline === "blue" || !autoWhite ? 0 : 2);
           for (const bar of bars) {
             expect(Number(attr(bar, "fill-opacity") ?? 1)).toBe(opacity);
             if (outline === "blue") {
-              expect(attr(bar, "stroke")).toBe("#316BB0");
+              expect(attr(bar, "stroke")).toBe(C_316BB0);
               expect(attr(bar, "stroke-opacity")).toBe("0.7");
             }
           }
@@ -62,7 +63,7 @@ for (const kind of ["bar", "column"])
           expect(svg).not.toMatch(/NaN|Infinity/);
         });
 for (const kind of ["bar", "column"])
-  for (const negativeColor of ["#FFFFFF", "#00AA77"])
+  for (const negativeColor of [C_FFFFFF, C_00AA77])
     for (const pointOpacity of [0, 0.25, 1])
       for (const pointIndex of [0, 1])
         it(`${kind} point ${pointIndex} alpha ${pointOpacity} keeps its own inversion outline over transparent ${negativeColor} series`, () => {
@@ -80,12 +81,12 @@ for (const kind of ["bar", "column"])
           for (const [i, bar] of bars.entries())
             if (i !== pointIndex) expect(attr(bar, "fill-opacity")).toBe("0");
           if (pointIndex === 0) {
-            expect(attr(black[0], "fill")).toBe("#FFFFFF");
+            expect(attr(black[0], "fill")).toBe(C_FFFFFF);
             expect(attr(black[0], "stroke-opacity")).toBeNull();
           }
         });
 for (const kind of ["bar", "column"])
-  for (const negativeColor of [undefined, "#FFFFFF"])
+  for (const negativeColor of [undefined, C_FFFFFF])
     it(`${kind} ${negativeColor ?? "legacy"} alpha-zero paint stays editable through transfer and save`, async () => {
       const f = chartZeroFillInversionDeck({ kind, negativeColor }),
         spec = P.getShapeChartSpec(f.shape),
@@ -119,7 +120,7 @@ for (const kind of ["bar", "column"])
       title: "Edited",
       series: spec.series.map((s) => ({
         ...s,
-        negativeColor: "#FFFFFF",
+        negativeColor: C_FFFFFF,
         values: [-3, 5, -4],
       })),
     });
@@ -142,7 +143,7 @@ for (const kind of ["bar", "column"])
       it(`${kind} ${JSON.stringify(crossing)} ${orientation} transparent explicit inversion does not invent outlines`, () => {
         const f = chartZeroFillInversionDeck({
           kind,
-          negativeColor: "#FFFFFF",
+          negativeColor: C_FFFFFF,
           categoryAxisCrosses: crossing,
           valueAxisOrientation: orientation,
         });
@@ -150,7 +151,7 @@ for (const kind of ["bar", "column"])
       });
 it("ordered DrawingML alpha transforms resolving to zero use the same native inversion paint rule", () => {
   const f = chartZeroFillInversionDeck({
-      negativeColor: "#FFFFFF",
+      negativeColor: C_FFFFFF,
       opacity: 0.35,
     }),
     part = P._internalPackageOf(f.p).getPart(chartRoot(f.shape)),

@@ -10,6 +10,7 @@ import { changeShapeItems } from "../format/edit-shape.js";
 import { effectsMenuItems } from "../format/effects.js";
 import { wordArtCss, wordArtStyles } from "../format/styles.js";
 import { cssColor, PT } from "../format/controls.js";
+import { C_4472C4 } from '../tokens/colors.js';
 
 const p = (d, c = "o") => `<path class="${c}" d="${d}"/>`;
 Object.assign(COMMAND_ICONS, {
@@ -372,7 +373,7 @@ export function createSmartArtFormat({
         apply3D: () => {},
         openOptions: () => {},
         accentColor: (token) =>
-          cssColor(`scheme:${token}`, theme()) || "#4472C4",
+          cssColor(`scheme:${token}`, theme()) || C_4472C4,
       },
       { only },
     ).map((group) => ({

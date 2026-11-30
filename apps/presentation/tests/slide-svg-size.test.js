@@ -9,6 +9,7 @@ import {
   serializeXml,
 } from "../lib/pptx/src/internal/xml/index.ts";
 import { slidePixelSizes, slideSvgSizeDeck } from "./slide-svg-size-fixture.js";
+import { C_1267B2, C_8432A1 } from '../src/tokens/colors.js';
 const attribute = (root, name) => getAttrValue(root, qname("", name, ""));
 function dimensions(svg, width, height, preserveAspectRatio = "xMidYMid meet") {
   const root = parseXml(svg).root;
@@ -75,8 +76,8 @@ describe("slide SVG intrinsic dimensions", () => {
     expect(sizePreview(target, forward)).toBe(original);
     expect(sizePreview(pres, returned)).toBe(original);
     const copiedShape = P.getSlideShapes(returned)[0];
-    P.setShapeFill(copiedShape, "#8432A1");
-    expect(P.getShapeFill(shape)).toEqual({ kind: "solid", color: "#1267B2" });
+    P.setShapeFill(copiedShape, C_8432A1);
+    expect(P.getShapeFill(shape)).toEqual({ kind: "solid", color: C_1267B2 });
     const reopened = await P.loadPresentation(await P.savePresentation(pres));
     expect(P.getSlideSize(reopened)).toEqual(P.getSlideSize(pres));
     expect(sizePreview(reopened, P.getSlides(reopened)[0])).toBe(original);

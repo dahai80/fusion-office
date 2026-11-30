@@ -12,9 +12,10 @@ import {
   qname,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_17589B, C_9152BD, C_E85239, C_ECF5E9 } from '../src/tokens/colors.js';
 
-const labelColor = "#17589B",
-  gridColor = "#9152BD";
+const labelColor = C_17589B,
+  gridColor = C_9152BD;
 const attr = (e, name) => getAttrValue(e, qname("", name, ""));
 const num = (e, name) => Number(attr(e, name));
 const text = (e) =>
@@ -32,7 +33,7 @@ function fixture(kind, valueAxis, extra = {}) {
     kind,
     legend: undefined,
     categories: ["A", "B", "C", "D"],
-    series: [{ name: "Units", values: [2, 4, 3, 5], color: "#E85239" }],
+    series: [{ name: "Units", values: [2, 4, 3, 5], color: C_E85239 }],
     categoryAxisTickLabelPos: "none",
     // Isolate the tick lattice from grid exclusion at a painted crossing.
     categoryAxisLineColor: null,
@@ -53,7 +54,7 @@ function paint(f) {
     (e) => nodes.push(e),
   );
   const plot = nodes.find(
-    (e) => e.name.localName === "rect" && attr(e, "fill") === "#ECF5E9",
+    (e) => e.name.localName === "rect" && attr(e, "fill") === C_ECF5E9,
   );
   return {
     plot,

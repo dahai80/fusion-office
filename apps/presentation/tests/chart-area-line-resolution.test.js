@@ -19,6 +19,7 @@ import {
   qname,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_1B7CA3, C_76788D, C_FFFFFF } from '../src/tokens/colors.js';
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const child = (e, n, ns = NS.chart) => firstChildElement(e, qname("", n, ns));
 const color =
@@ -100,7 +101,7 @@ for (const area of ["chart", "plot"])
           automatic = area === "chart" && style === 33;
         const paint =
           mode === "color" || mode === "zero"
-            ? { kind: "solid", color: "#1B7CA3", opacity: 0.4 }
+            ? { kind: "solid", color: C_1B7CA3, opacity: 0.4 }
             : mode === "solidEmpty"
               ? {
                   kind: "solid",
@@ -147,9 +148,9 @@ for (const themeOwner of ["layout", "slide", "chart"])
           expect(v.join).toEqual({ kind: themed ? "bevel" : "round" });
           expect(v.paint).toEqual(
             mode === "color"
-              ? { kind: "solid", color: "#1B7CA3", opacity: 0.4 }
+              ? { kind: "solid", color: C_1B7CA3, opacity: 0.4 }
               : area === "chart" && style === 33
-                ? { kind: "solid", color: "#76788D", opacity: 0.6 }
+                ? { kind: "solid", color: C_76788D, opacity: 0.6 }
                 : { kind: "none" },
           );
           if (v.paint.kind !== "none") {
@@ -178,7 +179,7 @@ for (const area of ["chart", "plot"])
       const r = rect(f, area);
       expect(attr(r, "stroke")).toMatch(/^url\(#/);
       expect(+attr(r, "stroke-width")).toBe(8);
-      expect(attr(r, "fill")).toBe(area === "chart" ? "#FFFFFF" : "none");
+      expect(attr(r, "fill")).toBe(area === "chart" ? C_FFFFFF : "none");
       expect(renderSlideToSvg(f.p, f.slide)).toContain(
         kind === "gradient" ? "<linearGradient" : "<pattern",
       );
@@ -272,9 +273,9 @@ it("all missing caches retain the frame's resolved outline and suppress the inde
   });
   setNativeChartCache(f, { indices: [0, 1, 2], cache: "missing" });
   const r = rect(f);
-  expect(attr(r, "stroke")).toBe("#76788D");
+  expect(attr(r, "stroke")).toBe(C_76788D);
   expect(attr(r, "stroke-dasharray")).toBe("0 12");
-  expect(nodes(f).filter((e) => attr(e, "stroke") === "#1B7CA3")).toEqual([]);
+  expect(nodes(f).filter((e) => attr(e, "stroke") === C_1B7CA3)).toEqual([]);
 });
 for (const area of ["chart", "plot"])
   for (const [mode, xml] of [

@@ -15,7 +15,7 @@ function outlines(p, s) {
   walkElements(
     parseXml(renderSlideToSvg(p, s, { textLayout: "svg" })).root,
     (el) => {
-      if (attr(el, "stroke") === "#1267B2")
+      if (attr(el, "stroke") === C_1267B2)
         result.push({
           join: attr(el, "stroke-linejoin"),
           limit: attr(el, "stroke-miterlimit"),
@@ -53,6 +53,7 @@ import {
   presetGeometry,
   triangleGeometry,
 } from "./geometry-fixture.js";
+import { C_1267B2 } from '../src/tokens/colors.js';
 
 describe("resolved joins preserve native inheritance and authored semantics", () => {
   it.each(
@@ -72,7 +73,7 @@ describe("resolved joins preserve native inheritance and authored semantics", ()
           h: P.inches(0.5),
         });
       P.setShapeNoFill(sh);
-      P.setShapeStroke(sh, { color: "#1267B2", widthEmu: P.pt(3) });
+      P.setShapeStroke(sh, { color: C_1267B2, widthEmu: P.pt(3) });
       if (join !== "omitted") P.setShapeStrokeJoin(sh, join);
       const before = unzipSync(await P.savePresentation(p));
       expect(P.getShapeStrokeJoin(sh)).toBe(join === "omitted" ? null : join);

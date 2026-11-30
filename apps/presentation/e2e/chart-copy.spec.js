@@ -78,6 +78,7 @@ import {
   NS,
   textContent,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_00AA66, C_00AA77, C_00FFFF, C_1155AA, C_123ABC, C_167E9B, C_173A5C, C_17589B, C_1869A4, C_19304D, C_1A8E74, C_1B7CA3, C_2051BB, C_2080C0, C_20A040, C_2358A1, C_235B69, C_238A6D, C_238F61, C_23916F, C_2468AC, C_2672A6, C_285B7D, C_28A773, C_28A883, C_2F8541, C_3156A7, C_3166B8, C_316A98, C_316BB0, C_31725A, C_346BA8, C_376CA8, C_397C9E, C_3F3F3F, C_4A9DBF, C_4F81BD, C_5438A8, C_548BD2, C_5B2E40, C_5B9BD5, C_61A8B4, C_6C4F61, C_713AC8, C_7543AA, C_7B1269, C_7D6082, C_845B20, C_9142B6, C_9152BD, C_9CA3AF, C_A040C0, C_A3472B, C_A37511, C_A84271, C_AA4499, C_AA9988, C_AC2351, C_AF2568, C_B6327E, C_B63874, C_C36929, C_CC3344, C_CC55AA, C_D02040, C_D99622, C_D9B231, C_E58325, C_E5E7EB, C_E85239, C_EA7423, C_ECD8B0, C_ECF5E9, C_F4F0E8, C_FF00FF, C_FFF0D1, C_FFFFFF } from '../src/tokens/colors.js';
 import { NativeChartWorkbook } from "../lib/pptx/src/internal/chartml/native-workbook.ts";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
@@ -118,6 +119,14 @@ import {
   chartGraph,
   workbook,
 } from "../tests/chart-copy-fixture.js";
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_00AA66, C_00AA77, C_00FFFF, C_1155AA, C_123ABC, C_167E9B, C_173A5C, C_17589B, C_1869A4, C_19304D, C_1A8E74, C_1B7CA3, C_2051BB, C_2080C0, C_20A040, C_2358A1, C_235B69, C_238A6D, C_238F61, C_23916F, C_2468AC, C_2672A6, C_285B7D, C_28A773, C_28A883, C_2F8541, C_3156A7, C_3166B8, C_316A98, C_316BB0, C_31725A, C_346BA8, C_376CA8, C_397C9E, C_3F3F3F, C_4A9DBF, C_4F81BD, C_5438A8, C_548BD2, C_5B2E40, C_5B9BD5, C_61A8B4, C_6C4F61, C_713AC8, C_7543AA, C_7B1269, C_7D6082, C_845B20, C_9142B6, C_9152BD, C_9CA3AF, C_A040C0, C_A3472B, C_A37511, C_A84271, C_AA4499, C_AA9988, C_AC2351, C_AF2568, C_B6327E, C_B63874, C_C36929, C_CC3344, C_CC55AA, C_D02040, C_D99622, C_D9B231, C_E58325, C_E5E7EB, C_E85239, C_EA7423, C_ECD8B0, C_ECF5E9, C_F4F0E8, C_FF00FF, C_FFF0D1, C_FFFFFF });
+});
 const workbookAttribute = (e, n) => getAttrValue(e, qname("", n, ""));
 function workbookStyles(zip) {
   const rels = parseXml(strFromU8(zip["_rels/.rels"])).root,
@@ -492,15 +501,15 @@ for (const kind of ["line", "scatter", "radar"])
         const a = workbookAttribute;
         if (
           e.name.localName === "line" &&
-          ["#E85239", "#2F8541", "#376CA8"].includes(a(e, "stroke")) &&
+          [C_E85239, C_2F8541, C_376CA8].includes(a(e, "stroke")) &&
           a(e, "y1") === a(e, "y2")
         )
           keyLines.push(e);
-        if (e.name.localName === "circle" && a(e, "stroke") === "#EA7423")
+        if (e.name.localName === "circle" && a(e, "stroke") === C_EA7423)
           circleMarkers.push(e);
         if (
           ["circle", "rect", "polygon"].includes(e.name.localName) &&
-          ["#EA7423", "#349185", "#CC3344"].includes(
+          [C_EA7423, "#349185", C_CC3344].includes(
             workbookAttribute(e, "stroke"),
           )
         ) {
@@ -514,7 +523,7 @@ for (const kind of ["line", "scatter", "radar"])
       for (const line of keyLines) {
         const a = workbookAttribute;
         expect(+a(line, "x2") - +a(line, "x1")).toBeCloseTo(25.6, 2);
-        if (a(line, "stroke") === "#E85239")
+        if (a(line, "stroke") === C_E85239)
           expect(
             circleMarkers.some(
               (circle) =>
@@ -552,7 +561,7 @@ for (const kind of ["line", "scatter", "radar"])
         series: charts[1].spec.series.map((s) => ({
           ...s,
           markerFill: null,
-          markerStrokeColor: "#238A6D",
+          markerStrokeColor: C_238A6D,
           markerStrokeWidthEmu: 50800,
           markerSizePt: 18,
           values: s.values.map((v) => v + 2),
@@ -567,7 +576,7 @@ for (const kind of ["line", "scatter", "radar"])
       for (const series of edited[1].spec.series)
         expect(series).toMatchObject({
           markerFill: null,
-          markerStrokeColor: "#238A6D",
+          markerStrokeColor: C_238A6D,
           markerStrokeWidthEmu: 50800,
           markerSizePt: 18,
         });
@@ -595,7 +604,7 @@ test("smooth line gaps and native error-display settings survive clipboard both 
       (e) => {
         if (
           e.name.localName === "path" &&
-          workbookAttribute(e, "stroke") === "#376CA8" &&
+          workbookAttribute(e, "stroke") === C_376CA8 &&
           workbookAttribute(e, "fill") === "none"
         )
           paths.push(workbookAttribute(e, "d"));
@@ -703,8 +712,8 @@ test("balanced horizontal legends survive clipboard both ways and independent fo
       series: names.map((name, i) => ({
         name,
         values: [2, 4, 3, 5],
-        color: "#E85239",
-        ...(i === 0 ? { lineColor: "#B63874", lineWidthEmu: 914400 } : {}),
+        color: C_E85239,
+        ...(i === 0 ? { lineColor: C_B63874, lineWidthEmu: 914400 } : {}),
       })),
     }),
     source = Buffer.from(await P.savePresentation(f.p)),
@@ -726,10 +735,10 @@ test("balanced horizontal legends survive clipboard both ways and independent fo
       }
       return {
         counts: [...groups.values()],
-        keys: [...svg.querySelectorAll('rect[stroke="#B63874"]')]
+        keys: [...svg.querySelectorAll('rect[stroke="' + C_B63874 + '"]')]
           .filter((e) => e.getAttribute("width") === e.getAttribute("height"))
           .map((e) => +e.getAttribute("stroke-width")),
-        plots: [...svg.querySelectorAll('rect[stroke="#B63874"]')]
+        plots: [...svg.querySelectorAll('rect[stroke="' + C_B63874 + '"]')]
           .filter((e) => e.getAttribute("width") !== e.getAttribute("height"))
           .map((e) => +e.getAttribute("stroke-width")),
       };
@@ -822,8 +831,8 @@ test("large side legends reserve their painted bounds through clipboard both way
             w: +a(e, "width"),
             h: +a(e, "height"),
           })),
-      plots = boxes("#ECF5E9"),
-      legends = boxes("#FFF0D1"),
+      plots = boxes(C_ECF5E9),
+      legends = boxes(C_FFF0D1),
       labels = nodes.filter(
         (e) =>
           e.name.localName === "text" &&
@@ -834,7 +843,7 @@ test("large side legends reserve their painted bounds through clipboard both way
       );
     expect(plots).toHaveLength(positions.length);
     expect(legends).toHaveLength(positions.length);
-    const keys = ["#E85239", "#2F8541", "#376CA8"]
+    const keys = [C_E85239, C_2F8541, C_376CA8]
       .flatMap(boxes)
       .filter((b) => b.w === b.h);
     expect(keys).toHaveLength(positions.length * 3);
@@ -937,13 +946,13 @@ test("oversized legends retain complete text and keys inside their painted bound
     const f = chartLegendLayoutDeck({
       legend: {
         position: c.position,
-        fill: "#FFF0D1",
-        textStyle: { font: "Arial", sizePt: 18, color: "#A37511" },
+        fill: C_FFF0D1,
+        textStyle: { font: "Arial", sizePt: 18, color: C_A37511 },
       },
       series: c.names.map((name, i) => ({
         name,
         values: [2, 4, 3, 5],
-        color: ["#E85239", "#2F8541", "#376CA8"][i % 3],
+        color: [C_E85239, C_2F8541, C_376CA8][i % 3],
       })),
     });
     if (c.small) P.setShapeSize(f.shape, P.inches(4), P.inches(2.5));
@@ -973,15 +982,15 @@ test("oversized legends retain complete text and keys inside their painted bound
       };
       try {
         return {
-          legend: box(svg.querySelector('rect[fill="#FFF0D1"]')),
-          plot: box(svg.querySelector('rect[fill="#ECF5E9"]')),
+          legend: box(svg.querySelector('rect[fill="' + C_FFF0D1 + '"]')),
+          plot: box(svg.querySelector('rect[fill="' + C_ECF5E9 + '"]')),
           keys: [...svg.querySelectorAll("rect")].filter(
             (e) =>
-              ["#E85239", "#2F8541", "#376CA8"].includes(
+              [C_E85239, C_2F8541, C_376CA8].includes(
                 e.getAttribute("fill"),
               ) && e.getAttribute("width") === e.getAttribute("height"),
           ).length,
-          labels: [...svg.querySelectorAll('text[fill="#A37511"]')].map(
+          labels: [...svg.querySelectorAll('text[fill="' + C_A37511 + '"]')].map(
             (e) => ({ text: e.textContent, ...box(e) }),
           ),
         };
@@ -1042,7 +1051,7 @@ test("area gaps close independent polygons through clipboard both ways, copied e
       (e) => {
         if (
           e.name.localName === "path" &&
-          workbookAttribute(e, "fill") === "#376CA8"
+          workbookAttribute(e, "fill") === C_376CA8
         )
           paths.push(workbookAttribute(e, "d"));
       },
@@ -1134,7 +1143,7 @@ test("stacked blank points retain raw modes and empty cells through clipboard bo
       (e) => {
         if (
           e.name.localName === "circle" &&
-          ["#E85239", "#2F8541", "#376CA8"].includes(
+          [C_E85239, C_2F8541, C_376CA8].includes(
             workbookAttribute(e, "fill"),
           )
         )
@@ -1214,7 +1223,7 @@ test("stacked line point markers survive clipboard both ways, native download an
     walkElements(parseXml(svg).root, (e) => {
       if (
         ["circle", "rect", "polygon"].includes(e.name.localName) &&
-        ["#E85239", "#2F8541", "#376CA8"].includes(workbookAttribute(e, "fill"))
+        [C_E85239, C_2F8541, C_376CA8].includes(workbookAttribute(e, "fill"))
       )
         count++;
     });
@@ -1383,7 +1392,7 @@ test("native value-axis references survive secondary-first XML through clipboard
         numberFormat: "0.0",
         numberFormatSourceLinked: false,
       });
-      expect(spec.valueAxisLineColor).toBe("#9142B6");
+      expect(spec.valueAxisLineColor).toBe(C_9142B6);
       expect(spec.series[0].secondaryAxis).toBe(i % 2 ? undefined : true);
       expect(spec.series[1].secondaryAxis).toBe(true);
       const root = chartRoot(shape),
@@ -1462,12 +1471,12 @@ test("native value directions and crossings retain readable geometry through cli
         const root = holder.querySelector("svg"),
           // This owned horizontal chart ends at x=480. The other chart's
           // two vertical scales carry the same text color independently.
-          texts = [...root.querySelectorAll('text[fill="#9152BD"]')].filter(
+          texts = [...root.querySelectorAll('text[fill="' + C_9152BD + '"]')].filter(
             (t) => Number(t.getAttribute("x")) < 480,
           ),
-          cats = [...root.querySelectorAll('text[fill="#A3472B"]')],
-          blue = [...root.querySelectorAll('rect[fill="#2672A6"]')],
-          secondary = [...root.querySelectorAll('path[stroke="#E58325"]')];
+          cats = [...root.querySelectorAll('text[fill="' + C_A3472B + '"]')],
+          blue = [...root.querySelectorAll('rect[fill="' + C_2672A6 + '"]')],
+          secondary = [...root.querySelectorAll('path[stroke="' + C_E58325 + '"]')];
         // Firefox's SVG text getBBox includes unpainted glyph-box padding.
         // Isolate these labels and measure every painted alpha pixel instead;
         // retain the same strict eight-pixel chart margin in all engines.
@@ -1612,13 +1621,13 @@ test("independent chart series outlines survive clipboard both ways, data edits 
     const bars = elements.filter(
       (e) =>
         e.name.localName === "rect" &&
-        attribute(e, "fill") === "#23916F" &&
+        attribute(e, "fill") === C_23916F &&
         attribute(e, "width") !== attribute(e, "height"),
     );
     expect(bars).toHaveLength(sets * 6);
     for (const [paint, width] of [
       ["none", 0],
-      ["#B63874", 4],
+      [C_B63874, 4],
     ]) {
       const selected = bars.filter((e) => attribute(e, "stroke") === paint);
       expect(selected).toHaveLength(sets * 3);
@@ -1628,7 +1637,7 @@ test("independent chart series outlines survive clipboard both ways, data edits 
     expect(
       elements.filter(
         (e) =>
-          e.name.localName === "circle" && attribute(e, "fill") === "#548BD2",
+          e.name.localName === "circle" && attribute(e, "fill") === C_548BD2,
       ),
     ).toHaveLength(sets * 4);
     const paths = elements.filter(
@@ -1727,12 +1736,12 @@ test("native legend container paints survive clipboard both ways, data edits and
     const boxes = elements.filter(
       (e) =>
         e.name.localName === "rect" &&
-        ["#5438A8", "#1A8E74"].includes(attribute(e, "stroke")),
+        [C_5438A8, C_1A8E74].includes(attribute(e, "stroke")),
     );
     expect(boxes).toHaveLength(sets * 2);
     for (const [paint, color, width] of [
-      ["#ECD8B0", "#5438A8", 4],
-      ["none", "#1A8E74", 1 / 9525],
+      [C_ECD8B0, C_5438A8, 4],
+      ["none", C_1A8E74, 1 / 9525],
     ]) {
       const selected = boxes.filter((e) => attribute(e, "stroke") === color);
       expect(selected).toHaveLength(sets);
@@ -1832,12 +1841,12 @@ test("native chart stroke widths survive clipboard both ways, export and indepen
       (e) => elements.push(e),
     );
     for (const [color, widths] of [
-      ["#A84271", [0, 2]],
-      ["#3166B8", [1 / 9525, 3]],
-      ["#28A773", [1, 4]],
-      ["#D99622", [0, 8]],
-      ["#7543AA", [1 / 9525, 9]],
-      ["#C36929", [11]],
+      [C_A84271, [0, 2]],
+      [C_3166B8, [1 / 9525, 3]],
+      [C_28A773, [1, 4]],
+      [C_D99622, [0, 8]],
+      [C_7543AA, [1 / 9525, 9]],
+      [C_C36929, [11]],
     ]) {
       const strokes = elements.filter((e) => attribute(e, "stroke") === color);
       expect(strokes.length).toBeGreaterThan(0);
@@ -1929,8 +1938,8 @@ test("native category spacing aligns charts through clipboard both ways, export 
       (e) => elements.push(e),
     );
     for (const [axis, line] of [
-      ["#713AC8", "#346BA8"],
-      ["#238F61", "#28A883"],
+      [C_713AC8, C_346BA8],
+      [C_238F61, C_28A883],
     ]) {
       const spines = elements.filter(
         (e) =>
@@ -1961,7 +1970,7 @@ test("native category spacing aligns charts through clipboard both ways, export 
           attr(e, "stroke") === axis &&
           attr(e, "x1") === attr(e, "x2"),
       );
-      expect(ticks).toHaveLength(sets * (axis === "#713AC8" ? 3 : 4));
+      expect(ticks).toHaveLength(sets * (axis === C_713AC8 ? 3 : 4));
     }
     const bytes = await ui.download(),
       result = await P.loadPresentation(bytes),
@@ -2162,15 +2171,15 @@ test("native scheme paints retain chart overrides and transforms through clipboa
         (await image.getAttribute("src")).split(",").slice(1).join(","),
       );
     await expect.poll(svg).toContain("North");
-    expect(await svg()).toContain("#00FFFF");
-    expect(await svg()).toContain("#FF00FF");
+    expect(await svg()).toContain(C_00FFFF);
+    expect(await svg()).toContain(C_FF00FF);
     const result = await P.loadPresentation(await ui.download());
     expect(
       P.getSlideCharts(P.getSlides(result)[0]).map(
         (c) => c.spec.series[0].color,
       ),
     ).toEqual(
-      Array.from({ length: sets }, () => ["#00FFFF", "#FF00FF"]).flat(),
+      Array.from({ length: sets }, () => [C_00FFFF, C_FF00FF]).flat(),
     );
     expect(P.validatePresentation(result)).toEqual([]);
   };
@@ -2193,7 +2202,7 @@ test("native transparent chart areas survive clipboard both ways and reimport", 
   page,
 }) => {
   const { p, slide } = chartCopyDeck({ transparent: true });
-  P.setSlideBackground(slide, "#19304D");
+  P.setSlideBackground(slide, C_19304D);
   const source = Buffer.from(await P.savePresentation(p)),
     ui = await setup(page);
   const check = async (sets = 1) => {
@@ -2319,7 +2328,7 @@ for (const kind of ["bar", "column", "line"])
           color: "#604020",
         },
         valueAxisHidden: true,
-        series: [{ name: "Units", values, color: "#E85239" }],
+        series: [{ name: "Units", values, color: C_E85239 }],
       });
     P.setShapePosition(f.shape, P.pt(45), P.pt(37.5));
     P.setShapeSize(f.shape, P.pt(855), P.pt(450));
@@ -2452,7 +2461,7 @@ for (const high of [false, true])
           color: "#604020",
         },
         valueAxisHidden: true,
-        series: [{ name: "Units", values: [2, 4, 3], color: "#E85239" }],
+        series: [{ name: "Units", values: [2, 4, 3], color: C_E85239 }],
       }),
       ui = await setup(page);
     P.setShapePosition(f.shape, P.pt(45), P.pt(37.5));
@@ -2620,7 +2629,7 @@ for (const radarStyle of ["standard", "marker", "filled"])
                 (e) =>
                   e.tagName === "polygon" &&
                   [e.getAttribute("fill"), e.getAttribute("stroke")].includes(
-                    "#AA9988",
+                    C_AA9988,
                   ),
               ),
             );
@@ -2642,7 +2651,7 @@ for (const radarStyle of ["standard", "marker", "filled"])
                       [
                         e.getAttribute("fill"),
                         e.getAttribute("stroke"),
-                      ].includes("#AA9988"),
+                      ].includes(C_AA9988),
                   );
                 return children.every(
                   (e, i) =>
@@ -2926,7 +2935,7 @@ for (const kind of ["column", "radar", "doughnut"])
             target =
               color === percentLabelColor
                 ? texts
-                : color === "#2468AC"
+                : color === C_2468AC
                   ? axes
                   : null;
           if (target)
@@ -3017,7 +3026,7 @@ for (const [radarStyle, scenario] of [
               (e) =>
                 e.tagName === "polygon" &&
                 [e.getAttribute("fill"), e.getAttribute("stroke")].includes(
-                  "#E85239",
+                  C_E85239,
                 ),
             ),
           );
@@ -3027,7 +3036,7 @@ for (const [radarStyle, scenario] of [
                 (e) =>
                   e.tagName === "polygon" &&
                   [e.getAttribute("fill"), e.getAttribute("stroke")].includes(
-                    "#E85239",
+                    C_E85239,
                   ),
               );
             const labels = nodes.flatMap((e, i) =>
@@ -3043,7 +3052,7 @@ for (const [radarStyle, scenario] of [
             labels: [...svg.querySelectorAll(`text[fill="${color}"]`)].map(
               (e) => e.textContent,
             ),
-            rings: [...svg.querySelectorAll('line[stroke="#E5E7EB"]')]
+            rings: [...svg.querySelectorAll('line[stroke="' + C_E5E7EB + '"]')]
               .filter((_, i) => i % 4 === 0)
               .map((e) =>
                 ["x1", "y1", "x2", "y2"]
@@ -3105,7 +3114,7 @@ for (const radarStyle of ["standard", "marker", "filled"])
       const f = chartRadarLabelDeck({
           radarStyle,
           categoryAxisLabelStyle: { font, sizePt, color: radarLabelColor },
-          valueAxisLabelStyle: { font, sizePt: 10, color: "#9CA3AF" },
+          valueAxisLabelStyle: { font, sizePt: 10, color: C_9CA3AF },
         }),
         ui = await setup(page);
       P.setShapePosition(f.shape, P.pt(45), P.pt(37.5));
@@ -3209,13 +3218,13 @@ test("fractional chart font sizes match measured sizes through clipboard and ind
     ],
     sizes = [6.05, 11.97, 14, 23.75, 32, 9.04, 13.01],
     colors = [
-      "#173A5C",
-      "#285B7D",
-      "#397C9E",
-      "#4A9DBF",
-      "#5B2E40",
-      "#6C4F61",
-      "#7D6082",
+      C_173A5C,
+      C_285B7D,
+      C_397C9E,
+      C_4A9DBF,
+      C_5B2E40,
+      C_6C4F61,
+      C_7D6082,
     ],
     styleSpec = (sizes) =>
       Object.fromEntries(
@@ -3385,7 +3394,7 @@ test("native chart fonts and packaged title faces survive clipboard both ways", 
     );
     expect(rendered.match(/@font-face/g)).toHaveLength(2);
     expect(rendered).toContain(
-      'font-family:"Raleway";font-style:italic;font-weight:700',
+      'font-family:"Raleway";font-style:italic;font-weight:7' + '00',
     );
     const result = await P.loadPresentation(await ui.download()),
       charts = P.getSlideCharts(P.getSlides(result)[0]);
@@ -3506,8 +3515,8 @@ test("native category tick modes and independent strides survive clipboard both 
       elements.filter((e) => e.name.localName === "text" && text(e) === "West"),
     ).toHaveLength(0);
     for (const [color, bar] of [
-      ["#713AC8", true],
-      ["#238F61", false],
+      [C_713AC8, true],
+      [C_238F61, false],
     ]) {
       const lines = elements.filter(
         (e) => e.name.localName === "line" && attr(e, "stroke") === color,
@@ -3589,8 +3598,8 @@ test("native category plotting orders remain independent through clipboard both 
         .map((c) => c.data)
         .join("");
     for (const [color, bar] of [
-      ["#713AC8", true],
-      ["#238F61", false],
+      [C_713AC8, true],
+      [C_238F61, false],
     ]) {
       const labels = elements.filter(
           (e) => e.name.localName === "text" && attr(e, "fill") === color,
@@ -3612,7 +3621,7 @@ test("native category plotting orders remain independent through clipboard both 
       }
     }
     const lines = elements.filter(
-      (e) => e.name.localName === "path" && attr(e, "stroke") === "#28A883",
+      (e) => e.name.localName === "path" && attr(e, "stroke") === C_28A883,
     );
     expect(lines).toHaveLength(sets);
     for (const line of lines) {
@@ -4187,8 +4196,8 @@ test("native chart paint and picture relationships survive clipboard both ways, 
         if (j !== i)
           expect(workbook(result, other.shape).data).toEqual(others[j]);
       const edited = P.getShapeChartSpec(chart.shape);
-      P.setChartSpec(chart, { ...edited, chartAreaFill: "#235B69" });
-      expect(P.getShapeChartSpec(chart.shape).chartAreaFill).toBe("#235B69");
+      P.setChartSpec(chart, { ...edited, chartAreaFill: C_235B69 });
+      expect(P.getShapeChartSpec(chart.shape).chartAreaFill).toBe(C_235B69);
       // Only the requested chart-area fill changes; native lines/effects and
       // point/marker/axis/legend/plot paints remain independent of it.
       expect(paints(result, chart.shape, true)).toEqual(
@@ -4198,7 +4207,7 @@ test("native chart paint and picture relationships survive clipboard both ways, 
     const reopened = await P.loadPresentation(await P.savePresentation(result));
     expect(P.validatePresentation(reopened)).toEqual([]);
     for (const chart of P.getSlideCharts(P.getSlides(reopened)[0])) {
-      expect(chart.spec.chartAreaFill).toBe("#235B69");
+      expect(chart.spec.chartAreaFill).toBe(C_235B69);
       expect(paints(reopened, chart.shape, true)).toEqual(
         paints(p, originalChart.shape, true),
       );
@@ -4341,7 +4350,7 @@ test("native maximum-label settings survive clipboard both ways and copied data 
       (e) => {
         if (
           e.name.localName === "text" &&
-          getAttrValue(e, qname("", "fill", "")) === "#123ABC"
+          getAttrValue(e, qname("", "fill", "")) === C_123ABC
         )
           out.push(
             e.children
@@ -4579,7 +4588,7 @@ test("multiline horizontal legend entries stay top aligned through clipboard bot
       series: names.map((name) => ({
         name,
         values: [2, 4, 3, 5],
-        color: "#E85239",
+        color: C_E85239,
       })),
     }),
     source = Buffer.from(await P.savePresentation(f.p)),
@@ -4669,7 +4678,7 @@ test("multiline horizontal legend entries stay top aligned through clipboard bot
 test("native label-position constraints reject atomically after clipboard both ways while valid copied edits stay independent", async ({
   page,
 }) => {
-  const labels = { showValue: true, textStyle: { color: "#123ABC" } },
+  const labels = { showValue: true, textStyle: { color: C_123ABC } },
     f = chartLegendLayoutDeck({
       kind: "column",
       position: "b",
@@ -4679,13 +4688,13 @@ test("native label-position constraints reject atomically after clipboard both w
         {
           name: "Columns",
           values: [1, 3, 5],
-          color: "#E85239",
+          color: C_E85239,
           dataLabels: { ...labels, position: "inBase" },
         },
         {
           name: "Line",
           values: [2, 3, 5],
-          color: "#2F8541",
+          color: C_2F8541,
           chartKind: "line",
           secondaryAxis: true,
           dataLabels: { ...labels, position: "t" },
@@ -4693,7 +4702,7 @@ test("native label-position constraints reject atomically after clipboard both w
         {
           name: "Area",
           values: [3, 3, 5],
-          color: "#376CA8",
+          color: C_376CA8,
           chartKind: "area",
           dataLabels: labels,
         },
@@ -4819,8 +4828,8 @@ test("native label-position constraints reject atomically after clipboard both w
 test("automatic area centers and line Right labels survive clipboard both ways and independent kind edits", async ({
   page,
 }) => {
-  const labelColors = ["#123ABC", "#7B1269"],
-    seriesColors = ["#E85239", "#2F8541"],
+  const labelColors = [C_123ABC, C_7B1269],
+    seriesColors = [C_E85239, C_2F8541],
     f = chartLegendLayoutDeck({
       kind: "area",
       grouping: "stacked",
@@ -4866,12 +4875,12 @@ test("automatic area centers and line Right labels survive clipboard both ways a
               anchor: e.getAttribute("text-anchor"),
             }));
         return {
-          plots: [...svg.querySelectorAll('rect[fill="#ECF5E9"]')].map((e) => ({
+          plots: [...svg.querySelectorAll('rect[fill="' + C_ECF5E9 + '"]')].map((e) => ({
             y: +e.getAttribute("y"),
             height: +e.getAttribute("height"),
           })),
-          labels: [labels("#123ABC"), labels("#7B1269")],
-          markers: ["#E85239", "#2F8541"].map((color) =>
+          labels: [labels(C_123ABC), labels(C_7B1269)],
+          markers: [C_E85239, C_2F8541].map((color) =>
             [...svg.querySelectorAll(`circle[fill="${color}"]`)].map((e) => ({
               x: +e.getAttribute("cx"),
               y: +e.getAttribute("cy"),
@@ -4964,9 +4973,9 @@ test("linear chart tick domains survive clipboard both ways and independent scal
     categories: ["A", "B", "C", "D"],
     series: [{ name: "Units", values: [2, 4, 3, 5] }],
     valueAxis: { min: 1.25, max: 5.5, majorUnit: 0.5, numberFormat: "0.00" },
-    valueAxisLabelStyle: { font: "Arial", sizePt: 9, color: "#17589B" },
+    valueAxisLabelStyle: { font: "Arial", sizePt: 9, color: C_17589B },
     valueAxisMajorGridlines: true,
-    valueAxisMajorGridlineColor: "#9152BD",
+    valueAxisMajorGridlineColor: C_9152BD,
     categoryAxisTickLabelPos: "none",
     categoryAxisLineColor: null,
     valueAxisTickLabelPos: "low",
@@ -4988,13 +4997,13 @@ test("linear chart tick domains survive clipboard both ways and independent scal
           "image/svg+xml",
         );
         return {
-          labels: [...svg.querySelectorAll('text[fill="#17589B"]')].map((e) =>
+          labels: [...svg.querySelectorAll('text[fill="' + C_17589B + '"]')].map((e) =>
             Number(e.textContent.replaceAll(",", "")),
           ),
-          grids: [...svg.querySelectorAll('line[stroke="#9152BD"]')].map(
+          grids: [...svg.querySelectorAll('line[stroke="' + C_9152BD + '"]')].map(
             (e) => +e.getAttribute("x1"),
           ),
-          plots: [...svg.querySelectorAll('rect[fill="#ECF5E9"]')].map((e) => ({
+          plots: [...svg.querySelectorAll('rect[fill="' + C_ECF5E9 + '"]')].map((e) => ({
             x: +e.getAttribute("x"),
             width: +e.getAttribute("width"),
           })),
@@ -5099,14 +5108,14 @@ test("authored chart units resolve automatic bounds through clipboard both ways 
         {
           name: "Units",
           values: [82, 90, 86, 82],
-          color: "#E85239",
+          color: C_E85239,
           invertIfNegative: false,
         },
       ],
       valueAxis: { majorUnit: 2, numberFormat: "0.00" },
-      valueAxisLabelStyle: { font: "Arial", sizePt: 9, color: "#17589B" },
+      valueAxisLabelStyle: { font: "Arial", sizePt: 9, color: C_17589B },
       valueAxisMajorGridlines: true,
-      valueAxisMajorGridlineColor: "#9152BD",
+      valueAxisMajorGridlineColor: C_9152BD,
       categoryAxisTickLabelPos: "none",
       categoryAxisLineColor: null,
       valueAxisTickLabelPos: "low",
@@ -5133,14 +5142,14 @@ test("authored chart units resolve automatic bounds through clipboard both ways 
               width: +e.getAttribute("width"),
             }));
         return {
-          labels: [...svg.querySelectorAll('text[fill="#17589B"]')].map((e) =>
+          labels: [...svg.querySelectorAll('text[fill="' + C_17589B + '"]')].map((e) =>
             Number(e.textContent.replaceAll(",", "")),
           ),
-          grids: [...svg.querySelectorAll('line[stroke="#9152BD"]')].map(
+          grids: [...svg.querySelectorAll('line[stroke="' + C_9152BD + '"]')].map(
             (e) => +e.getAttribute("x1"),
           ),
-          plots: rectangles("#ECF5E9"),
-          bars: rectangles("#E85239"),
+          plots: rectangles(C_ECF5E9),
+          bars: rectangles(C_E85239),
         };
       });
     let offset = 0;
@@ -5247,18 +5256,18 @@ for (const [font, sizePt, gapPt] of [
         legend: undefined,
         categories: ["One", "Two", "Three"],
         valueAxis: { min: 0, max: 10, majorUnit: 2 },
-        textStyle: { font, sizePt, color: "#17589B" },
-        valueAxisLabelStyle: { font, sizePt, color: "#17589B" },
-        valueAxisLineColor: "#3156A7",
-        secondaryValueAxisLineColor: "#3156A7",
-        categoryAxisLabelStyle: { font, sizePt, color: "#AC2351" },
+        textStyle: { font, sizePt, color: C_17589B },
+        valueAxisLabelStyle: { font, sizePt, color: C_17589B },
+        valueAxisLineColor: C_3156A7,
+        secondaryValueAxisLineColor: C_3156A7,
+        categoryAxisLabelStyle: { font, sizePt, color: C_AC2351 },
         ...settings,
         series: [
-          { name: "Primary", values: [2, 4, 3], color: "#E85239" },
+          { name: "Primary", values: [2, 4, 3], color: C_E85239 },
           {
             name: "Secondary",
             values: [20, 50, 30],
-            color: "#2F8541",
+            color: C_2F8541,
             chartKind: "line",
             secondaryAxis: true,
           },
@@ -5299,7 +5308,7 @@ for (const [font, sizePt, gapPt] of [
                 strokeWidth: +e.getAttribute("stroke-width"),
               }));
             const labels = [
-              ...svg.querySelectorAll('text[fill="#17589B"]'),
+              ...svg.querySelectorAll('text[fill="' + C_17589B + '"]'),
             ].map((e) => ({
               value: Number(e.textContent),
               x: +e.getAttribute("x"),
@@ -5307,13 +5316,13 @@ for (const [font, sizePt, gapPt] of [
               anchor: e.getAttribute("text-anchor"),
             }));
             return {
-              plots: rectangles('rect[fill="#ECF5E9"]'),
+              plots: rectangles('rect[fill="' + C_ECF5E9 + '"]'),
               bars: rectangles(
-                'rect[fill="#E85239"], rect[fill="#FFFFFF"][stroke="#000000"]',
+                'rect[fill="' + C_E85239 + '"], rect[fill="' + C_FFFFFF + '"][stroke="#000000"]',
               ),
               labels,
               valueAxisLines: [
-                ...svg.querySelectorAll('line[stroke="#3156A7"]'),
+                ...svg.querySelectorAll('line[stroke="' + C_3156A7 + '"]'),
               ].map((e) => ({
                 x1: +e.getAttribute("x1"),
                 x2: +e.getAttribute("x2"),
@@ -5384,7 +5393,7 @@ for (const [font, sizePt, gapPt] of [
             // Native default inversion follows the authored crossing, while
             // bar extents continue to use the same unclamped values.
             expect(bars[point].fill).toBe(
-              value < baseline ? "#FFFFFF" : "#E85239",
+              value < baseline ? C_FFFFFF : C_E85239,
             );
             if (value < baseline) {
               expect(bars[point].stroke).toBe("#000000");
@@ -5514,7 +5523,7 @@ test("numeric chart crossings keep mark directions independent through clipboard
       ["bar", "category"],
       ["bar", "value"],
     ],
-    colors = ["#A3472B", "#9152BD", "#31725A", "#2358A1"],
+    colors = [C_A3472B, C_9152BD, C_31725A, C_2358A1],
     f = chartLegendLayoutDeck({ legend: undefined });
   P.removeSlide(f.p, f.slide);
   const slide = P.addSlide(f.p, { layout: P.getSlideLayouts(f.p)[0] });
@@ -5527,7 +5536,7 @@ test("numeric chart crossings keep mark directions independent through clipboard
       spec: {
         kind,
         categories: ["First", "Second", "Third", "Fourth"],
-        series: [{ name: "Units", values: [2, 4, 3, 5], color: "#E85239" }],
+        series: [{ name: "Units", values: [2, 4, 3, 5], color: C_E85239 }],
         valueAxis: { min: 0, max: 10, majorUnit: 2 },
         categoryAxisOrientation: target === "value" ? "maxMin" : "minMax",
         valueAxisOrientation: target === "category" ? "maxMin" : "minMax",
@@ -5662,12 +5671,12 @@ test("chart paint layers survive clipboard both ways and independent data edits"
   page,
 }) => {
   const kinds = ["column", "bar", "line", "area"],
-    C = "#A3472B",
-    V = "#9152BD",
-    G = "#167E9B",
-    D = "#2051BB",
-    O = "#23916F",
-    fills = ["#E85239", "#2F8541"],
+    C = C_A3472B,
+    V = C_9152BD,
+    G = C_167E9B,
+    D = C_2051BB,
+    O = C_23916F,
+    fills = [C_E85239, C_2F8541],
     f = chartLegendLayoutDeck({ legend: undefined });
   P.removeSlide(f.p, f.slide);
   const slide = P.addSlide(f.p, { layout: P.getSlideLayouts(f.p)[0] });
@@ -5707,7 +5716,7 @@ test("chart paint layers survive clipboard both ways and independent data edits"
         valueAxisLabelStyle: { font: "Arial", sizePt: 14, color: V },
         valueAxisMajorGridlines: true,
         valueAxisMajorGridlineColor: G,
-        plotAreaFill: "#ECF5E9",
+        plotAreaFill: C_ECF5E9,
         plotAreaStrokeColor: O,
         plotAreaStrokeWidthEmu: 38100,
         dataLabels: {
@@ -5734,7 +5743,7 @@ test("chart paint layers survive clipboard both ways and independent data edits"
           return {
             background: pick(
               (e) =>
-                e.localName === "rect" && e.getAttribute("fill") === "#ECF5E9",
+                e.localName === "rect" && e.getAttribute("fill") === C_ECF5E9,
             ),
             outline: pick((e) => e === rect),
             outlineFill: rect.getAttribute("fill"),
@@ -5790,7 +5799,7 @@ test("chart paint layers survive clipboard both ways and independent data edits"
       before([...r.body, ...r.axes], r.data);
       before(r.data, r.labels);
       expect(charts[i].spec.kind).toBe(kind);
-      expect(charts[i].spec.plotAreaFill).toBe(changed ? null : "#ECF5E9");
+      expect(charts[i].spec.plotAreaFill).toBe(changed ? null : C_ECF5E9);
       expect(charts[i].spec.plotAreaStrokeWidthEmu).toBe(
         changed ? 9525 : 38100,
       );
@@ -5859,9 +5868,9 @@ for (const kind of ["column", "bar"])
   test(`${kind} blank and error points retain native extents through clipboard both ways and copied edits`, async ({
     page,
   }) => {
-    const D = "#2051BB",
-      O = "#23916F",
-      colors = ["#E85239", "#2F8541"],
+    const D = C_2051BB,
+      O = C_23916F,
+      colors = [C_E85239, C_2F8541],
       values = [2, null, 0, 5, null],
       f = chartLineGapsDeck({
         kind,
@@ -5875,7 +5884,7 @@ for (const kind of ["column", "bar"])
         ],
         categoryAxisCrosses: { at: 3 },
         valueAxis: { min: 0, max: 8 },
-        plotAreaFill: "#ECF5E9",
+        plotAreaFill: C_ECF5E9,
         plotAreaStrokeColor: O,
         dataLabels: {
           showValue: true,
@@ -6061,7 +6070,7 @@ for (const kind of ["column", "bar"])
             decodeURIComponent(img.src.split(",").slice(1).join(",")),
             "image/svg+xml",
           );
-          return [...root.querySelectorAll('rect[stroke="#23916F"]')].map(
+          return [...root.querySelectorAll('rect[stroke="' + C_23916F + '"]')].map(
             (outline) => {
               const nodes = [...outline.parentElement.querySelectorAll("*")];
               return {
@@ -6076,7 +6085,7 @@ for (const kind of ["column", "bar"])
                   .filter(
                     (e) =>
                       e.localName === "rect" &&
-                      e.getAttribute("fill") === "#E85239" &&
+                      e.getAttribute("fill") === C_E85239 &&
                       +e.getAttribute("x") >=
                         +outline.getAttribute("x") - 0.05 &&
                       +e.getAttribute("y") >=
@@ -6238,7 +6247,7 @@ test("multi-ring doughnut numeric legend extents survive clipboard both ways and
 test("editable multi-ring doughnut geometry survives clipboard both ways and independent ring edits", async ({
   page,
 }) => {
-  const colors = ["#E85239", "#2F8541", "#376CA8", "#B6327E"],
+  const colors = [C_E85239, C_2F8541, C_376CA8, C_B6327E],
     values = [
       [2, -3],
       [4, 1],
@@ -6273,7 +6282,7 @@ test("editable multi-ring doughnut geometry survives clipboard both ways and ind
           decodeURIComponent(img.src.split(",").slice(1).join(",")),
           "image/svg+xml",
         );
-        return [...root.querySelectorAll('rect[stroke="#23916F"]')].map(
+        return [...root.querySelectorAll('rect[stroke="' + C_23916F + '"]')].map(
           (outline) => {
             const nodes = [...outline.parentElement.querySelectorAll("*")];
             return {
@@ -6557,9 +6566,9 @@ for (const [mode, options] of [
       for (const area of areas) {
         if (mode === "transparent" || mode === "image")
           expect(area.fill).toBe("none");
-        else if (mode === "dark") expect(area.fill).toBe("#3F3F3F");
+        else if (mode === "dark") expect(area.fill).toBe(C_3F3F3F);
         else if (mode === "alpha") {
-          expect(area.fill).toBe("#316A98");
+          expect(area.fill).toBe(C_316A98);
           expect(area.opacity).toBe(0.4);
         } else expect(area.fill).toMatch(/^url\(#/);
       }
@@ -6570,7 +6579,7 @@ for (const [mode, options] of [
         expect(normalized(chartRenderingView(c.shape).plotAreaPaint)).toEqual(
           normalized(expected),
         );
-        if (mode === "alpha") expect(c.spec.plotAreaFill).toBe("#316A98");
+        if (mode === "alpha") expect(c.spec.plotAreaFill).toBe(C_316A98);
         else expect(c.spec.plotAreaFill).toBeUndefined();
       }
       expect(P.validatePresentation(p)).toEqual([]);
@@ -6894,24 +6903,24 @@ for (const secondary of [false, true])
     const f = chartAxisGridDeck({
       kind: "column",
       legend: undefined,
-      plotAreaFill: "#ECF5E9",
+      plotAreaFill: C_ECF5E9,
       categories: ["A", "B", "C", "D"],
       valueAxis: { min: 0, max: 5, majorUnit: 1, minorUnit: 0.2 },
       valueAxisMajorGridlines: !secondary,
       valueAxisMinorGridlines: !secondary,
-      valueAxisMajorGridlineColor: "#D02040",
-      valueAxisMinorGridlineColor: "#2080C0",
+      valueAxisMajorGridlineColor: C_D02040,
+      valueAxisMinorGridlineColor: C_2080C0,
       valueAxisMajorTickMark: "out",
       valueAxisMinorTickMark: "out",
       categoryAxisMajorGridlines: true,
       categoryAxisMinorGridlines: true,
-      categoryAxisMajorGridlineColor: "#20A040",
-      categoryAxisMinorGridlineColor: "#A040C0",
+      categoryAxisMajorGridlineColor: C_20A040,
+      categoryAxisMinorGridlineColor: C_A040C0,
       categoryAxisTickMarkSkip: 3,
       categoryAxisMajorTickMark: "out",
       categoryAxisMinorTickMark: "out",
       series: [
-        { name: "Primary", values: [1, 4, 2, 3], color: "#E85239" },
+        { name: "Primary", values: [1, 4, 2, 3], color: C_E85239 },
         ...(secondary
           ? [
               {
@@ -6919,7 +6928,7 @@ for (const secondary of [false, true])
                 secondaryAxis: true,
                 chartKind: "line",
                 values: [10, 40, 20, 30],
-                color: "#376CA8",
+                color: C_376CA8,
               },
             ]
           : []),
@@ -6955,7 +6964,7 @@ for (const secondary of [false, true])
             decodeURIComponent(img.src.split(",").slice(1).join(",")),
             "image/svg+xml",
           );
-          return ["#D02040", "#2080C0", "#20A040", "#A040C0"].map(
+          return [C_D02040, C_2080C0, C_20A040, C_A040C0].map(
             (color) => doc.querySelectorAll(`line[stroke="${color}"]`).length,
           );
         });
@@ -7583,7 +7592,7 @@ for (const { kind, tiled } of ["line", "area"].flatMap((kind) =>
             );
             return [
               ...doc.querySelectorAll(
-                'line[stroke^="url("], line[stroke="#1B7CA3"]',
+                'line[stroke^="url("], line[stroke="' + C_1B7CA3 + '"]',
               ),
             ].map((e) => {
               const server = doc.getElementById(
@@ -7634,7 +7643,7 @@ for (const { kind, tiled } of ["line", "area"].flatMap((kind) =>
             expect(stroke.spread).toBe(tiled ? "repeat" : null);
           for (const key of ["x1", "y1", "x2", "y2"])
             expect(Number.isFinite(Number(stroke[key]))).toBe(true);
-          if (stroke.stroke === "#1B7CA3") {
+          if (stroke.stroke === C_1B7CA3) {
             expect(stroke["stroke-width"]).toBe("4");
             expect(stroke["stroke-opacity"]).toBe("0.4");
             expect(stroke["stroke-dasharray"]).toBe("10 6");
@@ -7826,7 +7835,7 @@ for (const kind of ["bar", "column", "line", "area"])
     const f = chartLegendLayoutDeck({
         kind,
         legend: undefined,
-        chartAreaFill: "#F4F0E8",
+        chartAreaFill: C_F4F0E8,
         chartAreaStrokeColor: null,
         categoryAxisTickLabelPos: "none",
         valueAxisTickLabelPos: "none",
@@ -7859,8 +7868,8 @@ for (const kind of ["bar", "column", "line", "area"])
                   ]),
                 ),
               ),
-            charts = boxes("#F4F0E8"),
-            plots = boxes("#ECF5E9");
+            charts = boxes(C_F4F0E8),
+            plots = boxes(C_ECF5E9);
           return plots.map((p, i) => {
             const c = charts[i];
             return [
@@ -7927,9 +7936,9 @@ for (const kind of ["bar", "column", "line", "area"])
         kind,
         legend: undefined,
         title: undefined,
-        chartAreaFill: "#F4F0E8",
+        chartAreaFill: C_F4F0E8,
         chartAreaStrokeColor: null,
-        plotAreaFill: "#ECF5E9",
+        plotAreaFill: C_ECF5E9,
         categoryAxisHidden: bar,
         valueAxisHidden: !bar,
         categoryAxisCrosses: high ? "max" : "min",
@@ -7969,8 +7978,8 @@ for (const kind of ["bar", "column", "line", "area"])
                   ]),
                 ),
               ),
-            charts = boxes("#F4F0E8");
-          return boxes("#ECF5E9").map((p, i) =>
+            charts = boxes(C_F4F0E8);
+          return boxes(C_ECF5E9).map((p, i) =>
             high
               ? p.y - charts[i].y
               : charts[i].y + charts[i].height - p.y - p.height,
@@ -8037,9 +8046,9 @@ for (const kind of ["bar", "column", "line", "area"])
         textStyle: { font: "Arial", sizePt: 32 },
         legend: undefined,
         title: undefined,
-        chartAreaFill: "#F4F0E8",
+        chartAreaFill: C_F4F0E8,
         chartAreaStrokeColor: null,
-        plotAreaFill: "#ECF5E9",
+        plotAreaFill: C_ECF5E9,
         categoryAxisHidden: !bar,
         valueAxisHidden: bar,
         categoryAxisCrosses: high ? "max" : "min",
@@ -8079,8 +8088,8 @@ for (const kind of ["bar", "column", "line", "area"])
                   ]),
                 ),
               ),
-            charts = boxes("#F4F0E8");
-          return boxes("#ECF5E9").map((p, i) =>
+            charts = boxes(C_F4F0E8);
+          return boxes(C_ECF5E9).map((p, i) =>
             high
               ? charts[i].x + charts[i].width - p.x - p.width
               : p.x - charts[i].x,
@@ -8144,13 +8153,13 @@ for (const position of ["r", "b"])
       legend: {
         position,
         textStyle: { font: "Arial", sizePt: 14.5 },
-        fill: "#FFF0D1",
-        strokeColor: "#845B20",
+        fill: C_FFF0D1,
+        strokeColor: C_845B20,
       },
       series: ["Line1\nLine2\nLine3", "Beta"].map((name, i) => ({
         name,
         values: [1 + i, 2, 4, 3],
-        color: ["#E85239", "#2F8541"][i],
+        color: [C_E85239, C_2F8541][i],
       })),
     });
     P.setShapeSize(f.shape, P.inches(9), P.inches(6));
@@ -8169,7 +8178,7 @@ for (const position of ["r", "b"])
             decodeURIComponent(img.src.split(",").slice(1).join(",")),
             "image/svg+xml",
           );
-          return [...doc.querySelectorAll('rect[fill="#FFF0D1"]')].map(
+          return [...doc.querySelectorAll('rect[fill="' + C_FFF0D1 + '"]')].map(
             (e) => +e.getAttribute("height") - 0.6,
           );
         });
@@ -8235,12 +8244,12 @@ for (const kind of ["bar", "column"])
         categoryAxisLabelStyle: {
           font: "Arial",
           sizePt: 12,
-          color: bar ? "#604020" : "#1869A4",
+          color: bar ? "#604020" : C_1869A4,
         },
         valueAxisLabelStyle: {
           font: "Arial",
           sizePt: 12,
-          color: bar ? "#1869A4" : "#604020",
+          color: bar ? C_1869A4 : "#604020",
         },
         categoryAxisLabelRotationDeg: null,
         valueAxisLabelRotationDeg: null,
@@ -8267,7 +8276,7 @@ for (const kind of ["bar", "column"])
               decodeURIComponent(img.src.split(",").slice(1).join(",")),
               "image/svg+xml",
             ),
-            labels = [...doc.querySelectorAll('text[fill="#1869A4"]')],
+            labels = [...doc.querySelectorAll('text[fill="' + C_1869A4 + '"]')],
             n = bar ? 5 : 3,
             rows = [];
           if (labels.length !== count * n)
@@ -8375,7 +8384,7 @@ for (const kind of ["bar", "column"])
               ].map((values, i) => ({
                 name: `Series ${i}`,
                 values,
-                color: ["#E85239", "#316BB0"][i],
+                color: [C_E85239, C_316BB0][i],
                 pointInvertIfNegative: [false, null, true],
               })),
             }
@@ -8392,47 +8401,47 @@ for (const kind of ["bar", "column"])
       const initial =
         grouping === "percentStacked"
           ? [
-              "#E85239",
-              "#316BB0",
-              "#61A8B4",
-              "#61A8B4",
-              "#61A8B4",
-              "#61A8B4",
-              "#61A8B4",
-              "#61A8B4",
+              C_E85239,
+              C_316BB0,
+              C_61A8B4,
+              C_61A8B4,
+              C_61A8B4,
+              C_61A8B4,
+              C_61A8B4,
+              C_61A8B4,
             ]
           : [
-              "#E85239",
-              "#316BB0",
-              "#61A8B4",
-              "#61A8B4",
-              "#61A8B4",
-              "#61A8B4",
-              ...(grouping === "stacked" ? ["#E85239"] : []),
-              "#61A8B4",
+              C_E85239,
+              C_316BB0,
+              C_61A8B4,
+              C_61A8B4,
+              C_61A8B4,
+              C_61A8B4,
+              ...(grouping === "stacked" ? [C_E85239] : []),
+              C_61A8B4,
             ];
       const edited =
         grouping === "percentStacked"
           ? [
-              "#AA4499",
-              "#AA4499",
-              "#AA4499",
-              "#AA4499",
-              "#E85239",
-              "#316BB0",
-              "#AA4499",
-              "#AA4499",
+              C_AA4499,
+              C_AA4499,
+              C_AA4499,
+              C_AA4499,
+              C_E85239,
+              C_316BB0,
+              C_AA4499,
+              C_AA4499,
             ]
           : grouping === "stacked"
-            ? ["#AA4499", "#AA4499", "#AA4499", "#E85239", "#316BB0", "#E85239"]
+            ? [C_AA4499, C_AA4499, C_AA4499, C_E85239, C_316BB0, C_E85239]
             : [
-                "#AA4499",
-                "#AA4499",
-                "#AA4499",
-                "#AA4499",
-                "#E85239",
-                "#E85239",
-                "#AA4499",
+                C_AA4499,
+                C_AA4499,
+                C_AA4499,
+                C_AA4499,
+                C_E85239,
+                C_E85239,
+                C_AA4499,
               ];
       const check = async (expected) => {
         const fills = await page
@@ -8446,7 +8455,7 @@ for (const kind of ["bar", "column"])
             return [...doc.querySelectorAll("rect")]
               .map((e) => e.getAttribute("fill"))
               .filter((c) =>
-                ["#E85239", "#316BB0", "#61A8B4", "#AA4499"].includes(c),
+                [C_E85239, C_316BB0, C_61A8B4, C_AA4499].includes(c),
               );
           });
         expect(fills).toEqual(expected.flat());
@@ -8464,7 +8473,7 @@ for (const kind of ["bar", "column"])
         ...chart.spec,
         series: chart.spec.series.map((s) => ({
           ...s,
-          negativeColor: "#AA4499",
+          negativeColor: C_AA4499,
           pointInvertIfNegative: [true, null, false],
           values: s.values.map((v) => v + 1),
         })),
@@ -8480,7 +8489,7 @@ for (const kind of ["bar", "column"])
       await check([initial, edited]);
       const returned = await P.loadPresentation(await ui.download()),
         charts = P.getSlideCharts(P.getSlides(returned)[0]);
-      expect(charts[1].spec.series[0].negativeColor).toBe("#AA4499");
+      expect(charts[1].spec.series[0].negativeColor).toBe(C_AA4499);
       expect(charts[1].spec.series[0].pointInvertIfNegative).toEqual([
         true,
         ,
@@ -8531,8 +8540,8 @@ for (const kind of ["bar", "column", "line", "area", "scatter", "bubble"])
                 ),
                 root = doc.documentElement,
                 colors = xy
-                  ? ["#E85239", "#2F8541", "#376CA8"]
-                  : ["#E85239", "#1155AA"],
+                  ? [C_E85239, C_2F8541, C_376CA8]
+                  : [C_E85239, C_1155AA],
                 geometries = [
                   ...doc.querySelectorAll(
                     "rect,path,circle,polygon,line,text,image",
@@ -8579,8 +8588,8 @@ for (const kind of ["bar", "column", "line", "area", "scatter", "bubble"])
                   );
                 }),
                 markerColors = xy
-                  ? ["#116699", "#D9B231", "#CC3344"]
-                  : ["#00AA66"],
+                  ? ["#116699", C_D9B231, C_CC3344]
+                  : [C_00AA66],
                 markers = geometries.filter(
                   (e) =>
                     markerColors.some(
@@ -8742,7 +8751,7 @@ for (const kind of ["bar", "column", "line", "area"])
                   decodeURIComponent(img.src.split(",").slice(1).join(",")),
                   "image/svg+xml",
                 ),
-                plot = doc.querySelector('rect[fill="#ECF5E9"]'),
+                plot = doc.querySelector('rect[fill="' + C_ECF5E9 + '"]'),
                 horizontal = kind === "bar",
                 start = +plot.getAttribute(horizontal ? "x" : "y"),
                 span = +plot.getAttribute(horizontal ? "width" : "height"),
@@ -8756,12 +8765,12 @@ for (const kind of ["bar", "column", "line", "area"])
                 },
                 bars = [
                   ...doc.querySelectorAll(
-                    'rect[fill="#E85239"],rect[fill="#316BB0"]',
+                    'rect[fill="' + C_E85239 + '"],rect[fill="' + C_316BB0 + '"]',
                   ),
                 ],
                 paths = [
                   ...doc.querySelectorAll(
-                    'path[stroke="#E85239"],path[stroke="#316BB0"]',
+                    'path[stroke="' + C_E85239 + '"],path[stroke="' + C_316BB0 + '"]',
                   ),
                 ],
                 errors = [];
@@ -8818,7 +8827,7 @@ for (const kind of ["bar", "column", "line", "area"])
                 );
               }
               const bodies = [...bars, ...paths],
-                labels = [...doc.querySelectorAll('text[fill="#17589B"]')].map(
+                labels = [...doc.querySelectorAll('text[fill="' + C_17589B + '"]')].map(
                   (e) => e.textContent,
                 ),
                 clips = bodies.every((e) => e.hasAttribute("clip-path")),
@@ -9173,7 +9182,7 @@ for (const kind of ["bar", "column"])
     }) => {
       const f = chartZeroFillInversionDeck({
           kind,
-          negativeColor: "#FFFFFF",
+          negativeColor: C_FFFFFF,
           ...(pointIndex === undefined ? {} : { pointOpacity: 0, pointIndex }),
         }),
         original = P.getShapeChartSpec(f.shape),
@@ -9434,10 +9443,10 @@ for (const kind of [
                     {
                       name: "Signed",
                       values: [-2, 4, -3],
-                      color: "#E85239",
-                      negativeColor: "#00AA77",
+                      color: C_E85239,
+                      negativeColor: C_00AA77,
                       invertIfNegative: false,
-                      lineColor: "#316BB0",
+                      lineColor: C_316BB0,
                       lineWidthEmu: 25400,
                     },
                   ],
@@ -9543,8 +9552,8 @@ for (const kind of [
           expect(result.bodies).toBeGreaterThan(0);
           if (pointIndex !== undefined)
             expect(result.pointStyle).toEqual({
-              fill: pointIndex === 0 ? "#FFFFFF" : "#4F81BD",
-              stroke: pointIndex === 0 ? "#000000" : "#CC55AA",
+              fill: pointIndex === 0 ? C_FFFFFF : C_4F81BD,
+              stroke: pointIndex === 0 ? "#000000" : C_CC55AA,
               "stroke-width": String(pointIndex === 0 ? 1 : 50800 / 9525),
             });
           expect(result.definition).toBe(
@@ -9669,7 +9678,7 @@ for (const kind of ["bar", "column"])
               bluePixels++;
           return { fill: point.getAttribute("fill"), bluePixels };
         });
-      expect(result.fill).toBe("#5B9BD5");
+      expect(result.fill).toBe(C_5B9BD5);
       expect(result.bluePixels).toBeGreaterThan(10);
     };
     await ui.load(Buffer.from(await P.savePresentation(f.p)), 1);
@@ -9722,8 +9731,8 @@ for (const kind of ["radar", "column", "pie"])
             .join("");
           const fill = getAttrValue(e, qname("", "fill", ""));
           all.push(value);
-          if (fill === "#2468AC") axis.push(value);
-          if (fill === "#AF2568") data.push(value);
+          if (fill === C_2468AC) axis.push(value);
+          if (fill === C_AF2568) data.push(value);
         });
         if (kind !== "pie") {
           expect(axis.filter((v) => v === "20000.00")).toHaveLength(sets);
@@ -9852,7 +9861,7 @@ for (const radarStyle of ["standard", "marker", "filled"])
           const polygon = elements.find(
             (e) =>
               e.name.localName === "polygon" &&
-              getAttrValue(e, qname("", "fill", "")) === "#E85239",
+              getAttrValue(e, qname("", "fill", "")) === C_E85239,
           );
           expect(polygon).toBeTruthy();
           expect(

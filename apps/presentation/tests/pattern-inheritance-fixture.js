@@ -1,5 +1,6 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { P, createDeck } from "../src/model.js";
+import { C_DDE3EB, C_FFFFFF } from '../src/tokens/colors.js';
 
 export const pattern = (preset, foreground, background) =>
   `<a:pattFill${preset === undefined ? "" : ` prst="${preset}"`}>${foreground === undefined ? "" : `<a:fgClr>${foreground}</a:fgClr>`}${background === undefined ? "" : `<a:bgClr>${background}</a:bgClr>`}</a:pattFill>`;
@@ -126,7 +127,7 @@ export async function patternInheritanceDeck(
   for (const [i] of cases.entries()) {
     const page = Math.floor(i / 8),
       slide = P.getSlides(pres)[page] ?? P.addSlide(pres, { layout });
-    P.setSlideBackground(slide, "#DDE3EB");
+    P.setSlideBackground(slide, C_DDE3EB);
     const shape = P.addSlideShape(slide, {
       x: P.pt(20 + (i % 4) * 235),
       y: P.pt(40 + (Math.floor(i / 4) % 2) * 240),
@@ -134,7 +135,7 @@ export async function patternInheritanceDeck(
       h: P.pt(180),
       preset: i % 2 ? "ellipse" : "rect",
     });
-    P.setShapeFill(shape, "#FFFFFF");
+    P.setShapeFill(shape, C_FFFFFF);
   }
   const files = unzipSync(await P.savePresentation(pres)),
     slots = { layout: [], master: [] };

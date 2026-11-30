@@ -9,6 +9,7 @@ import {
 } from "../lib/pptx/src/internal/xml/index.ts";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { P, createDeck, parseDeck } from "../src/model.js";
+import { C_BC0000, C_FF0000 } from '../src/tokens/colors.js';
 
 test("preset colors retain their transforms through clipboard and .pptx download", async ({
   page,
@@ -29,7 +30,7 @@ test("preset colors retain their transforms through clipboard and .pptx download
       h: P.inches(2),
       preset: "rect",
     });
-  P.setShapeFill(shape, "#FF0000");
+  P.setShapeFill(shape, C_FF0000);
   const files = unzipSync(await P.savePresentation(p)),
     name = P.getSlidePartName(s).slice(1);
   const preset = '<a:prstClr val="red"><a:shade val="50000"/></a:prstClr>';
@@ -52,7 +53,7 @@ test("preset colors retain their transforms through clipboard and .pptx download
   const fills = async () =>
     [
       ...decodeURIComponent(await image.getAttribute("src")).matchAll(
-        /fill="#BC0000"/g,
+        new RegExp('fill="' + C_BC0000 + '"', "g"),
       ),
     ].length;
   expect(await fills()).toBe(1);
@@ -75,7 +76,7 @@ test("preset colors retain their transforms through clipboard and .pptx download
     slide = P.getSlides(loaded)[0];
   expect(P.getSlideShapes(slide)).toHaveLength(2);
   for (const sh of P.getSlideShapes(slide))
-    expect(P.getShapeFillColorResolved(loaded, sh)).toBe("#BC0000");
+    expect(P.getShapeFillColorResolved(loaded, sh)).toBe(C_BC0000);
   for (const sh of P.getSlideShapes(slide)) {
     const root = parseXml(P.getShapeXmlString(sh)).root,
       props = firstChildElement(root, qname("p", "spPr", NS.pml)),

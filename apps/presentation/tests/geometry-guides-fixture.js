@@ -1,5 +1,6 @@
 import { P, createDeck } from "../src/model.js";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
+import { C_1267B2 } from '../src/tokens/colors.js';
 
 export const guideControlSizes = [
   [2.7, 1.4],
@@ -32,7 +33,7 @@ export async function geometryGuidesFixture() {
           h: P.inches(h),
         });
       P.setShapeNoFill(shape);
-      P.setShapeStroke(shape, { color: "#1267B2", widthEmu: P.pt(3) });
+      P.setShapeStroke(shape, { color: C_1267B2, widthEmu: P.pt(3) });
     }
   }
   const files = unzipSync(await P.savePresentation(p)),

@@ -12,6 +12,7 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_9CA3AF } from '../src/tokens/colors.js';
 
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 function paint(f) {
@@ -93,7 +94,7 @@ describe("secondary plot fill crossing (native reference)", () => {
               const guides = r.elements.filter(
                 (e) =>
                   e.name.localName === "line" &&
-                  attr(e, "stroke") === "#9CA3AF",
+                  attr(e, "stroke") === C_9CA3AF,
               );
               expect(guides).toHaveLength(6);
               values.forEach((v, i) => {

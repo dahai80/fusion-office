@@ -4,6 +4,7 @@ import {
   layoutTextSvg,
   defaultMeasurer,
 } from "../lib/pptx-preview/src/text-layout.ts";
+import { C_0000FF, C_FF0000 } from '../src/tokens/colors.js';
 
 const piece = (text = "Hgp", sizePx = 40, family = "Arial") => ({
   text,
@@ -216,7 +217,7 @@ describe("zero-advance tokens on overfull lines", () => {
 
   it("retains marks and their formatting across run boundaries", () => {
     const base = piece("e", 20);
-    const mark = { ...piece("\u0301", 20), fillHex: "#ff0000", italic: true };
+    const mark = { ...piece("\u0301", 20), fillHex: C_FF0000, italic: true };
     const next = piece("x", 20);
     const result = layout([base, mark, next]);
     expect(texts(result)).toEqual(["e\u0301", "x"]);
@@ -681,7 +682,7 @@ describe("line-break units across formatting", () => {
   it("does not measure growing prefixes of heavily formatted words", () => {
     const pieces = Array.from({ length: 4000 }, (_, i) => ({
       ...piece("a", 20),
-      fillHex: i % 2 ? "#ff0000" : "#0000ff",
+      fillHex: i % 2 ? C_FF0000 : C_0000FF,
     }));
     let measuredCharacters = 0;
     const result = layoutCore(input(pieces, 100), (text, spec) => {
@@ -1129,7 +1130,7 @@ describe("shaped spans across line-break opportunities", () => {
     expect(layoutTextSvg(value, shaped).match(/<tspan /g)).toHaveLength(1);
   });
   it("retains paint boundaries and uses the shaped width of each emitted span", () => {
-    const a = p("A ", { fillHex: "#ff0000" }),
+    const a = p("A ", { fillHex: C_FF0000 }),
       b = p("b");
     const value = input([a, b], 25),
       result = layoutCore(value, shaped);

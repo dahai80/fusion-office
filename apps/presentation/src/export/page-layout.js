@@ -1,3 +1,4 @@
+import { C_5F5F5F, C_9A9A9A } from '../tokens/colors.js';
 // Page layouts for printing and PDF export: full-page slides, notes pages,
 // an outline, and handouts with 1 to 9 slides a page. Pure geometry: a page
 // is a size in points (1/72 inch) and a list of items placed on it, which
@@ -31,8 +32,8 @@ export const HANDOUT_COUNTS = [1, 2, 3, 4, 6, 9];
 const EMU_PER_PT = 12700;
 const MARGIN = 36;
 const TEXT = "#000000";
-const RULE = "#9a9a9a";
-const FRAME = "#5f5f5f";
+const RULE = C_9A9A9A;
+const FRAME = C_5F5F5F;
 
 // Default orientation for a layout on paper: notes pages, outlines and most
 // handouts read top to bottom on a portrait sheet.

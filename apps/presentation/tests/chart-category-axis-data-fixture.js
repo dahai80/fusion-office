@@ -12,7 +12,8 @@ import {
   qname,
   serializeXml,
 } from "../lib/pptx/src/internal/xml/index.ts";
-export const categoryAxisColors = { primary: "#AC2351", secondary: "#245A41" };
+import { C_245A41, C_AC2351, C_F7F9FB } from '../src/tokens/colors.js';
+export const categoryAxisColors = { primary: C_AC2351, secondary: C_245A41 };
 export function categoryAxisDataDeck({
   kind = "column",
   primaryCount = 4,
@@ -31,7 +32,7 @@ export function categoryAxisDataDeck({
     kind,
     title: undefined,
     legend: undefined,
-    plotAreaFill: "#F7F9FB",
+    plotAreaFill: C_F7F9FB,
     categories: ["P-A", "P-B", "P-C", "P-D"],
     textStyle: { font: "Arial", sizePt: 12 },
     categoryAxisLabelStyle: {

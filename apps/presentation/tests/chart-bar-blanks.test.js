@@ -19,9 +19,10 @@ import {
 } from "../lib/pptx/src/internal/xml/index.ts";
 import { readChartSeriesDisplays } from "../lib/pptx/src/internal/chartml/blank-display.ts";
 import { chartRenderingView } from "../lib/pptx/src/api/fn/charts.ts";
+import { C_2051BB, C_23916F, C_2F8541, C_376CA8, C_E85239 } from '../src/tokens/colors.js';
 
-const colors = ["#E85239", "#2F8541"],
-  D = "#2051BB";
+const colors = [C_E85239, C_2F8541],
+  D = C_2051BB;
 const values = [
   [2, null, 0, 5, null],
   [1, 3, null, 0, null],
@@ -343,7 +344,7 @@ for (const kind of ["column", "bar", "line", "area"])
               // Keep this geometry-only override consistent with options().
               invertIfNegative: false,
               values,
-              color: [...colors, "#376CA8"][i],
+              color: [...colors, C_376CA8][i],
               markerSymbol: "circle",
               markerSizePt: 8,
               smooth: false,
@@ -376,7 +377,7 @@ for (const kind of ["column", "bar", "line", "area"])
               .map(Number),
             outline = r.nodes.find(
               (e) =>
-                e.name.localName === "rect" && attr(e, "stroke") === "#23916F",
+                e.name.localName === "rect" && attr(e, "stroke") === C_23916F,
             );
           expect(
             Math.max(...coordinates.filter((_, i) => i % 2 === 0)),
@@ -393,8 +394,8 @@ for (const kind of ["column", "bar", "line", "area"])
       expect(
         r.nodes.filter(
           (e) =>
-            (attr(e, "fill") === "#376CA8" ||
-              attr(e, "stroke") === "#376CA8") &&
+            (attr(e, "fill") === C_376CA8 ||
+              attr(e, "stroke") === C_376CA8) &&
             (e.name.localName !== "path" || attr(e, "d")),
         ),
       ).toHaveLength(0);

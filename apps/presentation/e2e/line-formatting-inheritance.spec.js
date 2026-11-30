@@ -6,6 +6,15 @@ import {
   lineFormattingFixture,
   lineProperties,
 } from "../tests/line-formatting-fixture.js";
+import { C_315E87 } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_315E87 });
+});
 
 const load = async (page, f, name) => {
   const chooser = page.waitForEvent("filechooser");
@@ -22,7 +31,7 @@ const outline = (page) =>
       await (await fetch(img.src)).text(),
       "image/svg+xml",
     );
-    return [...doc.querySelectorAll('[stroke="#315E87"]')].map((el) => ({
+    return [...doc.querySelectorAll('[stroke="' + C_315E87 + '"]')].map((el) => ({
       dash: el.getAttribute("stroke-dasharray"),
       cap: el.getAttribute("stroke-linecap"),
       join: el.getAttribute("stroke-linejoin"),

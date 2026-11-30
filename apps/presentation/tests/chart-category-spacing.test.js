@@ -12,9 +12,10 @@ import {
   walkElements,
   getAttrValue,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_267AB4, C_27A565, C_853CB5, C_BD3893, C_C97C26, C_D53780 } from '../src/tokens/colors.js';
 
-const axisColor = "#853CB5",
-  dataColor = "#267AB4";
+const axisColor = C_853CB5,
+  dataColor = C_267AB4;
 const categories = ["North", "East", "South", "West"];
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const child = (e, n) => firstChildElement(e, qname("", n, NS.chart));
@@ -299,18 +300,18 @@ describe("native category-axis spacing", () => {
         secondaryValueAxisCrossBetween: "midCat",
         series: [
           { values: [2, 7, 3, 5], color: dataColor },
-          { values: [2, 7, 3, 5], chartKind: "area", color: "#27A565" },
+          { values: [2, 7, 3, 5], chartKind: "area", color: C_27A565 },
           {
             values: [2, 7, 3, 5],
             chartKind: "line",
-            color: "#C97C26",
+            color: C_C97C26,
             markerSymbol: "circle",
           },
           {
             values: [20, 70, 30, 50],
             chartKind: "line",
             secondaryAxis: true,
-            color: "#BD3893",
+            color: C_BD3893,
             markerSymbol: "circle",
           },
         ],
@@ -331,13 +332,13 @@ describe("native category-axis spacing", () => {
     };
     const primary = expectedCenters(r, "between", 4, false, false),
       secondary = expectedCenters(r, "midCat", 4, false, false);
-    for (const [i, p] of points("#C97C26").entries())
+    for (const [i, p] of points(C_C97C26).entries())
       expect(p).toBeCloseTo(primary[i], 1);
-    expect(points("#BD3893")).toHaveLength(4);
-    for (const [i, p] of points("#BD3893").entries())
+    expect(points(C_BD3893)).toHaveLength(4);
+    for (const [i, p] of points(C_BD3893).entries())
       expect(p).toBeCloseTo(secondary[i], 1);
     const area = r.elements.find(
-      (e) => e.name.localName === "path" && attr(e, "fill") === "#27A565",
+      (e) => e.name.localName === "path" && attr(e, "fill") === C_27A565,
     );
     const areaXs = Array.from(
       attr(area, "d").matchAll(/[ML]\s*([-\d.]+)[ ,]+([-\d.]+)/g),
@@ -380,7 +381,7 @@ describe("native category-axis spacing", () => {
             values: [20, 70, 30, 50],
             secondaryAxis: true,
             chartKind: "line",
-            color: "#D53780",
+            color: C_D53780,
           },
         ],
       });
@@ -396,7 +397,7 @@ describe("native category-axis spacing", () => {
       expect(spec.valueAxisCrossBetween).toBe("midCat");
       expect(spec.secondaryValueAxisCrossBetween).toBeUndefined();
       const path = r.elements.find(
-          (e) => e.name.localName === "path" && attr(e, "stroke") === "#D53780",
+          (e) => e.name.localName === "path" && attr(e, "stroke") === C_D53780,
         ),
         xs = Array.from(
           attr(path, "d").matchAll(/[ML]\s*([-\d.]+)[ ,]+([-\d.]+)/g),

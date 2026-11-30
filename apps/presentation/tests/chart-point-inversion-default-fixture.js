@@ -7,6 +7,7 @@ import {
   parseXml,
   serializeXml,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_E85239 } from '../src/tokens/colors.js';
 
 export function chartPointInversionDefaultDeck({
   pointIndex = 0,
@@ -21,7 +22,7 @@ export function chartPointInversionDefaultDeck({
       {
         name: "Signed",
         values: [-2, 4, -3],
-        color: "#E85239",
+        color: C_E85239,
         invertIfNegative: inversion,
         lineColor: null,
       },

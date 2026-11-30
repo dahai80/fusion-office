@@ -52,6 +52,7 @@ import {
 import { commitAndRefresh, requireTxBody } from "./_helpers.ts";
 import { getPresentationTheme, resolveThemeTypeface } from "./theme.ts";
 import { themeForShape } from "./shape-theme.ts";
+import { C_FF0000 } from '../../../../../src/tokens/colors.js';
 // -- Effective rPr cascade (ECMA-376 §21.1.2.4.7) ---------------------------
 //
 // A run's effective character properties are resolved by walking the
@@ -610,7 +611,7 @@ export const getParagraphBulletStyleEffective = (
  *
  * Example: bold the second word of the first paragraph:
  *
- *   setShapeRunFormat(shape, 0, 1, { bold: true, color: '#FF0000' });
+ *   setShapeRunFormat(shape, 0, 1, { bold: true, color: '' + C_FF0000 + '' });
  */
 export const setShapeRunFormat = (
   shape: SlideShapeData,

@@ -13,6 +13,7 @@ import {
 } from "../lib/pptx/src/internal/xml/index.ts";
 import { preserveNativeChartText } from "../lib/pptx/src/internal/chartml/native-text.ts";
 import { buildChartSpaceDoc } from "../lib/pptx/src/internal/chartml/chart-builder.ts";
+import { C_0000FF, C_00FF00, C_127C92, C_16AB74, C_D18329, C_FF0000 } from '../src/tokens/colors.js';
 const a = (n) => qname("a", n, NS.dml),
   c = (n) => qname("c", n, NS.chart),
   attr = (n) => qname("", n, "");
@@ -126,7 +127,7 @@ describe("native chart text properties through represented edits", () => {
     ["sizePt", 23.75, ["sz"]],
     ["bold", false, ["b"]],
     ["italic", true, ["i"]],
-    ["color", "#D18329", ["color"]],
+    ["color", C_D18329, ["color"]],
   ])
     it(`explicit ${field} change retains unrelated body/paragraph/run/script properties`, async () => {
       const f = chartTextDeck(),
@@ -256,7 +257,7 @@ describe("native chart text properties through represented edits", () => {
       categoryAxisLabelStyle: {
         ...chart.spec.categoryAxisLabelStyle,
         font: "Verdana",
-        color: "#127C92",
+        color: C_127C92,
       },
     });
     const after = firstChildElement(
@@ -553,13 +554,13 @@ describe("native chart text properties through represented edits", () => {
   it("native scheme text continues to follow its chart-local mapping after data edits and theme changes", async () => {
     const f = chartTextDeck(),
       before = textBlocks(f.p, f.shape);
-    P.setPresentationTheme(f.p, { accent1: "#FF0000", accent3: "#00FF00" });
+    P.setPresentationTheme(f.p, { accent1: C_FF0000, accent3: C_00FF00 });
     const green = P.getShapeChartSpec(f.shape).textStyle.color;
     expect(green).toMatch(/^#00[0-9A-F]{2}00$/);
     expect(green).not.toBe("#000000");
     edit(f);
     expect(P.getShapeChartSpec(f.shape).textStyle.color).toBe(green);
-    P.setPresentationTheme(f.p, { accent3: "#0000FF" });
+    P.setPresentationTheme(f.p, { accent3: C_0000FF });
     const blue = P.getShapeChartSpec(f.shape).textStyle.color;
     expect(blue).toMatch(/^#0000[0-9A-F]{2}$/);
     expect(blue).not.toBe("#000000");
@@ -587,7 +588,7 @@ describe("native chart text properties through represented edits", () => {
         ...chart.spec,
         categoryAxisLabelStyle: {
           ...chart.spec.categoryAxisLabelStyle,
-          color: "#16AB74",
+          color: C_16AB74,
         },
         series: chart.spec.series.map((s) => ({ ...s, values: [17, 23, 31] })),
       }),

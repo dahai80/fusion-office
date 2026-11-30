@@ -1,3 +1,4 @@
+import { C_0063B1, C_00B050, C_8E44AD, C_E81224, C_FF66CC, C_FF8C00, C_FFFF00, C_FFFFFF } from '../tokens/colors.js';
 // The pens on the Draw tab: a collection the user adds to, changes, puts in
 // order and removes from, kept on this device between sessions.
 //
@@ -25,7 +26,7 @@ export const PEN_TYPES = {
     label: "Highlighter",
     widths: [2, 4, 6, 8, 10],
     textures: ["solid"],
-    defaults: { color: "#FFFF00", width: 6, texture: "solid" },
+    defaults: { color: C_FFFF00, width: 6, texture: "solid" },
   },
 };
 export const TEXTURE_LABELS = {
@@ -37,7 +38,7 @@ export const TEXTURE_LABELS = {
 // and the tab's commands keep pointing at the same pens.
 export const DEFAULT_PENS = [
   { id: "pen1", type: "pen", color: "#000000", width: 1, texture: "solid" },
-  { id: "pen2", type: "pen", color: "#E81224", width: 1, texture: "solid" },
+  { id: "pen2", type: "pen", color: C_E81224, width: 1, texture: "solid" },
   {
     id: "pen3",
     type: "pencil",
@@ -48,22 +49,22 @@ export const DEFAULT_PENS = [
   {
     id: "highlighter",
     type: "highlighter",
-    color: "#FFFF00",
+    color: C_FFFF00,
     width: 6,
     texture: "solid",
   },
 ];
 const COLOR_NAMES = {
   "#000000": "Black",
-  "#FFFFFF": "White",
-  "#E81224": "Red",
-  "#0063B1": "Blue",
+  [C_FFFFFF]: "White",
+  [C_E81224]: "Red",
+  [C_0063B1]: "Blue",
   "#595959": "Graphite",
-  "#FFFF00": "Yellow",
-  "#00B050": "Green",
-  "#FF8C00": "Orange",
-  "#8E44AD": "Purple",
-  "#FF66CC": "Pink",
+  [C_FFFF00]: "Yellow",
+  [C_00B050]: "Green",
+  [C_FF8C00]: "Orange",
+  [C_8E44AD]: "Purple",
+  [C_FF66CC]: "Pink",
 };
 const HEX = /^#[0-9A-F]{6}$/;
 

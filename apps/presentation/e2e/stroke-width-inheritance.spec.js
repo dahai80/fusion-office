@@ -2,6 +2,15 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { P, createDeck, parseDeck } from "../src/model.js";
+import { C_1267B2 } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_1267B2 });
+});
 
 test("outline widths inherit from theme styles through clipboard and .pptx download", async ({
   page,
@@ -23,7 +32,7 @@ test("outline widths inherit from theme styles through clipboard and .pptx downl
       preset: "rect",
     });
   P.setShapeNoFill(shape);
-  P.setShapeStroke(shape, { color: "#1267B2" });
+  P.setShapeStroke(shape, { color: C_1267B2 });
   const files = unzipSync(await P.savePresentation(p)),
     name = P.getSlidePartName(s).slice(1);
   files[name] = strToU8(
@@ -57,7 +66,7 @@ test("outline widths inherit from theme styles through clipboard and .pptx downl
         decodeURIComponent(im.src.split(",")[1]),
         "image/svg+xml",
       );
-      return [...xml.querySelectorAll('[stroke="#1267B2"]')].map((g) =>
+      return [...xml.querySelectorAll('[stroke="' + C_1267B2 + '"]')].map((g) =>
         Number(g.getAttribute("stroke-width")),
       );
     });

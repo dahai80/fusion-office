@@ -12,6 +12,7 @@ import {
   qname,
   serializeXml,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_2F8541, C_376CA8, C_845B20, C_B6327E, C_E85239 } from '../src/tokens/colors.js';
 const child = (e, name) => firstChildElement(e, qname("c", name, NS.chart));
 
 // Cache availability is native metadata: both an absent cache and an authored
@@ -63,7 +64,7 @@ export function chartCacheAvailabilityDeck({
         sizePt: 14,
         title: "Cache availability",
         ...(["pie", "doughnut"].includes(kind)
-          ? { series: [{ name: "Alpha", values: [2, 4, 3], color: "#E85239" }] }
+          ? { series: [{ name: "Alpha", values: [2, 4, 3], color: C_E85239 }] }
           : {}),
         ...options,
       });
@@ -113,7 +114,7 @@ export function chartDoughnutExtentsDeck(seriesValues) {
         {
           name: "Rings",
           values: [2, 4, 3],
-          pointColors: ["#E85239", "#2F8541", "#376CA8", "#845B20", "#B6327E"],
+          pointColors: [C_E85239, C_2F8541, C_376CA8, C_845B20, C_B6327E],
         },
       ],
     }),

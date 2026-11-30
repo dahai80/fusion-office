@@ -1,4 +1,13 @@
 import { test, expect } from "@playwright/test";
+import { C_10C030, C_16827C, C_18A46D, C_2050C0, C_371B96, C_47B2D9, C_8F2D73, C_C02040, C_C41B68, C_D9B744, C_E48F23, C_FFFFFF } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_10C030, C_16827C, C_18A46D, C_2050C0, C_371B96, C_47B2D9, C_8F2D73, C_C02040, C_C41B68, C_D9B744, C_E48F23, C_FFFFFF });
+});
 
 // Multi-stop controls use native premultiplied sRGB interpolation, independently
 // of the special two-color power transfer. Exercise image and editor paints.
@@ -18,36 +27,36 @@ for (const gradientRendering of ["svg", "css"])
         { renderSlideToSvg } = await import("/lib/pptx-preview/src/index.ts"),
         lists = [
           [
-            [0, "#8F2D73", 1],
-            [1, "#16827C", 1],
+            [0, C_8F2D73, 1],
+            [1, C_16827C, 1],
           ],
           [
-            [0, "#8F2D73", 0.2],
-            [1, "#16827C", 0.8],
+            [0, C_8F2D73, 0.2],
+            [1, C_16827C, 0.8],
           ],
           [
-            [0, "#8F2D73", 0.2],
-            [0.4, "#D9B744", 0.8],
-            [1, "#16827C", 0.5],
+            [0, C_8F2D73, 0.2],
+            [0.4, C_D9B744, 0.8],
+            [1, C_16827C, 0.5],
           ],
           [
-            [0, "#371B96", 0.35],
-            [0.25, "#E48F23", 0],
-            [0.32, "#18A46D", 0.75],
-            [0.62, "#C41B68", 0.5],
-            [1, "#47B2D9", 0],
+            [0, C_371B96, 0.35],
+            [0.25, C_E48F23, 0],
+            [0.32, C_18A46D, 0.75],
+            [0.62, C_C41B68, 0.5],
+            [1, C_47B2D9, 0],
           ],
           [
-            [0, "#C02040", 1],
-            [0.49998, "#C02040", 1],
-            [0.50002, "#2050C0", 1],
-            [1, "#2050C0", 1],
+            [0, C_C02040, 1],
+            [0.49998, C_C02040, 1],
+            [0.50002, C_2050C0, 1],
+            [1, C_2050C0, 1],
           ],
           [
-            [0, "#371B96", 0.5],
-            [0.25, "#E48F23", 0.5],
-            [0.75, "#18A46D", 0.5],
-            [1, "#C41B68", 0.5],
+            [0, C_371B96, 0.5],
+            [0.25, C_E48F23, 0.5],
+            [0.75, C_18A46D, 0.5],
+            [1, C_C41B68, 0.5],
           ],
         ],
         tile = { left: 0.15, top: 0.2, right: 0.45, bottom: 0.35 },
@@ -83,7 +92,7 @@ for (const gradientRendering of ["svg", "css"])
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
       for (const stops of lists)
         for (const config of configurations)
-          for (const background of ["#FFFFFF", "#203040"])
+          for (const background of [C_FFFFFF, "#203040"])
             for (const preset of ["rect", "ellipse", "diamond"]) {
               const p = createDeck("blank"),
                 s = P.getSlides(p)[0],
@@ -103,7 +112,7 @@ for (const gradientRendering of ["svg", "css"])
                   opacity,
                 })),
               });
-              P.setShapeStroke(shape, { color: "#10C030", widthEmu: 4 * 9525 });
+              P.setShapeStroke(shape, { color: C_10C030, widthEmu: 4 * 9525 });
               const image = new Image();
               image.src =
                 "data:image/svg+xml," +

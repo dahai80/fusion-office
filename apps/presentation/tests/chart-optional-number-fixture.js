@@ -1,4 +1,5 @@
 import { chartPercentFormatDeck } from "./chart-percent-format-fixture.js";
+import { C_2468AC } from '../src/tokens/colors.js';
 
 // Native reference label/axis sequences, independently measured by text color.
 // Include blank optional integer digits and the authored decimal point.
@@ -213,7 +214,7 @@ export function chartOptionalNumberDeck({
       ...(format !== null ? { numberFormat: format } : {}),
       numberFormatSourceLinked: false,
     },
-    valueAxisLabelStyle: { font: "Arial", sizePt: 12, color: "#2468AC" },
+    valueAxisLabelStyle: { font: "Arial", sizePt: 12, color: C_2468AC },
     ...options,
   });
 }

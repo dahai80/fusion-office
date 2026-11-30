@@ -12,6 +12,7 @@ import {
   chartRoot,
   workbook,
 } from "./chart-copy-fixture.js";
+import { C_845B20, C_E85239, C_FFF0D1 } from '../src/tokens/colors.js';
 
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const measureText = (text, font) => ({
@@ -35,13 +36,13 @@ function fixture(
     legend: {
       position,
       textStyle: { font: "Arial", sizePt },
-      fill: "#FFF0D1",
-      strokeColor: "#845B20",
+      fill: C_FFF0D1,
+      strokeColor: C_845B20,
     },
     series: names.map((name, i) => ({
       name,
       values: [2 + (i % 3), 4, 3, 5],
-      color: "#E85239",
+      color: C_E85239,
       ...(kind === "line" ? { markerSymbol: "none" } : {}),
     })),
   });
@@ -66,7 +67,7 @@ function rendered(f, slide = f.slide, p = f.p) {
       .sort((a, b) => +attr(a, "x") - +attr(b, "x")),
   );
   const legend = nodes.find(
-    (e) => e.name.localName === "rect" && attr(e, "fill") === "#FFF0D1",
+    (e) => e.name.localName === "rect" && attr(e, "fill") === C_FFF0D1,
   );
   return { svg, rows, labels, legend };
 }

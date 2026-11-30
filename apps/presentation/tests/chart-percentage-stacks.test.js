@@ -13,6 +13,7 @@ import {
   qname,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_17589B, C_9152BD, C_CC8800, C_ECF5E9 } from '../src/tokens/colors.js';
 
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const num = (e, n) => Number(attr(e, n));
@@ -28,13 +29,13 @@ function paint(f) {
   return {
     svg,
     plot: nodes.find(
-      (e) => e.name.localName === "rect" && attr(e, "fill") === "#ECF5E9",
+      (e) => e.name.localName === "rect" && attr(e, "fill") === C_ECF5E9,
     ),
     labels: nodes.filter(
-      (e) => e.name.localName === "text" && attr(e, "fill") === "#17589B",
+      (e) => e.name.localName === "text" && attr(e, "fill") === C_17589B,
     ),
     grids: nodes.filter(
-      (e) => e.name.localName === "line" && attr(e, "stroke") === "#9152BD",
+      (e) => e.name.localName === "line" && attr(e, "stroke") === C_9152BD,
     ),
     bars: nodes.filter(
       (e) => e.name.localName === "rect" && colors.includes(attr(e, "fill")),
@@ -235,7 +236,7 @@ for (const secondary of [false, true])
         r = paint(f),
         nodes = [];
       walkElements(parseXml(r.svg).root, (e) => nodes.push(e));
-      const paths = ["#882266", "#CC8800"].map((color) =>
+      const paths = ["#882266", C_CC8800].map((color) =>
           nodes.find(
             (e) => e.name.localName === "path" && attr(e, "stroke") === color,
           ),

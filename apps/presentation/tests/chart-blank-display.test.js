@@ -21,10 +21,11 @@ import {
   readChartBlankDisplays,
 } from "../lib/pptx/src/internal/chartml/blank-display.ts";
 import { chartRenderingView } from "../lib/pptx/src/api/fn/charts.ts";
+import { C_2F8541, C_376CA8, C_E85239 } from '../src/tokens/colors.js';
 
 const child = (e, n) => firstChildElement(e, qname("c", n, NS.chart)),
   attr = (e, n) => getAttrValue(e, qname("", n, "")),
-  colors = ["#E85239", "#2F8541", "#376CA8"];
+  colors = [C_E85239, C_2F8541, C_376CA8];
 function document(f, mutate) {
   const part = P._internalPackageOf(f.p).getPart(chartRoot(f.shape)),
     doc = parseXml(new TextDecoder().decode(part.data));

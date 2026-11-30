@@ -2,6 +2,7 @@
 // white, and Puter's AI is asked what it says, as text or as math (LaTeX).
 // The call goes through `chat`, so tests can answer in place of the model.
 import { strokeSamples, strokeStyle } from "./ink-model.js";
+import { C_FFFFFF } from '../tokens/colors.js';
 
 const PROMPTS = {
   text: "The picture shows handwriting drawn with a pen. Transcribe exactly what is written, keeping its line breaks, spelling and capitalisation. Reply with the transcription only: no quotes, labels or commentary. If nothing in it is legible, reply with nothing.",
@@ -51,7 +52,7 @@ export function inkToPng(
   canvas.width = Math.max(64, Math.ceil(box.w * scale + margin * 2));
   canvas.height = Math.max(64, Math.ceil(box.h * scale + margin * 2));
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = C_FFFFFF;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.strokeStyle = "#000000";
   ctx.lineCap = "round";

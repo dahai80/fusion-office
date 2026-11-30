@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { P, createDeck, parseDeck } from "../src/model.js";
 import { renderSlideToSvg } from "../lib/pptx-preview/src/index.ts";
+import { C_0000FF, C_00FF00, C_20A080, C_D01070, C_FF0000, C_FF7878, C_FFE5FF } from '../src/tokens/colors.js';
 
 const stops = [
-  { offset: 0, color: "#FF0000" },
-  { offset: 0.5, color: "#00FF00" },
-  { offset: 1, color: "#0000FF" },
+  { offset: 0, color: C_FF0000 },
+  { offset: 0.5, color: C_00FF00 },
+  { offset: 1, color: C_0000FF },
 ];
 function fixture(angleDeg = 45, scaled = false, w = 300, h = 180) {
   const p = createDeck("blank"),
@@ -270,23 +271,23 @@ describe("gradient stop colors", () => {
               : P.getSlideMasterBackgroundGradientFill(loaded, layout, context);
       expect(grad.stops[0]).toEqual({
         offset: 0,
-        color: "#FF7878",
+        color: C_FF7878,
         opacity: 0.5,
       });
       expect(grad.stops[1]).toEqual({
         offset: 0.5,
-        color: "#FFE5FF",
+        color: C_FFE5FF,
         opacity: 0,
       });
       expect(grad.stops[2].color).toBe(theme.accent2);
       const rendered = svg(loaded);
-      expect(rendered).toContain('stop-color="#FF7878" stop-opacity="0.5"');
+      expect(rendered).toContain('stop-color="' + C_FF7878 + '" stop-opacity="0.5"');
       expect(rendered).toContain('stop-opacity="0"');
       expect(unzipSync(await P.savePresentation(loaded))).toEqual(before);
       if (level === "shape")
         expect(
           P.getShapeGradientFill(P.getSlideShapes(slide)[0]).stops[0].color,
-        ).toBe("#FF0000");
+        ).toBe(C_FF0000);
     },
   );
   it.each([0, 0.25, 1])(
@@ -344,7 +345,7 @@ it("bounds exact alpha composition to two layers for dense stop lists", () => {
   P.setShapeGradientFill(shape, {
     stops: Array.from({ length: 501 }, (_, i) => ({
       offset: i / 500,
-      color: i % 2 ? "#20A080" : "#D01070",
+      color: i % 2 ? C_20A080 : C_D01070,
       opacity: i % 3 ? 0.2 : 0.9,
     })),
   });

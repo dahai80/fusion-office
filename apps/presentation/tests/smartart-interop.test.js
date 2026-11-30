@@ -16,6 +16,7 @@ import {
   ringNodeFraction,
   wheelSlice,
 } from "../lib/pptx/src/api/fn/smartart/geometry.ts";
+import { C_C00000 } from '../src/tokens/colors.js';
 
 const EMU = 914400;
 const defOf = (id, rightToLeft = false) => {
@@ -250,7 +251,7 @@ describe("SmartArt presentation trees", () => {
           colors: "accent1",
           style: "flat",
           items: SAMPLE.map((it, i) =>
-            i === 0 ? { ...it, format: { [name]: { fill: "#C00000" } } } : it,
+            i === 0 ? { ...it, format: { [name]: { fill: C_C00000 } } } : it,
           ),
         },
         x: 0,

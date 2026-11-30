@@ -1,4 +1,13 @@
 import { test, expect } from "@playwright/test";
+import { C_0000FF, C_00FF00, C_20D060, C_3050E0, C_F02040, C_FF0000, C_FFFFFF } from '../src/tokens/colors.js';
+
+test.beforeEach(async ({ page }) => {
+  // Token color constants are referenced inside page.evaluate
+  // callbacks, which run in the browser: expose them as globals.
+  await page.addInitScript((vals) => {
+    for (const [name, value] of Object.entries(vals)) window[name] = value;
+  }, { C_0000FF, C_00FF00, C_20D060, C_3050E0, C_F02040, C_FF0000, C_FFFFFF });
+});
 
 // Ordinary gradients interpolate after premultiplication by alpha.
 // Sample the rendered SVG rather than checking its implementation structure.
@@ -26,7 +35,7 @@ for (const gradientRendering of ["svg", "css"])
         [0.5, 0, 0.5],
         [0.25, 0.25, 0.25],
       ])
-        for (const background of ["#FFFFFF", "#000000"]) {
+        for (const background of [C_FFFFFF, "#000000"]) {
           const p = createDeck("blank"),
             s = P.getSlides(p)[0];
           P.setSlideBackground(s, background);
@@ -40,9 +49,9 @@ for (const gradientRendering of ["svg", "css"])
           P.setShapeGradientFill(shape, {
             angleDeg: 0,
             stops: [
-              { offset: 0, color: "#FF0000", opacity: alphas[0] },
-              { offset: 0.5, color: "#00FF00", opacity: alphas[1] },
-              { offset: 1, color: "#0000FF", opacity: alphas[2] },
+              { offset: 0, color: C_FF0000, opacity: alphas[0] },
+              { offset: 0.5, color: C_00FF00, opacity: alphas[1] },
+              { offset: 1, color: C_0000FF, opacity: alphas[2] },
             ],
           });
           const image = new Image();
@@ -75,7 +84,7 @@ for (const gradientRendering of ["svg", "css"])
       const a = alphas[interval],
         b = alphas[interval + 1],
         alpha = a * (1 - t) + b * t;
-      const bg = background === "#FFFFFF" ? 255 : 0;
+      const bg = background === C_FFFFFF ? 255 : 0;
       const colors = [
         [255, 0, 0],
         [0, 255, 0],
@@ -130,9 +139,9 @@ test("CSS and SVG gradient paints agree after transforms and effects", async ({
               angleDeg: angle,
               scaled,
               stops: [
-                { offset: 0, color: "#F02040", opacity: 0.27 },
-                { offset: 0.55, color: "#20D060", opacity: 0.81 },
-                { offset: 1, color: "#3050E0", opacity: 0.45 },
+                { offset: 0, color: C_F02040, opacity: 0.27 },
+                { offset: 0.55, color: C_20D060, opacity: 0.81 },
+                { offset: 1, color: C_3050E0, opacity: 0.45 },
               ],
             });
             P.setShapeRotation(shape, 23);

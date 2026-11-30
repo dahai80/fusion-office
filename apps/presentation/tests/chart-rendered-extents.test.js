@@ -11,9 +11,10 @@ import {
   getAttrValue,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_167B83, C_3C1A7E, C_9F3072 } from '../src/tokens/colors.js';
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
-const labelColor = "#3C1A7E",
-  dataColor = "#167B83";
+const labelColor = C_3C1A7E,
+  dataColor = C_167B83;
 function fixture(spec = {}) {
   const { kind = "column", ...options } = spec;
   const p = createDeck("blank"),
@@ -120,7 +121,7 @@ describe("category chart rendered data extents", () => {
       ]);
     });
     it(`${kind} uses the longest independent series when category labels are shorter`, () => {
-      const second = "#9F3072",
+      const second = C_9F3072,
         f = fixture({
           kind,
           categories: ["First", "Second"],
@@ -161,7 +162,7 @@ describe("category chart rendered data extents", () => {
   it.each([false, true])(
     "resolves domains across shared or independent plot groups (secondary: %s)",
     (secondary) => {
-      const second = "#9F3072",
+      const second = C_9F3072,
         r = rendered(
           fixture({
             series: [

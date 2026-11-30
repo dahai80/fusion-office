@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { createMappedColorDeck } from "./fixtures.js";
 import { P, createDeck, parseDeck, preview } from "../src/model.js";
+import { C_ABCDEF, C_EEEEEE, C_FEDCBA } from '../src/tokens/colors.js';
 
 async function inheritedDeck() {
   const pres = createDeck(),
@@ -102,8 +103,8 @@ describe("shared master reads", () => {
     // order. Replacing bytes must discard both the index and its ordering.
     const grouped = `<p:grpSp><p:nvGrpSpPr><p:cNvPr id="900" name="Group"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>${duplicate}</p:grpSp>`;
     c.master.data = strToU8(original.replace(body, grouped + body));
-    expect(read()).toEqual({ kind: "solid", color: "#ABCDEF" });
-    expect(read()).toEqual({ kind: "solid", color: "#ABCDEF" });
+    expect(read()).toEqual({ kind: "solid", color: C_ABCDEF });
+    expect(read()).toEqual({ kind: "solid", color: C_ABCDEF });
   });
 
   it("refreshes inherited geometry and paint after bytes, parts, and relationships change", async () => {
@@ -133,7 +134,7 @@ describe("shared master reads", () => {
     );
     const changed = {
       bounds: { ...original.bounds, x: 909 },
-      fill: { kind: "solid", color: "#ABCDEF" },
+      fill: { kind: "solid", color: C_ABCDEF },
       stroke: { ...original.stroke, widthEmu: 25400 },
     };
     expect(read(c)).toEqual(changed);
@@ -192,13 +193,13 @@ describe("shared master reads", () => {
     expect(first.margin).toBe(5678);
     expect(first.direction).toBe("vert270");
     expect(first.effects).toEqual([
-      { kind: "glow", radiusEmu: 12700, color: "#ABCDEF" },
+      { kind: "glow", radiusEmu: 12700, color: C_ABCDEF },
     ]);
     expect(first.gradient.stops[0].color).toBe("#123456");
     first.gradient.stops[0].color = "#000000";
     first.effects[0].color = "#000000";
     expect(read().gradient.stops[0].color).toBe("#123456");
-    expect(read().effects[0].color).toBe("#ABCDEF");
+    expect(read().effects[0].color).toBe(C_ABCDEF);
     c.master.data = strToU8(
       strFromU8(c.master.data)
         .replace('i="1"', 'i="0"')
@@ -283,20 +284,20 @@ describe("shared master reads", () => {
     const pattern = P.getSlideMasterBackgroundPatternFill(c.pres, c.layout);
     expect(pattern).toEqual({
       preset: "pct50",
-      foreground: "#ABCDEF",
-      background: "#FEDCBA",
+      foreground: C_ABCDEF,
+      background: C_FEDCBA,
     });
     pattern.foreground = "#000000";
     expect(
       P.getSlideMasterBackgroundPatternFill(c.pres, c.layout).foreground,
-    ).toBe("#ABCDEF");
+    ).toBe(C_ABCDEF);
     replaceBackground(
       c.master,
       `<a:gradFill><a:gsLst><a:gs pos="0">${color("111111")}</a:gs><a:gs pos="100000">${color("EEEEEE")}</a:gs></a:gsLst><a:lin ang="5400000"/></a:gradFill>`,
     );
     const gradient = P.getSlideMasterBackgroundGradientFill(c.pres, c.layout);
     expect(gradient.angleDeg).toBe(90);
-    expect(gradient.stops.map((s) => s.color)).toEqual(["#111111", "#EEEEEE"]);
+    expect(gradient.stops.map((s) => s.color)).toEqual(["#111111", C_EEEEEE]);
     gradient.stops[0].color = "#000000";
     expect(
       P.getSlideMasterBackgroundGradientFill(c.pres, c.layout).stops[0].color,

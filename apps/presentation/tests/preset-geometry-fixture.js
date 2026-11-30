@@ -1,10 +1,11 @@
 import { P, createDeck } from "../src/model.js";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
+import { C_4080C0, C_FFFFFF } from '../src/tokens/colors.js';
 
 export async function presetGeometryFixture() {
   const p = createDeck("blank"),
     slide = P.getSlides(p)[0];
-  P.setSlideBackground(slide, "#FFFFFF");
+  P.setSlideBackground(slide, C_FFFFFF);
   for (const [i, preset] of [
     "rightArrow",
     "diamond",
@@ -20,7 +21,7 @@ export async function presetGeometryFixture() {
       h: P.inches(2.5),
       text: `${preset} adjustable text bounds`,
     });
-    P.setShapeFill(sh, "#4080C0");
+    P.setShapeFill(sh, C_4080C0);
     P.setShapeStroke(sh, { color: "#203060", widthEmu: P.pt(2) });
     P.setShapeTextFormat(sh, { font: "Arial", size: 18 });
     P.setShapeTextAnchor(sh, "top");

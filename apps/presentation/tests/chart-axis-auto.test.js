@@ -10,6 +10,7 @@ import {
   firstChildElement,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_FFFFFF } from '../src/tokens/colors.js';
 const child = (e, n, ns = NS.chart) => firstChildElement(e, qname("", n, ns));
 const bytes = (s) => new TextEncoder().encode(s);
 const measure = (text, font) => ({
@@ -340,7 +341,7 @@ describe("native automatic chart axis-label orientation", () => {
     walkElements(
       parseXml(renderSlideToSvg(f.p, f.slide, { measureText: measure })).root,
       (e) => {
-        if (e.name.localName === "rect" && attrOf(e, "fill") !== "#FFFFFF")
+        if (e.name.localName === "rect" && attrOf(e, "fill") !== C_FFFFFF)
           nodes.push(e);
       },
     );

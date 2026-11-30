@@ -8,11 +8,12 @@ import {
   qname,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_167E9B, C_23916F, C_E85239, C_ECF5E9 } from '../src/tokens/colors.js';
 
-const F = "#ECF5E9",
-  O = "#23916F",
-  G = "#167E9B",
-  S = "#E85239";
+const F = C_ECF5E9,
+  O = C_23916F,
+  G = C_167E9B,
+  S = C_E85239;
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
 const bounds = (e) => ["x", "y", "width", "height"].map((n) => +attr(e, n));
 function paint(options = {}, width = 7, height = 4) {

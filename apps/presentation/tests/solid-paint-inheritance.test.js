@@ -13,6 +13,7 @@ import {
   solidPaintInheritanceFixture,
 } from "./solid-paint-inheritance-fixture.js";
 import { paintStyleFixture } from "./paint-style-copy-fixture.js";
+import { C_182F44, C_315E87, C_522E1C, C_D04432 } from '../src/tokens/colors.js';
 
 const attribute = (el, n) => getAttrValue(el, qname("", n, ""));
 function paintedShapes(p, s) {
@@ -161,7 +162,7 @@ describe("effective solid color readers", () => {
         ),
       master: solid('<a:srgbClr val="00FF00"/>'),
     });
-    expect(resolvePaint(f).fill).toBe("#D04432");
+    expect(resolvePaint(f).fill).toBe(C_D04432);
     nativeRgb(resolvePaint(f).stroke, [24, 47, 67]);
     expect(P.getShapeStrokeEffective(f.pres, f.shape).widthEmu).toBe(17780);
   });
@@ -172,7 +173,7 @@ describe("effective solid color readers", () => {
       master:
         solid('<a:srgbClr val="00FF00"/>') + line('<a:srgbClr val="D04432"/>'),
     });
-    expect(resolvePaint(f)).toEqual({ fill: null, stroke: "#D04432" });
+    expect(resolvePaint(f)).toEqual({ fill: null, stroke: C_D04432 });
   });
   it("observes replaced layout bytes and explicit host color maps without caching resolved paint", async () => {
     const f = await paintStyleFixture({
@@ -183,12 +184,12 @@ describe("effective solid color readers", () => {
     });
     expect(
       P.getShapeFillColorResolvedEffective(f.pres, f.shape, { tx1: "accent1" }),
-    ).toBe("#182F44");
+    ).toBe(C_182F44);
     expect(
       P.getShapeStrokeColorResolvedEffective(f.pres, f.shape, {
         tx1: "accent1",
       }),
-    ).toBe("#182F44");
+    ).toBe(C_182F44);
     const part = P._internalPackageOf(f.pres).getPart(
       P.getSlideLayoutPartName(P.getSlideLayout(f.slide)),
     );
@@ -200,12 +201,12 @@ describe("effective solid color readers", () => {
     );
     expect(
       P.getShapeFillColorResolvedEffective(f.pres, f.shape, { tx1: "accent1" }),
-    ).toBe("#315E87");
+    ).toBe(C_315E87);
     expect(
       P.getShapeStrokeColorResolvedEffective(f.pres, f.shape, {
         tx1: "accent1",
       }),
-    ).toBe("#315E87");
+    ).toBe(C_315E87);
   });
   it("uses the owning master theme and observes relationship changes", async () => {
     const f = await paintStyleFixture({
@@ -218,7 +219,7 @@ describe("effective solid color readers", () => {
           '<a:schemeClr val="accent1"><a:lumMod val="50000"/></a:schemeClr>',
         ),
     });
-    expect(resolvePaint(f)).toEqual({ fill: "#182F44", stroke: "#182F44" });
+    expect(resolvePaint(f)).toEqual({ fill: C_182F44, stroke: C_182F44 });
     const pkg = P._internalPackageOf(f.pres),
       theme = pkg.parts.find(
         (p) => p.name.includes("/theme/") && p.name.endsWith(".xml"),
@@ -233,7 +234,7 @@ describe("effective solid color readers", () => {
     rels.items.find((r) => r.type.endsWith("/theme")).target =
       "../theme/owner.xml";
     pkg.setRels(master, rels);
-    expect(resolvePaint(f)).toEqual({ fill: "#522E1C", stroke: "#522E1C" });
+    expect(resolvePaint(f)).toEqual({ fill: C_522E1C, stroke: C_522E1C });
   });
   it("preserves all rendered paint through save, edits and bidirectional slide transfer", async () => {
     const source = await parseDeck(await solidPaintInheritanceFixture()),

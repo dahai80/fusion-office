@@ -13,9 +13,10 @@ import {
   qname,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_2F8541, C_376CA8, C_E85239, C_EA7423, C_FFF0D1 } from '../src/tokens/colors.js';
 
 const attr = (e, n) => getAttrValue(e, qname("", n, ""));
-const colors = ["#E85239", "#2F8541", "#376CA8"];
+const colors = [C_E85239, C_2F8541, C_376CA8];
 function render(p, slide) {
   const nodes = [];
   walkElements(
@@ -87,7 +88,7 @@ describe("automatic line legend key geometry", () => {
       const circle = r.nodes.find(
         (e) =>
           e.name.localName === "circle" &&
-          attr(e, "stroke") === "#EA7423" &&
+          attr(e, "stroke") === C_EA7423 &&
           Math.abs(+attr(e, "cy") - +attr(r.lines[0], "y1")) < 0.02 &&
           Math.abs(
             +attr(e, "cx") -
@@ -145,7 +146,7 @@ describe("automatic line legend key geometry", () => {
         })),
       }),
       r = render(f.p, f.slide),
-      box = r.nodes.find((e) => attr(e, "fill") === "#FFF0D1"),
+      box = r.nodes.find((e) => attr(e, "fill") === C_FFF0D1),
       left = +attr(box, "x"),
       right = left + +attr(box, "width"),
       top = +attr(box, "y"),

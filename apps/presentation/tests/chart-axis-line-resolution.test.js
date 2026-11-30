@@ -18,6 +18,7 @@ import {
   getAttrValue,
   walkElements,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_182D73, C_1B7CA3, C_3C9A27, C_76788D } from '../src/tokens/colors.js';
 const attr = (e, n) => getAttrValue(e, qname("", n, "")),
   child = (e, n, ns = NS.chart) => firstChildElement(e, qname("", n, ns));
 const view = (f) => chartRenderingView(f.shape).axisLines;
@@ -143,10 +144,10 @@ for (const target of ["category", "value", "major"])
           mode === "none"
             ? { kind: "none" }
             : mode === "color"
-              ? { kind: "solid", color: "#1B7CA3", opacity: 0.4 }
+              ? { kind: "solid", color: C_1B7CA3, opacity: 0.4 }
               : mode === "zero"
-                ? { kind: "solid", color: "#1B7CA3", opacity: 1 }
-                : { kind: "solid", color: "#76788D", opacity: 0.6 },
+                ? { kind: "solid", color: C_1B7CA3, opacity: 1 }
+                : { kind: "solid", color: C_76788D, opacity: 0.6 },
         );
         const es = strokes(f),
           expected = v.paint.kind === "none" ? "none" : v.paint.color;
@@ -179,7 +180,7 @@ for (const style of [2, 33, 41])
       });
       expect(view(f).value.line.paint).toEqual({
         kind: "solid",
-        color: variant ? "#76788D" : "#132561",
+        color: variant ? C_76788D : "#132561",
         opacity: 0.6,
       });
       expect(view(f).value.line.widthEmu).toBe(57150);
@@ -193,7 +194,7 @@ for (const kind of ["bar", "column", "line", "area"])
       es = strokes(f);
     expect(es.length).toBeGreaterThan(3);
     for (const e of es) {
-      expect(attr(e, "stroke")).toBe("#1B7CA3");
+      expect(attr(e, "stroke")).toBe(C_1B7CA3);
       expect(attr(e, "stroke-opacity")).toBe("0.4");
       expect(attr(e, "stroke-width")).toBe("4");
       expect(attr(e, "stroke-linecap")).toBe("square");
@@ -384,7 +385,7 @@ for (const themeOwner of ["layout", "slide", "chart"])
       f.part.data = new TextEncoder().encode(serializeXml(doc));
       expect(view(f).value.line.paint).toEqual({
         kind: "solid",
-        color: style === 2 ? "#3C9A27" : "#182D73",
+        color: style === 2 ? C_3C9A27 : C_182D73,
         opacity: 1,
       });
     });

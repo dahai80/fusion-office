@@ -4,6 +4,7 @@ import { P, preview, parseDeck, createDeck } from "../src/model.js";
 import { readPatternFixture, patternXml } from "./pattern-opacity-fixture.js";
 import { shapeStyleDeck } from "./shape-style-reference-fixture.js";
 import { importSlideTemplate } from "../lib/pptx/src/api/fn/template-import.ts";
+import { C_1111FF, C_29CD53, C_29CD53b3, C_ED3719, C_ED371955, C_FFFF11, C_FFFFFF } from '../src/tokens/colors.js';
 
 const cases = [
   ...["slide", "layout", "master", "layoutDecoration", "masterDecoration"].map(
@@ -81,8 +82,8 @@ it("keeps opaque public results unchanged and foreign alpha opaque", async () =>
   });
   expect(P.getShapePatternFill(f.pres, f.shape)).toEqual({
     preset: "cross",
-    foreground: "#ED3719",
-    background: "#29CD53",
+    foreground: C_ED3719,
+    background: C_29CD53,
   });
   const markup = decodeURIComponent(
     preview(f.pres, f.slide).split(",").slice(1).join(","),
@@ -95,8 +96,8 @@ it("keeps legacy table CSS colors while exposing exact native alpha", async () =
   expect(fill).toEqual({
     kind: "pattern",
     preset: "cross",
-    foreground: "#ED371955",
-    background: "#29CD53b3",
+    foreground: C_ED371955,
+    background: C_29CD53b3,
     foregroundOpacity: 0.33333,
     backgroundOpacity: 0.70001,
   });
@@ -109,9 +110,9 @@ it("skips foreign colors and does not extract transforms from opaque wrappers", 
   });
   expect(P.getShapePatternFill(f.pres, f.shape)).toEqual({
     preset: "cross",
-    foreground: "#ED3719",
+    foreground: C_ED3719,
     foregroundOpacity: 0.33333,
-    background: "#FFFFFF",
+    background: C_FFFFFF,
   });
 });
 
@@ -126,7 +127,7 @@ it.each(["shape", "reference", "table", "background"])(
       }),
       expected = preview(f.pres, f.slide),
       target = createDeck("blank");
-    P.setPresentationTheme(target, { accent1: "#1111FF", accent2: "#FFFF11" });
+    P.setPresentationTheme(target, { accent1: C_1111FF, accent2: C_FFFF11 });
     const copied = P.importSlide(
       target,
       f.slide,

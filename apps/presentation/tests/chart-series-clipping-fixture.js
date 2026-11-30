@@ -8,13 +8,14 @@ import {
   firstChildElement,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_00AA66, C_1155AA, C_316BB0, C_7B1269, C_CC8800, C_E85239, C_ECF5E9 } from '../src/tokens/colors.js';
 
 export const clippingColors = {
-  series: "#E85239",
-  outline: "#1155AA",
-  marker: "#00AA66",
-  labels: "#7B1269",
-  plot: "#ECF5E9",
+  series: C_E85239,
+  outline: C_1155AA,
+  marker: C_00AA66,
+  labels: C_7B1269,
+  plot: C_ECF5E9,
 };
 export function chartSeriesClippingDeck({
   kind = "column",
@@ -69,10 +70,10 @@ export function chartSeriesClippingDeck({
                 : percent
                   ? [5, 4, 3, 2, 1]
                   : [-3, -1, 1, 3, 6],
-              color: "#316BB0",
+              color: C_316BB0,
               invertIfNegative: false,
               markerSymbol: "circle",
-              markerFill: "#CC8800",
+              markerFill: C_CC8800,
               markerSizePt,
               ...(secondary ? { chartKind: "line", secondaryAxis: true } : {}),
             },

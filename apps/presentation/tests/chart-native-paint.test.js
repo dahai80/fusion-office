@@ -20,6 +20,7 @@ import {
 import { buildChartSpaceDoc } from "../lib/pptx/src/internal/chartml/chart-builder.ts";
 import { preserveNativeChartPaint } from "../lib/pptx/src/internal/chartml/native-paint.ts";
 import { resolveDrawingColor } from "../lib/pptx/src/api/fn/shape-color.ts";
+import { C_0000FF, C_00FF00, C_16942D, C_214F85, C_235B69, C_4892BD, C_527B8D, C_905CB1, C_E71985, C_FF0000, C_FF5301 } from '../src/tokens/colors.js';
 const a = (n) => qname("a", n, NS.dml),
   c = (n) => qname("c", n, NS.chart),
   attr = (n) => qname("", n, "");
@@ -131,13 +132,13 @@ describe("native chart shape-property edits", () => {
       expect(P.validatePresentation(p)).toEqual([]);
     });
   for (const [scope, field, value, part] of [
-    ["root", "chartAreaFill", "#16942D", "fill"],
+    ["root", "chartAreaFill", C_16942D, "fill"],
     ["root", "chartAreaStrokeColor", null, "stroke"],
     ["root", "chartAreaStrokeWidthEmu", 38100, "width"],
     ["area", "plotAreaFill", null, "fill"],
-    ["area", "plotAreaStrokeColor", "#FF5301", "stroke"],
+    ["area", "plotAreaStrokeColor", C_FF5301, "stroke"],
     ["area", "plotAreaStrokeWidthEmu", 0, "width"],
-    ["category", "categoryAxisLineColor", "#905CB1", "stroke"],
+    ["category", "categoryAxisLineColor", C_905CB1, "stroke"],
     ["value", "valueAxisLineWidthEmu", 0, "width"],
   ])
     it(`${field} changes only its represented native paint component`, () => {
@@ -151,7 +152,7 @@ describe("native chart shape-property edits", () => {
       ).toEqual(neutral(before, [part]));
     });
   for (const [field, value, part] of [
-    ["color", "#4892BD", "fill"],
+    ["color", C_4892BD, "fill"],
     ["lineColor", null, "stroke"],
     ["lineWidthEmu", 0, "width"],
     ["lineDash", "sysDot", "dash"],
@@ -302,7 +303,7 @@ describe("native chart shape-property edits", () => {
       series: [
         {
           ...chart.spec.series[0],
-          pointColors: [chart.spec.series[0].pointColors[0], null, "#214F85"],
+          pointColors: [chart.spec.series[0].pointColors[0], null, C_214F85],
           pointExplosions: [null, null, 23],
         },
       ],
@@ -392,11 +393,11 @@ describe("native chart shape-property edits", () => {
   it("native scheme fills remain live under chart-local maps and theme changes after editing", () => {
     const f = chartPaintDeck(),
       before = blocks(f);
-    P.setPresentationTheme(f.p, { accent1: "#FF0000", accent3: "#00FF00" });
+    P.setPresentationTheme(f.p, { accent1: C_FF0000, accent3: C_00FF00 });
     edit(f);
     const green = P.getShapeChartSpec(f.shape).series[0].color;
     expect(green).toMatch(/^#00[0-9A-F]{2}00$/);
-    P.setPresentationTheme(f.p, { accent3: "#0000FF" });
+    P.setPresentationTheme(f.p, { accent3: C_0000FF });
     expect(P.getShapeChartSpec(f.shape).series[0].color).toMatch(
       /^#0000[0-9A-F]{2}$/,
     );
@@ -407,7 +408,7 @@ describe("native chart shape-property edits", () => {
       d = xml(f),
       before = serializeXml(d),
       spec = P.getShapeChartSpec(f.shape),
-      next = { ...spec, chartAreaFill: "#527B8D" },
+      next = { ...spec, chartAreaFill: C_527B8D },
       authored = buildChartSpaceDoc(next);
     preserveNativeChartPaint(d.root, authored.root, next, (color) =>
       resolveDrawingColor(color, P.getPresentationTheme(f.p), {
@@ -501,12 +502,12 @@ describe("native chart shape-property edits", () => {
       series: [
         {
           ...chart.spec.series[0],
-          trendline: { ...chart.spec.series[0].trendline, color: "#235B69" },
+          trendline: { ...chart.spec.series[0].trendline, color: C_235B69 },
         },
       ],
     });
     expect(P.getShapeChartSpec(f.shape).series[0].trendline.color).toBe(
-      "#235B69",
+      C_235B69,
     );
   });
   it("label paint is inserted before visibility flags when there is no modeled text body", () => {
@@ -623,7 +624,7 @@ describe("native chart shape-property edits", () => {
     save(f, d);
     const before = blocks(f),
       chart = P.getSlideCharts(f.slide)[0];
-    expect(chart.spec.series[0].pointColors[0]).toBe("#E71985");
+    expect(chart.spec.series[0].pointColors[0]).toBe(C_E71985);
     expect(chart.spec.series[0].pointExplosions[0]).toBe(37);
     edit(f);
     expect(blocks(f)).toEqual(before);
@@ -633,13 +634,13 @@ describe("native chart shape-property edits", () => {
       series: [
         {
           ...current.spec.series[0],
-          pointColors: ["#235B69"],
+          pointColors: [C_235B69],
           pointExplosions: [19],
         },
       ],
     });
     const result = P.getShapeChartSpec(f.shape).series[0];
-    expect(result.pointColors[0]).toBe("#235B69");
+    expect(result.pointColors[0]).toBe(C_235B69);
     expect(result.pointExplosions[0]).toBe(19);
     const points = allChildElements(hosts(f).series, c("dPt")).filter(
       (point) =>

@@ -15,6 +15,7 @@ import {
   firstChildElement,
   qname,
 } from "../lib/pptx/src/internal/xml/index.ts";
+import { C_00AA77, C_AA6633, C_CC55AA, C_E85239, C_FFFFFF } from '../src/tokens/colors.js';
 const kinds = [
   "bar",
   "column",
@@ -102,17 +103,17 @@ for (const kind of ["bar", "column", "pie", "doughnut", "bubble"])
     it(`${kind} sparse point solid alpha ${pointOpacity} replaces the series fill alpha`, () => {
       const f = chartSeriesOpacityDeck({ kind, pointOpacity }),
         r = paint(f),
-        points = r.nodes.filter((e) => attr(e, "fill") === "#CC55AA");
+        points = r.nodes.filter((e) => attr(e, "fill") === C_CC55AA);
       expect(points.length).toBeGreaterThanOrEqual(kind === "bubble" ? 3 : 1);
       for (const point of points)
         expect(alpha(point, "fill")).toBe(pointOpacity);
       expect(P.getShapeChartSpec(f.shape).series[0].pointColors[1]).toBe(
-        "#CC55AA",
+        C_CC55AA,
       );
     });
 
 for (const kind of ["bar", "column"])
-  for (const negativeColor of ["#00AA77", "#FFFFFF"])
+  for (const negativeColor of [C_00AA77, C_FFFFFF])
     for (const opacity of [0, 0.4, 1])
       it(`${kind} ${negativeColor} ignores inactive inverted alpha ${opacity} and uses ordinary fill alpha`, () => {
         const f = chartSeriesOpacityDeck({
@@ -123,7 +124,7 @@ for (const kind of ["bar", "column"])
               {
                 name: "Signed",
                 values: [-2, 4, -3],
-                color: "#E85239",
+                color: C_E85239,
                 negativeColor,
                 invertIfNegative: true,
                 lineColor: null,
@@ -138,12 +139,12 @@ for (const kind of ["bar", "column"])
         expect(inverted).toHaveLength(2);
         for (const e of inverted) {
           expect(alpha(e, "fill")).toBe(0.35);
-          if (negativeColor === "#FFFFFF") {
+          if (negativeColor === C_FFFFFF) {
             expect(attr(e, "stroke")).toBe("#000000");
             expect(alpha(e, "stroke")).toBe(1);
           }
         }
-        for (const e of r.nodes.filter((e) => attr(e, "fill") === "#E85239"))
+        for (const e of r.nodes.filter((e) => attr(e, "fill") === C_E85239))
           expect(alpha(e, "fill")).toBe(0.35);
       });
 
@@ -157,7 +158,7 @@ it("alpha transforms retain native order and exact zero through shared DrawingML
       `<r xmlns:a="${NS.dml}"><a:alpha val="75000"/><a:alphaMod val="40000"/><a:alphaOff val="5000"/></r>`,
     ).root.children;
   });
-  for (const e of paint(f).nodes.filter((e) => attr(e, "fill") === "#E85239"))
+  for (const e of paint(f).nodes.filter((e) => attr(e, "fill") === C_E85239))
     expect(alpha(e, "fill")).toBeCloseTo(0.35, 12);
 });
 
@@ -276,7 +277,7 @@ it("bubble overrides retain their original cache indices after a skipped numeric
   });
   const r = paint(f),
     points = r.nodes.filter(
-      (e) => e.name.localName === "circle" && attr(e, "fill") === "#CC55AA",
+      (e) => e.name.localName === "circle" && attr(e, "fill") === C_CC55AA,
     );
   expect(points).toHaveLength(3);
   // Every series authors the same x cache. Skipping the first y cell must
@@ -296,8 +297,8 @@ for (const kind of ["bar", "column"])
             {
               name: "Signed",
               values: [-2, 4, -3],
-              color: "#E85239",
-              negativeColor: "#00AA77",
+              color: C_E85239,
+              negativeColor: C_00AA77,
               invertIfNegative: true,
               lineColor: null,
             },
@@ -305,13 +306,13 @@ for (const kind of ["bar", "column"])
         }),
         r = paint(f);
       const inverted = r.nodes.filter(
-        (e) => e.name.localName === "rect" && attr(e, "fill") === "#FFFFFF",
+        (e) => e.name.localName === "rect" && attr(e, "fill") === C_FFFFFF,
       );
       expect(inverted).toHaveLength(1);
       expect(alpha(inverted[0], "fill")).toBe(pointOpacity);
       expect(attr(inverted[0], "stroke")).toBe("#000000");
       expect(alpha(inverted[0], "stroke")).toBe(1);
-      for (const e of r.nodes.filter((e) => attr(e, "fill") === "#00AA77"))
+      for (const e of r.nodes.filter((e) => attr(e, "fill") === C_00AA77))
         expect(alpha(e, "fill")).toBe(0.35);
     });
 for (const symbol of ["x", "plus", "dash"])
@@ -323,7 +324,7 @@ for (const symbol of ["x", "plus", "dash"])
       series: c.spec.series.map((s) => ({ ...s, markerSymbol: symbol })),
     });
     const r = paint(f),
-      body = r.nodes.filter((e) => attr(e, "fill") === "#AA6633"),
+      body = r.nodes.filter((e) => attr(e, "fill") === C_AA6633),
       outline = r.nodes.filter((e) => attr(e, "stroke") === "#226699");
     expect(body).toHaveLength(4);
     expect(outline).toHaveLength(4);

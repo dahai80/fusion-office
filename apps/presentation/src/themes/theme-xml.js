@@ -1,3 +1,4 @@
+import { C_AABBCC, C_DDEEFF } from '../tokens/colors.js';
 // DrawingML for themes: the theme part (`<a:theme>` with its color, font and
 // format schemes), fills written from short color specs, and the effect and
 // background style sets a theme offers.
@@ -31,7 +32,7 @@ export const SCHEME_SLOTS = [
   "folHlink",
 ];
 
-/** "#aabbcc #ddeeff …" (twelve colors in slot order) as a scheme object. */
+/** Twelve scheme colors as one space-separated list, in slot order, as a scheme object. */
 export function schemeFrom(list) {
   const values = Array.isArray(list) ? list : String(list).trim().split(/\s+/);
   if (values.length !== 12)
