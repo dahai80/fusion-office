@@ -2,6 +2,7 @@
 import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { sheetToHtml } from '../src/core/io.js';
+import { C_ccddff, C_ffeeaa } from '../src/tokens/colors.js';
 
 const width = (tr) => [...tr.cells].reduce((n, td) => n + td.colSpan, 0);
 
@@ -28,8 +29,8 @@ it('still writes the cells a column style, a rule or a merged block shows in', (
   const wb = new Workbook({ sheets: [{ name: 'S', cells: { '0,0': { v: 'a' }, '1,0': { v: 'b' }, '2,0': { v: 'c' }, '0,9': { v: 'far' } },
     merges: [{ r1: 2, c1: 1, r2: 2, c2: 4 }] }] });
   const id = wb.activeSheetId;
-  wb.sheet(id).colStyles.set(2, { bg: '#ffeeaa' });
-  wb.addRule(id, { range: { r1: 1, c1: 0, r2: 1, c2: 6 }, type: 'notEmpty', style: { bg: '#ccddff' } });
+  wb.sheet(id).colStyles.set(2, { bg: C_ffeeaa });
+  wb.addRule(id, { range: { r1: 1, c1: 0, r2: 1, c2: 6 }, type: 'notEmpty', style: { bg: C_ccddff } });
   const rows = [...new DOMParser().parseFromString(sheetToHtml(wb, id), 'text/html').querySelectorAll('tr')];
   // A short empty run keeps a cell per column (and its gridlines), as before.
   rows.forEach((tr) => expect(width(tr)).toBe(10));

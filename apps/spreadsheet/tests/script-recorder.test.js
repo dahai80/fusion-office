@@ -4,6 +4,7 @@ import { startRecorder, cellLines, formatLines } from '../src/core/script-record
 import { runScript } from '../src/core/script-run.js';
 import { nodeTransport } from './helpers/script-transport.js';
 import { styleToNumFmt } from '../src/core/format.js';
+import { C_dbeafe } from '../src/tokens/colors.js';
 
 /** Each sheet's cells (inputs and styles), merges, hidden lines, widths and tables: what a replay must reproduce. */
 function picture(wb) {
@@ -35,7 +36,7 @@ describe('recorder', () => {
     wb.setInput(id, 0, 2, 'Total');
     wb.setInput(id, 1, 2, '=B2*2');
     wb.setInput(id, 2, 2, '007', { literal: true });
-    wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 2 }, { bold: true, bg: '#dbeafe' });
+    wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 2 }, { bold: true, bg: C_dbeafe });
     wb.applyStyle(id, { r1: 1, c1: 1, r2: 3, c2: 1 }, { fmt: 'currency', dec: 2 });
     wb.applyBorders(id, { r1: 0, c1: 0, r2: 3, c2: 2 }, 'outer', { style: 'medium' });
     wb.sortRangeBy(id, { r1: 1, c1: 0, r2: 3, c2: 2 }, [{ col: 0, ascending: true }]);

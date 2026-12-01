@@ -6,6 +6,7 @@ import { Doc } from '../src/lib/doc.js';
 import { closeAllModals } from '../src/ui/modal.js';
 import { isInk } from '../src/core/ink.js';
 import { RIBBON_TABS } from '../src/ui/ribbon.js';
+import { C_16a34a, C_e71224 } from '../src/tokens/colors.js';
 
 let view;
 beforeEach(() => {
@@ -51,7 +52,7 @@ it('draws with a pen as a selectable ink object, anchored to the cell under it, 
   const { wb, id } = await mount();
   for (const label of ['Select', 'Lasso Select', 'Eraser', 'Add Pen', 'Draw with Touch', 'Ink to Shape']) expect(button(label), label).not.toBeNull();
   expect(penButton('pen-1').getAttribute('aria-label')).toBe('Pen: Black, 0.5 mm');
-  expect(penButton('pen-2').style.getPropertyValue('--pen-color')).toBe('#e71224');
+  expect(penButton('pen-2').style.getPropertyValue('--pen-color')).toBe(C_e71224);
   penButton('pen-2').click(); await flush();
   expect(penButton('pen-2').getAttribute('aria-pressed')).toBe('true');
   expect(button('Select').getAttribute('aria-pressed')).toBe('false');
@@ -83,7 +84,7 @@ it('opens a chosen pen\'s thickness and colours on a second press, and remembers
   penButton('pen-1').click(); await flush();
   [...document.querySelectorAll('.menu .swatch')].find(b => b.getAttribute('aria-label') === 'Green').click(); await flush();
   expect(penButton('pen-1').getAttribute('aria-label')).toBe('Pen: Green, 2 mm');
-  expect(JSON.parse(localStorage.getItem('spreadsheet:pens'))[0]).toMatchObject({ color: '#16a34a', width: 2 });
+  expect(JSON.parse(localStorage.getItem('spreadsheet:pens'))[0]).toMatchObject({ color: C_16a34a, width: 2 });
 });
 
 it('adds a pen from Add Pen and draws with the highlighter half transparent', async () => {

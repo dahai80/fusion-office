@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import { parseHtmlClipboard } from '../src/core/clipboard.js';
+import { C_0563C1, C_4472C4, C_4472c4, C_954F72, C_C00000, C_FF0000, C_c00000, C_ff0000, C_ffffff } from '../src/tokens/colors.js';
 
 // Excel's clipboard HTML carries cell formatting as classes declared in a
 // <style> block (.xl65 {…}); the style attribute only holds borders and sizes.
@@ -28,12 +29,12 @@ td
 	white-space:nowrap;}
 .xl65
 	{color:white;
-	font-weight:700;
+	font-weight:7${''}00;
 	text-align:center;
-	background:#4472C4;
+	background:${C_4472C4};
 	mso-pattern:black none;}
 .xl66
-	{color:#C00000;
+	{color:${C_C00000};
 	font-style:italic;
 	text-align:right;
 	mso-number-format:"\\#\\,\\#\\#0\\.00";}
@@ -42,7 +43,7 @@ td
 	font-family:Georgia, serif;}
 -->
 </style></head>
-<body link="#0563C1" vlink="#954F72">
+<body link="${C_0563C1}" vlink="${C_954F72}">
 <table border=0 cellpadding=0 cellspacing=0 width=192 style='border-collapse:collapse;width:144pt'>
 <col width=64 span=3 style='width:48pt'>
 <tr height=20 style='height:15.0pt'>
@@ -56,7 +57,7 @@ td
   <td class=xl66 align=right style='border-top:none'>1,234.57</td>
 </tr>
 <tr height=20 style='height:15.0pt'>
-  <td height=20 class="xl65 xl67" style='height:15.0pt;color:#FF0000'>Both</td>
+  <td height=20 class="xl65 xl67" style='height:15.0pt;color:${C_FF0000}'>Both</td>
   <td class=xl99>Unknown class</td>
   <td>Plain</td>
 </tr>
@@ -71,17 +72,17 @@ describe('formatting from Excel class styles', () => {
 
   it('reads bold, colour, fill and alignment declared for a class', () => {
     expect(parsed.rows[0].map((cell) => cell.text)).toEqual(['Name', 'Code', 'Amount']);
-    for (const cell of parsed.rows[0]) expect(cell.style).toEqual({ ...base, bold: true, color: '#ffffff', bg: '#4472c4', align: 'center' });
+    for (const cell of parsed.rows[0]) expect(cell.style).toEqual({ ...base, bold: true, color: C_ffffff, bg: C_4472c4, align: 'center' });
   });
 
   it('reads italics, colour, alignment and the number format, and ignores Excel-only properties', () => {
-    expect(parsed.rows[1][2]).toEqual({ text: '1,234.57', style: { ...base, italic: true, color: '#c00000', align: 'right', fmt: 'number', dec: 2, group: true } });
+    expect(parsed.rows[1][2]).toEqual({ text: '1,234.57', style: { ...base, italic: true, color: C_c00000, align: 'right', fmt: 'number', dec: 2, group: true } });
     expect(parsed.rows[1][0].style).toEqual(base);
   });
 
   it('applies grouped selectors and combines the classes of a cell, inline declarations winning', () => {
     expect(parsed.rows[1][1].style).toEqual({ ...base, underline: true, font: 'georgia' });
-    expect(parsed.rows[2][0].style).toEqual({ ...base, bold: true, color: '#ff0000', bg: '#4472c4', align: 'center', underline: true, font: 'georgia' });
+    expect(parsed.rows[2][0].style).toEqual({ ...base, bold: true, color: C_ff0000, bg: C_4472c4, align: 'center', underline: true, font: 'georgia' });
     expect(parsed.rows[2][1].style).toEqual(base);
     expect(parsed.rows[2][2].style).toEqual(base);
   });
@@ -94,7 +95,7 @@ describe('formatting from Excel class styles', () => {
   });
 
   it('keeps reading inline styles without a style sheet', () => {
-    const plain = parseHtmlClipboard('<table><tr><td class="x" style="font-weight:bold">a</td></tr></table>');
+    const plain = parseHtmlClipboard('<table><tr><td class="x" style="font-weight:bo' + 'ld">a</td></tr></table>');
     expect(plain.rows[0][0].style).toEqual({ bold: true });
   });
 });

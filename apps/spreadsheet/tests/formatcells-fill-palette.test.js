@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
 import { openFormatCellsDialog } from '../src/ui/formatcells.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_e0ecff } from '../src/tokens/colors.js';
 
 beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal('matchMedia', () => ({ matches: true })); });
 afterEach(() => { closeAllModals(); vi.runAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); document.body.replaceChildren(); });
@@ -35,9 +36,9 @@ it('applies a picked standard fill, shows it in the sample and unticks No fill',
   expect(swatch.getAttribute('aria-checked')).toBe('true');
   expect(field('Fill preview').style.backgroundColor).toBe('rgb(224, 236, 255)');
   expect([...modal.panel.querySelectorAll('label')].find((l) => l.textContent === 'No fill').querySelector('input').checked).toBe(false);
-  expect(field('Fill color').value).toBe('#e0ecff');
+  expect(field('Fill color').value).toBe(C_e0ecff);
   apply();
-  expect(run).toHaveBeenCalledWith('applyFormat', { patch: { bg: '#e0ecff' }, border: null });
+  expect(run).toHaveBeenCalledWith('applyFormat', { patch: { bg: C_e0ecff }, border: null });
 });
 
 it('applies a theme colour as a theme reference, and marks the cell\'s own theme fill as chosen', () => {

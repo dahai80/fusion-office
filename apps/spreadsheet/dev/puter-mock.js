@@ -1,3 +1,4 @@
+import { C_e3f5e1 } from '../src/tokens/colors.js';
 /**
  * Dev-only in-memory mock of the Puter SDK, used by /mock.html. Files and
  * settings persist in sessionStorage so a reload keeps state; nothing here
@@ -68,7 +69,7 @@
         const r2 = row(end || start);
         const values = [cols.map((c, i) => (i === 0 ? 'Total' : Number.isFinite(parseFloat(String(first[i + 1] || '').replace(/[^\d.-]/g, ''))) ? `=SUM(${c}${row(start) + 1}:${c}${r2})` : null))];
         parts = [...say('Adding a totals row with SUM formulas.'), call('write_cells', { start_cell: `${quoted(sheet.name)}!${col(start)}${r2 + 1}`, values })];
-      } else if (/\b(bold|format|header|style)\b/i.test(ask)) parts = [call('format_cells', { range: `${quoted(sheet.name)}!${start}:${col(end || start)}${row(start)}`, bold: true, fill_color: '#e3f5e1', borders: 'outer' })];
+      } else if (/\b(bold|format|header|style)\b/i.test(ask)) parts = [call('format_cells', { range: `${quoted(sheet.name)}!${start}:${col(end || start)}${row(start)}`, bold: true, fill_color: C_e3f5e1, borders: 'outer' })];
       else if (/\b(clear|delete|remove)\b/i.test(ask)) parts = [call('clear_range', { range: `${quoted(sheet.name)}!${col(start)}${row(end || start)}:${end || start}` })];
       else {
         parts = say(`**${sheet.name}** holds data in ${data}: ${lines.length - 1} rows under a header of ${cols.length} columns.\n\n| Column | First value |\n|---|---|\n${(results[1].split('\n').find((l) => /^\d+\t/.test(l)) || '').split('\t').slice(1).map((h, i) => `| ${h || cols[i]} | ${first[i + 1] ?? ''} |`).join('\n')}\n\n- Ask me to *add totals*, *make a chart*, or *format the header*.\n- Click a reference such as ${data} to select it.`);

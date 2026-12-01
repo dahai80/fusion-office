@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
+import { C_00ff00, C_eeeeee, C_ffff00 } from '../src/tokens/colors.js';
 
 /**
  * A format applied to a whole column or row lives on the line (e88116e), not on each cell, so a copy
@@ -42,11 +43,11 @@ describe('copying out of a column formatted as a whole', () => {
 
   it('lets the cell\'s own keys win over the column\'s, and the row\'s over the column\'s', () => {
     const wb = new Workbook({ sheets: [{ name: 'S',
-      cells: { '2,1': { v: 1, f: null, s: { bg: '#00ff00' } } },
-      colStyles: { 1: { bg: '#eeeeee', bold: true } }, rowStyles: { 2: { bg: '#ffff00', italic: true } } }] });
+      cells: { '2,1': { v: 1, f: null, s: { bg: C_00ff00 } } },
+      colStyles: { 1: { bg: C_eeeeee, bold: true } }, rowStyles: { 2: { bg: C_ffff00, italic: true } } }] });
     const id = wb.sheets[0].id;
     const [[cell]] = wb.copyRange(id, { r1: 2, c1: 1, r2: 2, c2: 1 });
-    expect(cell.s).toEqual({ bg: '#00ff00', bold: true, italic: true });
+    expect(cell.s).toEqual({ bg: C_00ff00, bold: true, italic: true });
   });
 
   it('carries it through copyCells, which a filtered or multi-range copy uses', () => {

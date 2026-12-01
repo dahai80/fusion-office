@@ -7,6 +7,7 @@ import { closeMenu } from '../src/ui/menu.js';
 import { closeAllModals } from '../src/ui/modal.js';
 import { openMergeStylesDialog } from '../src/ui/cellstyles-ui.js';
 import { menubarMenus, menuLeaves } from '../src/ui/menubar.js';
+import { C_0b6b3a, C_1f3b73, C_d8f3dc, C_fff2cc } from '../src/tokens/colors.js';
 
 function memoryStorage() {
   const m = new Map();
@@ -40,7 +41,7 @@ async function mount() {
   const wb = doc.wb;
   const id = wb.activeSheetId;
   wb.setInput(id, 0, 0, 'Total');
-  wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bold: true, bg: '#fff2cc', color: '#1f3b73' });
+  wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bold: true, bg: C_fff2cc, color: C_1f3b73 });
   wb.setInput(id, 0, 1, '42');
   wb.clearHistory();
   view = editorView({ doc, goHome: vi.fn(), openPath: vi.fn(), newDoc: vi.fn(), templateDoc: vi.fn(), importFile: vi.fn() });
@@ -71,7 +72,7 @@ describe('cell styles management in the editor', () => {
 
     await select('B1');
     await view.run('cellStyle', { custom: 'Brand' });
-    expect(wb.getCell(id, 0, 1).s).toMatchObject({ bold: true, color: '#1f3b73', cellStyle: 'Brand' });
+    expect(wb.getCell(id, 0, 1).s).toMatchObject({ bold: true, color: C_1f3b73, cellStyle: 'Brand' });
     expect(wb.getCell(id, 0, 1).s.bg).toBeUndefined();
 
     // Modify: Format… changes the font on a scratch style; OK reformats B1, which is linked to the style.
@@ -125,7 +126,7 @@ describe('cell styles management in the editor', () => {
     const { wb, id, select } = await mount();
     await select('B1');
     await view.run('cellStyle', 'good');
-    expect(wb.getCell(id, 0, 1).s).toMatchObject({ bg: '#d8f3dc', cellStyle: 'Good' });
+    expect(wb.getCell(id, 0, 1).s).toMatchObject({ bg: C_d8f3dc, cellStyle: 'Good' });
     await view.run('modifyCellStyle', 'good');
     const box = dialog('Modify Cell Style');
     expect(box.querySelector('input[aria-label="Style name"]').disabled).toBe(true);
@@ -137,7 +138,7 @@ describe('cell styles management in the editor', () => {
     expect(wb.cellStyles[0].parts.font).toBe(false);
     await view.run('deleteCellStyle', { builtin: 'good' });
     expect(wb.cellStyles).toEqual([]);
-    expect(wb.getCell(id, 0, 1).s).toMatchObject({ bg: '#d8f3dc', color: '#0b6b3a' });
+    expect(wb.getCell(id, 0, 1).s).toMatchObject({ bg: C_d8f3dc, color: C_0b6b3a });
   });
 
   it('offers the style tools in Format ▸ Cell styles', () => {

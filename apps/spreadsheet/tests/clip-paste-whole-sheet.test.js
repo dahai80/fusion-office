@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { editorView } from '../src/views/editor.js';
 import { Doc } from '../src/lib/doc.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 let view;
 beforeEach(() => {
@@ -23,7 +24,7 @@ afterEach(() => { view?.destroy(); view = null; vi.clearAllTimers(); vi.useRealT
 it('pastes one cell over a selected sheet or column as far as the sheet reaches', async () => {
   const doc = new Doc({ name: 'Whole' }), wb = doc.wb, id = wb.activeSheetId;
   wb.setInput(id, 0, 0, '5');
-  wb.addRule(id, { type: 'formula', value: '=$A1>1', range: { r1: 0, c1: 0, r2: 0, c2: 0 }, style: { bg: '#ff0000' } });
+  wb.addRule(id, { type: 'formula', value: '=$A1>1', range: { r1: 0, c1: 0, r2: 0, c2: 0 }, style: { bg: C_ff0000 } });
   view = editorView({ doc, goHome: vi.fn(), openPath: vi.fn(), newDoc: vi.fn(), templateDoc: vi.fn(), importFile: vi.fn() });
   document.body.append(view.el); await vi.advanceTimersByTimeAsync(1);
   const viewport = view.el.querySelector('.grid-viewport');

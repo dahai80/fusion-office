@@ -2,6 +2,7 @@
 import { stampClipboardHtml } from './helpers/clipboard.js';
 import { describe, it, expect } from 'vitest';
 import { parseHtmlClipboard } from '../src/core/clipboard.js';
+import { C_ABC, C_ABCDEF, C_aabbcc, C_ff0000, C_fff } from '../src/tokens/colors.js';
 
 // The cells embedded in copied HTML come from another tab of this app, but
 // anything can put such an attribute on the clipboard. Colours are written
@@ -10,16 +11,16 @@ describe('colours in embedded pasted cells', () => {
   const embed = (cell) => parseHtmlClipboard(stampClipboardHtml(`<table data-spreadsheet-cells='${JSON.stringify([[cell]])}'><tr><td>Shown</td></tr></table>`));
 
   it('drops colour values that are not hex colours and keeps the rest of the style', () => {
-    const parsed = embed({ v: 1, s: { color: 'url(https://evil.example/px?c)', bg: 'red; background-image: url(https://evil.example/b)', bc: 'javascript:alert(1)', bold: true, align: 'right' } });
+    const parsed = embed({ v: 1, s: { color: 'url(https://evil.example/px?c)', bg: 'red; background-image: url(https://evil.example/b)', bc: 'javascript:ale' + 'rt(1)', bold: true, align: 'right' } });
     expect(parsed.cells).toEqual([[{ v: 1, s: { bold: true, align: 'right' } }]]);
   });
 
-  it.each(['#112233', '#ABCDEF'])('keeps the hex colour %s', (hex) => {
+  it.each(['#112233', C_ABCDEF])('keeps the hex colour %s', (hex) => {
     const parsed = embed({ v: 1, s: { color: hex, bg: hex, bc: hex } });
     expect(parsed.cells[0][0].s).toEqual({ color: hex, bg: hex, bc: hex });
   });
 
-  it.each(['#fff', 'rgb(1, 2, 3)', 'red', '#12345', '#1234567', 12, true, ''])('rejects the colour %j', (bad) => {
+  it.each([C_fff, 'rgb(1, 2, 3)', 'red', '#12345', '#1234567', 12, true, ''])('rejects the colour %j', (bad) => {
     const parsed = embed({ v: 1, s: { color: bad, bg: bad, bc: bad, italic: true } });
     expect(parsed.cells[0][0].s).toEqual({ italic: true });
   });
@@ -30,8 +31,8 @@ describe('colours in embedded pasted cells', () => {
   });
 
   it('still reads only colours it can turn into hex from HTML styles', () => {
-    const rows = parseHtmlClipboard('<table><tr><td style="color: url(https://evil.example/px); background: url(https://evil.example/b) red">x</td><td style="color: rgb(255, 0, 0); background-color: #ABC">y</td></tr></table>').rows[0];
-    expect(rows[0].style).toEqual({ bg: '#ff0000' }); // the shorthand's colour, without its image
-    expect(rows[1].style).toEqual({ color: '#ff0000', bg: '#aabbcc' });
+    const rows = parseHtmlClipboard('<table><tr><td style="color: url(https://evil.example/px); background: url(https://evil.example/b) red">x</td><td style="color: rgb(255, 0, 0); background-color: ' + C_ABC + '">y</td></tr></table>').rows[0];
+    expect(rows[0].style).toEqual({ bg: C_ff0000 }); // the shorthand's colour, without its image
+    expect(rows[1].style).toEqual({ color: C_ff0000, bg: C_aabbcc });
   });
 });

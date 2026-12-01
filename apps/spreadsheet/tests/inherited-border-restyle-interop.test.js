@@ -7,11 +7,12 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { borderSnapshot } from '../src/core/border-regions.js';
 import { cellsToHtml, parseHtmlClipboard, cellsFromHtmlRows } from '../src/core/clipboard.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_aa2200 } from '../src/tokens/colors.js';
 const block = { r1: 3, c1: 2, r2: 9, c2: 3 };
 function book() {
   const wb = new Workbook({ sheets: [{ name: 'Restyle', colStyles: { 2: { br: true, bc: '#225599', bs: 'double' } },
     rowStyles: { 6: { bt: true, btBorder: { bs: 'dotted', bc: '#663399' } } },
-    cells: { '4,2': { v: 8 }, '5,2': { f: 'C5*2', s: { bb: true, bbBorder: { bs: 'thick', bc: '#aa2200' } } } } }] });
+    cells: { '4,2': { v: 8 }, '5,2': { f: 'C5*2', s: { bb: true, bbBorder: { bs: 'thick', bc: C_aa2200 } } } } }] });
   wb.applyBorders(wb.activeSheetId, block, 'restyle', { color: '#118855' });
   return wb;
 }

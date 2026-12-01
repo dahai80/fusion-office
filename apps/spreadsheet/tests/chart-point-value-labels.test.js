@@ -5,6 +5,7 @@ import { chartData } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_abcdef } from '../src/tokens/colors.js';
 const make = (type, points, show = true) => {
   const wb = new Workbook();
   wb.addChart(wb.activeSheetId, { type, anchor: { r: 0, c: 0 }, range: { r1: 0, c1: 0, r2: 3, c2: 1 }, labels: true, legend: false,
@@ -26,7 +27,7 @@ const open = zip => {
 };
 it.each(['bar', 'column'])('preserves sparse %s point label overrides, inheritance and copies through native-only export', async type => {
   const points = [{ index: 0, style: { size: 12, bold: false }, position: 'inBase', numberFormat: '"point "0' },
-    { index: 1, style: { color: '#abcdef', italic: true } }, { index: 2, hidden: true }];
+    { index: 1, style: { color: C_abcdef, italic: true } }, { index: 2, hidden: true }];
   let wb = make(type, points);
   const original = wb.activeSheet.charts[0];
   const copy = wb.chartById(wb.activeSheetId, wb.duplicateChart(wb.activeSheetId, original.id));
@@ -36,7 +37,7 @@ it.each(['bar', 'column'])('preserves sparse %s point label overrides, inheritan
     expect(labels.map(n => n.textContent)).toEqual(['point 10', 'v 20']);
     expect(labels[0].getAttribute('font-size')).toBe('12'); expect(labels[0].hasAttribute('font-weight')).toBe(false);
     expect(labels[0].getAttribute('fill')).toBe(pass ? '#445566' : '#112233');
-    expect(labels[1].getAttribute('fill')).toBe('#abcdef'); expect(labels[1].getAttribute('font-style')).toBe('italic');
+    expect(labels[1].getAttribute('fill')).toBe(C_abcdef); expect(labels[1].getAttribute('font-style')).toBe('italic');
     wb = await open(await save(wb));
     expect(wb.activeSheet.charts[0].appearance.valueLabels[0].points).toEqual(points);
     const ch = wb.activeSheet.charts[0];

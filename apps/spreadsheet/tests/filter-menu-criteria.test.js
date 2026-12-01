@@ -4,6 +4,7 @@ import { editorView } from '../src/views/editor.js';
 import { Doc } from '../src/lib/doc.js';
 import { isMenuOpen } from '../src/ui/menu.js';
 import * as notifications from '../src/ui/toast.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 // The column filter menu against its stored criteria: values that are no longer in the column
 // inflated the summary and survived "Select all"; a colour filter was dropped by Apply; a sort the
@@ -64,27 +65,27 @@ it('counts only the listed values as selected and clears the filter when they ar
 
 it('keeps a colour filter when Apply is pressed without choosing values or a condition', async () => {
   const { wb, id, button } = await mount(['x', 'y'], (wb, id) => {
-    wb.applyStyle(id, { r1: 1, c1: 0, r2: 1, c2: 0 }, { bg: '#ff0000' });
-    wb.setFilterCriteria(id, 0, { color: '#ff0000' });
+    wb.applyStyle(id, { r1: 1, c1: 0, r2: 1, c2: 0 }, { bg: C_ff0000 });
+    wb.setFilterCriteria(id, 0, { color: C_ff0000 });
   });
   // The chosen fill is marked with aria-checked, as every other swatch grid in the app marks its choice.
   const swatches = [...document.querySelectorAll('.menu .filter-colors .swatch')];
   expect(swatches.length).toBeGreaterThan(1);
   expect(swatches.every((s) => s.getAttribute('role') === 'menuitemradio')).toBe(true);
-  expect(swatches.filter((s) => s.getAttribute('aria-checked') === 'true').map((s) => s.getAttribute('aria-label'))).toEqual(['Fill #ff0000 (1)']);
+  expect(swatches.filter((s) => s.getAttribute('aria-checked') === 'true').map((s) => s.getAttribute('aria-label'))).toEqual(['Fill ' + C_ff0000 + ' (1)']);
   expect(document.querySelector('.menu .swatch.selected')).toBeNull();
   button('Apply').click();
-  expect(wb.sheet(id).filter.criteria[0]).toEqual({ color: '#ff0000' });
+  expect(wb.sheet(id).filter.criteria[0]).toEqual({ color: C_ff0000 });
 });
 
 it('marks no fill swatch when the column is not filtered by colour, and follows the choice', async () => {
   const { wb, id } = await mount(['x', 'y'], (wb, id) => {
-    wb.applyStyle(id, { r1: 1, c1: 0, r2: 1, c2: 0 }, { bg: '#ff0000' });
+    wb.applyStyle(id, { r1: 1, c1: 0, r2: 1, c2: 0 }, { bg: C_ff0000 });
   });
   const swatches = () => [...document.querySelectorAll('.menu .filter-colors .swatch')];
   expect(swatches().map((s) => s.getAttribute('aria-checked'))).toEqual(swatches().map(() => 'false'));
-  swatches().find((s) => s.getAttribute('aria-label')?.startsWith('Fill #ff0000')).click();
-  expect(wb.sheet(id).filter.criteria[0]).toEqual({ color: '#ff0000' });
+  swatches().find((s) => s.getAttribute('aria-label')?.startsWith('Fill ' + C_ff0000 + '')).click();
+  expect(wb.sheet(id).filter.criteria[0]).toEqual({ color: C_ff0000 });
 });
 
 it('says why the workbook refused to sort from the filter menu', async () => {

@@ -7,6 +7,7 @@ import { normalizeNativeDefaultCellFormat } from '../src/core/native-default-cel
 import { defaultCellFormatFile, MAIN } from './helpers/default-cell-format.js';
 import { sameBook } from '../src/lib/drafts.js';
 import { nativePivotDirectStyle } from '../src/core/native-pivot-display.js';
+import { C_bbddee } from '../src/tokens/colors.js';
 
 async function output(wb, privateMeta = true) {
   const zip = X.CFB.read(new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer()), { type: 'array' });
@@ -40,7 +41,7 @@ it.each([false, true])('inherits complete cell XF zero independently of Normal, 
   const wb = await workbookFromFile(defaultCellFormatFile({ prefix }));
   expect(wb.normalFont).toMatchObject({ name: 'Arial', sz: 11 });
   expect(defaultStyle(wb)).toMatchObject({ font: 'courier', size: 56 / 3, bold: true, italic: true, color: '#234567',
-    bg: '#bbddee', bb: true, align: 'right', valign: 'top', wrap: true, indent: 2, rot: -15, fmt: 'percent', dec: 0 });
+    bg: C_bbddee, bb: true, align: 'right', valign: 'top', wrap: true, indent: 2, rot: -15, fmt: 'percent', dec: 0 });
   expect(wb.activeSheet.cells.size).toBe(2);
   wb.setInput(wb.activeSheetId, 100, 10, 'New input');
   expect(defaultStyle(wb).wrap).toBe(true);

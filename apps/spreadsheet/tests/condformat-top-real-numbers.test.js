@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { conditionalRuleFormula } from '../src/core/condformat-formula.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 // A Top/Bottom N rule ranks the range's numbers, yet any cell holding numeric text was compared with them, so
 // a '100 typed as text out-topped every number. Excel ranks numbers only; so do the rule and its formula.
@@ -15,10 +16,10 @@ function book() {
 
 it('top 1 and bottom 1 skip numbers stored as text', () => {
   const top = book();
-  top.wb.addRule(top.id, { range, type: 'top', value: '1', style: { bg: '#ff0000' } });
+  top.wb.addRule(top.id, { range, type: 'top', value: '1', style: { bg: C_ff0000 } });
   expect(top.styled()).toEqual([true, false, false, false, false]);
   const bottom = book();
-  bottom.wb.addRule(bottom.id, { range: { ...range, r2: 4 }, type: 'bottom', value: '1', style: { bg: '#ff0000' } });
+  bottom.wb.addRule(bottom.id, { range: { ...range, r2: 4 }, type: 'bottom', value: '1', style: { bg: C_ff0000 } });
   expect(bottom.styled()).toEqual([false, false, false, true, false]);
 });
 
@@ -27,7 +28,7 @@ it('the exported formula agrees', () => {
     const { wb, id, styled } = book();
     const formula = conditionalRuleFormula({ range: { ...range, r2: 4 }, type, value: 1 });
     expect(formula).toContain('ISNUMBER(A1)');
-    wb.addRule(id, { range: { ...range, r2: 4 }, type: 'formula', value: formula, style: { bg: '#ff0000' } });
+    wb.addRule(id, { range: { ...range, r2: 4 }, type: 'formula', value: formula, style: { bg: C_ff0000 } });
     expect(styled(), type).toEqual(expected);
   }
 });

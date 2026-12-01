@@ -18,6 +18,7 @@ import { lineStylePicker, edgeGlyph, presetGlyph } from './border-picker.js';
 import { swatchGrid } from './swatch-grid.js';
 import { colorLabel } from './colorpicker.js';
 import { themeColorGrid, workbookTheme } from '../core/workbook-theme.js';
+import { C_0b0b0b, C_fef3c7, C_ff0000 } from '../tokens/colors.js';
 
 const PANELS = [['number', 'Number'], ['align', 'Alignment'], ['font', 'Font'], ['border', 'Border'], ['fill', 'Fill'], ['protect', 'Protection']];
 const CATEGORIES = FORMATS.filter((f) => f.value !== 'date-medium');
@@ -235,7 +236,7 @@ export function openFormatCellsDialog(ctx, { panel = 'number', style: draftStyle
       const example = formatWithCode(-1234.5, negativeCode({ ...state, neg: option.value }));
       const red = option.value === 'red' || option.value === 'redparen';
       option.textContent = `${example}${red ? ' in red' : ''}`;
-      option.style.color = red ? '#ff0000' : 'var(--ink)';
+      option.style.color = red ? C_ff0000 : 'var(--ink)';
     }
   }
   const categoryNote = el('p.fc-category-note');
@@ -270,7 +271,7 @@ export function openFormatCellsDialog(ctx, { panel = 'number', style: draftStyle
   const sizePt = pxToPt(font.size);
   const sizes = POINT_SIZES.includes(sizePt) ? POINT_SIZES : [...POINT_SIZES, sizePt].sort((a, b) => a - b);
   const fonts = FONTS.some(([key]) => key === font.font) ? FONTS : [...FONTS, [font.font, fontName(font.font) || font.font]];
-  const colorInput = el('input.chart-color-input', { type: 'color', value: isHex(fontColorCss(font.color)) ? fontColorCss(font.color) : '#0b0b0b', 'aria-label': 'Text color', oninput: () => { font.color = colorInput.value; font.auto = false; autoColor.querySelector('input').checked = false; } });
+  const colorInput = el('input.chart-color-input', { type: 'color', value: isHex(fontColorCss(font.color)) ? fontColorCss(font.color) : C_0b0b0b, 'aria-label': 'Text color', oninput: () => { font.color = colorInput.value; font.auto = false; autoColor.querySelector('input').checked = false; } });
   // Unchecking a none or automatic box with the swatch untouched means the colour the swatch shows;
   // an empty colour would read as none or automatic again, and Apply would change nothing.
   const autoColor = checkbox('Automatic color', font.auto, (v) => { font.auto = v; if (!v && (!font.color || font.color === 'windowtext')) font.color = colorInput.value; });
@@ -356,7 +357,7 @@ export function openFormatCellsDialog(ctx, { panel = 'number', style: draftStyle
   }
   // The line samples are drawn in the colour they will paint.
   const syncPenColor = () => { lineStyles.style.color = border.auto ? '' : border.color || ''; };
-  const borderColor = el('input.chart-color-input', { type: 'color', value: isHex(border.color) ? border.color : '#0b0b0b', 'aria-label': 'Border color', oninput: () => { border.color = borderColor.value; border.auto = false; autoBorder.querySelector('input').checked = false; syncPenColor(); } });
+  const borderColor = el('input.chart-color-input', { type: 'color', value: isHex(border.color) ? border.color : C_0b0b0b, 'aria-label': 'Border color', oninput: () => { border.color = borderColor.value; border.auto = false; autoBorder.querySelector('input').checked = false; syncPenColor(); } });
   const autoBorder = checkbox('Default color', border.auto, (v) => { border.auto = v; if (!v && !border.color) border.color = borderColor.value; syncPenColor(); });
   const lineStyles = lineStylePicker({ label: 'Line style', value: border.style, onChange: (v) => { border.style = v; } });
   const presets = el('div.fc-border-presets', { role: 'group', 'aria-label': 'Border presets' },
@@ -404,7 +405,7 @@ export function openFormatCellsDialog(ctx, { panel = 'number', style: draftStyle
   const fillChosen = (value) => !fill.none && !!fill.bg && (typeof value === 'object'
     ? typeof fill.bg === 'object' && sameFontColor(fill.bg, value)
     : typeof fill.bg === 'string' && fill.bg.toLowerCase() === value);
-  const fillColor = el('input.chart-color-input', { type: 'color', value: isHex(fillCss) ? fillCss : '#fef3c7', 'aria-label': 'Fill color', oninput: () => { fill.bg = fillColor.value; fill.none = false; noFill.querySelector('input').checked = false; syncFillSwatches(); } });
+  const fillColor = el('input.chart-color-input', { type: 'color', value: isHex(fillCss) ? fillCss : C_fef3c7, 'aria-label': 'Fill color', oninput: () => { fill.bg = fillColor.value; fill.none = false; noFill.querySelector('input').checked = false; syncFillSwatches(); } });
   const noFill = checkbox('No fill', fill.none, (v) => { fill.none = v; if (!v && !fill.bg) fill.bg = fillColor.value; syncFillSwatches(); });
   const themeFills = swatchGrid({ label: 'Theme fill colors', cols: 10, isChosen: fillChosen, onPick: pickFill,
     colors: themeColorGrid(workbookTheme(ctx.wb).colors).flat().map(cell => ({ value: cell.color, css: cell.color.rgb, label: cell.label })) });

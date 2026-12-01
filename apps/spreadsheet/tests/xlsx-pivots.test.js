@@ -19,6 +19,7 @@ import { resolveNativePivotSlicers } from '../src/core/native-pivot-slicer.js';
 import { readNativePivotCache } from '../src/core/native-pivot-cache.js';
 import { readXlsxPivots } from '../src/core/xlsx-pivots.js';
 import { parseModelXml } from '../src/core/data-model-metadata.js';
+import { C_abcdef, C_ff0000 } from '../src/tokens/colors.js';
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -692,7 +693,7 @@ it('retains pivot conditional-area bindings through native-only export and moved
   let wb = fixture();
   wb.nativePivots.tables[0].xml = wb.nativePivots.tables[0].xml.replace('<pivotTableStyleInfo',
     '<conditionalFormats count="1"><conditionalFormat scope="data" priority="1"><pivotAreas count="1"><pivotArea><references count="1"><reference field="4294967294" count="1" selected="0"><x v="0"/></reference></references></pivotArea></pivotAreas></conditionalFormat></conditionalFormats><pivotTableStyleInfo');
-  wb.sheets[1].rules = [{ id: 'negative', type: 'formula', value: 'C4<0', range: { r1: 3, c1: 2, r2: 3, c2: 2 }, style: { color: '#ff0000' } }];
+  wb.sheets[1].rules = [{ id: 'negative', type: 'formula', value: 'C4<0', range: { r1: 3, c1: 2, r2: 3, c2: 2 }, style: { color: C_ff0000 } }];
   for (let pass = 0; pass < 2; pass++) {
     wb = (await nativeRoundTrip(wb)).wb;
     const p = wb.nativePivots.tables[0], c = wb.nativePivots.caches.find(c => c.key === p.cache);
@@ -708,7 +709,7 @@ it('retains pivot conditional-area bindings through native-only export and moved
 async function conditionalFixture() {
   const wb = fixture(), pivot = wb.nativePivots.tables[0];
   pivot.xml = pivot.xml.replace('<pivotTableStyleInfo', '<conditionalFormats count="1"><conditionalFormat scope="data" priority="1"><pivotAreas count="1"><pivotArea><references count="1"><reference field="4294967294" count="1"><x v="0"/></reference></references></pivotArea></pivotAreas></conditionalFormat></conditionalFormats><pivotTableStyleInfo');
-  wb.sheets[1].rules = [{ id: 'negative', type: 'formula', value: 'C4<0', pivot: true, range: { r1: 3, c1: 2, r2: 3, c2: 2 }, style: { color: '#ff0000' } }];
+  wb.sheets[1].rules = [{ id: 'negative', type: 'formula', value: 'C4<0', pivot: true, range: { r1: 3, c1: 2, r2: 3, c2: 2 }, style: { color: C_ff0000 } }];
   return (await nativeRoundTrip(wb)).wb;
 }
 it('rebinds native pivot rules after insertion, persistence, native-only and private round trips', async () => {
@@ -795,16 +796,16 @@ it('exports orphaned pivot rules as ordinary formats when their report was remov
 it('keeps a planned pivot number format through cell copy and native-only worksheet export', async () => {
   const source = fixture(), layout = readNativePivotLayout(source.nativePivots.tables[0], source.nativePivots.caches[0]);
   const numberFormat = nativePivotCellNumberFormat(layout, { role: 'value', measure: 0 }, source.nativePivots.formats);
-  const style = nativePivotPaintAt([], 0, 0, { direct: { fmt: 'percent', bg: '#abcdef' }, numberFormat });
+  const style = nativePivotPaintAt([], 0, 0, { direct: { fmt: 'percent', bg: C_abcdef }, numberFormat });
   let wb = new Workbook({ sheets: [{ name: 'Materialized report cell', cells: { '0,0': { v: 17, s: style } } }] });
   const id = wb.sheets[0].id;
   wb.pasteCells(id, wb.copyRange(id, { r1: 0, c1: 0, r2: 0, c2: 0 }), 2, 3);
-  expect(wb.getCell(id, 2, 3).s).toMatchObject({ fmt: 'custom', code: '0.000" units"', bg: '#abcdef' });
+  expect(wb.getCell(id, 2, 3).s).toMatchObject({ fmt: 'custom', code: '0.000" units"', bg: C_abcdef });
   for (let pass = 0; pass < 2; pass++) {
     wb = (await nativeRoundTrip(wb)).wb;
     for (const [r, c] of [[0, 0], [2, 3]]) {
       expect(wb.getValue(wb.sheets[0].id, r, c)).toBe(17);
-      expect(wb.getCell(wb.sheets[0].id, r, c).s).toMatchObject({ fmt: 'custom', code: '0.000" units"', bg: '#abcdef' });
+      expect(wb.getCell(wb.sheets[0].id, r, c).s).toMatchObject({ fmt: 'custom', code: '0.000" units"', bg: C_abcdef });
     }
   }
 });
@@ -861,7 +862,7 @@ it('retains committed manual selections through native-only export, copy and cle
     .replace(/<formats\b.*?<\/formats>/, '').replace(/<pivotTableStyleInfo[^>]*\/>/, '');
   const options = book => ({ nativePivots: book.nativePivots, paintContext: { numberFormats: book.nativePivots.formats } });
   const plan = planNativePivotReport(pivot, cache, { ...options(wb), selections: [{ field: 0, items: [1] }] });
-  wb.sheets[1].cells.set('3,2', { v: 17, s: { bg: '#ff0000', bold: true, fmt: 'percent' } });
+  wb.sheets[1].cells.set('3,2', { v: 17, s: { bg: C_ff0000, bold: true, fmt: 'percent' } });
   const cells = materializeNativePivotReport(wb, pivot, plan);
   commitNativePivotReports(wb, [{ pivot, cache, next: plan.pivot, cells }]);
   for (let pass = 0; pass < 2; pass++) {
@@ -871,7 +872,7 @@ it('retains committed manual selections through native-only export, copy and cle
     expect(wb.getValue(wb.sheets[1].id, 3, 2)).toBe(9);
     expect(wb.getValue(wb.sheets[1].id, 4, 2)).toBe(9);
     expect(wb.getCell(wb.sheets[1].id, 3, 2).s).toMatchObject({ fmt: 'custom', code: '0.000" units"' });
-    expect(wb.getCell(wb.sheets[1].id, 3, 2).s.bg).not.toBe('#ff0000');
+    expect(wb.getCell(wb.sheets[1].id, 3, 2).s.bg).not.toBe(C_ff0000);
   }
   const source = wb.sheets[1].id, target = wb.sheets[0].id;
   const snapshot = wb.copyNativePivots(source, [2, 3, 4], [1, 2]);

@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
 import { buildPrintTable } from '../src/ui/print.js';
 import { parseRules, stylesheet } from './helpers/css.js';
+import { C_eeeeee, C_ffffff } from '../src/tokens/colors.js';
 
 // jsdom does not paginate or measure table rows. Apply the print rules here to
 // check the content formatting; row geometry is also checked in Chrome print.
@@ -32,7 +33,7 @@ it.each(['thin', 'medium', 'thick', 'double', 'dashed'])('keeps %s collapsed bor
   wb.setInput(id, 1, 0, 'A merged label');
   wb.mergeCells(id, parseRange('A2:B3'));
   wb.applyStyle(id, parseRange('A1:B4'), { wrap: true, bg: '#245678' });
-  wb.applyBorders(id, parseRange('A1:B4'), 'all', { style: bs, color: '#ffffff' });
+  wb.applyBorders(id, parseRange('A1:B4'), 'all', { style: bs, color: C_ffffff });
   const table = print(wb, { range: parseRange('A1:B4'), headers: true, repeatRows: 1 });
   expect(getComputedStyle(table).borderCollapse).toBe('collapse');
   const merged = table.querySelector('td[rowspan="2"]');
@@ -96,7 +97,7 @@ it('keeps wrapped and merged content aligned and indented within fixed row boxes
 it('keeps label overflow above adjacent fills and below floating objects', () => {
   const wb = new Workbook(), id = wb.activeSheetId;
   wb.setInput(id, 0, 0, 'Terms & Conditions:');
-  wb.applyStyle(id, parseRange('A1:B1'), { bg: '#ffffff' });
+  wb.applyStyle(id, parseRange('A1:B1'), { bg: C_ffffff });
   wb.applyStyle(id, parseRange('A1'), { indent: 1 });
   const table = print(wb, { range: parseRange('A1:B1') });
   const label = table.querySelector('td').querySelector('.print-cell');
@@ -126,7 +127,7 @@ it('lets right-aligned invoice labels extend left through blank cells without mo
   wb.setInput(id, 0, 3, '7500');
   wb.setColWidth(id, 0, 40); wb.setColWidth(id, 1, 80); wb.setColWidth(id, 2, 60);
   wb.setRowHeight(id, 0, 20);
-  wb.applyStyle(id, parseRange('C1'), { align: 'right', indent: 1, bg: '#eeeeee', bb: true });
+  wb.applyStyle(id, parseRange('C1'), { align: 'right', indent: 1, bg: C_eeeeee, bb: true });
   const table = print(wb, { range: parseRange('A1:D1') });
   const cell = table.querySelectorAll('td')[2], label = cell.querySelector('.print-cell');
   expect(cell.classList.contains('spill')).toBe(true);

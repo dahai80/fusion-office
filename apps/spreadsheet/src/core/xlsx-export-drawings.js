@@ -17,6 +17,7 @@ import { effectRefStyleXml } from './theme-effects.js';
 import { smartArtGroupXml } from './xlsx-smartart.js';
 import { workbookTheme } from './workbook-theme.js';
 import { CHARTEX_CONTENT_TYPE, CHARTEX_REL, CHARTEX_TYPES, CHART_COLORS_REL, CHART_STYLE_REL, chartExColorsXml, chartExFrame, chartExStyleXml, chartExXml } from './xlsx-chartex.js';
+import { C_0b0b0b, C_4f4e4b, C_6b6964, C_7f7f7f, C_cccccc, C_d9d9d9, C_e4e3dd, C_ffffff } from '../tokens/colors.js';
 
 const A = 'http://schemas.openxmlformats.org/drawingml/2006/main';
 const C = 'http://schemas.openxmlformats.org/drawingml/2006/chart';
@@ -212,7 +213,7 @@ function chartXml(X, wb, sheet, ch) {
     // Stock prices are drawn by the group's high-low lines and up/down bars, their own lines hidden; a surface by its bands.
     const props = type === 'surface' ? '' : type === 'stock' ? tag('c:spPr', {}, tag('a:ln', { w: 19050 }, tag('a:noFill')))
       : circular ? tag('c:spPr', {}, (pie?.color ? paint(pie.color) : '')
-      + tag('a:ln', { w: emu(pie?.strokeWidth ?? 1.5) }, pie ? pie.stroke == null ? '' : paint(pie.stroke) : paint('#ffffff')))
+      + tag('a:ln', { w: emu(pie?.strokeWidth ?? 1.5) }, pie ? pie.stroke == null ? '' : paint(pie.stroke) : paint(C_ffffff)))
       : radar ? lineShape({ color: line?.visible === false ? 'none' : (ap.radar.style === 'filled' ? radar.stroke : ch.colors?.[i] || radar.stroke) || line?.color || color, width: line?.width, dash: radar.dash },
         !ch.colors?.[i] && gradientPaint(radar.gradient) || paint(ch.colors?.[i] || radar.fill || color))
       : bubble ? lineShape({ color: bubble.stroke, width: bubble.strokeWidth }, !ch.colors?.[i] && gradientPaint(bubble.gradient) || paint(color))
@@ -324,7 +325,7 @@ function chartXml(X, wb, sheet, ch) {
       const ink = paint('#404040');
       plots += tag('c:stockChart', {}, series + tag('c:hiLowLines', {}, tag('c:spPr', {}, tag('a:ln', { w: 9525 }, ink)))
         + (['ohlc', 'vohlc'].includes(ch.stock) ? tag('c:upDownBars', {}, val('gapWidth', 150)
-          + tag('c:upBars', {}, tag('c:spPr', {}, paint('#ffffff') + tag('a:ln', { w: 9525 }, ink))) + tag('c:downBars', {}, tag('c:spPr', {}, ink + tag('a:ln', { w: 9525 }, ink)))) : '')
+          + tag('c:upBars', {}, tag('c:spPr', {}, paint(C_ffffff) + tag('a:ln', { w: 9525 }, ink))) + tag('c:downBars', {}, tag('c:spPr', {}, ink + tag('a:ln', { w: 9525 }, ink)))) : '')
         + val('axId', 1) + val('axId', secondary ? 3 : 2));
       continue;
     }
@@ -349,7 +350,7 @@ function chartXml(X, wb, sheet, ch) {
       + val('showNegBubbles', Number(!!ap.bubble?.showNegative)) + val('sizeRepresents', ap.bubble?.sizeRepresents || 'area');
     if (kind === 'bar') body += val('gapWidth', ap.gapWidth ?? authoredBarGapWidth(ch.stacked || ch.stack100 ? 1 : count)) + val('overlap', ch.stacked || ch.stack100 ? 100 : ap.overlap || 0);
     if (kind === 'ofPie') body += val('gapWidth', Math.round(ch.ofPie.gap)) + val('splitType', 'pos') + val('splitPos', ch.ofPie.split)
-      + val('secondPieSize', Math.round(ch.ofPie.secondSize)) + tag('c:serLines', {}, tag('c:spPr', {}, tag('a:ln', { w: 9525 }, paint('#7f7f7f'))));
+      + val('secondPieSize', Math.round(ch.ofPie.secondSize)) + tag('c:serLines', {}, tag('c:spPr', {}, tag('a:ln', { w: 9525 }, paint(C_7f7f7f))));
     else if (circular) body += val('firstSliceAng', Math.round(ap.pie?.firstSliceAngle || 0));
     if (kind === 'doughnut') body += val('holeSize', Math.round(ap.pie?.holeSize ?? 58));
     if (!circular) body += val('axId', 1) + val('axId', secondary ? 3 : 2);
@@ -366,7 +367,7 @@ function chartXml(X, wb, sheet, ch) {
     body += val('delete', Number(!!(horizontal ? ap.hideXAxis : secondary ? ap.hideY2Axis : ap.hideYAxis))) + val('axPos', position);
     const gridKey = horizontal ? 'x' : secondary ? 'y2' : 'y';
     body += gridlines(horizontal ? ap.xGridlines ?? ap.bubble?.xGrid : secondary ? ap.y2Gridlines : ch.gridlines,
-      ap.gridlineStyles?.[gridKey] || (ap.bubble && !secondary ? { color: horizontal ? ap.bubble.xGridColor : ap.bubble.yGridColor } : !horizontal && !secondary ? { color: '#d9d9d9' } : null));
+      ap.gridlineStyles?.[gridKey] || (ap.bubble && !secondary ? { color: horizontal ? ap.bubble.xGridColor : ap.bubble.yGridColor } : !horizontal && !secondary ? { color: C_d9d9d9 } : null));
     const titleKey = horizontal ? 'xTitle' : secondary ? 'y2Title' : 'yTitle', label = data.titles?.[titleKey] ?? ch[titleKey];
     // Linked and literal titles use the same physical axis orientation. An
     // explicit zero rotation in a linked title otherwise overrides Excel's
@@ -430,8 +431,8 @@ function chartXml(X, wb, sheet, ch) {
     (typeof ap.roundedCorners === 'boolean' ? val('roundedCorners', Number(ap.roundedCorners)) : '')
     + (pivot && !pivot.standalone ? pivotSource('c') : '')
     + tag('c:chart', {}, (ch.title || ch.titleRef ? title(data.titles?.title ?? ch.title, ap.titleStyle, ap.title, ch.titleRef, 0, boxShape(ap.titleBox, ap.effects?.title)) : val('autoTitleDeleted', 1)) + view3D + plot + legend + val('plotVisOnly', Number(!ch.includeHidden)) + val('dispBlanksAs', ap.radar?.blanks || ap.blanks || 'gap'))
-    + withEffects(tag('c:spPr', {}, paint(ap.background || '#ffffff') + tag('a:ln', ap.borderWidth != null ? { w: emu(ap.borderWidth) } : {},
-      paint(ap.border === false || ap.borderColor === 'none' ? null : ap.borderColor || '#cccccc'))), ap.effects?.chartArea)
+    + withEffects(tag('c:spPr', {}, paint(ap.background || C_ffffff) + tag('a:ln', ap.borderWidth != null ? { w: emu(ap.borderWidth) } : {},
+      paint(ap.border === false || ap.borderColor === 'none' ? null : ap.borderColor || C_cccccc))), ap.effects?.chartArea)
     + (ap.textStyle ? textProps(ap.textStyle) : '') + (ap.annotations?.length ? tag('c:userShapes', { 'r:id': 'chartAnnotations' }) : '') + pivotExtension);
 }
 
@@ -535,7 +536,7 @@ export async function exportDrawings(X, wb, sheet, index, { set, binary, content
         : text.split('\n').map(line => tag('a:p', {}, tag('a:pPr', { algn: { left: 'l', center: 'ctr', right: 'r' }[s.align] || 'l' }, textStyle(s)) + run(line))).join('');
       shape = tag('xdr:sp', { textlink: obj.textRef || null }, tag('xdr:nvSpPr', {}, tag('xdr:cNvPr', { id, name: `Text ${id}`, descr: obj.decorative ? null : obj.description || null }, decorativeXml(obj.decorative) || undefined) + tag('xdr:cNvSpPr', { txBox: 1 }))
         + tag('xdr:spPr', {}, tag('a:xfrm', { rot: obj.rotation ? Math.round(obj.rotation * 60000) : null, flipH: obj.flipH ? 1 : null, flipV: obj.flipV ? 1 : null }, tag('a:off', { x: 0, y: 0 }) + tag('a:ext', { cx: emu(obj.w), cy: emu(obj.h) }))
-          + tag('a:prstGeom', { prst: 'rect' }, tag('a:avLst')) + paint(s.bg) + tag('a:ln', {}, paint(s.border ? '#cccccc' : null)))
+          + tag('a:prstGeom', { prst: 'rect' }, tag('a:avLst')) + paint(s.bg) + tag('a:ln', {}, paint(s.border ? C_cccccc : null)))
         + effectRefStyleXml(s.effectRef)
         + tag('xdr:txBody', {}, tag('a:bodyPr', { anchor: { top: 't', middle: 'ctr', bottom: 'b' }[s.valign] || 'ctr', ...(equation ? { wrap: 'none' } : {}),
           ...(s.padding ? Object.fromEntries(['tIns', 'rIns', 'bIns', 'lIns'].map((k, i) => [k, emu(s.padding[i])])) : {}) }) + tag('a:lstStyle') + content));
@@ -576,7 +577,7 @@ export async function exportDrawings(X, wb, sheet, index, { set, binary, content
       if (obj.type !== 'image') {
         // Complex chart artwork uses the same renderer as the sheet. Keep the
         // editable chart in metadata, and its visible result in a native picture.
-        const colors = { '--surface': '#ffffff', '--ink': '#0b0b0b', '--ink-2': '#4f4e4b', '--ink-3': '#6b6964', '--grid': '#e4e3dd' };
+        const colors = { '--surface': C_ffffff, '--ink': C_0b0b0b, '--ink-2': C_4f4e4b, '--ink-3': C_6b6964, '--grid': C_e4e3dd };
         const svg = standaloneSvg(renderChartSvg(chartData(wb, sheet.id, obj), obj, obj.w, obj.h), key => colors[key], 'Calibri, Arial, sans-serif');
         src = `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(svg)))}`;
       }

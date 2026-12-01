@@ -1,0 +1,26 @@
+/* Palette custom properties for HTML surfaces (theme-color metas, OG image
+   sources, dev previews). Values mirror src/tokens/values.js; defined here so
+   plain HTML files can reference the shared palette without a JS import. */
+:root {
+  --theme-color-light: #356d49;
+  --theme-color-dark: #28593a;
+  --og-ink: #10261a;
+  --og-green-deep: #234a31;
+  --og-green: #356d49;
+  --og-green-mid: #4a8a5f;
+  --og-green-soft: #cfe8d6;
+  --og-green-pale: #a1d2af;
+  --og-paper: #f3f8f4;
+  --og-mist: #dcebdf;
+  --og-slate: #3d5546;
+  --og-cloud: #fbfcfb;
+  --og-haze: #e3ebe5;
+  --og-sage: #d5e2d8;
+  --og-fern: #7a8f80;
+  --og-rust: #b0572a;
+  --og-text: #4a6253;
+  --og-white: #fff;
+  --dev-ink: #1f1f1f;
+  --dev-line: #ddd;
+  --dev-charcoal: #2a2a2a;
+}

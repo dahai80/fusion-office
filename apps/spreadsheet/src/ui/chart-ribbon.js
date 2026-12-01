@@ -16,6 +16,7 @@ import { CHART_STYLES, chartElementPatch, chartElementState, chartStylePatch, co
   quickLayoutPatch, quickLayoutsFor } from '../core/chart-design.js';
 import { themedSeriesColors } from '../core/workbook-theme.js';
 import { arrangeGroup } from './arrange-ribbon.js';
+import { C_0070c0, C_00b050, C_00b0f0, C_4472c4, C_7030a0, C_70ad47, C_92d050, C_c00000, C_ed7d31, C_ff0000, C_ffc000, C_ffff00 } from '../tokens/colors.js';
 
 const run = (ctx, arg) => ctx.run('chart', arg);
 const flags = ctx => ctx?.flags?.() || {};
@@ -205,7 +206,7 @@ export function chartElementKeys(chart, seriesCount) {
     ...Array.from({ length: isPieChart(chart) ? 1 : seriesCount }, (_, j) => `series:${j}`)];
 }
 
-const STANDARD = ['#c00000', '#ff0000', '#ffc000', '#ffff00', '#92d050', '#00b050', '#00b0f0', '#0070c0', '#002060', '#7030a0'];
+const STANDARD = [C_c00000, C_ff0000, C_ffc000, C_ffff00, C_92d050, C_00b050, C_00b0f0, C_0070c0, '#002060', C_7030a0];
 function colorMenu(ctx, kind) {
   const pick = hex => run(ctx, { action: 'format', [kind]: hex });
   const block = themeColorBlock(ctx.wb, { onPick: c => { closeMenu(); pick(c.rgb.toLowerCase()); } });
@@ -226,7 +227,7 @@ function effectsMenu(ctx) {
     radio('No Effect', !current.shadow && !current.glow, { action: 'format', effect: { shadow: false, glow: null } }, { disabled: !can }),
     radio('Shadow', current.shadow && !current.glow, { action: 'format', effect: { shadow: true, glow: null } }, { disabled: !can }),
     { header: 'Glow' },
-    ...[['Blue', '#4472c4'], ['Orange', '#ed7d31'], ['Gold', '#ffc000'], ['Green', '#70ad47']].map(([name, c]) =>
+    ...[['Blue', C_4472c4], ['Orange', C_ed7d31], ['Gold', C_ffc000], ['Green', C_70ad47]].map(([name, c]) =>
       radio(`${name} Glow`, current.glow === c, { action: 'format', effect: { shadow: false, glow: c } }, { disabled: !can, swatch: c })),
   ];
 }

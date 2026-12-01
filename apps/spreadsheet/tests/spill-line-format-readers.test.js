@@ -4,9 +4,10 @@ import { Workbook } from '../src/core/workbook.js';
 import { buildPrintTable } from '../src/ui/print.js';
 import { chartData, defaultChart } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 function book(axis) {
-  const line = { fmt: 'percent', dec: 1, bold: true, bg: '#ffff00' };
+  const line = { fmt: 'percent', dec: 1, bold: true, bg: C_ffff00 };
   return new Workbook({ sheets: [{ name: 'Prices',
     ...(axis === 'col' ? { colStyles: { 0: line } } : { rowStyles: { 1: line, 2: line } }),
     cells: { '0,0': { f: 'SEQUENCE(3)', s: { fmt: 'currency', cur: 'USD', dec: 2 } } },

@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
 import { parseHtmlClipboard, cellsFromHtmlRows, cellsToHtml } from '../src/core/clipboard.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 const office = body => `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><table><tr>${body}</tr></table></html>`;
 const values = html => cellsFromHtmlRows(parseHtmlClipboard(html).rows).map(x => x.cell?.v);
@@ -51,7 +52,7 @@ it('keeps literal characters, escaped references, boundaries and attribute prece
   expect(parseHtmlClipboard(office('<td x:num="7" x:str="&#130;">display</td>')).rows[0][0].value).toBe(7);
   expect(values(office(`<td x:str="${controls.join('')}">display</td>`))).toEqual([controls.join('')]);
   const html = '<script>"<td x:str=\"&#130;\">"</script><!-- <td x:str="&#130;"> -->'
-    + '<style>td[x\\:str="‚"] {color:#ff0000} td {color:#123456}</style>'
+    + '<style>td[x\\:str="‚"] {color:' + C_ff0000 + '} td {color:#123456}</style>'
     + office('<td x:str="&#130;">display</td>');
   const spy = vi.spyOn(DOMParser.prototype, 'parseFromString');
   try {

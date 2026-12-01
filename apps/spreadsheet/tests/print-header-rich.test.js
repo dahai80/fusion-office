@@ -7,11 +7,12 @@ import {Workbook} from '../src/core/workbook.js';
 import {buildPrintRoot,preparePrintRoot,sheetPrintPrefs,printSettingsFromPrefs} from '../src/ui/print.js';
 import {readXlsxPrint} from '../src/core/xlsx-print.js';
 import {writeXlsxPrint} from '../src/core/xlsx-export-print.js';
+import { C_abcdef, C_c0c0c0, C_ff0000 } from '../src/tokens/colors.js';
 
 it('parses mixed font, size, color, token and escaped-ampersand runs without treating quoted section codes as boundaries',()=>{
  const p=parsePrintHeader('&L&"Font &R,Italic"&12Red &KFF0000&BR&D && &P&CPlain');
  expect(p.left[0]).toMatchObject({text:'Red ',style:{font:'Font &R',italic:true,bold:false,size:12}});
- expect(p.left[1]).toMatchObject({text:'R',style:{bold:true,italic:true,color:'#ff0000'}});
+ expect(p.left[1]).toMatchObject({text:'R',style:{bold:true,italic:true,color:C_ff0000}});
  expect(p.left[2]).toMatchObject({token:'Date'});expect(p.left[3].text).toBe(' & ');expect(p.left[4].token).toBe('Page');
  expect(p.center).toEqual([{text:'Plain',style:{}}]);
 });
@@ -26,7 +27,7 @@ it('toggles styles, keeps superscript and subscript exclusive, and returns to re
 });
 it('resolves RGB and theme tints against the workbook palette',()=>{
  const p=parsePrintHeader('&K04+050Light&K04-050Dark&KABCDEFHex',{theme:[null,null,null,null,'#808080']});
- expect(p.center.map(r=>r.style.color)).toEqual(['#c0c0c0','#404040','#abcdef']);
+ expect(p.center.map(r=>r.style.color)).toEqual([C_c0c0c0,'#404040',C_abcdef]);
 });
 it('does not discard malformed or unsupported codes and distinguishes escaped formatting markers',()=>{
  expect(hasHeaderFormatting('&&B literal &&KFF0000')).toBe(false);expect(hasHeaderFormatting('&&&Bbold')).toBe(true);

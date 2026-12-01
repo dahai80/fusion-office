@@ -7,6 +7,7 @@ import { cellsToHtml, parseHtmlClipboard, cellsFromHtmlRows } from '../src/core/
 import * as X from '../src/vendor/xlsx.mjs';
 import { calc } from './helpers/calc.js';
 import native from './fixtures/reference-general-conditions.json';
+import { C_0000ff, C_ff0000 } from '../src/tokens/colors.js';
 
 it('matches native conditional General, directive, sign and rounded-zero results', () => {
   for (const [value, code, expected] of native.cases) {
@@ -25,10 +26,10 @@ it('distinguishes a lone General field from decorated and multiple sections', ()
   expect(formatWithCode(-5, '[<0][$$-409]General')).toBe('$5');
   expect(formatWithCode(-.1, '[<=0]0;General')).toBe('0.1');
   expect(formatWithCode(-.1, '[<=0]# ?/?;General')).toBe('-0    ');
-  expect(codeColor(-5, '[Blue];[Red]')).toBe('#ff0000');
-  expect(codeColor(-.1, '[Red][<=0]0;[Blue]General')).toBe('#0000ff');
-  expect(codeColor(-.1, '[Red][<=0]?/?;[Blue]General')).toBe('#0000ff');
-  expect(codeColor(-.1, '[Red][<=0]# ?/?;[Blue]General')).toBe('#ff0000');
+  expect(codeColor(-5, '[Blue];[Red]')).toBe(C_ff0000);
+  expect(codeColor(-.1, '[Red][<=0]0;[Blue]General')).toBe(C_0000ff);
+  expect(codeColor(-.1, '[Red][<=0]?/?;[Blue]General')).toBe(C_0000ff);
+  expect(codeColor(-.1, '[Red][<=0]# ?/?;[Blue]General')).toBe(C_ff0000);
   // The section is reselected before a system pattern is substituted, and the
   // newly selected clock section reads the original positive magnitude.
   for (const [code, expected] of [

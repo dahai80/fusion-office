@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
 import { parseHtmlClipboard, cellsFromHtmlRows, cellsToHtml } from '../src/core/clipboard.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 const parse = body => parseHtmlClipboard(`<table><tr><td>${body}</td></tr></table>`).rows;
 
 it('discards native HTML NUL references in rendered text but preserves explicit typed values', () => {
@@ -94,7 +95,7 @@ it('uses source token boundaries and first-attribute precedence for protected va
 it('removes encoding markers and restores attributes before resolving CSS', () => {
   const spy = vi.spyOn(DOMParser.prototype, 'parseFromString');
   try {
-    const html = '<style>td[x\\:str="a�b"] {color:#ff0000} td {color:#123456}</style>' + office('<td x:str="a&#0;b">display</td>');
+    const html = '<style>td[x\\:str="a�b"] {color:' + C_ff0000 + '} td {color:#123456}</style>' + office('<td x:str="a&#0;b">display</td>');
     expect(cellsFromHtmlRows(parseHtmlClipboard(html).rows)[0].cell).toMatchObject({v:'a\0b',s:{color:'#123456'}});
     expect(spy).toHaveBeenCalledTimes(2);
     const td = spy.mock.results.at(-1).value.querySelector('td');

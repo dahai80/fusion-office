@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import * as X from '../src/vendor/xlsx.mjs';
 import { workbookFromFile } from '../src/core/io.js';
+import { C_cc0000, C_ffcccc } from '../src/tokens/colors.js';
 
 // A LibreOffice cell style (Heading, Accent, Good, Bad, or one the user named) keeps its font, fill, borders
 // and alignment in styles.xml. The reader took only its name and parent from there, so a cell with a named
@@ -21,7 +22,7 @@ function lodsFile(styles, autoStyles, table) {
 const STYLES = `<style:style style:name="Default" style:family="table-cell"><style:text-properties fo:font-size="10pt"/></style:style>
   <style:style style:name="Heading" style:family="table-cell" style:parent-style-name="Default"><style:text-properties fo:font-size="24pt" fo:font-weight="bold"/></style:style>
   <style:style style:name="Heading_20_1" style:display-name="Heading 1" style:family="table-cell" style:parent-style-name="Heading"><style:paragraph-properties fo:text-align="center"/><style:text-properties fo:font-size="18pt"/></style:style>
-  <style:style style:name="Bad" style:family="table-cell" style:parent-style-name="Default"><style:table-cell-properties fo:background-color="#ffcccc" fo:border-bottom="0.74pt solid #cc0000"/><style:text-properties fo:color="#cc0000"/></style:style>`;
+  <style:style style:name="Bad" style:family="table-cell" style:parent-style-name="Default"><style:table-cell-properties fo:background-color="${C_ffcccc}" fo:border-bottom="0.74pt solid ${C_cc0000}"/><style:text-properties fo:color="${C_cc0000}"/></style:style>`;
 
 it('opens cells with LibreOffice\'s named cell styles as they look there', async () => {
   const auto = '<style:style style:name="ce1" style:family="table-cell" style:parent-style-name="Bad"><style:text-properties fo:font-style="italic"/></style:style>';
@@ -33,8 +34,8 @@ it('opens cells with LibreOffice\'s named cell styles as they look there', async
   const wb = await workbookFromFile(lodsFile(STYLES, auto, table), 'styles.ods');
   const id = wb.activeSheetId;
   expect(wb.getCell(id, 0, 0).s).toMatchObject({ bold: true, size: 24, align: 'center' });
-  expect(wb.getCell(id, 1, 0).s).toMatchObject({ color: '#cc0000', bg: '#ffcccc', bb: true });
-  expect(wb.getCell(id, 1, 1).s).toMatchObject({ color: '#cc0000', bg: '#ffcccc', italic: true });
+  expect(wb.getCell(id, 1, 0).s).toMatchObject({ color: C_cc0000, bg: C_ffcccc, bb: true });
+  expect(wb.getCell(id, 1, 1).s).toMatchObject({ color: C_cc0000, bg: C_ffcccc, italic: true });
   // Default is the workbook's own look, not a format of each cell.
   expect(wb.getCell(id, 2, 0).s?.size).toBeUndefined();
 });

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
 import { openMenu, closeMenu, ariaKeyShortcuts } from '../src/ui/menu.js';
+import { C_c22a2a } from '../src/tokens/colors.js';
 
 afterEach(closeMenu);
 
@@ -30,7 +31,7 @@ describe('aria-keyshortcuts from a shortcut hint', () => {
 
   it('gives nothing for a hint that is not a key combination', () => {
     // Menus also use the hint slot for sample values, colours and names.
-    for (const hint of ['1,234.50', '$1,234.50', '12.35%', '2026-08-27', 'Aug 27, 2026', '13:45', 'as typed', '', 'Default', '#c22a2a', 'Thin', '$ USD', 'English (United States)', 'Shift', '⌘+', 'Ctrl+Shift', null, undefined]) {
+    for (const hint of ['1,234.50', '$1,234.50', '12.35%', '2026-08-27', 'Aug 27, 2026', '13:45', 'as typed', '', 'Default', C_c22a2a, 'Thin', '$ USD', 'English (United States)', 'Shift', '⌘+', 'Ctrl+Shift', null, undefined]) {
       expect(ariaKeyShortcuts(hint), String(hint)).toBeNull();
     }
   });

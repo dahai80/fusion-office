@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { sameBook } from '../src/lib/drafts.js';
+import { C_abcdef } from '../src/tokens/colors.js';
 
 it.each([
   {},
@@ -24,6 +25,6 @@ it.each([
   const font = back.getCell(back.activeSheetId, 0, 0).richText[0].s;
   font.italic = !font.italic;
   expect(sameBook(wb.toJSON(), back.toJSON())).toBe(false);
-  back.getCell(back.activeSheetId, 0, 0).richText[0].s.color = '#abcdef';
+  back.getCell(back.activeSheetId, 0, 0).richText[0].s.color = C_abcdef;
   expect(sameBook(wb.toJSON(), back.toJSON())).toBe(false);
 });

@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { buildPrintTable } from '../src/ui/print.js';
 import { Workbook } from '../src/core/workbook.js';
 import { parseCellRef, parseRange } from '../src/core/cell.js';
+import { C_00ff00, C_ff0000 } from '../src/tokens/colors.js';
 
 function book(cells = {}) {
   const wb = new Workbook();
@@ -18,7 +19,7 @@ function book(cells = {}) {
 describe('print shows what the grid shows', () => {
   it('paints a rule fill on blank cells the rule covers', () => {
     const { wb, id, cell } = book({ A1: 'x', C3: 'y' });
-    wb.addRule(id, { type: 'formula', value: '=TRUE', range: parseRange('A1:B2'), style: { bg: '#00ff00' } });
+    wb.addRule(id, { type: 'formula', value: '=TRUE', range: parseRange('A1:B2'), style: { bg: C_00ff00 } });
     expect(cell('B2').style.backgroundColor).toBe('rgb(0, 255, 0)');
     expect(cell('C2').style.backgroundColor).toBe('');
     expect(cell('B2').textContent).toBe('');
@@ -26,9 +27,9 @@ describe('print shows what the grid shows', () => {
 
   it('paints data bars to the value\'s share of the cell', () => {
     const { wb, id, cell } = book({ A1: '10', A2: '20', A3: '40' });
-    wb.addRule(id, { type: 'databar', barColor: '#ff0000', range: parseRange('A1:A3') });
-    expect(cell('A1').getAttribute('style')).toMatch(/linear-gradient\(to right, (?:#ff0000|rgb\(255, 0, 0\)) 25(?:\.0)?%, transparent 25(?:\.0)?%\)/);
-    expect(cell('A3').getAttribute('style')).toMatch(/linear-gradient\(to right, (?:#ff0000|rgb\(255, 0, 0\)) 100(?:\.0)?%, transparent 100(?:\.0)?%\)/);
+    wb.addRule(id, { type: 'databar', barColor: C_ff0000, range: parseRange('A1:A3') });
+    expect(cell('A1').getAttribute('style')).toMatch(new RegExp('linear-gradient\\(to right, (?:' + C_ff0000 + '|rgb\\(255, 0, 0\\)) 25(?:\\.0)?%, transparent 25(?:\\.0)?%\\)'));
+    expect(cell('A3').getAttribute('style')).toMatch(new RegExp('linear-gradient\\(to right, (?:' + C_ff0000 + '|rgb\\(255, 0, 0\\)) 100(?:\\.0)?%, transparent 100(?:\\.0)?%\\)'));
     expect(cell('A3').textContent).toBe('40');
   });
 
@@ -43,13 +44,13 @@ describe('print shows what the grid shows', () => {
   it('paints a cell\'s own fill over its table\'s header, band and totals coat, and a rule\'s fill over both', () => {
     const { wb, id, cell } = book({ A1: 'Name', B1: 'Qty', A2: 'a', B2: '1', A3: 'b', B3: '2', A4: 'c', B4: '3' });
     wb.addTable(id, parseRange('A1:B4'), { name: 'T', style: 'blue', banded: true, totalsRow: true });
-    wb.applyStyle(id, parseRange('A1:A4'), { bg: '#ff0000' });
+    wb.applyStyle(id, parseRange('A1:A4'), { bg: C_ff0000 });
     expect(cell('A1').style.backgroundColor).toBe('rgb(255, 0, 0)'); // header
     expect(cell('A2').style.backgroundColor).toBe('rgb(255, 0, 0)'); // banded data row
     expect(cell('A4').style.backgroundColor).toBe('rgb(255, 0, 0)'); // totals row
     expect(cell('B1').style.backgroundColor).toBe('rgb(68, 114, 196)'); // the coat where there is no own fill
     expect(cell('B2').style.backgroundColor).toBe('rgb(217, 225, 242)');
-    wb.addRule(id, { type: 'formula', value: '=TRUE', range: parseRange('A2:B2'), style: { bg: '#00ff00' } });
+    wb.addRule(id, { type: 'formula', value: '=TRUE', range: parseRange('A2:B2'), style: { bg: C_00ff00 } });
     expect(cell('A2').style.backgroundColor).toBe('rgb(0, 255, 0)');
     expect(cell('B2').style.backgroundColor).toBe('rgb(0, 255, 0)');
   });

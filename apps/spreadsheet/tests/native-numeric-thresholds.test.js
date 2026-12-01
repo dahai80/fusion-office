@@ -3,15 +3,16 @@ import {Workbook} from '../src/core/workbook.js';
 import {workbookFromFile,workbookToXlsx} from '../src/core/io.js';
 import {readXlsxConditionalFormats} from '../src/core/xlsx-condformat.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_7f0000, C_7f7f7f, C_ff0000, C_ff7f7f, C_ffffff } from '../src/tokens/colors.js';
 const range={r1:2,c1:2,r2:4,c2:2};
 const types=['scale','legacy','extended'];
 const ruleFor=(type,num=true)=>type==='scale'
- ? {type,range,from:'#000000',to:'#ffffff',scaleMin:'0',scaleMax:'1.5e+308',...num?{scaleMinType:'num',scaleMaxType:'num'}:{}}
+ ? {type,range,from:'#000000',to:C_ffffff,scaleMin:'0',scaleMax:'1.5e+308',...num?{scaleMinType:'num',scaleMaxType:'num'}:{}}
  : {type:'databar',barMode:type,range,barMinFormula:'0',barMaxFormula:'1.5e+308',barAxisPosition:'none',barMinLength:0,barMaxLength:100,...num?{barMinFormulaType:'num',barMaxFormulaType:'num'}:{}};
 const make=()=>{const w=new Workbook();[0,7.5e307,1.5e308].forEach((n,i)=>w.setInput(w.activeSheetId,i+2,2,String(n)));return w;};
 const look=(w,r,c=2)=>w.conditionalStyle(w.activeSheetId,r,c,w.getValue(w.activeSheetId,r,c));
 const check=(w,type,c=2)=>{
- if(type==='scale')expect([2,3,4].map(r=>look(w,r,c)?.bg)).toEqual(['#000000','#7f7f7f','#ffffff']);
+ if(type==='scale')expect([2,3,4].map(r=>look(w,r,c)?.bg)).toEqual(['#000000',C_7f7f7f,C_ffffff]);
  else [0,.5,1].forEach((v,i)=>expect(look(w,i+2,c)?.bar).toBeCloseTo(v,14));
 };
 const nativeSave=async w=>{
@@ -68,9 +69,9 @@ it('resolves all three numeric scale stops, including a large middle stop',async
  let w=new Workbook(),id=w.activeSheetId;
  [0,7.5e307,1.5e308,1.6e308,1.7e308].forEach((v,i)=>w.setInput(id,i+2,2,String(v)));
  w.setInput(id,0,9,'0');w.setInput(id,1,9,'100');
- w.addRule(id,{type:'scale',range:{...range,r2:6},statisticsRange:'$J$1:$J$2',from:'#000000',mid:'#ff0000',to:'#ffffff',scaleMinType:'num',scaleMin:'0',scaleMidType:'num',scaleMid:'1.5e308',scaleMaxType:'num',scaleMax:'1.7e308'});
+ w.addRule(id,{type:'scale',range:{...range,r2:6},statisticsRange:'$J$1:$J$2',from:'#000000',mid:C_ff0000,to:C_ffffff,scaleMinType:'num',scaleMin:'0',scaleMidType:'num',scaleMid:'1.5e308',scaleMaxType:'num',scaleMax:'1.7e308'});
  for(let pass=0;pass<2;pass++){
-  expect([2,3,4,5,6].map(r=>look(w,r)?.bg)).toEqual(['#000000','#7f0000','#ff0000','#ff7f7f','#ffffff']);
+  expect([2,3,4,5,6].map(r=>look(w,r)?.bg)).toEqual(['#000000',C_7f0000,C_ff0000,C_ff7f7f,C_ffffff]);
   w=await nativeSave(w);
  }
 });
@@ -81,11 +82,11 @@ it.each(types)('%s retains precise fixed bounds alongside a live foreign maximum
  const keys=type==='scale'?['scaleMin','scaleMax']:['barMinFormula','barMaxFormula'];
  w.addRule(id,{...ruleFor(type),statisticsRange:'$J$1:$J$2',[keys[0]]:'1.0000000000000002',[`${keys[1]}Type`]:'max'});
  for(let pass=0;pass<3;pass++){
-  if(type==='scale')expect([2,3,4].map(r=>look(w,r)?.bg)).toEqual(['#000000','#000000','#ffffff']);
+  if(type==='scale')expect([2,3,4].map(r=>look(w,r)?.bg)).toEqual(['#000000','#000000',C_ffffff]);
   else expect([2,3,4].map(r=>look(w,r)?.bar)).toEqual([0,0,1]);
   const rule=w.activeSheet.rules[0];expect(rule[`${keys[0]}Type`]).toBe('num');
   w.setInput(w.activeSheetId,0,9,'1.0000000000000007');
-  expect(look(w,4)[type==='scale'?'bg':'bar']).toBe(type==='scale'?'#7f7f7f':.5);
+  expect(look(w,4)[type==='scale'?'bg':'bar']).toBe(type==='scale'?C_7f7f7f:.5);
   w.undo();
   w=await nativeSave(w);
  }

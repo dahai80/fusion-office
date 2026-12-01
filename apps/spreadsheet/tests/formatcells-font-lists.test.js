@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
 import { openFormatCellsDialog } from '../src/ui/formatcells.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_ddeeff } from '../src/tokens/colors.js';
 vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal('matchMedia', () => ({ matches: true })); document.body.innerHTML = '<div id="app"></div>'; });
 afterEach(() => { closeAllModals(); vi.runAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); document.body.replaceChildren(); });
@@ -29,12 +30,12 @@ it('shows visible family/style/size lists and synchronizes the original bold/ita
   choose('Size', '18'); expect(field('Font size').value).toBe('18'); choose('Font', 'arial'); expect(field('Font name').value).toBe('Arial'); expect(run).not.toHaveBeenCalled();
 });
 it('previews typed families and decimal sizes, then applies only those changes in one Undo step', () => {
-  const { wb, id, choose, field, apply, run } = open({ fmt: 'number', dec: 2, bg: '#ddeeff' }), before = wb.toJSON();
+  const { wb, id, choose, field, apply, run } = open({ fmt: 'number', dec: 2, bg: C_ddeeff }), before = wb.toJSON();
   choose('Font name', 'Arial'); choose('Font size', '17.5'); choose('Font style', 'bolditalic');
   const preview = field('Font preview').querySelector('span'); expect(preview.style.fontSize).toBe(`${pt(17.5)}px`); expect(preview.style.fontFamily).toContain('Arial'); expect(preview.style.fontStyle).toBe('italic');
   expect(wb.toJSON()).toEqual(before); apply(); expect(run).toHaveBeenCalledOnce(); expect(run.mock.calls[0][1].patch).toEqual({ font: 'arial', size: pt(17.5), bold: true, italic: true });
   expect(wb.getCell(id, 0, 1).f).toBe('A1*2'); expect(wb.getValue(id, 0, 1)).toBe(25); expect(wb.getNote(id, 0, 0)).toBe('Synthetic font sample');
-  expect(wb.styleAt(id, 0, 1)).toMatchObject({ fmt: 'number', dec: 2, bg: '#ddeeff', font: 'arial', size: pt(17.5) });
+  expect(wb.styleAt(id, 0, 1)).toMatchObject({ fmt: 'number', dec: 2, bg: C_ddeeff, font: 'arial', size: pt(17.5) });
   expect(wb.undoLabels()).toHaveLength(1); wb.undo(); expect(wb.toJSON()).toEqual(before);
 });
 it.each(['', '0', '410', 'abc', 'Infinity', '1e2'])('refuses invalid typed size %j, brings its tab into view, and permits correction without losing other drafts', value => {

@@ -3,12 +3,13 @@ import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { conditionalFormatSignature, reconcileConditionalFormats } from '../src/core/xlsx-condformat-reconcile.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_0000ff, C_00aa00, C_00ff00, C_4f81bd, C_abcdef, C_ff0000, C_ffffff } from '../src/tokens/colors.js';
 
 const range = { r1: 2, c1: 1, r2: 6, c2: 1 };
 const make = () => {
   const wb = new Workbook(), id = wb.activeSheetId;
   wb.setCells(id, [1, 2, 3, 4, 5].map((v, i) => ({ r: i + 2, c: 1, cell: { v } })));
-  wb.addRule(id, { type: 'gt', range, value: 2, style: { bg: '#ff0000' }, stopIfTrue: false });
+  wb.addRule(id, { type: 'gt', range, value: 2, style: { bg: C_ff0000 }, stopIfTrue: false });
   return wb;
 };
 async function exportZip(wb) { return X.CFB.read(new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer()), { type: 'array' }); }
@@ -33,9 +34,9 @@ it('adopts native formula, range, stop and differential-style edits and keeps th
   edit(zip, text => text.replace('sqref="B3:B7"', 'sqref="B4:B6"').replace(/<formula>[^]*?<\/formula>/, '<formula>B4&gt;3</formula>').replace('stopIfTrue="0"', 'stopIfTrue="1"'));
   edit(zip, text => text.replace('FFFF0000', 'FF00AA00'), 'xl/styles.xml');
   let back = await reopen(zip);
-  expect(back.activeSheet.rules[0]).toMatchObject({ type: 'formula', value: 'B4>3', range: { r1: 3, c1: 1, r2: 5, c2: 1 }, stopIfTrue: true, style: { bg: '#00aa00' } });
-  expect(look(back, 4)).toBeNull(); expect(look(back, 5)).toEqual({ bg: '#00aa00' }); expect(look(back, 6)).toBeNull();
-  back = await reopen(await exportZip(back)); expect(look(back, 5)).toEqual({ bg: '#00aa00' });
+  expect(back.activeSheet.rules[0]).toMatchObject({ type: 'formula', value: 'B4>3', range: { r1: 3, c1: 1, r2: 5, c2: 1 }, stopIfTrue: true, style: { bg: C_00aa00 } });
+  expect(look(back, 4)).toBeNull(); expect(look(back, 5)).toEqual({ bg: C_00aa00 }); expect(look(back, 6)).toBeNull();
+  back = await reopen(await exportZip(back)); expect(look(back, 5)).toEqual({ bg: C_00aa00 });
 });
 
 it('honors native deletion and addition even when a stale sidecar has rules', async () => {
@@ -44,23 +45,23 @@ it('honors native deletion and addition even when a stale sidecar has rules', as
   expect((await reopen(zip)).activeSheet.rules).toEqual([]);
   edit(zip, text => text.replace('</worksheet>', '<conditionalFormatting sqref="B3:B7"><cfRule type="expression" priority="1" dxfId="0"><formula>B3=1</formula></cfRule></conditionalFormatting></worksheet>'));
   const back = await reopen(zip); expect(back.activeSheet.rules).toHaveLength(1);
-  expect(look(back, 2)).toEqual({ bg: '#ff0000' }); expect(look(back, 3)).toBeNull();
+  expect(look(back, 2)).toEqual({ bg: C_ff0000 }); expect(look(back, 3)).toBeNull();
 });
 
 it('follows externally reordered rules while preserving private-only rules by their surviving neighbors', async () => {
   const wb = make(), id = wb.activeSheetId;
   wb.addRule(id, { type: 'bands', range, color1: '#123456', style: {} });
-  wb.addRule(id, { type: 'lt', range, value: 5, style: { bg: '#0000ff' } });
+  wb.addRule(id, { type: 'lt', range, value: 5, style: { bg: C_0000ff } });
   wb.addRule(id, { type: 'bands', range, style: {} });
   const zip = await exportZip(wb);
   edit(zip, text => text.replace('priority="1"', 'priority="4"').replace('priority="3"', 'priority="1"'));
   const back = await reopen(zip);
   expect(back.activeSheet.rules.map(r => r.id)).toEqual([wb.activeSheet.rules[1].id, wb.activeSheet.rules[2].id, wb.activeSheet.rules[3].id, wb.activeSheet.rules[0].id]);
-  expect(look(back, 4)).toMatchObject({ bg: '#0000ff' });
+  expect(look(back, 4)).toMatchObject({ bg: C_0000ff });
 });
 
 it('keeps private-only rules after every native rule was deleted, without resurrecting deleted rules', async () => {
-  const wb = make(); wb.addRule(wb.activeSheetId, { type: 'bands', range, color1: '#123456', color2: '#abcdef', style: {} });
+  const wb = make(); wb.addRule(wb.activeSheetId, { type: 'bands', range, color1: '#123456', color2: C_abcdef, style: {} });
   const zip = await exportZip(wb); edit(zip, text => text.replace(/<conditionalFormatting\b[^]*?<\/conditionalFormatting>/g, ''));
   const back = await reopen(zip); expect(back.activeSheet.rules).toEqual([wb.activeSheet.rules[1]]);
   expect((await reopen(await exportZip(back))).activeSheet.rules).toEqual(back.activeSheet.rules);
@@ -93,12 +94,12 @@ it('does not restore missing areas from a partially deleted grouped native dupli
 
 it('retains theme color identities when calculating the native baseline', async () => {
   const wb = make(), id = wb.activeSheetId;
-  wb.updateRule(id, wb.activeSheet.rules[0].id, { style: { color: { theme: 4, base: '#4f81bd', rgb: '#4f81bd' } } });
+  wb.updateRule(id, wb.activeSheet.rules[0].id, { style: { color: { theme: 4, base: C_4f81bd, rgb: C_4f81bd } } });
   expect((await reopen(await exportZip(wb))).activeSheet.rules).toEqual(wb.activeSheet.rules);
 });
 
 it.each([
-  [{ type: 'scale', from: '#000000', to: '#ffffff' }, text => text.replace('rgb="FFFFFFFF"', 'rgb="FF00FF00"'), { type: 'scale', to: '#00ff00' }],
+  [{ type: 'scale', from: '#000000', to: C_ffffff }, text => text.replace('rgb="FFFFFFFF"', 'rgb="FF00FF00"'), { type: 'scale', to: C_00ff00 }],
   [{ type: 'databar', barMode: 'legacy', barColor: '#123456' }, text => text.replace('showValue="1"', 'showValue="0"'), { type: 'databar', barMode: 'legacy', barOnly: true }],
 ])('adopts supported native visual-rule edits for $0.type', async (rule, change, expected) => {
   const wb = make(), id = wb.activeSheetId;

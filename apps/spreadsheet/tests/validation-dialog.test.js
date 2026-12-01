@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { openValidationManager } from '../src/ui/validation.js';
 import { closeAllModals } from '../src/ui/modal.js';
 import { toast } from '../src/ui/toast.js';
+import { C_fde3e0 } from '../src/tokens/colors.js';
 
 vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 
@@ -88,13 +89,13 @@ it('creates and edits chip colors for options that also name object properties',
     expect(errors).toEqual([]);
     expect(panel.querySelectorAll('.chip-color-row')).toHaveLength(4);
     const select = panel.querySelector('[aria-label="Color for __proto__"]');
-    select.value = '#fde3e0';
+    select.value = C_fde3e0;
     select.dispatchEvent(new Event('change', { bubbles: true }));
     panel.querySelector('form').requestSubmit();
-    expect(wb.sheet(id).validations[0].colors).toEqual({ ['__proto__']: '#fde3e0' });
+    expect(wb.sheet(id).validations[0].colors).toEqual({ ['__proto__']: C_fde3e0 });
     panel.querySelector('.names-main').click();
     expect(errors).toEqual([]);
-    expect(panel.querySelector('[aria-label="Color for __proto__"]').value).toBe('#fde3e0');
+    expect(panel.querySelector('[aria-label="Color for __proto__"]').value).toBe(C_fde3e0);
     expect(panel.querySelector('[aria-label="Color for constructor"]').value).toBe('');
     const before = wb.toJSON();
     panel.querySelector('form').requestSubmit();

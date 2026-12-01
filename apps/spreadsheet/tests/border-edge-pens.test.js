@@ -3,16 +3,17 @@ import { Workbook } from '../src/core/workbook.js';
 import { borderSnapshot, cellBorderGesturePatch } from '../src/core/border-regions.js';
 import { parseRange } from '../src/core/cell.js';
 import { workbookFromFile, workbookToXlsx, workbookToOds } from '../src/core/io.js';
+import { C_0000ff, C_abcdef, C_eeeeff, C_ff0000 } from '../src/tokens/colors.js';
 
 const sides = ['bt', 'bb', 'bl', 'br'];
 const range = parseRange('C3:E5');
 const kinds = ['all', 'outer', 'inner', 'horizontal', 'vertical', 'top', 'bottom', 'left', 'right'];
 function fixture() {
   const wb = new Workbook({ sheets: [{ id: 's', name: 'Sheet', cells: {
-    '2,2': { v: 3, s: { bl: true, bs: 'thick', bc: '#112233', bold: true, bg: '#eeeeff' } },
-    '3,3': { f: 'C3*2', s: { bt: true, br: true, btBorder: { bs: 'dotted', bc: '#ff0000' }, brBorder: { bs: 'double', bc: '#0000ff' } } },
+    '2,2': { v: 3, s: { bl: true, bs: 'thick', bc: '#112233', bold: true, bg: C_eeeeff } },
+    '3,3': { f: 'C3*2', s: { bt: true, br: true, btBorder: { bs: 'dotted', bc: C_ff0000 }, brBorder: { bs: 'double', bc: C_0000ff } } },
   } }] });
-  wb.sheet('s').colStyles.set(3, { bb: true, bbBorder: { bs: 'thin', bc: '#abcdef' } });
+  wb.sheet('s').colStyles.set(3, { bb: true, bbBorder: { bs: 'thin', bc: C_abcdef } });
   wb.sheet('s').rowStyles.set(4, { bl: true, bs: 'medium', bc: '#998877' });
   wb.clearHistory(); return wb;
 }
@@ -28,20 +29,20 @@ it.each(kinds.flatMap(kind => [false, true].map(remove => [kind, remove])))
       expect(borderSnapshot(actual.styleAt('s', r, c))).toEqual(borderSnapshot(expected.styleAt('s', r, c)));
       expect(actual.getValue('s', r, c)).toEqual(expected.getValue('s', r, c));
     }
-    expect(expected.styleAt('s', 2, 2)).toMatchObject({ bold: true, bg: '#eeeeff' });
+    expect(expected.styleAt('s', 2, 2)).toMatchObject({ bold: true, bg: C_eeeeff });
     expect(expected.getCell('s', 3, 3).f).toBe('C3*2');
   });
 
 it('keeps independent top/bottom pens and removes only the requested side in one transaction', () => {
   const wb = fixture(), before = wb.toJSON();
   wb.transaction('Format cells', () => {
-    wb.applyBorders('s', range, 'top', { perSide: true, style: 'thin', color: '#ff0000' });
-    wb.applyBorders('s', range, 'bottom', { perSide: true, style: 'double', color: '#0000ff' });
+    wb.applyBorders('s', range, 'top', { perSide: true, style: 'thin', color: C_ff0000 });
+    wb.applyBorders('s', range, 'bottom', { perSide: true, style: 'double', color: C_0000ff });
     wb.applyBorders('s', range, 'left', { perSide: true, remove: true });
   });
-  expect(borderSnapshot(wb.styleAt('s', 2, 2))).toMatchObject({ bt: true, btBorder: { bs: 'thin', bc: '#ff0000' }, bl: false });
-  expect(borderSnapshot(wb.styleAt('s', 4, 2))).toMatchObject({ bb: true, bbBorder: { bs: 'double', bc: '#0000ff' }, bl: false });
-  expect(borderSnapshot(wb.styleAt('s', 3, 3))).toMatchObject({ btBorder: { bs: 'dotted', bc: '#ff0000' }, brBorder: { bs: 'double', bc: '#0000ff' } });
+  expect(borderSnapshot(wb.styleAt('s', 2, 2))).toMatchObject({ bt: true, btBorder: { bs: 'thin', bc: C_ff0000 }, bl: false });
+  expect(borderSnapshot(wb.styleAt('s', 4, 2))).toMatchObject({ bb: true, bbBorder: { bs: 'double', bc: C_0000ff }, bl: false });
+  expect(borderSnapshot(wb.styleAt('s', 3, 3))).toMatchObject({ btBorder: { bs: 'dotted', bc: C_ff0000 }, brBorder: { bs: 'double', bc: C_0000ff } });
   expect(wb.undoLabels()).toEqual(['Format cells']);
   wb.undo(); expect(wb.toJSON()).toEqual(before);
 });
@@ -85,11 +86,11 @@ it('retains independent merged-cell perimeter pens and restores the anchor summa
   const wb = new Workbook({ sheets: [{ id: 's', name: 'Sheet', merges: [range], cells: { '2,2': { v: 'Synthetic merged cell', s: { bold: true } } } }] });
   const before = wb.toJSON();
   wb.transaction('Format cells', () => {
-    wb.applyBorders('s', range, 'top', { perSide: true, style: 'thin', color: '#ff0000' });
-    wb.applyBorders('s', range, 'bottom', { perSide: true, style: 'double', color: '#0000ff' });
+    wb.applyBorders('s', range, 'top', { perSide: true, style: 'thin', color: C_ff0000 });
+    wb.applyBorders('s', range, 'bottom', { perSide: true, style: 'double', color: C_0000ff });
   });
-  expect(borderSnapshot(wb.styleAt('s', 2, 2))).toMatchObject({ btBorder: { bs: 'thin', bc: '#ff0000' }, bbBorder: { bs: 'double', bc: '#0000ff' } });
-  expect(borderSnapshot(wb.styleAt('s', 4, 2)).bbBorder).toEqual({ bs: 'double', bc: '#0000ff' });
+  expect(borderSnapshot(wb.styleAt('s', 2, 2))).toMatchObject({ btBorder: { bs: 'thin', bc: C_ff0000 }, bbBorder: { bs: 'double', bc: C_0000ff } });
+  expect(borderSnapshot(wb.styleAt('s', 4, 2)).bbBorder).toEqual({ bs: 'double', bc: C_0000ff });
   expect(wb.getValue('s', 2, 2)).toBe('Synthetic merged cell');
   wb.undo(); expect(wb.toJSON()).toEqual(before);
 });

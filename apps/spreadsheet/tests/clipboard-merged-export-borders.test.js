@@ -1,14 +1,15 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
 import { cellsToHtml, copyMergeLayout, parseHtmlClipboard } from '../src/core/clipboard.js';
+import { C_aa0000, C_eeeecc, C_ff0000 } from '../src/tokens/colors.js';
 
 const edge = (key, bs, bc) => ({ [key]: true, [`${key}Border`]: { bs, bc } });
 const foreign = html => parseHtmlClipboard(html.replace(/ data-spreadsheet-[\w-]+="[^"]*"/g, ''));
 const first = html => new DOMParser().parseFromString(html, 'text/html').querySelector('td');
 function block(height, width) {
   const cells = Array.from({ length: height }, () => Array.from({ length: width }, () => null));
-  cells[0][0] = { v: 9, f: '3*3', s: { ...edge('bt', 'thin', '#123456'), ...edge('bl', 'dashed', '#654321'), bg: '#eeeecc' } };
-  cells[height - 1][width - 1] = { v: null, s: { ...edge('bb', 'double', '#338855'), ...edge('br', 'medium', '#884477'), bg: '#ff0000', bold: true } };
+  cells[0][0] = { v: 9, f: '3*3', s: { ...edge('bt', 'thin', '#123456'), ...edge('bl', 'dashed', '#654321'), bg: C_eeeecc } };
+  cells[height - 1][width - 1] = { v: null, s: { ...edge('bb', 'double', '#338855'), ...edge('br', 'medium', '#884477'), bg: C_ff0000, bold: true } };
   const texts = cells.map(row => row.map(cell => cell?.v == null ? '' : String(cell.v)));
   const rows = Array.from({ length: height }, (_, i) => i + 4), cols = Array.from({ length: width }, (_, i) => i + 2);
   const mergeLayout = copyMergeLayout([{ r1: rows[0], c1: cols[0], r2: rows.at(-1), c2: cols.at(-1) }], rows, cols);
@@ -32,7 +33,7 @@ it.each([[3, 4], [1, 5], [4, 1]])('exports all four merged sides from the copied
   for (let r = 0; r < height; r++) expect(parsed.rows[r][width - 1].style.brBorder).toEqual({ bs: 'medium', bc: '#884477' });
 });
 
-it.each([null, { s: { bb: false, br: false, bs: 'thick', bc: '#aa0000' } }])('does not stretch internal anchor sides over an absent opposite perimeter (%j)', corner => {
+it.each([null, { s: { bb: false, br: false, bs: 'thick', bc: C_aa0000 } }])('does not stretch internal anchor sides over an absent opposite perimeter (%j)', corner => {
   const b = block(2, 3);
   Object.assign(b.cells[0][0].s, edge('bb', 'thick', '#123456'), edge('br', 'double', '#123456'));
   b.cells[1][2] = corner;
@@ -45,7 +46,7 @@ it.each([null, { s: { bb: false, br: false, bs: 'thick', bc: '#aa0000' } }])('do
 
 it('uses effective corner styles and conditional border overrides without borrowing the anchor descriptor', () => {
   const b = block(2, 2);
-  b.cells[0][0].s.bs = 'thick'; b.cells[0][0].s.bc = '#ff0000';
+  b.cells[0][0].s.bs = 'thick'; b.cells[0][0].s.bc = C_ff0000;
   const styles = [[], [null, { bb: true, br: true, bs: 'dotted', bc: '#334455' }]];
   const looks = [[], [null, { br: true, brBorder: { bs: 'double', bc: '#663399' }, bg: '#112233', bold: true }]];
   const before = JSON.stringify({ styles, looks, cells: b.cells });

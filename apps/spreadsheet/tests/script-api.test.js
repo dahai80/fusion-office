@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { runScript } from '../src/core/script-run.js';
 import { nodeTransport } from './helpers/script-transport.js';
+import { C_0000ff, C_00ff00, C_ff0000 } from '../src/tokens/colors.js';
 
 /** Run `code` on `wb` in a worker thread; resolves with the result and the console lines. */
 async function run(wb, code, opts = {}) {
@@ -56,20 +57,20 @@ describe('script API', () => {
     const res = await run(wb, `async function main(workbook) {
       const r = workbook.getActiveWorksheet().getRange('A1:B2');
       const f = r.getFormat();
-      f.getFill().setColor('#ff0000');
+      f.getFill().setColor('${C_ff0000}');
       f.getFont().setBold(true).setItalic(true).setColor('blue').setSize(15).setName('Georgia');
       f.setHorizontalAlignment('center');
       f.setWrapText(true);
-      f.setBorder('outline', { style: 'medium', color: '#00ff00' });
+      f.setBorder('outline', { style: 'medium', color: '${C_00ff00}' });
       f.setColumnWidth(150);
       console.log(await f.getFill().getColor(), await f.getFont().getBold(), await f.getFont().getSize(), await f.getHorizontalAlignment());
     }`);
     expect(res.error).toBe(null);
     const s = wb.styleAt(wb.activeSheetId, 1, 1);
-    expect(s).toMatchObject({ bg: '#ff0000', bold: true, italic: true, color: '#0000ff', align: 'center', wrap: true });
+    expect(s).toMatchObject({ bg: C_ff0000, bold: true, italic: true, color: C_0000ff, align: 'center', wrap: true });
     expect(s.size).toBe(20);
     expect(wb.colWidth(wb.activeSheetId, 0)).toBe(150);
-    expect(res.logs[0].text).toBe('#ff0000 true 15 center');
+    expect(res.logs[0].text).toBe('' + C_ff0000 + ' true 15 center');
   });
 
   it('inserts and deletes rows, columns and cells', async () => {

@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
 import { printPreviewLayout } from '../src/ui/print-preview.js';
 import { PRINT_DEFAULTS } from '../src/ui/print.js';
+import { C_ffeeaa } from '../src/tokens/colors.js';
 
 // The whole sheet prints from its first used or painted cell to its last, widened over its charts and pictures, as the
 // print bounds it. The preview took only the cells holding values: a chart beside a short table (the Expense
@@ -33,7 +34,7 @@ it('takes in a chart beside the data, as the print does, and counts the page it 
 
 it('takes in filled and bordered cells past the values, and a merge reaching past them', () => {
   const { wb, id } = book();
-  wb.setCells(id, [{ r: 30, c: 1, cell: { s: { bg: '#ffeeaa' } } }]);
+  wb.setCells(id, [{ r: 30, c: 1, cell: { s: { bg: C_ffeeaa } } }]);
   wb.mergeCells(id, { r1: 0, c1: 2, r2: 0, c2: 5 });
   const { area } = printPreviewLayout(wb, id, actual);
   expect(area.r2).toBe(30);

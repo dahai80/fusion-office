@@ -5,6 +5,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, sheetToHtml } from '../src/core/io.js';
 import { buildPrintTable } from '../src/ui/print.js';
 import { defaultCellFormatFile } from './helpers/default-cell-format.js';
+import { C_0000ff, C_00ff00, C_ff0000, C_ffffff } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return 800; } });
@@ -27,7 +28,7 @@ it('allows table shading over the shared Normal fill while No fill clears to pap
   const grid = createGrid({ wb, sheetId: id }); document.body.append(grid.el); await flush();
   try {
     const clear = grid.el.querySelector('#gc-0-0'), shared = grid.el.querySelector('#gc-0-1');
-    expect(clear.style.backgroundColor).toBe('var(--surface, #ffffff)');
+    expect(clear.style.backgroundColor).toBe('var(--surface, ' + C_ffffff + ')');
     expect(clear.classList.contains('filled')).toBe(false);
     expect(shared.style.backgroundColor).toBe('rgb(68, 114, 196)');
     const table = buildPrintTable(wb, id, { range: { r1: 0, c1: 0, r2: 1, c2: 1 } });
@@ -40,7 +41,7 @@ it('allows table shading over the shared Normal fill while No fill clears to pap
     wb.addRule(id, { type: 'notEmpty', range: { r1: 0, c1: 1, r2: 0, c2: 1 }, style: { bg: 'transparent' } });
     await flush();
     const conditionalClear = grid.el.querySelector('#gc-0-1');
-    expect(conditionalClear.style.backgroundColor).toBe('var(--surface, #ffffff)');
+    expect(conditionalClear.style.backgroundColor).toBe('var(--surface, ' + C_ffffff + ')');
     expect(conditionalClear.classList.contains('filled')).toBe(false);
     const clearedPrint = buildPrintTable(wb, id, { range: { r1: 0, c1: 0, r2: 1, c2: 1 } });
     expect(clearedPrint.rows[0].cells[1].style.backgroundColor).toBe('rgb(255, 255, 255)');
@@ -55,10 +56,10 @@ it('paints a cell\'s own fill over the table band and header, and a rule\'s fill
   const id = wb.sheets[0].id;
   [['Name', 'Qty', 'Unit'], ['a', '1', 'x'], ['b', '2', 'y'], ['c', '3', 'z']].forEach((row, r) => row.forEach((v, c) => wb.setInput(id, r, c, v)));
   wb.addTable(id, { r1: 0, c1: 0, r2: 3, c2: 2 }); // banded, the blue style: rows 2 and 4 carry the band
-  wb.applyStyle(id, { r1: 1, c1: 0, r2: 1, c2: 0 }, { bg: '#ff0000' });
-  wb.applyStyle(id, { r1: 1, c1: 2, r2: 1, c2: 2 }, { bg: '#ff0000' });
-  wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bg: '#00ff00' });
-  wb.addRule(id, { range: { r1: 1, c1: 1, r2: 1, c2: 2 }, type: 'notEmpty', style: { bg: '#0000ff' } });
+  wb.applyStyle(id, { r1: 1, c1: 0, r2: 1, c2: 0 }, { bg: C_ff0000 });
+  wb.applyStyle(id, { r1: 1, c1: 2, r2: 1, c2: 2 }, { bg: C_ff0000 });
+  wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bg: C_00ff00 });
+  wb.addRule(id, { range: { r1: 1, c1: 1, r2: 1, c2: 2 }, type: 'notEmpty', style: { bg: C_0000ff } });
   const grid = createGrid({ wb, sheetId: id });
   document.body.replaceChildren(grid.el);
   await flush();

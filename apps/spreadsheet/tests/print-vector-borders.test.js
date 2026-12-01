@@ -5,6 +5,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { buildPrintTable } from '../src/ui/print.js';
 import { parseRange } from '../src/core/cell.js';
 import { parseRules, stylesheet } from './helpers/css.js';
+import { C_2468ac } from '../src/tokens/colors.js';
 
 afterEach(() => { document.head.replaceChildren(); document.body.replaceChildren(); vi.restoreAllMocks(); });
 const edge = (patch = {}) => ({ axis: 'h', at: 30, start: 0, end: 100, width: 1, style: 'solid', color: 'red', explicit: true, order: 0, ...patch });
@@ -39,7 +40,7 @@ function measured(scale = 1) {
     .map(r => `${r.selectors.join(',')} {${r.body}}`).join('\n');
   document.head.append(style);
   const wb = new Workbook({ sheets: [{ cells: Object.fromEntries(['thin','medium','thick','dashed','dotted','double'].map((bs,r) =>
-    [`${r},0`, { v: bs, s: { bb: true, bbBorder: { bs, bc: '#2468ac' } } }])) }] });
+    [`${r},0`, { v: bs, s: { bb: true, bbBorder: { bs, bc: C_2468ac } } }])) }] });
   const table = buildPrintTable(wb, wb.activeSheetId, { range: parseRange('A1:A6'), gridlines: false });
   const sheet = document.createElement('div'); sheet.className = 'print-sheet'; sheet.style.zoom = String(scale); sheet.append(table);
   document.body.append(sheet);

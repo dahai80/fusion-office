@@ -8,6 +8,7 @@
  * degrees, black at alpha), { glow: { rad, alpha } } (in the effect's colour), { bevel: { w, h } }.
  */
 import { effectiveColorPalette } from './font-color.js';
+import { C_4f81bd } from '../tokens/colors.js';
 
 export const DEFAULT_EFFECTS_NAME = 'Office';
 
@@ -75,7 +76,7 @@ const PX = 4 / 3;
  * The CSS that draws theme effect `ref` (1–3) of `scheme` in `color` (the effect's colour: glows take it),
  * at `scale`. A drop-shadow filter follows what is drawn: the box when it is filled, the letters when not.
  */
-export function themeEffectCss(scheme, ref, color = '#4f81bd', { scale = 1, filled = false } = {}) {
+export function themeEffectCss(scheme, ref, color = C_4f81bd, { scale = 1, filled = false } = {}) {
   const style = scheme?.styles?.[normalizeEffectRef(ref) - 1];
   if (!style?.length) return {};
   const filters = [], insets = [];

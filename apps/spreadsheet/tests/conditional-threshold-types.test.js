@@ -5,6 +5,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { conditionalThresholdFormula, conditionalFormulaFields } from '../src/core/conditional-scale.js';
 import { conditionalFormatSignature, reconcileConditionalFormats } from '../src/core/xlsx-condformat-reconcile.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_3f3f3f, C_7f7f7f, C_aaaaaa, C_bfbfbf, C_ffffff } from '../src/tokens/colors.js';
 const g=(r1,c1,r2=r1,c2=c1)=>({r1,c1,r2,c2});
 const scale=(limits,sqref='A2:A6')=>`<conditionalFormatting sqref="${sqref}"><cfRule type="colorScale" priority="1"><colorScale>${limits.map(([type,val])=>`<cfvo type="${type}"${val==null?'':` val="${val}"`}/>`).join('')}<color rgb="FF000000"/><color rgb="FFFFFFFF"/></colorScale></cfRule></conditionalFormatting>`;
 const setup=(limits,sqref)=>{
@@ -26,28 +27,28 @@ it.each([
 ].map(limits=>[limits]))('copies native %j thresholds onto the copied statistical domain', async limits=>{
  let wb=setup(limits);
  for(let pass=0;pass<2;pass++){
-  paste(wb);expect(look(wb,2,2)?.bg).toBe('#000000');expect(look(wb,4,2)?.bg).toBe('#ffffff');
+  paste(wb);expect(look(wb,2,2)?.bg).toBe('#000000');expect(look(wb,4,2)?.bg).toBe(C_ffffff);
   const back=await roundtrip(wb);expect(back.xml).toContain(`cfvo type="${limits[0][0]}"`);wb=back.wb;
  }
  const id=wb.activeSheetId;wb.setInput(id,1,0,'-100');expect(look(wb,2,2)?.bg).toBe('#000000');
- wb.setInput(id,2,2,'0');expect(look(wb,3,2)?.bg).toBe('#aaaaaa');
- wb.undo();expect(look(wb,3,2)?.bg).toBe('#7f7f7f');
+ wb.setInput(id,2,2,'0');expect(look(wb,3,2)?.bg).toBe(C_aaaaaa);
+ wb.undo();expect(look(wb,3,2)?.bg).toBe(C_7f7f7f);
 });
 it.each(['num','formula'])('keeps explicit %s bounds fixed while copying',type=>{
  const wb=setup([[type,0],[type,100]]);paste(wb);
- expect([2,3,4].map(r=>look(wb,r,2)?.bg)).toEqual(['#3f3f3f','#7f7f7f','#bfbfbf']);
+ expect([2,3,4].map(r=>look(wb,r,2)?.bg)).toEqual([C_3f3f3f,C_7f7f7f,C_bfbfbf]);
 });
 it('retains native types across disjoint scopes, partial replacement, undo and native-only export',async()=>{
  const wb=setup([['percentile',0],['percentile',100]],'A2:A3 A5:A6'),id=wb.activeSheetId;
  wb.setInput(id,3,0,'999');
  wb.pasteCells(id,[[{v:null}]],4,0,null,null,{conditionalFormats:[]});
- expect(look(wb,2)?.bg).toBe('#3f3f3f');expect(look(wb,5)?.bg).toBe('#ffffff');
+ expect(look(wb,2)?.bg).toBe(C_3f3f3f);expect(look(wb,5)?.bg).toBe(C_ffffff);
  const back=await roundtrip(wb);
  expect(back.xml).toContain('sqref="A2:A3 A6:A6"');
  expect((back.xml.match(/<cfRule\b/g)||[])).toHaveLength(1);
  expect(back.xml).toContain('type="percentile" val="100"');
  expect(look(back.wb,2)).toEqual(look(wb,2));
- wb.undo();expect(look(wb,4)?.bg).toBe('#bfbfbf');
+ wb.undo();expect(look(wb,4)?.bg).toBe(C_bfbfbf);
 });
 it('preserves a shared domain across repeated paste and app HTML-compatible scalar settings',async()=>{
  const wb=setup([['min'],['max']]);paste(wb,[2,3,4],2,g(2,2,7,2));
@@ -99,6 +100,6 @@ it('updates a native rule’s counting range when its applies-to rectangle is ed
  const wb=setup([['min'],['max']]),id=wb.activeSheetId,rule=wb.activeSheet.rules[0];
  wb.updateRule(id,rule.id,{range:g(2,0,4,0)});
  expect(wb.activeSheet.rules[0].statisticsRange).toBe('$A$3:$A$5');
- expect(look(wb,2)?.bg).toBe('#000000');expect(look(wb,4)?.bg).toBe('#ffffff');
- wb.undo();expect(look(wb,2)?.bg).toBe('#3f3f3f');
+ expect(look(wb,2)?.bg).toBe('#000000');expect(look(wb,4)?.bg).toBe(C_ffffff);
+ wb.undo();expect(look(wb,2)?.bg).toBe(C_3f3f3f);
 });

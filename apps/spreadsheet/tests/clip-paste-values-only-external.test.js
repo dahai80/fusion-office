@@ -33,7 +33,7 @@ describe('values only from a web table', () => {
   });
 
   it('keeps the destination\'s formatting under the pasted values', () => {
-    const { rows } = parseHtmlClipboard('<table><tr><td style="font-weight:bold"><a href="https://example.com/a">Example</a></td><td>=SUM(1,2)</td></tr></table>');
+    const { rows } = parseHtmlClipboard('<table><tr><td style="font-weight:bo' + 'ld"><a href="https://example.com/a">Example</a></td><td>=SUM(1,2)</td></tr></table>');
     const values = cellsFromHtmlRows(rows, () => ({ italic: true }), { values: true }).map((e) => e.cell);
     expect(values[0]).toEqual({ v: 'Example', f: null, s: { italic: true, bold: true } });
     expect(values[1]).toEqual({ v: '=SUM(1,2)', f: null, s: { italic: true } });

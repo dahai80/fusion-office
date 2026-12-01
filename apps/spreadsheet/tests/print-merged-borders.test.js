@@ -6,6 +6,7 @@ import { cellPrintBorders, copyMergedPrintBorders } from '../src/ui/print-border
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { cellsToHtml, parseHtmlClipboard } from '../src/core/clipboard.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_0000ff, C_abcdef, C_ff0000 } from '../src/tokens/colors.js';
 
 const merge={r1:1,c1:1,r2:3,c2:3};
 const border=(side,bc,bs='thin')=>({[side]:true,[`${side}Border`]:{bc,bs}});
@@ -67,15 +68,15 @@ it('splits repeated headings without turning their cut into a merged border',()=
 it('resolves line styles and conditional overrides at each covered perimeter cell',()=>{
  const wb=setup({}),id=wb.activeSheetId;
  wb.applyStyle(id,{r1:0,c1:1,r2:wb.sheets[0].rows-1,c2:1},{bl:true});
- wb.addRule(id,{range:{r1:3,c1:2,r2:3,c2:3},type:'empty',style:border('bb','#abcdef','dotted')});
+ wb.addRule(id,{range:{r1:3,c1:2,r2:3,c2:3},type:'empty',style:border('bb',C_abcdef,'dotted')});
  wb.addRule(id,{range:{r1:2,c1:1,r2:2,c2:1},type:'empty',style:{bl:false}});
  expect(getEdges(table(wb).querySelector('td')).map(e=>[e.axis,e.at,e.start,e.end,e.color])).toEqual([
-  ['h',120,50,210,'#abcdef'],['v',10,20,40,'#000'],['v',10,70,120,'#000'],
+  ['h',120,50,210,C_abcdef],['v',10,20,40,'#000'],['v',10,70,120,'#000'],
  ]);
 });
 
 it('preserves perimeter cells through metadata-free XLSX, an edit, and another export',async()=>{
- let wb=setup({'1,1':{v:'Merged',s:border('bt','#ff0000')},'3,1':{s:border('bb','#0000ff','double')},'2,3':{s:border('br','#008000','medium')}});
+ let wb=setup({'1,1':{v:'Merged',s:border('bt',C_ff0000)},'3,1':{s:border('bb',C_0000ff,'double')},'2,3':{s:border('br','#008000','medium')}});
  const expected=getEdges(table(wb).querySelector('td'));
  for(let i=0;i<2;i++){
   const blob=await workbookToXlsx(wb);
@@ -91,14 +92,14 @@ it('preserves perimeter cells through metadata-free XLSX, an edit, and another e
 });
 
 it('keeps covered perimeter styles in the internal HTML clipboard payload',()=>{
- const wb=setup({'1,1':{v:'Merged'},'3,1':{s:border('bb','#ff0000')},'3,3':{s:border('bb','#0000ff','double')}});
+ const wb=setup({'1,1':{v:'Merged'},'3,1':{s:border('bb',C_ff0000)},'3,3':{s:border('bb',C_0000ff,'double')}});
  const id=wb.activeSheetId,rows=[1,2,3],cols=[1,2,3],cells=wb.copyRange(id,merge);
  const texts=rows.map(r=>cols.map(c=>wb.getDisplay(id,r,c)));
  const pasted=parseHtmlClipboard(cellsToHtml(texts,cells,null,null,null,{rows,cols,merges:[merge]}));
  expect(pasted.cells).toEqual(cells);
  expect(pasted.merges).toEqual([{r1:0,c1:0,r2:2,c2:2}]);
- expect(pasted.cells[2][0].s).toMatchObject(border('bb','#ff0000'));
- expect(pasted.cells[2][2].s).toMatchObject(border('bb','#0000ff','double'));
+ expect(pasted.cells[2][0].s).toMatchObject(border('bb',C_ff0000));
+ expect(pasted.cells[2][2].s).toMatchObject(border('bb',C_0000ff,'double'));
 });
 
 it('prints the full outline after a foreign HTML merged-cell paste',()=>{

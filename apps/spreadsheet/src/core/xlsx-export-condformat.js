@@ -11,6 +11,7 @@ import { xmlTag, xmlText } from './xlsx-export-styles.js';
 import { duplicateSourceAreas, exportNativeDuplicateFormula } from './conditional-duplicates.js';
 import { removeRangeRecords } from './range-records.js';
 import { sameSheetName, shiftFormula } from './refs.js';
+import { C_ff0000 } from '../tokens/colors.js';
 
 const address = g => `${cellName(g.r1, g.c1)}:${cellName(g.r2, g.c2)}`;
 const covered = (ranges, cover) => ranges.every(range => cover.some(g => g.r1 <= range.r1 && g.c1 <= range.c1 && g.r2 >= range.r2 && g.c2 >= range.c2)
@@ -152,8 +153,8 @@ export function writeXlsxConditionalFormats(xml, wb, originalSheet, styles, defi
         const safe = (value, fallback) => /^#[0-9a-f]{6}$/i.test(value || '') ? value : fallback;
         const colors = [
           ...(rule.barBorder ? [['borderColor', safe(rule.barBorderColor, fill)]] : []),
-          ...(!rule.barNegativeColorSame ? [['negativeFillColor', safe(rule.barNegativeColor, '#ff0000')]] : []),
-          ...(rule.barBorder && rule.barNegativeBorderColorSame === false ? [['negativeBorderColor', safe(rule.barNegativeBorderColor, '#ff0000')]] : []),
+          ...(!rule.barNegativeColorSame ? [['negativeFillColor', safe(rule.barNegativeColor, C_ff0000)]] : []),
+          ...(rule.barBorder && rule.barNegativeBorderColorSame === false ? [['negativeBorderColor', safe(rule.barNegativeBorderColor, C_ff0000)]] : []),
           ...(rule.barAxisPosition !== 'none' ? [['axisColor', safe(rule.barAxisColor, '#000000')]] : []),
         ].map(([name, value]) => xmlTag(`x14:${name}`, { rgb: rgb(value) })).join('');
         extensions.push(xmlTag('x14:conditionalFormatting', { 'xmlns:xm': 'http://schemas.microsoft.com/office/excel/2006/main', ...(rule.pivot || rule.pivotRuleIds?.length ? { pivot: 1 } : {}) },

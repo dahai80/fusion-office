@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import * as X from '../src/vendor/xlsx.mjs';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { otherProgramsXlsx } from './helpers/xlsx-fixture.js';
+import { C_abcdef } from '../src/tokens/colors.js';
 
 function fixture(numFmtId, value, date1904 = false) {
   return otherProgramsXlsx({
@@ -32,9 +33,9 @@ it.each([
     const sid = book.activeSheetId;
     expect(book.getDisplay(sid, 0, 0).trim()).toBe(display);
     expect(book.getDisplay(sid, 0, 1)).toBe(book.getDisplay(sid, 0, 0));
-    expect(book.styleAt(sid, 0, 0).bg).toBe('#abcdef');
+    expect(book.styleAt(sid, 0, 0).bg).toBe(C_abcdef);
     expect(book.getDisplay(sid, 0, 2)).toBe(String(value));
-    expect(book.styleAt(sid, 0, 2).bg).not.toBe('#abcdef');
+    expect(book.styleAt(sid, 0, 2).bg).not.toBe(C_abcdef);
     expect(book.getValue(sid, 0, 3)).toBe(value * 2);
     expect(book.styleAt(sid, 0, 3).fmt).toBe(book.styleAt(sid, 0, 0).fmt);
   };

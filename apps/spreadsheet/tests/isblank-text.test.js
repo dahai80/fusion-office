@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
+import { C_eee } from '../src/tokens/colors.js';
 
 it('distinguishes empty text from an empty cell in scalar and array tests', () => {
   const wb = new Workbook();
@@ -23,8 +24,8 @@ it('does not highlight formulas returning empty text as empty cells', () => {
   const range = { r1: 0, c1: 0, r2: 2, c2: 0 };
   wb.setInput(id, 0, 0, '=""');
   wb.setInput(id, 1, 0, 'Text');
-  wb.addRule(id, { range, type: 'formula', value: '=ISBLANK(A1)', style: { bg: '#eee' } });
+  wb.addRule(id, { range, type: 'formula', value: '=ISBLANK(A1)', style: { bg: C_eee } });
   expect(wb.conditionalStyle(id, 0, 0, wb.getValue(id, 0, 0))).toBeNull();
   expect(wb.conditionalStyle(id, 1, 0, wb.getValue(id, 1, 0))).toBeNull();
-  expect(wb.conditionalStyle(id, 2, 0, wb.getValue(id, 2, 0))).toEqual({ bg: '#eee' });
+  expect(wb.conditionalStyle(id, 2, 0, wb.getValue(id, 2, 0))).toEqual({ bg: C_eee });
 });

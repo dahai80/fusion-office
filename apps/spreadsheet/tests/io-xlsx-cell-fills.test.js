@@ -4,6 +4,7 @@ import * as X from '../src/vendor/xlsx.mjs';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { otherProgramsXlsx } from './helpers/xlsx-fixture.js';
+import { C_0000ff, C_4f81bd, C_ff0000, C_ffff00 } from '../src/tokens/colors.js';
 
 // Cell colours travel in this app's sidecar; the solid fill another program gave a cell,
 // which the reader hands on, was ignored, so an Excel file's yellow input cells opened plain
@@ -30,17 +31,17 @@ const ROWS = '<row r="1"><c r="A1" s="1"><v>1</v></c><c r="B1" s="2"><v>2</v></c
 it('reads solid cell fills from another program\'s file, and keeps them through a save', async () => {
   const wb = await workbookFromFile(otherProgramsXlsx({ sheetXml: { Data: { rows: ROWS } }, styles: STYLES }), 'inputs.xlsx');
   const id = wb.activeSheetId;
-  expect(wb.getCell(id, 0, 0)).toEqual({ v: 1, f: null, s: { valign: 'bottom', font: 'calibri', scheme: 'minor', size: 16, color: DEFAULT_FONT_COLOR, bg: '#ffff00', nativeFill: expect.objectContaining({ paint: '#ffff00' }) } });
-  expect(wb.getCell(id, 0, 1).s.bg).toMatchObject({ theme: 4, tint: 0.5999, base: '#4f81bd' });
+  expect(wb.getCell(id, 0, 0)).toEqual({ v: 1, f: null, s: { valign: 'bottom', font: 'calibri', scheme: 'minor', size: 16, color: DEFAULT_FONT_COLOR, bg: C_ffff00, nativeFill: expect.objectContaining({ paint: C_ffff00 }) } });
+  expect(wb.getCell(id, 0, 1).s.bg).toMatchObject({ theme: 4, tint: 0.5999, base: C_4f81bd });
   expect(wb.getCell(id, 0, 1).s.bg.rgb).toMatch(/^#[0-9a-f]{6}$/); // paint resolved through the file's theme
   expect(wb.getCell(id, 0, 2).s.bg).toBeUndefined(); // a pattern has no one colour
   expect(wb.getCell(id, 0, 3).s.bg).toBeUndefined();
-  expect(wb.getCell(id, 0, 4)).toEqual({ v: null, f: 'A1+1', s: { valign: 'bottom', font: 'calibri', scheme: 'minor', size: 16, color: DEFAULT_FONT_COLOR, fmt: 'number', dec: 2, group: false, bg: '#0000ff', nativeFill: expect.objectContaining({ paint: '#0000ff' }) } });
+  expect(wb.getCell(id, 0, 4)).toEqual({ v: null, f: 'A1+1', s: { valign: 'bottom', font: 'calibri', scheme: 'minor', size: 16, color: DEFAULT_FONT_COLOR, fmt: 'number', dec: 2, group: false, bg: C_0000ff, nativeFill: expect.objectContaining({ paint: C_0000ff }) } });
   expect(wb.getCell(id, 0, 5).s.bg).toBeUndefined();
-  expect(wb.getCell(id, 0, 6)).toEqual({ v: null, f: null, s: { valign: 'bottom', font: 'calibri', scheme: 'minor', size: 16, color: DEFAULT_FONT_COLOR, bg: '#ffff00', nativeFill: expect.objectContaining({ paint: '#ffff00' }) } }); // an empty coloured cell keeps its colour
+  expect(wb.getCell(id, 0, 6)).toEqual({ v: null, f: null, s: { valign: 'bottom', font: 'calibri', scheme: 'minor', size: 16, color: DEFAULT_FONT_COLOR, bg: C_ffff00, nativeFill: expect.objectContaining({ paint: C_ffff00 }) } }); // an empty coloured cell keeps its colour
   const back = await workbookFromFile(await workbookToXlsx(wb), 'inputs.xlsx');
   expect(back.getCell(back.activeSheetId, 0, 0).s).toEqual(wb.getCell(id, 0, 0).s);
-  expect(back.getCell(back.activeSheetId, 0, 4).s).toMatchObject({ bg: '#0000ff', fmt: 'number' });
+  expect(back.getCell(back.activeSheetId, 0, 4).s).toMatchObject({ bg: C_0000ff, fmt: 'number' });
   expect(back.getCell(back.activeSheetId, 0, 6).s).toEqual(wb.getCell(id, 0, 6).s);
 });
 
@@ -48,7 +49,7 @@ it('accepts native fill replacements over private overrides, and newly added fil
   const wb = new Workbook({ sheets: [{ name: 'Data' }] });
   wb.setInput(wb.activeSheetId, 0, 0, '1');
   wb.setInput(wb.activeSheetId, 0, 1, '2');
-  wb.applyStyle(wb.activeSheetId, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bg: '#ff0000', bold: true });
+  wb.applyStyle(wb.activeSheetId, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bg: C_ff0000, bold: true });
   const saved = new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer());
   const zip = X.CFB.read(saved, { type: 'array' });
   const styles = X.CFB.find(zip, '/xl/styles.xml');
@@ -65,6 +66,6 @@ it('accepts native fill replacements over private overrides, and newly added fil
   const back = await workbookFromFile(X.CFB.write(zip, { type: 'array', fileType: 'zip' }), 'mine.xlsx');
   // The replacement XF also has a complete non-bold font; stale private bold
   // no longer overrides that external edit.
-  expect(back.getCell(back.activeSheetId, 0, 0).s).toEqual({ bg: '#ffff00', bold: false, nativeFill: expect.objectContaining({ paint: '#ffff00' }) });
-  expect(back.getCell(back.activeSheetId, 0, 1).s).toEqual({ bg: '#ffff00', nativeFill: expect.objectContaining({ paint: '#ffff00' }) });
+  expect(back.getCell(back.activeSheetId, 0, 0).s).toEqual({ bg: C_ffff00, bold: false, nativeFill: expect.objectContaining({ paint: C_ffff00 }) });
+  expect(back.getCell(back.activeSheetId, 0, 1).s).toEqual({ bg: C_ffff00, nativeFill: expect.objectContaining({ paint: C_ffff00 }) });
 });

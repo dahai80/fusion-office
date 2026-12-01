@@ -19,6 +19,7 @@ import {
   themePalette, smartArtPaint, smartArtShapeCommands, normalizeSmartArtItems,
 } from '../core/smartart.js';
 import { pathData } from '../core/smartart-geometry.js';
+import { C_0070c0, C_00b050, C_00b0f0, C_7030a0, C_92d050, C_c00000, C_dbe7fb, C_ff0000, C_ffc000, C_ffff00 } from '../tokens/colors.js';
 
 /** The SmartArt diagram selected on the sheet, if the selection is one. */
 export function activeSmartArt(ctx) {
@@ -348,7 +349,7 @@ function stylesMenu(ctx) {
 
 const addMenu = () => ['after', 'before', 'above', 'below'].map((where) => ({ label: ADD_LABELS[where], icon: 'addShape', cmd: 'smartArt', arg: { action: 'add', where } }));
 
-const STANDARD = ['#c00000', '#ff0000', '#ffc000', '#ffff00', '#92d050', '#00b050', '#00b0f0', '#0070c0', '#002060', '#7030a0'];
+const STANDARD = [C_c00000, C_ff0000, C_ffc000, C_ffff00, C_92d050, C_00b050, C_00b0f0, C_0070c0, '#002060', C_7030a0];
 function colorMenu(ctx, key) {
   const pick = (hex) => run(ctx, { action: 'format', [key]: hex });
   const noun = { fill: 'fill color', line: 'outline color', color: 'text color' }[key];
@@ -363,7 +364,7 @@ function colorMenu(ctx, key) {
 
 function shapeMenu(ctx) {
   return [{ custom: tiles('Shapes', CHANGEABLE_SHAPES.map(([kind, label]) => ({ label, onPick: () => run(ctx, { action: 'shape', shape: kind }),
-    html: `<svg viewBox="-2 -2 44 32" width="44" height="32" aria-hidden="true"><path d="${pathData(smartArtShapeCommands({ kind, w: 40, h: 28, adj: {} }))}" fill="var(--accent-wash, #dbe7fb)" stroke="currentColor" stroke-width="1.5"/></svg>` })), { columns: 4, className: 'sa-shape-tiles' }) }];
+    html: `<svg viewBox="-2 -2 44 32" width="44" height="32" aria-hidden="true"><path d="${pathData(smartArtShapeCommands({ kind, w: 40, h: 28, adj: {} }))}" fill="var(--accent-wash, ${C_dbe7fb})" stroke="currentColor" stroke-width="1.5"/></svg>` })), { columns: 4, className: 'sa-shape-tiles' }) }];
 }
 
 export function smartArtDesignGroups() {

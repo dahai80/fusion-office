@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { formatWithCode, codeColor } from '../src/core/numfmt.js';
 import { formatValue } from '../src/core/format.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 // A single-section code made only of literal text dropped the automatic minus for a negative number, so "abc"
 // showed abc for -5 where the app's own General"x" showed -5x. The minus is prefixed to a one-section text
@@ -29,5 +30,5 @@ it('leaves codes with a negative section of their own, and hidden codes, to supp
   expect(formatWithCode(-5, '"hidden";;')).toBe('');
   expect(formatWithCode(-5, '[<0]"neg";"pos"')).toBe('neg'); // a section restricted to negatives supplies its own sign
   expect(formatWithCode(5, '[<0]"neg";"pos"')).toBe('pos');
-  expect(codeColor(-5, '[Red]"abc"')).toBe('#ff0000');
+  expect(codeColor(-5, '[Red]"abc"')).toBe(C_ff0000);
 });

@@ -5,6 +5,7 @@ import { Doc } from '../src/lib/doc.js';
 import { closeMenu } from '../src/ui/menu.js';
 import { menubarMenus, menuLeaves } from '../src/ui/menubar.js';
 import { memoryStorage } from './helpers/memory-storage.js';
+import { C_2468ac, C_cc2244, C_cc2255, C_ff00aa } from '../src/tokens/colors.js';
 
 // Toast owns an application-lifetime live region; retain it across test mounts.
 const toastRoot = document.querySelector('.toast-root');
@@ -135,7 +136,7 @@ it('reports a denied drawing copy without copying the underlying cells', async (
 
 it.each([true, false])('copies negative bars with inversion=%s using the shared SVG rendering', async invertIfNegative => {
   const { viewport, wb, id } = await mount('column'), ch = wb.activeSheet.charts[0];
-  wb.updateChart(id, ch.id, { colors: ['#2468ac'], appearance: { bars: [{ invertIfNegative, negativeColor: '#ff00aa', stroke: '#cc2244', strokeWidth: 2 }] } });
+  wb.updateChart(id, ch.id, { colors: [C_2468ac], appearance: { bars: [{ invertIfNegative, negativeColor: C_ff00aa, stroke: C_cc2244, strokeWidth: 2 }] } });
   await vi.advanceTimersByTimeAsync(1);
   const sources = [];
   vi.stubGlobal('Blob', class extends Blob {
@@ -148,8 +149,8 @@ it.each([true, false])('copies negative bars with inversion=%s using the shared 
   expect(write).toHaveBeenCalledTimes(1);
   const root = new DOMParser().parseFromString(sources[0], 'image/svg+xml');
   const negative = root.querySelector('.chart-column');
-  expect(negative.getAttribute('fill')).toBe(invertIfNegative ? '#ff00aa' : '#2468ac');
-  expect(negative.getAttribute('stroke')).toBe('#cc2244');
+  expect(negative.getAttribute('fill')).toBe(invertIfNegative ? C_ff00aa : C_2468ac);
+  expect(negative.getAttribute('stroke')).toBe(C_cc2244);
 });
 
 it('copies the same automatic range and headroom used by the visible chart', async () => {
@@ -273,7 +274,7 @@ it.each(['low', 'none'])('copies independent secondary %s tick labels into chart
     sourceRefs: [{ name: 'Columns', literal: { categories: ['A', 'B'], values: [20, 80] } },
       { name: 'Line', literal: { categories: ['A', 'B'], values: [2, 8] } }],
     appearance: { yLabelPosition: 'none', y2LabelPosition: position, reverseCategories: true,
-      y2Min: 0, y2Max: 10, y2Step: 2, y2Style: { color: '#cc2255' }, axisStyles: { y2: { color: '#cc2255' } } } });
+      y2Min: 0, y2Max: 10, y2Step: 2, y2Style: { color: C_cc2255 }, axisStyles: { y2: { color: C_cc2255 } } } });
   await vi.advanceTimersByTimeAsync(1);
   const sources = [];
   vi.stubGlobal('Blob', class extends Blob {
@@ -282,7 +283,7 @@ it.each(['low', 'none'])('copies independent secondary %s tick labels into chart
   copyEvent(viewport); await vi.advanceTimersByTimeAsync(5);
   expect(write).toHaveBeenCalledTimes(1);
   const root = new DOMParser().parseFromString(sources[0], 'image/svg+xml');
-  const labels = [...root.querySelectorAll('text[fill="#cc2255"]')], plot = root.querySelector('clipPath rect');
+  const labels = [...root.querySelectorAll('text[fill="' + C_cc2255 + '"]')], plot = root.querySelector('clipPath rect');
   expect(labels).toHaveLength(position === 'none' ? 0 : 6);
   expect(root.querySelector('.chart-axis-line.chart-axis-y2')).not.toBeNull();
   for (const label of labels) expect(+label.getAttribute('x')).toBeGreaterThan(+plot.getAttribute('x') + +plot.getAttribute('width'));
@@ -294,7 +295,7 @@ it.each(['hideYAxis', 'hideY2Axis'])('copies independent %s deletion and shared 
     sourceRefs: [{ name: 'Columns', literal: { categories: ['A', 'B'], values: [20, 80] } },
       { name: 'Line', literal: { categories: ['A', 'B'], values: [2, 8] } }],
     appearance: { [hidden]: true, y2Min: 0, y2Max: 100,
-      axisStyles: { y: { color: '#336699' }, y2: { color: '#cc2255' } } } });
+      axisStyles: { y: { color: '#336699' }, y2: { color: C_cc2255 } } } });
   await vi.advanceTimersByTimeAsync(1);
   const sources = [];
   vi.stubGlobal('Blob', class extends Blob {
@@ -332,7 +333,7 @@ it('copies the transferred automatic range of a deleted primary axis', async () 
   wb.updateChart(id, chart.id, { secondaryAxis: true, yMin: null, yMax: null,
     sourceRefs: [{ name: 'Columns', literal: { categories: ['A', 'B'], values: [50, 170] } },
       { name: 'Line', literal: { categories: ['A', 'B'], values: [2, 8] } }],
-    appearance: { hideYAxis: true, y2Step: 20, y2Style: { color: '#cc2255' } } });
+    appearance: { hideYAxis: true, y2Step: 20, y2Style: { color: C_cc2255 } } });
   await vi.advanceTimersByTimeAsync(1);
   const sources = [];
   vi.stubGlobal('Blob', class extends Blob {
@@ -341,7 +342,7 @@ it('copies the transferred automatic range of a deleted primary axis', async () 
   copyEvent(viewport); await vi.advanceTimersByTimeAsync(5);
   expect(write).toHaveBeenCalledTimes(1);
   const root = new DOMParser().parseFromString(sources[0], 'image/svg+xml'), plot = root.querySelector('clipPath rect');
-  const ticks = [...root.querySelectorAll('text[fill="#cc2255"]')].map(e => Number(e.textContent));
+  const ticks = [...root.querySelectorAll('text[fill="' + C_cc2255 + '"]')].map(e => Number(e.textContent));
   expect(ticks.at(-1)).toBe(200);
   expect(+root.querySelector('.chart-column').getAttribute('height')).toBeCloseTo((+plot.getAttribute('height') - 2) * 50 / 200, 1);
 });

@@ -5,8 +5,9 @@ import { Workbook } from '../src/core/workbook.js';
 import { readXlsxStyles } from '../src/core/xlsx-styles.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { cellsToHtml, parseHtmlClipboard, cellsFromHtmlRows } from '../src/core/clipboard.js';
+import { C_0000ff, C_39c199, C_87dbc2, C_aa0000, C_d4d4d4, C_eeddee, C_ff0000, C_ffeeaa } from '../src/tokens/colors.js';
 
-const gray = { bs: 'thin', bc: '#d4d4d4' }, green = { bs: 'medium', bc: '#39c199' };
+const gray = { bs: 'thin', bc: C_d4d4d4 }, green = { bs: 'medium', bc: C_39c199 };
 function book() {
   const xml = `<styleSheet><dxfs count="3"><dxf><border><top/><bottom/><horizontal style="thin"><color rgb="FFD4D4D4"/></horizontal><vertical style="thin"><color rgb="FFD4D4D4"/></vertical></border></dxf>
     <dxf><fill><patternFill patternType="solid"><bgColor rgb="FF87DBC2"/></patternFill></fill><border><left/><right/><top/><bottom/><horizontal/><vertical/></border></dxf>
@@ -19,7 +20,7 @@ function book() {
 const look = (wb, r, c) => wb.conditionalStyle(wb.activeSheetId, r, c, wb.getValue(wb.activeSheetId, r, c));
 const expectBorders = wb => {
   expect(look(wb, 3, 1)).toMatchObject({ bg: 'transparent', bt: true, bb: true, bl: true, br: true, btBorder: gray, blBorder: gray, brBorder: gray, bbBorder: green });
-  expect(look(wb, 0, 1)).toMatchObject({ bg: '#87dbc2', bt: false, bb: false, bl: false, br: false });
+  expect(look(wb, 0, 1)).toMatchObject({ bg: C_87dbc2, bt: false, bb: false, bl: false, br: false });
   expect(look(wb, 1, 1)).toMatchObject({ btBorder: gray, bbBorder: gray, blBorder: gray, brBorder: gray });
 };
 
@@ -42,15 +43,15 @@ it('layers differential borders per side and preserves explicit fill and border 
 
 it('updates cached table coats when rows are hidden and undo restores their stripe positions', () => {
   const json = book().toJSON();
-  Object.assign(json.sheets[0].tables[0].customStyle, { firstRowStripe: { bg: '#ffeeaa' }, secondRowStripe: { bg: '#eeddee' } });
+  Object.assign(json.sheets[0].tables[0].customStyle, { firstRowStripe: { bg: C_ffeeaa }, secondRowStripe: { bg: C_eeddee } });
   const wb = new Workbook(json);
-  expect(look(wb, 1, 1).bg).toBe('#ffeeaa');
-  expect(look(wb, 2, 1).bg).toBe('#eeddee');
+  expect(look(wb, 1, 1).bg).toBe(C_ffeeaa);
+  expect(look(wb, 2, 1).bg).toBe(C_eeddee);
   wb.setHidden(wb.activeSheetId, 'row', [1], true);
-  expect(look(wb, 2, 1).bg).toBe('#ffeeaa');
+  expect(look(wb, 2, 1).bg).toBe(C_ffeeaa);
   expect(look(wb, 3, 1).bbBorder).toEqual(green);
   wb.undo();
-  expect(look(wb, 2, 1).bg).toBe('#eeddee');
+  expect(look(wb, 2, 1).bg).toBe(C_eeddee);
 });
 
 it('exports native differential edge colors and clears without depending on private metadata', async () => {
@@ -70,19 +71,19 @@ it('exports native differential edge colors and clears without depending on priv
 it('copies the displayed table borders to external HTML and reads them back', () => {
   const wb = book(), cell = wb.getCell(wb.activeSheetId, 3, 1);
   const html = cellsToHtml([['12']], [[cell]], [[look(wb, 3, 1)]]);
-  expect(html).toContain('border-bottom:1pt solid #39c199');
-  expect(html).toContain('border-top:0.5pt solid #d4d4d4');
+  expect(html).toContain('border-bottom:1pt solid ' + C_39c199 + '');
+  expect(html).toContain('border-top:0.5pt solid ' + C_d4d4d4 + '');
   const rows = parseHtmlClipboard(html.replace(/ data-spreadsheet-\w+="[^"]*"/g, '')).rows;
   expect(rows[0][0].style).toMatchObject({ btBorder: gray, blBorder: gray, brBorder: gray, bbBorder: green });
 });
 
 it('reads Excel border classes, physical widths, side overrides and clears', () => {
-  const html = `<style>.xl1 {border:.5pt solid windowtext;border-bottom:2pt solid #39c199;}</style><table><tr>
+  const html = `<style>.xl1 {border:.5pt solid windowtext;border-bottom:2pt solid ${C_39c199};}</style><table><tr>
     <td class="xl1" style="border-left:none;border-right:3px double red">12</td></tr></table>`;
   const rows = parseHtmlClipboard(html).rows;
   expect(rows[0][0].style).toMatchObject({ bt: true, bb: true, br: true, bl: false, blBorder: null,
-    btBorder: { bs: 'thin', bc: '#000000' }, bbBorder: green, brBorder: { bs: 'double', bc: '#ff0000' } });
-  const pasted = cellsFromHtmlRows(rows, () => ({ bl: true, blBorder: { bs: 'thick', bc: '#0000ff' } }));
+    btBorder: { bs: 'thin', bc: '#000000' }, bbBorder: green, brBorder: { bs: 'double', bc: C_ff0000 } });
+  const pasted = cellsFromHtmlRows(rows, () => ({ bl: true, blBorder: { bs: 'thick', bc: C_0000ff } }));
   expect(pasted[0].cell.s.bl).toBe(false);
   expect(pasted[0].cell.s.blBorder).toBeNull();
 });
@@ -101,7 +102,7 @@ it('preserves invisible borders and uses the text color for currentColor borders
   expect(style).toMatchObject({ bl: false, bt: false, br: true, bb: true, brBorder: { bs: 'thin', bc: '#123456' } });
 });
 
-it.each(['#aa0000', '#008800', 'rgb(170, 0, 0)', 'hsl(0, 100%, 0%)'])('keeps opaque borders whose last color component is zero (%s)', color => {
+it.each([C_aa0000, '#008800', 'rgb(170, 0, 0)', 'hsl(0, 100%, 0%)'])('keeps opaque borders whose last color component is zero (%s)', color => {
   const style = parseHtmlClipboard(`<table><tr><td style="border-right:1px solid ${color}">x</td></tr></table>`).rows[0][0].style;
   expect(style.br).toBe(true);
   expect(style.brBorder.bs).toBe('thin');

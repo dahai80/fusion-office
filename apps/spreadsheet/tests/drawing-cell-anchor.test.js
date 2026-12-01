@@ -4,6 +4,7 @@ import { normalizeChart } from '../src/core/charts.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
 import { normalizeCellAnchor, drawingAxisOffset } from '../src/core/drawing-cell-anchor.js';
+import { C_abcdef } from '../src/tokens/colors.js';
 
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=';
 const markers = { from: { r: 2, c: 2, dx: 3, dy: 4 }, to: { r: 5, c: 5, dx: 13, dy: 14 } };
@@ -11,7 +12,7 @@ function fixture(type = 'column', box) {
   return new Workbook({ sheets: [{ name: 'Data', defaultColWidth: 70, defaultRowHeight: 25,
     colWidths: { 3: 95 }, rowHeights: { 3: 35 },
     cells: { '0,0': { v: 'Name' }, '0,1': { v: 'Value' }, '1,0': { v: 'First' }, '1,1': { v: 7 } },
-    charts: [{ type, src: png, text: '', style: { bg: '#abcdef', border: false }, range: { r1: 0, c1: 0, r2: 1, c2: 1 },
+    charts: [{ type, src: png, text: '', style: { bg: C_abcdef, border: false }, range: { r1: 0, c1: 0, r2: 1, c2: 1 },
       anchor: { r: 2, c: 2 }, dx: 3, dy: 4, w: 245, h: 95, cellAnchor: { ...markers, ...(box ? { box } : {}) } }],
   }] });
 }

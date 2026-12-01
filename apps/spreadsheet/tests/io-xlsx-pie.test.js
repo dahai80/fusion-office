@@ -4,6 +4,7 @@ import { chartData, normalizeChart } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { intersectTableFormula } from '../src/core/xlsx-table-formulas.js';
 import { pieXlsx } from './helpers/xlsx-pie-fixture.js';
+import { C_ffffff } from '../src/tokens/colors.js';
 
 it('imports live doughnuts with point colors, borders, label fields and the ring size from the file', async () => {
   let wb = await workbookFromFile(pieXlsx(), 'plan.xlsx');
@@ -15,14 +16,14 @@ it('imports live doughnuts with point colors, borders, label fields and the ring
       appearance: { background: 'none', border: false, plot: { x: .15, y: .06, w: .7, h: .8 },
         pie: { holeSize: 25, firstSliceAngle: 45, labels: { category: true, value: true, percent: false } } } });
     expect(chart.appearance.pointColors[0][0].color).toMatch(/^#[a-f0-9]{6}$/);
-    expect(chart.appearance.pie.points[0]).toMatchObject({ stroke: '#ffffff', strokeWidth: 2 });
+    expect(chart.appearance.pie.points[0]).toMatchObject({ stroke: C_ffffff, strokeWidth: 2 });
     expect(chart.appearance.pie.labels.points[1]).toMatchObject({ index: 3, style: { font: 'segoe', color: '#262626' }, content: [{ kind: 'category' }, { kind: 'text', text: '\n' }, { kind: 'value' }] });
     const data = chartData(wb, sheet.id, chart);
     expect(data.series[0].values).toEqual([900, 240, 10, 850]);
     const svg = renderChartSvg(data, chart, chart.w, chart.h);
     expect(svg.match(/class="chart-data-label"/g)).toHaveLength(4);
     expect(svg.match(/fill-rule="evenodd"/g)).toHaveLength(4);
-    expect(svg).toContain('stroke="#ffffff" stroke-width="2"');
+    expect(svg).toContain('stroke="' + C_ffffff + '" stroke-width="2"');
     expect(svg).toContain('>$850</tspan>');
     expect(svg).toContain('>Savings</tspan>');
     expect(svg).toContain('font-family="&quot;Segoe UI&quot;');

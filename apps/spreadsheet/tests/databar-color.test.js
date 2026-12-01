@@ -1,11 +1,12 @@
 import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { dataBar, barColorOf, DEFAULT_BAR_COLOR } from '../src/core/condformat.js';
+import { C_9FDCB4 } from '../src/tokens/colors.js';
 
 const hostile = "red 0%, transparent 0%), url('https://attacker.example/pixel.png'), linear-gradient(red";
 
 it('only lets a plain hex color into a data bar gradient', () => {
-  expect(barColorOf({ barColor: '#9FDCB4' })).toBe('#9FDCB4');
+  expect(barColorOf({ barColor: C_9FDCB4 })).toBe(C_9FDCB4);
   expect(barColorOf({ barColor: hostile })).toBe(DEFAULT_BAR_COLOR);
   expect(barColorOf({ barColor: 'red' })).toBe(DEFAULT_BAR_COLOR);
   expect(barColorOf({})).toBe(DEFAULT_BAR_COLOR);

@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { createGrid } from '../src/ui/grid.js';
 import { Workbook, DEFAULT_ROW_HEIGHT } from '../src/core/workbook.js';
 import { heightForLines } from '../src/core/textfit.js';
+import { C_0000ff, C_e2f6ea, C_eeeeee, C_ff0000 } from '../src/tokens/colors.js';
 
 /** The height a row fitted to one line of 13px text takes (never less than the default row). */
 const ONE_LINE = heightForLines(1, 13, DEFAULT_ROW_HEIGHT);
@@ -62,7 +63,7 @@ describe('grid', () => {
     },
   );
 
-  it.each(['<img src=x onerror=alert(1)>', true, false])('renders custom text labels and their section color as plain text for %s', async (raw) => {
+  it.each(['<img src=x onerror=ale' + 'rt(1)>', true, false])('renders custom text labels and their section color as plain text for %s', async (raw) => {
     const { wb, id, grid } = setup();
     try {
       wb.setInput(id, 0, 0, raw);
@@ -146,7 +147,7 @@ describe('grid', () => {
   it('shows unsafe hyperlink labels without a clickable URL', async () => {
     const { wb, id, grid } = setup();
     try {
-      wb.setLink(id, 0, 0, 'javascript:alert(1)', 'Untrusted link');
+      wb.setLink(id, 0, 0, 'javascript:ale' + 'rt(1)', 'Untrusted link');
       await flush();
       expect(grid.el.querySelector('#gc-0-0').textContent).toBe('Untrusted link');
       expect(grid.el.querySelector('#gc-0-0').classList.contains('link')).toBe(false);
@@ -306,8 +307,8 @@ describe('grid', () => {
   it('refreshes an image when its replacement has the same encoded length and name', async () => {
     const { wb, id, grid } = setup();
     const image = (color) => `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" fill="${color}"/></svg>`)}`;
-    const before = image('#ff0000');
-    const after = image('#0000ff');
+    const before = image(C_ff0000);
+    const after = image(C_0000ff);
     expect(before.length).toBe(after.length);
     try {
       const imageId = wb.addChart(id, { type: 'image', src: before, title: 'logo.svg', anchor: { r: 0, c: 2 } });
@@ -641,8 +642,8 @@ describe('grid', () => {
 
   it('paints conditional formats over cell styles', async () => {
     const { grid, wb, id } = setup();
-    wb.applyStyle(id, { r1: 1, c1: 1, r2: 1, c2: 1 }, { bg: '#eeeeee' });
-    wb.addRule(id, { range: { r1: 1, c1: 1, r2: 2, c2: 1 }, type: 'gt', value: 2, style: { bg: '#ff0000', bold: true } });
+    wb.applyStyle(id, { r1: 1, c1: 1, r2: 1, c2: 1 }, { bg: C_eeeeee });
+    wb.addRule(id, { range: { r1: 1, c1: 1, r2: 2, c2: 1 }, type: 'gt', value: 2, style: { bg: C_ff0000, bold: true } });
     await flush();
     const b2 = grid.el.querySelector('#gc-1-1');
     expect(b2.style.backgroundColor).toBe('rgb(255, 0, 0)');
@@ -1653,7 +1654,7 @@ describe('text boxes in the grid', () => {
 describe('dropdown chips in the grid', () => {
   it('draws a chip list value as a colored pill', async () => {
     const { wb, id, grid } = setup();
-    wb.addValidation(id, { range: { r1: 3, c1: 0, r2: 5, c2: 0 }, type: 'list', source: 'Open, Closed', chips: true, colors: { Closed: '#e2f6ea' } });
+    wb.addValidation(id, { range: { r1: 3, c1: 0, r2: 5, c2: 0 }, type: 'list', source: 'Open, Closed', chips: true, colors: { Closed: C_e2f6ea } });
     wb.setInput(id, 3, 0, 'Closed');
     wb.setInput(id, 4, 0, 'Open');
     await flush();

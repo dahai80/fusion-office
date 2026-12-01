@@ -14,6 +14,7 @@ import { elementLabel } from './chart-ribbon.js';
 import { chartData, chartTitles, CHART_DISPLAY_UNITS } from '../core/charts.js';
 import { chartElementPatch, dataLabelPositions, elementFormatPatch, isPieChart } from '../core/chart-design.js';
 import { barSpacing } from '../core/chart-subtypes.js';
+import { C_4472c4, C_70ad47, C_ed7d31, C_ffc000, C_ffffff } from '../tokens/colors.js';
 
 const PANE_TITLES = { chartArea: 'Format Chart Area', plotArea: 'Format Plot Area', title: 'Format Chart Title', legend: 'Format Legend',
   xAxis: 'Format Axis', yAxis: 'Format Axis', y2Axis: 'Format Axis', xTitle: 'Format Axis Title', yTitle: 'Format Axis Title',
@@ -233,7 +234,7 @@ export function createChartUi(ctx) {
   }
   const field = (label, control) => el('label.chart-pane-field', {}, el('span', {}, label), control);
   const color = (label, value, onPick) => {
-    const input = el('input.chart-pane-color', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(value || '') ? value : '#ffffff', 'aria-label': label });
+    const input = el('input.chart-pane-color', { type: 'color', value: /^#[0-9a-f]{6}$/i.test(value || '') ? value : C_ffffff, 'aria-label': label });
     input.addEventListener('change', () => onPick(input.value));
     return field(label, input);
   };
@@ -281,7 +282,7 @@ export function createChartUi(ctx) {
     if (!lineOnly && !/^(xTitle|yTitle|dataLabels)/.test(key)) {
       const kind = fill === 'none' ? 'none' : fill ? 'solid' : 'auto';
       parts.push(el('h3.chart-pane-sub', {}, 'Fill'),
-        choice('Fill', kind, [['auto', 'Automatic'], ['none', 'No fill'], ['solid', 'Solid fill']], v => format({ fill: v === 'none' ? 'none' : v === 'solid' ? (fill && fill !== 'none' ? fill : '#4472c4') : null })),
+        choice('Fill', kind, [['auto', 'Automatic'], ['none', 'No fill'], ['solid', 'Solid fill']], v => format({ fill: v === 'none' ? 'none' : v === 'solid' ? (fill && fill !== 'none' ? fill : C_4472c4) : null })),
         kind === 'solid' ? color('Fill Color', fill, v => format({ fill: v })) : null);
     }
     if (chart.appearance && !/^(xTitle|yTitle|dataLabels|point)/.test(key)) {
@@ -289,7 +290,7 @@ export function createChartUi(ctx) {
       parts.push(el('h3.chart-pane-sub', {}, lineOnly && seriesIndex != null ? 'Line' : 'Border'),
         choice(lineOnly && seriesIndex != null ? 'Line' : 'Border', kind, [['auto', 'Automatic'], ['none', lineOnly ? 'No line' : 'No line'], ['solid', 'Solid line']],
           v => format({ outline: v === 'none' ? 'none' : v === 'solid' ? (line && line !== 'none' ? line : '#595959') : null })),
-        kind === 'solid' || (lineOnly && seriesIndex != null) ? color('Line Color', line && line !== 'none' ? line : '#4472c4', v => format({ outline: v })) : null,
+        kind === 'solid' || (lineOnly && seriesIndex != null) ? color('Line Color', line && line !== 'none' ? line : C_4472c4, v => format({ outline: v })) : null,
         number('Width (pt)', null, v => { if (v != null && v >= 0) format({ outlineWidth: Math.round(v * 4 / 3 * 100) / 100 }); }, { min: 0, max: 20, step: 0.25, placeholder: '' }));
     }
     return parts.length ? section('Fill & Line', parts) : null;
@@ -302,7 +303,7 @@ export function createChartUi(ctx) {
     const current = chart.appearance.effects?.[effectKey] || {};
     return section('Effects',
       checkbox('Shadow', current.shadow, on => format({ effect: { ...current, shadow: on } })),
-      choice('Glow', current.glow || '', [['', 'No glow'], ['#4472c4', 'Blue'], ['#ed7d31', 'Orange'], ['#ffc000', 'Gold'], ['#70ad47', 'Green']],
+      choice('Glow', current.glow || '', [['', 'No glow'], [C_4472c4, 'Blue'], [C_ed7d31, 'Orange'], [C_ffc000, 'Gold'], [C_70ad47, 'Green']],
         v => format({ effect: { ...current, glow: v || null } })));
   }
 

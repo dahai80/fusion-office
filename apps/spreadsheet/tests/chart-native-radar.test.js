@@ -5,6 +5,7 @@ import { chartData, normalizeChart } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_2277bb66, C_22cc33, C_abcdef, C_ee1133 } from '../src/tokens/colors.js';
 const decode = part => new TextDecoder().decode(part.content);
 function fixture() {
   return new Workbook({ sheets: [{ name: 'Report', charts: [{ type: 'radar', title: 'Performance', anchor: { r: 0, c: 0 }, range: { r1: 0, c1: 0, r2: 3, c2: 2 },
@@ -48,15 +49,15 @@ it.each(['standard', 'marker', 'filled'])('imports and retains native %s radar s
 it('retains independent fill alpha, stroke, dash and explicit marker shape overrides', async () => {
   let wb = await imported('filled');
   const json = wb.toJSON(), ch = json.sheets[0].charts[0];
-  ch.colors = []; ch.appearance.radar.series[0] = { fill: '#2277bb66', stroke: '#ee1133', dash: 'dash', markerSymbol: 'diamond' };
-  ch.appearance.lines[0] = { width: 3, marker: true, markerSize: 10, markerFill: '#22cc33', markerStroke: '#000000' };
+  ch.colors = []; ch.appearance.radar.series[0] = { fill: C_2277bb66, stroke: C_ee1133, dash: 'dash', markerSymbol: 'diamond' };
+  ch.appearance.lines[0] = { width: 3, marker: true, markerSize: 10, markerFill: C_22cc33, markerStroke: '#000000' };
   wb = new Workbook(json);
   for (let pass = 0; pass < 2; pass++) {
     const result = await cycle(wb); wb = result.wb;
     expect(result.xml).toContain('<a:alpha val="40000"/>');
     expect(result.xml).toContain('<c:symbol val="diamond"/>');
     const doc = draw(wb), first = doc.querySelector('.chart-radar-series');
-    expect(first.getAttribute('fill')).toBe('#2277bb66'); expect(first.getAttribute('stroke')).toBe('#ee1133');
+    expect(first.getAttribute('fill')).toBe(C_2277bb66); expect(first.getAttribute('stroke')).toBe(C_ee1133);
     expect(first.getAttribute('stroke-dasharray')).toBeTruthy();
     expect(doc.querySelector('.chart-radar-marker').tagName.toLowerCase()).toBe('polygon');
   }
@@ -64,7 +65,7 @@ it('retains independent fill alpha, stroke, dash and explicit marker shape overr
 it('retains gradient artwork and saved manual layout without mutating the source', async () => {
   const wb = await imported('filled'), ch = chart(wb);
   ch.colors = []; ch.appearance.radar.series[0].fill = null;
-  ch.appearance.radar.series[0].gradient = { angle: 45, stops: [{ offset: 0, color: '#123456', opacity: .25 }, { offset: 1, color: '#abcdef', opacity: 1 }] };
+  ch.appearance.radar.series[0].gradient = { angle: 45, stops: [{ offset: 0, color: '#123456', opacity: .25 }, { offset: 1, color: C_abcdef, opacity: 1 }] };
   ch.appearance.plot = { x: .25, y: .25, w: .5, h: .5 };
   const before = JSON.stringify(ch), result = await cycle(wb), doc = draw(result.wb);
   expect(result.wb.activeSheet.charts[0].appearance.radar.series[0].gradient.stops).toHaveLength(2);

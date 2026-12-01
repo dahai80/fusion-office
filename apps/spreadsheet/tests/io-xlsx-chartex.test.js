@@ -3,6 +3,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { chartData, imageTransform, normalizeChart } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { chartExXlsx } from './helpers/xlsx-chartex-fixture.js';
+import { C_26a6fc, C_3c9fe0, C_e95a29 } from '../src/tokens/colors.js';
 
 it('imports ChartEx Pareto owners, named sources, transparent fill and artwork through save/reopen', async () => {
   let wb = await workbookFromFile(chartExXlsx(), 'defects.xlsx');
@@ -10,10 +11,10 @@ it('imports ChartEx Pareto owners, named sources, transparent fill and artwork t
     const sheet = wb.sheets[0], [chart, image, shape] = sheet.charts;
     expect(sheet.charts).toHaveLength(3); // no hidden owner/line or fallback warning
     expect(chart).toMatchObject({ type: 'combo', pareto: true, secondaryAxis: true, legend: false,
-      sourceRefs: [{ values: '_xlchart.v1.3' }], colors: ['#e95a29', '#26a6fc'],
+      sourceRefs: [{ values: '_xlchart.v1.3' }], colors: [C_e95a29, C_26a6fc],
       appearance: { background: 'none', border: false, gapWidth: 100, y2Min: 0, y2Max: 1, y2Step: .1, y2Format: '0%', xStyle: { font: 'avenir' } } });
     expect(imageTransform(image)).toBe('rotate(180deg)');
-    expect(shape).toMatchObject({ type: 'text', text: '', w: 100, h: 400, style: { bg: '#3c9fe0', border: false } });
+    expect(shape).toMatchObject({ type: 'text', text: '', w: 100, h: 400, style: { bg: C_3c9fe0, border: false } });
     const data = chartData(wb, sheet.id, chart);
     expect(data.series.map(s => s.values)).toEqual([[20, 10, 5], [20 / 35, 30 / 35, 1]]);
     const svg = renderChartSvg(data, chart, 1000, 600);

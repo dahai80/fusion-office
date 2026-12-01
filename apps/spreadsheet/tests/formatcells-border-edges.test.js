@@ -6,6 +6,7 @@ import { borderSnapshot } from '../src/core/border-regions.js';
 import { readBorderEdges } from '../src/ui/border-draft.js';
 import { openFormatCellsDialog } from '../src/ui/formatcells.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_0000ff, C_ddeeff, C_ff0000 } from '../src/tokens/colors.js';
 
 beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal('matchMedia', () => ({ matches: true })); });
 afterEach(() => { closeAllModals(); vi.runAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); document.body.replaceChildren(); });
@@ -32,8 +33,8 @@ function open(ref = 'A1:B2', prepare = () => {}) {
 
 it('keeps independent pens in the preview, repaints with a new pen, and removes with the same pen', () => {
   const { wb, before, field, choose, run, apply, id } = open();
-  choose('Border color', '#ff0000'); field('Top border').click();
-  choose('Line style', 'double'); choose('Border color', '#0000ff'); field('Bottom border').click();
+  choose('Border color', C_ff0000); field('Top border').click();
+  choose('Line style', 'double'); choose('Border color', C_0000ff); field('Bottom border').click();
   const preview = field('Border preview');
   expect(preview.style.borderTopStyle).toBe('solid'); expect(preview.style.borderTopColor).toBe('rgb(255, 0, 0)');
   expect(preview.style.borderBottomStyle).toBe('double'); expect(preview.style.borderBottomColor).toBe('rgb(0, 0, 255)');
@@ -42,19 +43,19 @@ it('keeps independent pens in the preview, repaints with a new pen, and removes 
   field('Top border').click(); expect(field('Top border').getAttribute('aria-pressed')).toBe('false');
   apply(); expect(run).toHaveBeenCalledOnce(); expect(wb.undoLabels()).toHaveLength(1);
   expect(borderSnapshot(wb.styleAt(id, 0, 0)).bt).toBe(false);
-  expect(borderSnapshot(wb.styleAt(id, 1, 0))).toMatchObject({ bb: true, bbBorder: { bs: 'double', bc: '#0000ff' } });
+  expect(borderSnapshot(wb.styleAt(id, 1, 0))).toMatchObject({ bb: true, bbBorder: { bs: 'double', bc: C_0000ff } });
   expect(wb.getValue(id, 1, 1)).toBe(8); wb.undo(); expect(wb.toJSON()).toEqual(before);
 });
 
 it('combines Outline and Inside without clearing unrelated formatting, then None clears only borders', () => {
-  const { wb, id, before, preset, apply, choose, field } = open('A1:B2', (w, s, rg) => w.applyStyle(s, rg, { bold: true, bg: '#ddeeff' }));
+  const { wb, id, before, preset, apply, choose, field } = open('A1:B2', (w, s, rg) => w.applyStyle(s, rg, { bold: true, bg: C_ddeeff }));
   choose('Line style', 'dotted'); choose('Border color', '#123456'); preset('Outline').click();
   choose('Line style', 'double'); preset('Inside').click();
   expect(field('Border preview').style.getPropertyValue('--preview-horizontal')).toContain('double');
   expect(field('Border preview').style.borderTopStyle).toBe('dotted');
   apply();
   expect(borderSnapshot(wb.styleAt(id, 0, 0))).toMatchObject({ btBorder: { bs: 'dotted', bc: '#123456' }, bbBorder: { bs: 'double', bc: '#123456' } });
-  expect(wb.styleAt(id, 0, 0)).toMatchObject({ bold: true, bg: '#ddeeff' });
+  expect(wb.styleAt(id, 0, 0)).toMatchObject({ bold: true, bg: C_ddeeff });
   wb.undo(); expect(wb.toJSON()).toEqual(before);
   const clear = open('A1:B2', (w, s, rg) => { w.applyStyle(s, rg, { bold: true }); w.applyBorders(s, rg, 'all'); });
   clear.preset('None').click(); clear.apply();
@@ -64,19 +65,19 @@ it('combines Outline and Inside without clearing unrelated formatting, then None
 
 it('retains existing mixed pens when editing a different edge', () => {
   const { wb, id, field, choose, apply } = open('A1:B2', (w, s) => {
-    w.applyStyle(s, parseRange('A1'), { bl: true, blBorder: { bs: 'dotted', bc: '#ff0000' } });
-    w.applyStyle(s, parseRange('A2'), { bl: true, blBorder: { bs: 'double', bc: '#0000ff' } });
+    w.applyStyle(s, parseRange('A1'), { bl: true, blBorder: { bs: 'dotted', bc: C_ff0000 } });
+    w.applyStyle(s, parseRange('A2'), { bl: true, blBorder: { bs: 'double', bc: C_0000ff } });
   });
   expect(field('Left border').getAttribute('aria-pressed')).toBe('mixed');
   choose('Line style', 'thick'); field('Right border').click(); apply();
-  expect(borderSnapshot(wb.styleAt(id, 0, 0)).blBorder).toEqual({ bs: 'dotted', bc: '#ff0000' });
-  expect(borderSnapshot(wb.styleAt(id, 1, 0)).blBorder).toEqual({ bs: 'double', bc: '#0000ff' });
+  expect(borderSnapshot(wb.styleAt(id, 0, 0)).blBorder).toEqual({ bs: 'dotted', bc: C_ff0000 });
+  expect(borderSnapshot(wb.styleAt(id, 1, 0)).blBorder).toEqual({ bs: 'double', bc: C_0000ff });
 });
 
 it('previews the existing range perimeter and inside pens without applying an edit', () => {
   const { field, wb, before, apply, run } = open('A1:B2', (w, s, rg) => {
-    w.applyBorders(s, rg, 'top', { perSide: true, style: 'thin', color: '#ff0000' });
-    w.applyBorders(s, rg, 'bottom', { perSide: true, style: 'double', color: '#0000ff' });
+    w.applyBorders(s, rg, 'top', { perSide: true, style: 'thin', color: C_ff0000 });
+    w.applyBorders(s, rg, 'bottom', { perSide: true, style: 'double', color: C_0000ff });
     w.applyBorders(s, rg, 'vertical', { perSide: true, style: 'dotted', color: '#123456' });
   });
   const preview = field('Border preview');

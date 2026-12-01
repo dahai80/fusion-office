@@ -8,6 +8,7 @@ import { quoteSheet } from './refs.js';
 import { cachedModel, prepareSeries, forecastAt, confidenceAt, statistic } from './forecast-ets.js';
 import { numFmtToStyle } from './format.js';
 import { maxOf } from './numeric.js';
+import { C_4472c4, C_a5a5a5, C_ed7d31 } from '../tokens/colors.js';
 
 export const AGGREGATIONS = ['Average', 'Count', 'CountA', 'Max', 'Median', 'Min', 'Sum'];
 export const STATISTICS = [['Alpha', 1], ['Beta', 2], ['Gamma', 3], ['MASE', 4], ['SMAPE', 5], ['MAE', 6], ['RMSE', 7]];
@@ -221,7 +222,7 @@ export function createForecastSheet(wb, source, options) {
       seriesIn: 'cols', headers: true, legend: true, legendPos: 'bottom', title: '',
       anchor: { r: options.statistics ? STATISTICS.length + 2 : 1, c: statsCol }, dx: 0, dy: 0, w: 480, h: 288,
       sourceRefs: series,
-      ...(options.chartType === 'column' ? {} : { colors: ['#4472c4', '#ed7d31', '#a5a5a5', '#a5a5a5'] }),
+      ...(options.chartType === 'column' ? {} : { colors: [C_4472c4, C_ed7d31, C_a5a5a5, C_a5a5a5] }),
     });
   });
   return sheetId ? { sheetId } : { error: 'The workbook would not take a new sheet' };

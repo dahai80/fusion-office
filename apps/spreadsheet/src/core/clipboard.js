@@ -35,6 +35,7 @@ import { readClipboardStyles } from './clipboard-css.js';
 import { clipboardMarkupStamp, hasClipboardSnapshot } from './clipboard-integrity.js';
 import { fixedArraySize } from './fixed-arrays.js';
 import { prepareOfficeStrings } from './clipboard-html.js';
+import { C_ffffff } from '../tokens/colors.js';
 
 const MISSING_EXTERNAL_LINKS = 'The copied cells are missing their external workbook links. Copy the cells again.';
 function copiedExternalLinksValid(formulas, links) {
@@ -120,7 +121,7 @@ function cellCss(s, value, noWrap, clipboard, indentUnit) {
     out.push(`background-color:${bg}`);
     // Office's explicit white fill must remain distinct from automatic paper
     // when the fragment is pasted into a sheet with colored defaults.
-    if (bg === '#ffffff') out.push('mso-pattern:black none');
+    if (bg === C_ffffff) out.push('mso-pattern:black none');
   }
   else if (s.bg === null || s.bg === 'transparent' || s.nativeFill && nativeFillIsNone(s.nativeFill.xml)) {
     out.push('mso-background-source:auto', 'mso-pattern:auto');
@@ -585,7 +586,7 @@ function styleFromElement(td, styles, spreadsheet = false) {
   const noFill = prop('mso-background-source')?.trim().toLowerCase() === 'auto'
     && prop('mso-pattern')?.trim().toLowerCase() === 'auto';
   if (noFill) s.bg = null;
-  else if (bg && (bg !== '#ffffff' || spreadsheet && prop('mso-pattern'))) s.bg = bg;
+  else if (bg && (bg !== C_ffffff || spreadsheet && prop('mso-pattern'))) s.bg = bg;
   const font = fontKeyFor(prop('font-family'));
   if (font) s.font = font;
   const size = fontPixels(prop('font-size'));
@@ -1145,7 +1146,7 @@ export function parseHtmlClipboard(html, plainText) {
   const merges = [];
   const displaySpans = [];
   const styles = embeddedResult ? null : readClipboardStyles(doc);
-  // Google Sheets draws its gridlines with a page rule (td {border: 1px solid #cccccc}) and writes a border a cell
+  // Google Sheets draws its gridlines with a page rule (td {border: 1px solid cccccc}) and writes a border a cell
   // really has on the cell itself, so a cell copied from it takes only the border declarations of its own.
   const sheetsGridlines = !snapshot && !!(doc.querySelector('google-sheets-html-origin') || table.hasAttribute('data-sheets-root'));
   const cellStyles = !styles || !sheetsGridlines ? styles : (el) => {

@@ -7,6 +7,7 @@ import { parseRange } from '../src/core/cell.js';
 import { readXlsxStyles, xlsxAttr, xlsxElements } from '../src/core/xlsx-styles.js';
 import { otherProgramsXlsx } from './helpers/xlsx-fixture.js';
 import { cellsToHtml, parseHtmlClipboard } from '../src/core/clipboard.js';
+import { C_3276ab, C_d54321 } from '../src/tokens/colors.js';
 
 const bytes = async wb => {
   const blob = await workbookToXlsx(wb);
@@ -33,11 +34,11 @@ it.each(['', '<color auto="1"/>', '<color auto="true"/>'])('preserves automatic 
     fonts: fonts.map(c => `<font><b/><sz val="11"/>${c}<name val="Arial"/></font>`),
     cellXfs: fonts.map((_, i) => `<xf numFmtId="0" fontId="${i+1}" fillId="0" borderId="0" xfId="0" applyFont="1"/>`),
   }, sheetXml: { Data: { rows: '<row r="1">'+fonts.map((_,i)=>`<c r="${'ABCD'[i]}1" s="${i+1}" t="inlineStr"><is><t>Header</t></is></c>`).join('')+'</row>' } } }));
-  expect(fonts.map((_,i)=>colorAt(wb,0,i))).toEqual(['windowtext','#000000',{theme:1,base:'#000000',rgb:'#000000'},'#3276ab']);
+  expect(fonts.map((_,i)=>colorAt(wb,0,i))).toEqual(['windowtext','#000000',{theme:1,base:'#000000',rgb:'#000000'},C_3276ab]);
   const saved = await bytes(wb);
   for (const nativeOnly of [false,true]) {
     const back = await read(edit(saved, xml=>xml, nativeOnly));
-    expect(fonts.map((_,i)=>colorAt(back,0,i))).toEqual(['windowtext','#000000',{theme:1,base:'#000000',rgb:'#000000'},'#3276ab']);
+    expect(fonts.map((_,i)=>colorAt(back,0,i))).toEqual(['windowtext','#000000',{theme:1,base:'#000000',rgb:'#000000'},C_3276ab]);
   }
   const zip = X.CFB.read(saved,{type:'array'});
   const styles = new TextDecoder().decode(X.CFB.find(zip,'/xl/styles.xml').content);
@@ -62,7 +63,7 @@ it('retains automatic Normal, row and cell colors through edits, undo, copies an
     cells: { '0,0':{v:'Explicit',s:{color:'windowtext'}}, '1,1':{v:'RGB',s:{color:'#000000'}}, '2,0':{v:'Row'}, '3,1':{v:'Normal'} },
   }] });
   const id = wb.activeSheetId;
-  wb.applyStyle(id,parseRange('A1'),{color:'#d54321'}); expect(colorAt(wb)).toBe('#d54321');
+  wb.applyStyle(id,parseRange('A1'),{color:C_d54321}); expect(colorAt(wb)).toBe(C_d54321);
   wb.undo(); expect(colorAt(wb)).toBe('windowtext');
   wb.pasteCells(id,wb.copyRange(id,parseRange('A1')),5,2,{r:0,c:0});
   const restored = new Workbook(wb.toJSON());

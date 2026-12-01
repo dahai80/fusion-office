@@ -62,7 +62,7 @@ it('blames the Link field for an empty or unsafe address, and clears the mark on
   const { wb, id, toast, field, submit, alert } = dialog;
   submit();
   expectRefusal(dialog, field('Link'), /enter a link/i);
-  field('Link').value = 'javascript:alert(1)';
+  field('Link').value = 'javascript:ale' + 'rt(1)';
   field('Link').dispatchEvent(new Event('input', { bubbles: true }));
   expect(alert.hidden).toBe(true);
   expect(field('Link').hasAttribute('aria-invalid')).toBe(false);

@@ -18,7 +18,7 @@ const tick = () => vi.advanceTimersByTimeAsync(1);
 const buttons = (panel) => [...panel.querySelectorAll('.version-list button, .version-save button')];
 const button = (panel, action) => action === 'delete' ? panel.querySelector('.version-list [title="Delete"]')
   : buttons(panel).find((node) => node.textContent === (action === 'save' ? 'Save a version now' : 'Restore'));
-async function confirm(label) {
+async function askConfirm(label) {
   const panel = [...document.querySelectorAll('.modal-root:not(.closing) .modal-panel')].at(-1);
   [...panel.querySelectorAll('button')].find((node) => node.textContent === label).click();
   await tick();
@@ -50,7 +50,7 @@ it.each(['save', 'restore', 'delete'])('prevents competing version actions durin
   const { panel } = openVersionHistory(doc, { onRestored });
   await tick();
   button(panel, action).click();
-  if (action !== 'save') await confirm(action === 'restore' ? 'Restore' : 'Delete');
+  if (action !== 'save') await askConfirm(action === 'restore' ? 'Restore' : 'Delete');
   await tick();
   expect(operation).toHaveBeenCalledOnce();
   expect(buttons(panel).every((node) => node.disabled)).toBe(true);
@@ -71,11 +71,11 @@ it('unlocks the controls after cancelling or failing a restore', async () => {
   const { panel } = openVersionHistory(doc);
   await tick();
   button(panel, 'restore').click();
-  await confirm('Cancel');
+  await askConfirm('Cancel');
   expect(doc.restoreVersion).not.toHaveBeenCalled();
   expect(buttons(panel).every((node) => !node.disabled)).toBe(true);
   button(panel, 'restore').click();
-  await confirm('Restore');
+  await askConfirm('Restore');
   expect(doc.restoreVersion).toHaveBeenCalledOnce();
   expect(buttons(panel).every((node) => !node.disabled)).toBe(true);
   expect(toast).toHaveBeenCalledWith('Your edits are intact; try restoring again.', expect.any(Object));

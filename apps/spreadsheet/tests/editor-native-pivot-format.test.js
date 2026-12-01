@@ -12,6 +12,7 @@ import { readNativePivotFormats } from '../src/core/native-pivot-formats.js';
 import { styleToNumFmt } from '../src/core/format.js';
 import { nativePivotPaintAt } from '../src/core/native-pivot-paint.js';
 import * as notifications from '../src/ui/toast.js';
+import { C_ff0000, C_ffeecc } from '../src/tokens/colors.js';
 let view;
 beforeEach(() => {
   vi.useFakeTimers();
@@ -411,7 +412,7 @@ it('excludes filtered rows from combined dialog styles and border geometry', asy
 it('clears native and ordinary formatting from the toolbar with one undo step', async () => {
   const { wb, id, go, click, paint } = await mount({ normalFont: { name: 'Arial', sz: 12 } });
   const range = { r1: 5, r2: 6, c1: 3, c2: 5 };
-  wb.sheet(id).colStyles.set(4, { bold: true, bg: '#ff0000' });
+  wb.sheet(id).colStyles.set(4, { bold: true, bg: C_ff0000 });
   go('D6:F7'); await click('[data-cmd="italic"]'); wb.clearHistory();
   const before = wb.toJSON(), reference = new Workbook(before);
   reference.clearRange(id, range, { contents: false, styles: true });
@@ -442,13 +443,13 @@ it('rejects an unresolved native clear default without partially clearing ordina
 
 it('paints a tiled source block onto native and ordinary cells with one undo step', async () => {
   const { wb, id, go, click, paint } = await mount({ normalFont: { name: 'Arial', sz: 12 } });
-  wb.setCells(id, [{ r: 0, c: 0, cell: { v: 'Format', s: { bold: true, bg: '#ffeecc', bt: true } } }]);
+  wb.setCells(id, [{ r: 0, c: 0, cell: { v: 'Format', s: { bold: true, bg: C_ffeecc, bt: true } } }]);
   go('A1'); await click('[data-cmd="paintFormat"]'); go('D6:F7');
   const before = wb.toJSON(), reference = new Workbook(before), range = { r1: 5, r2: 6, c1: 3, c2: 5 };
   reference.pasteStyles(id, wb.copyRange(id, { r1: 0, r2: 0, c1: 0, c2: 0 }), 5, 3, range); wb.clearHistory();
   await click('[data-cmd="paintFormat"]');
   for (let r = 5; r <= 6; r++) for (let c = 3; c <= 5; c++) expect(wb.getCell(id, r, c)).toEqual(reference.getCell(id, r, c));
-  expect(paint(5, 3)).toMatchObject({ bold: true, bg: '#ffeecc', bt: true, italic: false });
+  expect(paint(5, 3)).toMatchObject({ bold: true, bg: C_ffeecc, bt: true, italic: false });
   expect(view.el.querySelector('.grid').classList.contains('painting')).toBe(false);
   expect(wb.undoLabels()).toHaveLength(1); const after = wb.toJSON();
   wb.undo(); expect(wb.toJSON()).toEqual(before); wb.redo(); expect(wb.toJSON()).toEqual(after);
@@ -483,23 +484,23 @@ it('pastes internal clipboard formats and conditional rules into a native select
   let text = '';
   vi.stubGlobal('navigator', { onLine: true, clipboard: { writeText: async value => { text = value; }, readText: async () => text } });
   const { wb, id, go, paint } = await mount({ normalFont: { name: 'Arial', sz: 12 } });
-  wb.setCells(id, [{ r: 0, c: 0, cell: { v: 'Copied', s: { italic: true, bg: '#ffeecc' } } }]);
+  wb.setCells(id, [{ r: 0, c: 0, cell: { v: 'Copied', s: { italic: true, bg: C_ffeecc } } }]);
   wb.addRule(id, { range: { r1: 0, r2: 0, c1: 0, c2: 0 }, type: 'formula', value: 'A1>2', style: { bold: true } });
   go('A1'); view.el.querySelector('[data-menu="edit"]').click();
   [...document.querySelectorAll('.menu-item')].find(el => el.querySelector('.menu-label')?.textContent === 'Copy').click();
   await vi.advanceTimersByTimeAsync(20); go('D6:F7'); wb.clearHistory(); const before = wb.toJSON();
   await clipboardFormatCommand();
-  expect(paint(5, 3)).toMatchObject({ italic: true, bg: '#ffeecc', font: 'arial' });
+  expect(paint(5, 3)).toMatchObject({ italic: true, bg: C_ffeecc, font: 'arial' });
   expect(wb.sheet(id).rules.some(rule => rule.value === 'D6>2')).toBe(true);
   expect(wb.getValue(id, 5, 4)).toBe(3); expect(wb.undoLabels()).toHaveLength(1);
   const after = wb.toJSON(); wb.undo(); expect(wb.toJSON()).toEqual(before); wb.redo(); expect(wb.toJSON()).toEqual(after);
 });
 it('pastes external HTML formatting into native cells while retaining their values', async () => {
-  const html = '<table><tr><td style="font-family:Arial;font-size:12pt;font-style:italic;background:#ffeecc">99</td></tr></table>';
+  const html = '<table><tr><td style="font-family:Arial;font-size:12pt;font-style:italic;background:' + C_ffeecc + '">99</td></tr></table>';
   vi.stubGlobal('navigator', { onLine: true, clipboard: { read: async () => [{ types: ['text/html'], getType: async () => ({ text: async () => html }) }] } });
   const { wb, id, go, paint } = await mount({ normalFont: { name: 'Arial', sz: 12 } }); go('D6:F7'); wb.clearHistory();
   await clipboardFormatCommand();
-  expect(paint(5, 3)).toMatchObject({ italic: true, font: 'arial', size: 16, bg: '#ffeecc' });
+  expect(paint(5, 3)).toMatchObject({ italic: true, font: 'arial', size: 16, bg: C_ffeecc });
   expect(wb.getValue(id, 5, 4)).toBe(3); expect(wb.getValue(id, 6, 4)).toBe(8); expect(wb.undoLabels()).toHaveLength(1);
 });
 it('refuses incoming HTML report merges without applying styles or changing selection', async () => {

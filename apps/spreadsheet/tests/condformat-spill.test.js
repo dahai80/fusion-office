@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
+import { C_7f7f7f, C_ff0000, C_ffffff } from '../src/tokens/colors.js';
 
 function setup(formula = '=SEQUENCE(3)') {
   const wb = new Workbook();
@@ -12,20 +13,20 @@ describe('conditional formatting over spilled results', () => {
   it('scales colors, data bars, and icons using every displayed value', () => {
     const { wb, id, at } = setup();
     const range = { r1: 0, c1: 0, r2: 2, c2: 0 };
-    wb.addRule(id, { range, type: 'scale', from: '#000000', to: '#ffffff' });
+    wb.addRule(id, { range, type: 'scale', from: '#000000', to: C_ffffff });
     wb.addRule(id, { range, type: 'databar' });
     wb.addRule(id, { range, type: 'icons', set: 'arrows' });
     expect(at(0)).toMatchObject({ bg: '#000000', bar: 1 / 3, icon: '▼' });
-    expect(at(1)).toMatchObject({ bg: '#7f7f7f', bar: 2 / 3, icon: '▶' });
-    expect(at(2)).toMatchObject({ bg: '#ffffff', bar: 1, icon: '▲' });
+    expect(at(1)).toMatchObject({ bg: C_7f7f7f, bar: 2 / 3, icon: '▶' });
+    expect(at(2)).toMatchObject({ bg: C_ffffff, bar: 1, icon: '▲' });
   });
 
   it('ranks results when the formatting range excludes the array anchor', () => {
     const { wb, id, at } = setup('=SEQUENCE(4)');
     const range = { r1: 1, c1: 0, r2: 3, c2: 0 };
     wb.addRule(id, { range, type: 'top', value: 1, style: { bold: true } });
-    wb.addRule(id, { range, type: 'bottom', value: 1, style: { color: '#ff0000' } });
-    expect(at(1)).toEqual({ color: '#ff0000' });
+    wb.addRule(id, { range, type: 'bottom', value: 1, style: { color: C_ff0000 } });
+    expect(at(1)).toEqual({ color: C_ff0000 });
     expect(at(2)).toBeNull();
     expect(at(3)).toEqual({ bold: true });
   });

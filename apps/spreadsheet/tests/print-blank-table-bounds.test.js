@@ -2,12 +2,13 @@
 import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { buildPrintTable } from '../src/ui/print.js';
+import { C_39c199, C_d4d4d4 } from '../src/tokens/colors.js';
 
 function form() {
   return new Workbook({ sheets: [{ name: 'Packing', cells: { '2,1': { v: 'Item' }, '2,2': { v: 'Packed' } },
     tables: [{ name: 'PackingList', range: { r1: 2, c1: 1, r2: 8, c2: 2 }, totalsRow: true, style: 'custom',
-      customStyle: { wholeTable: { bh: true, bhBorder: { bs: 'thin', bc: '#d4d4d4' } },
-        totalRow: { bb: true, bbBorder: { bs: 'medium', bc: '#39c199' } } } }] }] });
+      customStyle: { wholeTable: { bh: true, bhBorder: { bs: 'thin', bc: C_d4d4d4 } },
+        totalRow: { bb: true, bbBorder: { bs: 'medium', bc: C_39c199 } } } }] }] });
 }
 const rows = table => [...table.querySelectorAll('tbody tr')];
 

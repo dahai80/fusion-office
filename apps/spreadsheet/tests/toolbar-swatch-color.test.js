@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createToolbar } from '../src/ui/toolbar.js';
 import { Workbook } from '../src/core/workbook.js';
+import { C_FDE8E8, C_c22a2a } from '../src/tokens/colors.js';
 
 afterEach(() => document.body.replaceChildren());
 
@@ -33,7 +34,7 @@ describe('the toolbar colour swatches', () => {
   });
 
   it('show a hex colour as a background colour', () => {
-    const { text, fill } = toolbarShowing({ color: '#c22a2a', bg: '#FDE8E8' });
+    const { text, fill } = toolbarShowing({ color: C_c22a2a, bg: C_FDE8E8 });
     expect(text.style.backgroundColor).toBe('rgb(194, 42, 42)');
     expect(fill.style.backgroundColor).toBe('rgb(253, 232, 232)');
     expect(fill.classList.contains('no-fill')).toBe(false);

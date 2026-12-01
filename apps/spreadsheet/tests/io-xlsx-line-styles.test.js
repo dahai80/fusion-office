@@ -5,6 +5,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { readXlsxLineStyles } from '../src/core/xlsx-line-styles.js';
 import { Workbook } from '../src/core/workbook.js';
 import { otherProgramsXlsx } from './helpers/xlsx-fixture.js';
+import { C_ff0000, C_ffff00 } from '../src/tokens/colors.js';
 
 const styles = {
   fonts: ['<font><b/><sz val="16"/><color rgb="FFFF0000"/><name val="Arial"/></font>', '<font><i/><sz val="12"/><color rgb="FF008000"/><name val="Courier New"/></font>'],
@@ -19,7 +20,7 @@ const fixture = () => otherProgramsXlsx({ styles, sheetXml: { Data: {
 } } });
 const effective = (wb, r, c) => wb.styleAt(wb.activeSheetId, r, c);
 function check(wb) {
-  expect(effective(wb, 8, 0)).toMatchObject({ font: 'arial', size: 64 / 3, bold: true, color: '#ff0000', bg: '#ffff00', fmt: 'number', dec: 2 });
+  expect(effective(wb, 8, 0)).toMatchObject({ font: 'arial', size: 64 / 3, bold: true, color: C_ff0000, bg: C_ffff00, fmt: 'number', dec: 2 });
   expect(effective(wb, 1, 2)).toMatchObject({ font: 'courier', italic: true, color: '#008000', fmt: 'percent' });
   expect(effective(wb, 1, 2).bold).toBeFalsy(); expect(effective(wb, 1, 2).bg).toBeFalsy();
   for (const [r,c] of [[0,0],[0,1],[1,0],[1,1]]) {
@@ -40,7 +41,7 @@ it('imports row/column defaults, with complete cell formats and explicit blank r
   wb.setInput(wb.activeSheetId,1,2,'5'); expect(effective(wb,1,2).fmt).toBe('percent');
   const copied = wb.copyRange(wb.activeSheetId,{r1:7,c1:0,r2:8,c2:0});
   wb.pasteCells(wb.activeSheetId,copied,7,5,{r:7,c:0});
-  expect(effective(wb,7,5)).toMatchObject({font:'arial',bold:true,bg:'#ffff00'});
+  expect(effective(wb,7,5)).toMatchObject({font:'arial',bold:true,bg:C_ffff00});
   wb.undo(); wb.redo(); expect(effective(wb,8,5).font).toBe('arial');
 });
 it('preserves line formats through app and native-only XLSX round trips', async () => {

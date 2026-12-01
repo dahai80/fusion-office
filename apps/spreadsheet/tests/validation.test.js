@@ -77,6 +77,7 @@ describe('text, date, and formula rules', () => {
   });
 });
 import { splitList, isRangeSource, listOptions, checkValue, describeValidation } from '../src/core/validation.js';
+import { C_1a1a1a, C_E2F6EA, C_e2f6ea } from '../src/tokens/colors.js';
 
 describe('validation rules', () => {
   it.each([Infinity, -Infinity, NaN, 'Infinity', '-Infinity', '1e999'])('rejects non-finite numeric input %s', (value) => {
@@ -151,11 +152,11 @@ describe('validation rules', () => {
 
 describe('dropdown chips', () => {
   it('colors each option from the palette in turn, or as chosen', () => {
-    const rule = { type: 'list', source: 'To do, Doing, Done', chips: true, colors: { Done: '#E2F6EA' } };
+    const rule = { type: 'list', source: 'To do, Doing, Done', chips: true, colors: { Done: C_E2F6EA } };
     const options = ['To do', 'Doing', 'Done'];
-    expect(chipFor(rule, 'To do', options)).toEqual({ bg: CHIP_PALETTE[0][0], color: '#1a1a1a' });
+    expect(chipFor(rule, 'To do', options)).toEqual({ bg: CHIP_PALETTE[0][0], color: C_1a1a1a });
     expect(chipFor(rule, 'doing', options).bg).toBe(CHIP_PALETTE[1][0]);
-    expect(chipFor(rule, 'Done', options).bg).toBe('#e2f6ea');
+    expect(chipFor(rule, 'Done', options).bg).toBe(C_e2f6ea);
     expect(chipFor(rule, 'Other', options).bg).toBe(CHIP_PALETTE[0][0]); // an unknown value still gets a chip
     expect(chipFor(rule, '', options)).toBeNull();
     expect(chipFor({ ...rule, chips: false }, 'Done', options)).toBeNull();

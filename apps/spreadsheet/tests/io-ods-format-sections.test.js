@@ -3,6 +3,7 @@ import * as X from '../src/vendor/xlsx.mjs';
 import { Workbook } from '../src/core/workbook.js';
 import { styleToNumFmt } from '../src/core/format.js';
 import { workbookFromFile, workbookToOds } from '../src/core/io.js';
+import { C_0000ff, C_ff0000 } from '../src/tokens/colors.js';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -38,7 +39,7 @@ it.each([
 
 it('keeps the red ink of a negative section', async () => {
   const { content, back } = await roundTrip('#,##0.00;[Red]-#,##0.00');
-  expect(content).toMatch(/<number:number-style style:name="N\d+"><style:text-properties fo:color="#ff0000"\/><number:text>-<\/number:text>/);
+  expect(content).toMatch(new RegExp('<number:number-style style:name="N\\d+"><style:text-properties fo:color="' + C_ff0000 + '"/><number:text>-</number:text>'));
   expect(styleToNumFmt(back.getCell(back.activeSheetId, 0, 0).s)).toBe('#,##0.00;[Red]"-"#,##0.00');
 });
 
@@ -49,7 +50,7 @@ it('reads LibreOffice\'s positive, negative and zero sections in order', async (
  xmlns:number="urn:oasis:names:tc:opendocument:xmlns:datastyle:1.0" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.spreadsheet">
  <office:automatic-styles>
   <number:number-style style:name="N5P0"><number:number number:decimal-places="0" number:min-decimal-places="0" number:min-integer-digits="1" number:grouping="true"/></number:number-style>
-  <number:number-style style:name="N5P1"><style:text-properties fo:color="#0000ff"/><number:text>(</number:text><number:number number:decimal-places="0" number:min-decimal-places="0" number:min-integer-digits="1" number:grouping="true"/><number:text>)</number:text></number:number-style>
+  <number:number-style style:name="N5P1"><style:text-properties fo:color="${C_0000ff}"/><number:text>(</number:text><number:number number:decimal-places="0" number:min-decimal-places="0" number:min-integer-digits="1" number:grouping="true"/><number:text>)</number:text></number:number-style>
   <number:number-style style:name="N5"><number:text>zero</number:text><style:map style:condition="value()&gt;0" style:apply-style-name="N5P0"/><style:map style:condition="value()&lt;0" style:apply-style-name="N5P1"/></number:number-style>
   <style:style style:name="ce1" style:family="table-cell" style:data-style-name="N5"/>
  </office:automatic-styles>

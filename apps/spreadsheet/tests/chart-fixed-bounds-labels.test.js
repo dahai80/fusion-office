@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { axisLabel } from '../src/core/charts.js';
+import { C_337bfc } from '../src/tokens/colors.js';
 
 const valueLabels = (svg) => [...svg.matchAll(/<text x="[^"]+" y="([^"]+)" text-anchor="end" font-size="11" fill="var\(--ink-3\)">([^<]*)<\/text>/g)]
   .map((m) => ({ y: Number(m[1]), label: m[2] }));
-const barTops = (svg) => [...svg.matchAll(/<rect x="[^"]+" y="([^"]+)" width="[^"]+" height="[^"]+" fill="var\(--series-1, #337bfc\)" rx="1">/g)].map((m) => Number(m[1]));
+const barTops = (svg) => [...svg.matchAll(new RegExp('<rect x="[^"]+" y="([^"]+)" width="[^"]+" height="[^"]+" fill="var\\(--series-1, ' + C_337bfc + '\\)" rx="1">', 'g'))].map((m) => Number(m[1]));
 
 describe('value labels with fixed axis bounds', () => {
   it('labels each tick with the value it sits at, however many decimals that takes', () => {

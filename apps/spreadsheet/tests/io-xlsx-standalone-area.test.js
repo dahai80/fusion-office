@@ -5,6 +5,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { chartData } from '../src/core/charts.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
+import { C_789abc } from '../src/tokens/colors.js';
 const parser = new (new JSDOM('').window.DOMParser)();
 const read = (zip,path) => new TextDecoder().decode(X.CFB.find(zip,path).content);
 const set = (zip,path,text) => { const p=X.CFB.find(zip,path);p.content=new TextEncoder().encode(text);p.size=p.content.length; };
@@ -12,7 +13,7 @@ function book(grouping='standard') {
   const wb=new Workbook({sheets:[{name:'Data',charts:[{type:'area',title:'Area',anchor:{r:2,c:4},range:{r1:0,c1:0,r2:3,c2:2},
     stacked:grouping!=='standard',stack100:grouping==='percentStacked',legend:true,
     yMin:grouping==='percentStacked'?-1:-100,yMax:grouping==='percentStacked'?1:100,
-    colors:['#123456','#789abc'],sourceRefs:[{name:'First',categories:'Data!A1:A4',values:'Data!B1:B4'},{name:'Second',categories:'Data!A1:A4',values:'Data!C1:C4'}],
+    colors:['#123456',C_789abc],sourceRefs:[{name:'First',categories:'Data!A1:A4',values:'Data!B1:B4'},{name:'Second',categories:'Data!A1:A4',values:'Data!C1:C4'}],
     appearance:{plot:{x:.2,y:.2,w:.6,h:.6},categoryBetween:false,axisCrossings:{x:grouping==='standard'?40:0,y:'autoZero'},
       lines:[{width:3,color:'#102030'},{width:2,color:'#405060'}]},
   }]}]});
@@ -37,7 +38,7 @@ it.each(['standard','stacked','percentStacked'])('imports and round-trips standa
   expect(paths).toHaveLength(2);
   for(let pass=0;pass<2;pass++) {
     const chart=wb.activeSheet.charts[0];
-    expect(chart).toMatchObject({type:'area',stacked:grouping!=='standard',stack100:grouping==='percentStacked',colors:['#123456','#789abc']});
+    expect(chart).toMatchObject({type:'area',stacked:grouping!=='standard',stack100:grouping==='percentStacked',colors:['#123456',C_789abc]});
     expect(chart.appearance).not.toHaveProperty('seriesGroups');
     expect(chart.appearance.axisCrossings.x).toBe(grouping==='standard'?40:0);
     expect(areas(wb)).toEqual(paths);

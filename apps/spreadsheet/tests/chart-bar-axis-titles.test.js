@@ -5,6 +5,7 @@ import { chartData, normalizeChart } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_abcdef } from '../src/tokens/colors.js';
 const data = { categories: ['Alpha', 'Beta', 'Gamma'], series: [{ name: 'Volume', values: [2, 5, 3] }] };
 function chart(type = 'bar', appearance) {
   return normalizeChart({ type, legend: false, xTitle: 'Categories', yTitle: 'Amounts',
@@ -43,19 +44,19 @@ it.each(['bar', 'column', 'line', 'area', 'scatter'])('retains %s title axis ide
 it.each(['low', 'high', 'nextTo'])('fits horizontal titles beside %s labels, reversed axes and manual plots', position => {
   for (const reverseValues of [false, true]) for (const crossing of ['min', 'max', 2]) for (const manual of [false, true]) {
     const ch = chart('bar', { xLabelPosition: position, reverseValues, axisCrossings: { x: crossing, y: 'max' }, reverseCategories: true,
-      xStyle: { size: 18, color: '#123456' }, yStyle: { size: 24, color: '#abcdef' },
+      xStyle: { size: 18, color: '#123456' }, yStyle: { size: 24, color: C_abcdef },
       ...(manual ? { plot: { x: .02, y: .05, w: .96, h: .93 } } : {}) });
     const before = JSON.stringify(ch), result = draw(ch);
     const x = Number(/translate\(([-\d.]+)/.exec(result.category.getAttribute('transform'))[1]);
     expect(x).toBeGreaterThan(18 * .8); expect(x + 18 * .2).toBeLessThan(500);
     expect(result.category.getAttribute('font-size')).toBe('18'); expect(result.value.getAttribute('font-size')).toBe('24');
-    expect(result.category.getAttribute('fill')).toBe('#123456'); expect(result.value.getAttribute('fill')).toBe('#abcdef');
+    expect(result.category.getAttribute('fill')).toBe('#123456'); expect(result.value.getAttribute('fill')).toBe(C_abcdef);
     const categoryLabels = [...result.doc.querySelectorAll('text')].filter(n => data.categories.includes(n.textContent));
     const high = (position === 'nextTo' ? crossing === 'max' : position === 'high') !== reverseValues;
     for (const label of categoryLabels) expect(high ? x > +label.getAttribute('x') : x < +label.getAttribute('x')).toBe(true);
     const bottom = +result.value.getAttribute('y') - 24 * .8;
     expect(result.plot.y + result.plot.h).toBeLessThan(bottom);
-    for (const label of result.doc.querySelectorAll('text[fill="#abcdef"]')) {
+    for (const label of result.doc.querySelectorAll('text[fill="' + C_abcdef + '"]')) {
       if (label !== result.value) expect(+label.getAttribute('y') + 24 * .2).toBeLessThan(bottom);
     }
     expect(JSON.stringify(ch)).toBe(before);
@@ -91,9 +92,9 @@ it.each(['top', 'bottom', 'right'])('reserves each title independently with a %s
 it.each(['low', 'high', 'nextTo'])('keeps value title clear of %s labels with reversed category order', yLabelPosition => {
   for (const reverseCategories of [false, true]) for (const crossing of ['min', 'max', 2]) {
     const result = draw(chart('bar', { yLabelPosition, reverseCategories, axisCrossings: { y: crossing },
-      plot: { x: .3, y: .02, w: .6, h: .96 }, yStyle: { size: 20, color: '#abcdef' } }));
+      plot: { x: .3, y: .02, w: .6, h: .96 }, yStyle: { size: 20, color: C_abcdef } }));
     const titleTop = +result.value.getAttribute('y') - 16;
-    for (const label of result.doc.querySelectorAll('text[fill="#abcdef"]'))
+    for (const label of result.doc.querySelectorAll('text[fill="' + C_abcdef + '"]'))
       if (label !== result.value) expect(+label.getAttribute('y') + 4).toBeLessThan(titleTop);
   }
 });

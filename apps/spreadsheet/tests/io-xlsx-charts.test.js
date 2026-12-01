@@ -3,6 +3,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { chartData, normalizeChart } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { chartXlsx } from './helpers/xlsx-chart-fixture.js';
+import { C_ff723a, C_ffddaf, C_ffeed7, C_ffffff } from '../src/tokens/colors.js';
 
 it('imports a native chart sheet with live sources, layout, theme colors, fonts and date spacing through save/reopen', async () => {
   let wb = await workbookFromFile(chartXlsx(), 'chart.xlsx');
@@ -10,17 +11,17 @@ it('imports a native chart sheet with live sources, layout, theme colors, fonts 
     const sheet = wb.sheets[1], chart = sheet.charts[0];
     expect(sheet.cells.size).toBe(0);
     expect(sheet.gridlines).toBe(false);
-    expect(sheet.color).toBe('#ffddaf');
+    expect(sheet.color).toBe(C_ffddaf);
     expect(chart).toMatchObject({ type: 'line', title: 'Daily average & sample mean', w: 896, h: 608, legendPos: 'top', gridlines: false,
-      colors: ['#135679', '#ff723a'], appearance: { background: '#ffeed7', titleStyle: { font: 'rockwell', size: 32, color: '#135679' },
-        xStyle: { font: 'arial', size: 16 }, dateAxis: true, xStep: 1, lines: [{ marker: true, width: 4, markerFill: '#ffffff' }, { marker: false }] } });
+      colors: ['#135679', C_ff723a], appearance: { background: C_ffeed7, titleStyle: { font: 'rockwell', size: 32, color: '#135679' },
+        xStyle: { font: 'arial', size: 16 }, dateAxis: true, xStep: 1, lines: [{ marker: true, width: 4, markerFill: C_ffffff }, { marker: false }] } });
     const data = chartData(wb, sheet.id, chart);
     expect(data.series.map(s => s.values)).toEqual([[2.8, 4.2, 2], [3, 3, 3]]);
     expect(data.x).toEqual([46251, 46252, 46254]);
     const svg = renderChartSvg(data, chart, chart.w, chart.h);
     expect(svg).toContain('Daily average &amp; sample mean');
     expect(svg).toContain('font-family="Rockwell, &quot;Rockwell Nova&quot;, Georgia, serif"');
-    expect(svg).toContain('fill="#ffeed7"');
+    expect(svg).toContain('fill="' + C_ffeed7 + '"');
     expect(svg).toContain('>4.5</text>');
     expect(svg).toContain('>8/19/2026</text>'); // a tick between sampled dates
     const points = [...svg.matchAll(/<circle\b[^>]*\bcx="([\d.]+)" cy="([\d.]+)"/g)].slice(0, 3).map(m => Number(m[1]));
@@ -68,7 +69,7 @@ it('excludes hidden source rows and bounds reads for oversized chart references'
   expect(chartData(wb, sheet.id, chart).series[0].values).toEqual([2.8, 2]);
   expect(chartData(wb, sheet.id, { ...chart, includeHidden: true }).series[0].values).toEqual([2.8, 4.2, 2]);
   const huge = normalizeChart({ ...chart, sourceRefs: [{ values: 'Data!B1:B1048576' }], appearance: { background: 'url(bad)', titleStyle: { size: Infinity } } });
-  expect(huge.appearance.background).toBe('#ffffff');
+  expect(huge.appearance.background).toBe(C_ffffff);
   const result = chartData(wb, sheet.id, huge);
   expect(result.series[0].values).toEqual([2.8, 2]);
 });

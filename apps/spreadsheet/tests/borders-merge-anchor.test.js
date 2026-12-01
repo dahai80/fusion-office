@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
+import { C_0a63f0, C_c22a2a } from '../src/tokens/colors.js';
 
 // A merged block is drawn from its anchor, whose style carried only the top and left edges of an
 // outline: the bottom and right edges were stored on cells the merge hides, so the block showed two
@@ -16,23 +17,23 @@ describe('borders on a merged block', () => {
 
   it('puts the outline\'s bottom and right edges on the anchor too, with their colour and style', () => {
     const { wb, id, s } = setup();
-    wb.applyBorders(id, parseRange('A1:B2'), 'outer', { color: '#c22a2a', style: 'thick' });
-    expect(s('A1')).toEqual({ bt: true, bb: true, bl: true, br: true, bc: '#c22a2a', bs: 'thick' });
-    expect(s('A2')).toEqual({ bl: true, bb: true, bc: '#c22a2a', bs: 'thick' });
-    expect(s('B1')).toEqual({ bt: true, br: true, bc: '#c22a2a', bs: 'thick' });
-    expect(s('B2')).toEqual({ bb: true, br: true, bc: '#c22a2a', bs: 'thick' });
+    wb.applyBorders(id, parseRange('A1:B2'), 'outer', { color: C_c22a2a, style: 'thick' });
+    expect(s('A1')).toEqual({ bt: true, bb: true, bl: true, br: true, bc: C_c22a2a, bs: 'thick' });
+    expect(s('A2')).toEqual({ bl: true, bb: true, bc: C_c22a2a, bs: 'thick' });
+    expect(s('B1')).toEqual({ bt: true, br: true, bc: C_c22a2a, bs: 'thick' });
+    expect(s('B2')).toEqual({ bb: true, br: true, bc: C_c22a2a, bs: 'thick' });
     wb.undo();
     expect([s('A1'), s('A2'), s('B1'), s('B2')]).toEqual([undefined, undefined, undefined, undefined]);
   });
 
   it('follows a single side and clears with the sides', () => {
     const { wb, id, s } = setup();
-    wb.applyBorders(id, parseRange('A1:B2'), 'bottom', { color: '#0a63f0' });
-    expect(s('A1')).toEqual({ bb: true, bc: '#0a63f0' });
-    expect(s('B2')).toEqual({ bb: true, bc: '#0a63f0' });
+    wb.applyBorders(id, parseRange('A1:B2'), 'bottom', { color: C_0a63f0 });
+    expect(s('A1')).toEqual({ bb: true, bc: C_0a63f0 });
+    expect(s('B2')).toEqual({ bb: true, bc: C_0a63f0 });
     expect(s('B1')).toBeUndefined();
     wb.applyBorders(id, parseRange('A1:B2'), 'right');
-    expect(s('A1')).toEqual({ bb: true, br: true, bc: '#0a63f0' });
+    expect(s('A1')).toEqual({ bb: true, br: true, bc: C_0a63f0 });
     expect(s('B1')).toEqual({ br: true });
     wb.applyBorders(id, parseRange('A1:B2'), 'none');
     expect([s('A1'), s('A2'), s('B1'), s('B2')]).toEqual([undefined, undefined, undefined, undefined]);

@@ -4,6 +4,7 @@ import { editorView } from '../src/views/editor.js';
 import { Doc } from '../src/lib/doc.js';
 import { closeMenu } from '../src/ui/menu.js';
 import * as notifications from '../src/ui/toast.js';
+import { C_aa4466, C_abcdef } from '../src/tokens/colors.js';
 
 function memoryStorage() {
   const m = new Map();
@@ -59,7 +60,7 @@ async function mount(prep) {
   return { wb, id, at, copy, pasteText, pasteCopy, pasteSpecial, said, toast };
 }
 
-const html = '<table><tr><td colspan="2" style="background:#abcdef">Header</td></tr><tr><td>12</td><td>13</td></tr></table>';
+const html = '<table><tr><td colspan="2" style="background:' + C_abcdef + '">Header</td></tr><tr><td>12</td><td>13</td></tr></table>';
 const source = (wb, id) => {
   wb.setInput(id, 0, 0, '=SUM(A3:B3)'); wb.setInput(id, 2, 0, '12'); wb.setInput(id, 2, 1, '13');
   wb.mergeCells(id, { r1: 0, c1: 0, r2: 0, c2: 1 });
@@ -69,7 +70,7 @@ it('pastes Excel-style HTML spans and cells together, with reversible geometry a
   const { wb, id, pasteCopy } = await mount();
   await pasteCopy('D5', { 'text/html': html });
   expect(wb.activeSheet.merges).toEqual([{ r1: 4, c1: 3, r2: 4, c2: 4 }]);
-  expect(wb.getValue(id, 4, 3)).toBe('Header'); expect(wb.styleAt(id, 4, 3).bg).toBe('#abcdef');
+  expect(wb.getValue(id, 4, 3)).toBe('Header'); expect(wb.styleAt(id, 4, 3).bg).toBe(C_abcdef);
   expect(wb.getValue(id, 5, 4)).toBe(13);
   wb.undo(); expect(wb.activeSheet.merges).toEqual([]); expect(wb.getValue(id, 4, 3)).toBeNull();
   wb.redo(); expect(wb.activeSheet.merges).toHaveLength(1);
@@ -78,7 +79,7 @@ it('pastes Excel-style HTML spans and cells together, with reversible geometry a
 it('pastes Excel overflow cells and compacted blank rows without introducing merges or shifting data', async () => {
   const { wb, id, pasteCopy } = await mount((wb, id) => wb.setInput(id, 6, 4, 'Clear me'));
   await pasteCopy('D5', { 'text/html': `<table>
-    <tr><td colspan="2" style="mso-ignore:colspan;background:#abcdef">Overflow</td><td>Right</td></tr>
+    <tr><td colspan="2" style="mso-ignore:colspan;background:${C_abcdef}">Overflow</td><td>Right</td></tr>
     <tr style="mso-xlrowspan:3"><td colspan="3" style="mso-ignore:colspan"></td></tr>
     <tr><td colspan="2">Merged</td><td>Last</td></tr></table>` });
   expect(wb.activeSheet.merges).toEqual([{ r1: 8, c1: 3, r2: 8, c2: 4 }]);
@@ -86,7 +87,7 @@ it('pastes Excel overflow cells and compacted blank rows without introducing mer
   expect(wb.getValue(id, 4, 5)).toBe('Right');
   expect(wb.getValue(id, 6, 4)).toBeNull();
   expect(wb.getValue(id, 8, 5)).toBe('Last');
-  expect(wb.styleAt(id, 4, 4).bg).toBe('#abcdef');
+  expect(wb.styleAt(id, 4, 4).bg).toBe(C_abcdef);
   wb.undo();
   expect(wb.getValue(id, 6, 4)).toBe('Clear me');
   expect(wb.activeSheet.merges).toEqual([]);
@@ -104,7 +105,7 @@ it.each(['internal', 'another tab', 'foreign'])('copies merged perimeter borders
       v: r === 0 && c === 0 ? 'Outline' : null,
       s: { bt: r === 0, bl: c === 0, bb: r === 2, br: c === 2,
         btBorder: { bs: 'thin', bc: '#334455' }, blBorder: { bs: 'dashed', bc: '#556677' },
-        bbBorder: { bs: 'double', bc: '#779933' }, brBorder: { bs: 'thick', bc: '#aa4466' } },
+        bbBorder: { bs: 'double', bc: '#779933' }, brBorder: { bs: 'thick', bc: C_aa4466 } },
     } });
     wb.setCells(id, entries);
   });
@@ -115,7 +116,7 @@ it.each(['internal', 'another tab', 'foreign'])('copies merged perimeter borders
   expect(wb.activeSheet.merges).toContainEqual({ r1: 4, c1: 6, r2: 6, c2: 8 });
   expect(wb.getValue(id, 4, 6)).toBe('Outline');
   for (let c = 6; c <= 8; c++) expect(wb.styleAt(id, 6, c)).toMatchObject({ bb: true, bbBorder: { bs: 'double', bc: '#779933' } });
-  for (let r = 4; r <= 6; r++) expect(wb.styleAt(id, r, 8)).toMatchObject({ br: true, brBorder: { bs: 'thick', bc: '#aa4466' } });
+  for (let r = 4; r <= 6; r++) expect(wb.styleAt(id, r, 8)).toMatchObject({ br: true, brBorder: { bs: 'thick', bc: C_aa4466 } });
   expect(wb.styleAt(id, 4, 6)).toMatchObject({ bt: true, bl: true, bb: false, br: false });
   wb.undo(); expect(wb.getCell(id, 6, 8)).toBeUndefined();
   wb.redo(); expect(wb.styleAt(id, 6, 8)).toMatchObject({ bb: true, br: true });

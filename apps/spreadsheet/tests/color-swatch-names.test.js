@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// The colour palettes named each swatch by its hex code, so a screen reader read "#c22a2a" for the text
-// colour red, and the Font Color button became "Apply font color #ff0000". Swatches are now named as a
+// The colour palettes named each swatch by its hex code, so a screen reader read "c22a2a" for the text
+// colour red, and the Font Color button became "Apply font color ff0000". Swatches are now named as a
 // person reads them: the palettes' colours by name, any other colour by a plain description and its code.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { colorLabel, rememberColor } from '../src/ui/colorpicker.js';
@@ -8,6 +8,7 @@ import { createToolbar, TEXT_COLORS, FILL_COLORS } from '../src/ui/toolbar.js';
 import { createSheetTabs } from '../src/ui/sheettabs.js';
 import { closeMenu } from '../src/ui/menu.js';
 import { Workbook } from '../src/core/workbook.js';
+import { C_1e5631, C_C22A2A, C_a1c4fd, C_e0ecff, C_ffff00 } from '../src/tokens/colors.js';
 
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 beforeEach(() => { document.body.innerHTML = ''; localStorage.clear(); Element.prototype.scrollIntoView = vi.fn(); });
@@ -19,11 +20,11 @@ const swatchLabels = () => [...document.querySelectorAll('.menu .swatches:not(.s
 describe('colour swatch names', () => {
   it('names every palette colour, and describes any other with its code', () => {
     for (const hex of [...TEXT_COLORS, ...FILL_COLORS]) expect(colorLabel(hex)).toMatch(/^[A-Z][a-z]+( [A-Z][a-z]+)?$/);
-    expect(colorLabel('#C22A2A')).toBe('Red');
-    expect(colorLabel('#e0ecff')).toBe('Light Blue');
-    expect(colorLabel('#ffff00')).toBe('Yellow');
-    expect(colorLabel('#1e5631')).toBe('Dark green, #1e5631');
-    expect(colorLabel('#a1c4fd')).toBe('Light blue, #a1c4fd');
+    expect(colorLabel(C_C22A2A)).toBe('Red');
+    expect(colorLabel(C_e0ecff)).toBe('Light Blue');
+    expect(colorLabel(C_ffff00)).toBe('Yellow');
+    expect(colorLabel(C_1e5631)).toBe('Dark green, ' + C_1e5631 + '');
+    expect(colorLabel(C_a1c4fd)).toBe('Light blue, ' + C_a1c4fd + '');
     expect(colorLabel('#808080')).toBe('Gray, #808080');
   });
 

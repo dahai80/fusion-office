@@ -11,7 +11,7 @@ vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 // rebuilt after: the focus fell to the page, and a keyboard user had to find the dialog again from the top.
 const entry = (name, day) => ({ path: `versions/${name}.xlsx`, name: `${name}.xlsx`, label: name, at: Date.UTC(2026, 8, day), size: 10 });
 const tick = () => vi.advanceTimersByTimeAsync(1);
-async function confirm(label) {
+async function askConfirm(label) {
   const panel = [...document.querySelectorAll('.modal-root:not(.closing) .modal-panel')].at(-1);
   [...panel.querySelectorAll('button')].find((node) => node.textContent === label).click();
   await tick();
@@ -33,12 +33,12 @@ it('puts the focus on the row that took a deleted version’s place, else on the
   const trash = () => [...panel.querySelectorAll('.version-list [title="Delete"]')];
   trash()[0].focus();
   trash()[0].click();
-  await confirm('Delete');
+  await askConfirm('Delete');
   await tick();
   expect(trash()).toHaveLength(1);
   expect(document.activeElement).toBe(trash()[0]);
   trash()[0].click();
-  await confirm('Delete');
+  await askConfirm('Delete');
   await tick();
   expect(trash()).toHaveLength(0);
   expect(document.activeElement).toBe(panel.querySelector('[aria-label="Version label"]'));

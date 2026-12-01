@@ -3,6 +3,7 @@ import {Workbook} from '../src/core/workbook.js';
 import {readXlsxConditionalFormats} from '../src/core/xlsx-condformat.js';
 import {workbookFromFile,workbookToXlsx} from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_638ec6, C_ff9900 } from '../src/tokens/colors.js';
 const range={r1:1,c1:0,r2:6,c2:0};
 const xml=({active='B2',sqref='A2:A7',priority='2',attrs='',limits='<x14:cfvo type="num"><xm:f>0</xm:f></x14:cfvo><x14:cfvo type="num"><xm:f>100</xm:f></x14:cfvo>'}={})=>`<x14:conditionalFormatting><x14:cfRule type="dataBar" priority="${priority}" ${attrs}>${active==null?'':`<xm:f>${active}</xm:f>`}<x14:dataBar minLength="0" maxLength="100" gradient="0" axisPosition="none" negativeBarColorSameAsPositive="1">${limits}<x14:fillColor rgb="FF638EC6"/></x14:dataBar></x14:cfRule><xm:sqref>${sqref}</xm:sqref></x14:conditionalFormatting>`;
 const read=s=>readXlsxConditionalFormats(s,{dxfs:[]});
@@ -55,10 +56,10 @@ it('joins disjoint statistical scopes while rebasing the activation at the bound
 });
 it('suppresses bar-only hiding when inactive and allows later bars and ordinary styles',()=>{
  const wb=make(),id=wb.activeSheetId;wb.updateRule(id,wb.activeSheet.rules[0].id,{barOnly:true});
- wb.addRule(id,{...wb.activeSheet.rules[0],id:undefined,barActiveFormula:undefined,barOnly:false,barColor:'#ff9900'});
+ wb.addRule(id,{...wb.activeSheet.rules[0],id:undefined,barActiveFormula:undefined,barOnly:false,barColor:C_ff9900});
  wb.addRule(id,{range,type:'formula',value:'TRUE',style:{bold:true},stopIfTrue:false});
- expect(look(wb,1)).toMatchObject({barColor:'#ff9900',bold:true});expect(look(wb,1)?.barOnly).toBeUndefined();
- expect(look(wb,2)).toMatchObject({barColor:'#638ec6',barOnly:true,bold:true});
+ expect(look(wb,1)).toMatchObject({barColor:C_ff9900,bold:true});expect(look(wb,1)?.barOnly).toBeUndefined();
+ expect(look(wb,2)).toMatchObject({barColor:C_638ec6,barOnly:true,bold:true});
 });
 it('respects stop-if-true only on active numeric candidates',async()=>{
  const wb=make({attrs:'stopIfTrue="1"'}),id=wb.activeSheetId;wb.addRule(id,{range,type:'formula',value:'TRUE',style:{bold:true},stopIfTrue:false});

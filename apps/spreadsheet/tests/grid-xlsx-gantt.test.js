@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { createGrid } from '../src/ui/grid.js';
 import { buildPrintTable } from '../src/ui/print.js';
+import { C_a37efa, C_dddddd, C_f2f2f2, C_ff00ff } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 800 });
@@ -18,10 +19,10 @@ afterEach(() => document.body.replaceChildren());
 it('draws a conditional marker on empty cells and keeps its color separate from the task borders', async () => {
   const range = { r1: 0, c1: 1, r2: 2, c2: 1 };
   const wb = new Workbook({ sheets: [{ name: 'Schedule', gridlines: false,
-    cells: { '0,0': { v: null, s: { br: true, bc: '#dddddd' } }, '1,1': { v: null, s: { bt: true, bb: true, bl: true, br: true, bc: '#dddddd' } } },
+    cells: { '0,0': { v: null, s: { br: true, bc: C_dddddd } }, '1,1': { v: null, s: { bt: true, bb: true, bl: true, br: true, bc: C_dddddd } } },
     rules: [
-      { range, type: 'formula', value: 'TRUE()', stopIfTrue: false, style: { bl: true, br: true, bc: '#ff00ff', blBorder: { bc: '#ff00ff' }, brBorder: { bc: '#ff00ff' } } },
-      { range, type: 'formula', value: 'TRUE()', stopIfTrue: true, style: { bg: '#a37efa', bt: true, bb: true, bl: false, br: false, bc: '#f2f2f2', btBorder: { bc: '#f2f2f2' }, bbBorder: { bc: '#f2f2f2' } } },
+      { range, type: 'formula', value: 'TRUE()', stopIfTrue: false, style: { bl: true, br: true, bc: C_ff00ff, blBorder: { bc: C_ff00ff }, brBorder: { bc: C_ff00ff } } },
+      { range, type: 'formula', value: 'TRUE()', stopIfTrue: true, style: { bg: C_a37efa, bt: true, bb: true, bl: false, br: false, bc: C_f2f2f2, btBorder: { bc: C_f2f2f2 }, bbBorder: { bc: C_f2f2f2 } } },
     ],
   }] });
   const id = wb.activeSheetId;

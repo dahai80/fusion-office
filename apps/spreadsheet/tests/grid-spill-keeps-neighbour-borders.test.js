@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createGrid } from '../src/ui/grid.js';
 import { Workbook } from '../src/core/workbook.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return 800; } });
@@ -36,7 +37,7 @@ describe('a label whose text runs over bordered neighbours', () => {
   it('stops its backing at the box drawn around them', async () => {
     const { node, prop } = await mount((wb, id) => {
       wb.setInput(id, 0, 0, LONG);
-      wb.applyBorders(id, { r1: 0, c1: 1, r2: 0, c2: 2 }, 'outer', { color: '#ff0000', style: 'thick' });
+      wb.applyBorders(id, { r1: 0, c1: 1, r2: 0, c2: 2 }, 'outer', { color: C_ff0000, style: 'thick' });
     });
     const label = node(0, 0);
     expect(label.style.width).toBe('200px'); // the text still runs over B1

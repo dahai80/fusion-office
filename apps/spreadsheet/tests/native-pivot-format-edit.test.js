@@ -12,6 +12,7 @@ import { writeNativePivotAxes } from '../src/core/native-pivot-axis-xml.js';
 import { parseRefText } from '../src/core/refs.js';
 import { readNativePivotFormats } from '../src/core/native-pivot-formats.js';
 import { nativeRoundTrip } from './helpers/linked-model-workbook.js';
+import { C_aabbcc, C_abcdef, C_ffffff } from '../src/tokens/colors.js';
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const xml = (name, body, attrs = '') => `<${name} xmlns="${MAIN}" ${attrs}>${body}</${name}>`;
 const area = (item = 0) => xml('pivotArea', `<references count="1"><reference field="0" count="1"><x v="${item}"/></reference></references>`);
@@ -26,7 +27,7 @@ function fixture() {
     const pivot = { owner, cache: 'c', name, ref: 'D5:E8', xml: xml('pivotTableDefinition', '<location ref="D5:E8" firstHeaderRow="0" firstDataRow="1" firstDataCol="1"/><pivotFields count="2"><pivotField axis="axisRow"><items count="2"><item x="0"/><item x="1"/></items></pivotField><pivotField dataField="1"/></pivotFields><rowFields count="1"><field x="0"/></rowFields><dataFields count="1"><dataField fld="1" name="Amount"/></dataFields>', `name="${name}" dataCaption="Values"`) };
     const plan = planNativePivotReport(pivot, cache);
     wb.nativePivots.tables.push(plan.pivot);
-    wb.setCells(owner, plan.cells.map(({ r, c, value }) => ({ r, c, cell: { v: value, s: { bg: '#abcdef', bold: true } } })));
+    wb.setCells(owner, plan.cells.map(({ r, c, value }) => ({ r, c, cell: { v: value, s: { bg: C_abcdef, bold: true } } })));
     wb.setCells(owner, [{ r: 0, c: 0, cell: { v: 'Unrelated' } }]);
     const patch = { bold: null, italic: true, fmt: 'custom', code: '0.00" units"' };
     const style = nativePivotPaintDelta({ ...wb._lineStyle(wb.sheet(owner), 5, 4), ...wb.patchedCellStyle(owner, 5, 4, patch) }, Object.keys(patch));
@@ -42,8 +43,8 @@ it('writes several reports and registries in one observable undo/redo transactio
   expect(seen.length).toBeGreaterThan(0); expect(seen.every(Boolean)).toBe(true);
   expect(wb.nativePivots.dxfs).toHaveLength(1); expect(wb.nativePivots.formats).toEqual({ 164: '0.00" units"' });
   for (const id of ['a', 'b']) {
-    expect(wb.getCell(id, 5, 4)).toMatchObject({ v: 3, s: { bold: false, italic: true, bg: '#abcdef', code: '0.00" units"' } });
-    expect(wb.getCell(id, 6, 4)).toMatchObject({ v: 8, s: { bold: true, bg: '#abcdef' } });
+    expect(wb.getCell(id, 5, 4)).toMatchObject({ v: 3, s: { bold: false, italic: true, bg: C_abcdef, code: '0.00" units"' } });
+    expect(wb.getCell(id, 6, 4)).toMatchObject({ v: 8, s: { bold: true, bg: C_abcdef } });
     expect(wb.getValue(id, 0, 0)).toBe('Unrelated');
   }
   expect(wb.undoLabels()).toEqual(['Format pivot reports']);
@@ -81,7 +82,7 @@ it('bounds total cells and selector/paint work across reports, including overlap
 });
 it('preserves formulas and updates rich-text overrides only for authored font properties', () => {
   const { wb, updates } = fixture();
-  wb.sheet('a').cells.set('5,4', { v: null, f: '1+2', array: { rows: 1, cols: 1 }, s: { bg: '#abcdef' } });
+  wb.sheet('a').cells.set('5,4', { v: null, f: '1+2', array: { rows: 1, cols: 1 }, s: { bg: C_abcdef } });
   wb.sheet('b').cells.set('5,4', { v: 'AB', richText: [{ text: 'A', s: { bold: true, color: '#123456' } }, { text: 'B', s: { italic: false } }] });
   apply(wb, updates);
   expect(wb.getCell('a', 5, 4)).toMatchObject({ f: '1+2', array: { rows: 1, cols: 1 }, s: { italic: true } });
@@ -119,11 +120,11 @@ it('applies explicit resets over inherited line styles and paints per-area borde
   wb.sheet('a').colStyles.set(4, { bold: true, wrap: true, indent: 3, align: 'right' });
   u.edits = [{ area: xml('pivotArea', '<references count="1"><reference field="0" count="2"><x v="0"/><x v="1"/></reference></references>'),
     style: { bold: false, wrap: false, align: null, indent: 0, bg: 'transparent', fmt: 'custom', code: 'General',
-      bt: true, btBorder: { bs: 'double', bc: '#112233' }, bh: true, bhBorder: { bs: 'dashed', bc: '#aabbcc' }, bb: false } }];
+      bt: true, btBorder: { bs: 'double', bc: '#112233' }, bh: true, bhBorder: { bs: 'dashed', bc: C_aabbcc }, bb: false } }];
   apply(wb, [u]);
   expect(wb.styleAt('a', 5, 4)).toMatchObject({ bold: false, wrap: false, align: null, indent: 0, bg: 'transparent', code: 'General',
-    btBorder: { bs: 'double', bc: '#112233' }, bbBorder: { bs: 'dashed', bc: '#aabbcc' } });
-  expect(wb.styleAt('a', 6, 4)).toMatchObject({ btBorder: { bs: 'dashed', bc: '#aabbcc' }, bb: false });
+    btBorder: { bs: 'double', bc: '#112233' }, bbBorder: { bs: 'dashed', bc: C_aabbcc } });
+  expect(wb.styleAt('a', 6, 4)).toMatchObject({ btBorder: { bs: 'dashed', bc: C_aabbcc }, bb: false });
 });
 it('shares work limits across reports instead of resetting the budget for each report', () => {
   const single = fixture(); expect(apply(single.wb, single.updates.slice(0, 1), { maxWork: 60 })).toBe(true);
@@ -212,13 +213,13 @@ it('resets an ordinary spill destination format while retaining its calculated v
 
 it('prepares complete mixed selections from saved axes and resolves different effective number formats', async () => {
   let { wb } = fixture();
-  wb.sheet('a').cells.get('5,4').s = { fmt: 'number', dec: 1, group: false, bg: '#abcdef' };
-  wb.sheet('a').cells.get('6,4').s = { fmt: 'percent', dec: 1, group: false, bg: '#abcdef' };
+  wb.sheet('a').cells.get('5,4').s = { fmt: 'number', dec: 1, group: false, bg: C_abcdef };
+  wb.sheet('a').cells.get('6,4').s = { fmt: 'percent', dec: 1, group: false, bg: C_abcdef };
   const ranges = new Map([['a', [{ r1: 5, r2: 6, c1: 4, c2: 5 }]], ['b', [{ r1: 5, r2: 6, c1: 4, c2: 4 }]]]);
   const before = wb.toJSON();
   expect(formatNativePivotSelection(wb, ranges, { dec: 3 }, { locale: 'en-US' })).toBe(true);
-  expect(wb.getCell('a', 5, 4).s).toEqual({ fmt: 'number', dec: 3, group: false, bg: '#abcdef' });
-  expect(wb.getCell('a', 6, 4).s).toEqual({ fmt: 'percent', dec: 3, group: false, bg: '#abcdef' });
+  expect(wb.getCell('a', 5, 4).s).toEqual({ fmt: 'number', dec: 3, group: false, bg: C_abcdef });
+  expect(wb.getCell('a', 6, 4).s).toEqual({ fmt: 'percent', dec: 3, group: false, bg: C_abcdef });
   expect(wb.getCell('a', 5, 5).s).toEqual({ dec: 3 });
   expect(readNativePivotFormats(wb.nativePivots.tables[0], wb.nativePivots)).toHaveLength(2);
   const after = wb.toJSON(); wb.undo(); expect(wb.toJSON()).toEqual(before); wb.redo(); expect(wb.toJSON()).toEqual(after);
@@ -320,7 +321,7 @@ it.each(['mismatch', 'extraProperty', 'missing', 'duplicate', 'outside', 'clone'
 });
 it('verifies font defaults and palette references without changing their editor representation', () => {
   const { wb } = fixture();
-  const color = { theme: 0, base: '#ffffff', rgb: '#ffffff' };
+  const color = { theme: 0, base: C_ffffff, rgb: C_ffffff };
   const patch = { color, font: null, size: null };
   formatNativePivotSelection(wb, new Map([['a', [{ r1: 5, r2: 5, c1: 4, c2: 4 }]]]), patch, { defaultFont: 'arial', defaultSize: 13 });
   const cell = wb.getCell('a', 5, 4); expect(cell.s.color).toMatchObject(color);

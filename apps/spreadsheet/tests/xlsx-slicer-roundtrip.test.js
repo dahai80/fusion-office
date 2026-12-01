@@ -4,8 +4,9 @@ import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { slicerItems, slicerTableReference, setSlicerSelection, slicerTarget } from '../src/core/slicer.js';
 import { readXlsxSlicers } from '../src/core/xlsx-slicers.js';
+import { C_abcdef, C_ff0000, C_ffffff } from '../src/tokens/colors.js';
 const paint = { frame: { wholeTable: { bg: '#123456' }, headerRow: { bold: true } }, items: {
-  selectedItemWithData: { bg: '#654321', color: '#ffffff' },
+  selectedItemWithData: { bg: '#654321', color: C_ffffff },
   hoveredSelectedItemWithData: { gradient: { type: 'path', left: .2, right: .8, top: .1, bottom: .9,
     stops: [{ position: 0, color: '#112233' }, { position: 1, color: '#445566' }] } },
 } };
@@ -67,7 +68,7 @@ it('reads native external view/style edits instead of stale private slicer metad
   });
   const control = (await open(output)).sheetByName('Views').charts[0];
   expect(control.title).toBe('Edited'); expect(control.columnCount).toBe(3);
-  expect(control.paint.items.selectedItemWithData.bg).toBe('#abcdef');
+  expect(control.paint.items.selectedItemWithData.bg).toBe(C_abcdef);
 });
 it('does not resurrect an externally deleted native view', async () => {
   const { wb } = make();
@@ -99,7 +100,7 @@ it('rejects missing bindings and unsupported styles instead of writing an invali
 it('keeps worksheet slicer extensions outside nested conditional-format extensions', async () => {
   const { wb, owner } = make();
   wb.setInput(owner.id, 0, 0, '10');
-  wb.addRule(owner.id, { type: 'databar', range: { r1: 0, c1: 0, r2: 2, c2: 0 }, style: {}, barColor: '#abcdef', barNegativeColor: '#ff0000' });
+  wb.addRule(owner.id, { type: 'databar', range: { r1: 0, c1: 0, r2: 2, c2: 0 }, style: {}, barColor: C_abcdef, barNegativeColor: C_ff0000 });
   const restored = await open(editPackage(await bytes(wb), undefined, true));
   expect(restored.sheetByName('Views').charts.filter(c => c.type === 'slicer')).toHaveLength(1);
   expect(restored.sheetByName('Views').rules[0].type).toBe('databar');

@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import * as X from '../src/vendor/xlsx.mjs';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 // Files written with the Open XML SDK (many .NET reporting tools) spell SpreadsheetML with a namespace
 // prefix: <x:worksheet>, <x:table>. The cells, styles and sheet settings of such a file were read, but its
@@ -38,7 +39,7 @@ it('reads the tables and theme tab colour of a file whose SpreadsheetML elements
   wb.setInput(id, 1, 3, `=[@Qty]*[@Price]`);
   wb.setInput(id, 5, 0, `=SUM(${table.name}[Total])`);
   wb.setFilterCriteria(id, 1, { values: ['4', '2'] }, wb.filtersForSheet(id)[0]);
-  wb.setSheetColor(id, '#ff0000');
+  wb.setSheetColor(id, C_ff0000);
   const bytes = asOpenXmlSdk(new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer()));
   expect(new TextDecoder().decode(X.CFB.find(X.CFB.read(bytes, { type: 'array' }), '/xl/tables/table1.xml').content)).toMatch(/^<\?xml[^>]*\?>\s*<x:table /);
 

@@ -3,6 +3,7 @@ import { afterEach, expect, it } from 'vitest';
 import { menubarMenus, menuLeaves } from '../src/ui/menubar.js';
 import { openMenu, closeMenu } from '../src/ui/menu.js';
 import { stylesheet, rulesFor, themeTokens, parseColor, contrast } from './helpers/css.js';
+import { C_1f3b73, C_fff2cc } from '../src/tokens/colors.js';
 
 // The sheet is paper in every theme, but the Cell styles samples took the menu's tokens: in dark mode a Note
 // sample was near-white ink on its pale yellow fill (1.02:1) and a Heading navy on black (1.66:1), where the
@@ -15,8 +16,8 @@ it('scopes the paper palette to samples of the sheet, as to the sheet itself', (
   expect(paper.length).toBeGreaterThan(0);
   const light = themeTokens('light');
   // The scope declares the light ink and surface, so a preset's own colours are judged against them.
-  expect(contrast(parseColor(light.ink), parseColor('#fff2cc'))).toBeGreaterThanOrEqual(4.5);
-  expect(contrast(parseColor('#1f3b73'), parseColor(light.surface))).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(parseColor(light.ink), parseColor(C_fff2cc))).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(parseColor(C_1f3b73), parseColor(light.surface))).toBeGreaterThanOrEqual(4.5);
 });
 
 it('draws the Format menu’s Cell styles samples on the paper scope', () => {

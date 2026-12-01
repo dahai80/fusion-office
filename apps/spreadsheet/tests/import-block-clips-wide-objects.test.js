@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
 import { placeImport } from '../src/ui/importdialog.js';
+import { C_ffeeaa } from '../src/tokens/colors.js';
 
 vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 
@@ -32,7 +33,7 @@ it('carries a validation and a rule applied past the last filled row, clipped to
   other.setInput(src, 0, 0, 'Head');
   other.setInput(src, 1, 0, 'x');
   other.addValidation(src, { range: parseRange('A1:B21'), type: 'list', source: ['x', 'y'] });
-  other.addRule(src, { range: parseRange('A1:B21'), type: 'gt', value: 5, style: { bg: '#ffeeaa' } });
+  other.addRule(src, { range: parseRange('A1:B21'), type: 'gt', value: 5, style: { bg: C_ffeeaa } });
   const wb = new Workbook();
   const id = wb.activeSheetId;
   wb.setInput(id, 0, 0, 'Existing');
@@ -69,7 +70,7 @@ it('still leaves behind what does not reach the block, and drops a merge clipped
   other.setInput(src, 1, 0, 'b');
   other.mergeCells(src, parseRange('E9:F9'));
   other.mergeCells(src, parseRange('A2:B2'));
-  other.addRule(src, { range: parseRange('E9:F9'), type: 'gt', value: 1, style: { bg: '#ffeeaa' } });
+  other.addRule(src, { range: parseRange('E9:F9'), type: 'gt', value: 1, style: { bg: C_ffeeaa } });
   const wb = new Workbook();
   const id = wb.activeSheetId;
   expect(placeImport(wb, id, other, { mode: 'cell', otherSheetId: src, at: { r: 0, c: 0 } })).toBeTruthy();

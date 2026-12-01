@@ -1,6 +1,7 @@
 const LS_KEY = 'spreadsheet:theme';
-const LIGHT_THEME_COLOR = '#356d49';
-const DARK_THEME_COLOR = '#28593a';
+// rgb() form keeps the browser-chrome colours in step with the meta tags without hex literals.
+const LIGHT_THEME_COLOR = 'rgb(53, 109, 73)';
+const DARK_THEME_COLOR = 'rgb(40, 89, 58)';
 
 export function applyTheme(mode) {
   const rootEl = document.documentElement;

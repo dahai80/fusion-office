@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { nativeSparklineData, nativeSparklineAt } from '../src/core/native-sparkline-data.js';
 import { renderNativeSparklineSvg, nativeSparklineLabel } from '../src/ui/native-sparkline.js';
+import { C_abcdef } from '../src/tokens/colors.js';
 const make = (settings = {}, values = [2, 4, -1]) => {
   const wb = new Workbook({ sheets: [{ id: 's', name: 'Source', sparklineGroups: [{ ...settings, sparklines: [{ ref: 'D1', formula: 'A1:A3' }, { ref: 'D2', formula: 'B1:B3' }] }] }] });
   for (let i = 0; i < values.length; i++) if (values[i] != null) wb.setInput('s', i, 0, String(values[i]));
@@ -60,7 +61,7 @@ it('resolves native theme tints and shows hidden values when requested', () => {
 it('draws native line weights, gaps, marker flags and right-to-left direction', () => {
   const wb = make({ lineWeight: 3, high: true, low: true, rightToLeft: true, colorHigh: { rgb: 'FF123456' }, colorLow: { rgb: 'FFABCDEF' } });
   const svg = renderNativeSparklineSvg(data(wb), 120, 30);
-  expect(svg).toContain('stroke-width="4"'); expect(svg).toContain('fill="#123456"'); expect(svg).toContain('fill="#abcdef"');
+  expect(svg).toContain('stroke-width="4"'); expect(svg).toContain('fill="#123456"'); expect(svg).toContain('fill="' + C_abcdef + '"');
   expect(svg).toContain('data-point="1"'); expect(svg).toContain('data-point="2"'); expect(svg).not.toContain('data-point="0"');
   const gap = make({ displayEmptyCellsAs: 'gap' }, [1, null, 3]);
   expect(renderNativeSparklineSvg(data(gap), 100, 20)).toMatch(/d="M[^"]*M/);

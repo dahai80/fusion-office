@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { createSheetTabs } from '../src/ui/sheettabs.js';
 import { closeMenu } from '../src/ui/menu.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 
@@ -132,7 +133,7 @@ describe('the active tab and its options button', () => {
   // it cannot sit among them either. It lives beside the tablist and is laid over the active chip.
   it('keeps the button outside the tab and the tablist, beside the active chip', () => {
     const wb = setup();
-    wb.setSheetColor(wb.sheets[0].id, '#ff0000');
+    wb.setSheetColor(wb.sheets[0].id, C_ff0000);
     wb.setProtected?.(wb.sheets[0].id, true);
     const tab = tabs.el.querySelector('.tab.active');
     const button = tabs.el.querySelector('.tab-menu-btn');
@@ -144,7 +145,7 @@ describe('the active tab and its options button', () => {
     const chip = tab.parentElement;
     expect(chip.classList.contains('tab-item')).toBe(true);
     expect(chip.classList.contains('colored')).toBe(true);
-    expect(chip.style.getPropertyValue('--tab-color')).toBe('#ff0000');
+    expect(chip.style.getPropertyValue('--tab-color')).toBe(C_ff0000);
     expect(button.getAttribute('aria-label')).toBe('First options');
     const lock = tabs.el.querySelector('.tab-lock');
     if (lock) expect(lock.getAttribute('role')).toBe('img');

@@ -2,16 +2,17 @@ import { expect, it } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { normalizeChart } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
+import { C_123abc } from '../src/tokens/colors.js';
 const parser = new (new JSDOM('').window.DOMParser)();
 function draw({ width = 400, size = 12, format = '"$"#,##0', step = null, reverse = false, min = 0, max = 100000, plot = { x: .3, y: .1, w: .6, h: .7 } } = {}) {
   const chart = normalizeChart({ type: 'bar', range: { r1: 0, c1: 0, r2: 2, c2: 1 }, anchor: { r: 0, c: 0 }, legend: false, yMin: min, yMax: max,
     appearance: { plot, yFormat: format, yStep: step,
-      reverseValues: reverse, yStyle: { size, color: '#123abc' } } });
+      reverseValues: reverse, yStyle: { size, color: C_123abc } } });
   const before = JSON.stringify(chart);
   const svg = renderChartSvg({ categories: ['First', 'Second'], series: [{ name: 'Values', values: [max * .4, max * .8] }] }, chart, width, 300);
   expect(svg).not.toMatch(/NaN|Infinity/);
   expect(JSON.stringify(chart)).toBe(before);
-  return [...parser.parseFromString(svg, 'image/svg+xml').querySelectorAll('text[fill="#123abc"]')]
+  return [...parser.parseFromString(svg, 'image/svg+xml').querySelectorAll('text[fill="' + C_123abc + '"]')]
     .map(n => ({ text: n.textContent, x: +n.getAttribute('x') })).sort((a, b) => a.x - b.x);
 }
 it.each([false, true])('fits automatic currency labels to the saved plot, reversed=%s', reverse => {
@@ -44,9 +45,9 @@ it('handles fractional and mixed-sign axes without changing their bounds', () =>
 
 it('retains labeled headroom when automatic bounds round to a larger major unit', () => {
   const chart = normalizeChart({ type: 'bar', legend: false, range: { r1: 0, c1: 0, r2: 2, c2: 1 }, anchor: { r: 0, c: 0 },
-    appearance: { plot: { x: .3, y: .1, w: .6, h: .7 }, yFormat: '0.00', yStyle: { size: 14, color: '#123abc' } } });
+    appearance: { plot: { x: .3, y: .1, w: .6, h: .7 }, yFormat: '0.00', yStyle: { size: 14, color: C_123abc } } });
   const svg = renderChartSvg({ categories: ['A', 'B'], series: [{ name: 'Values', values: [100, 400] }] }, chart, 400, 300);
-  const labels = [...parser.parseFromString(svg, 'image/svg+xml').querySelectorAll('text[fill="#123abc"]')].map(n => Number(n.textContent));
+  const labels = [...parser.parseFromString(svg, 'image/svg+xml').querySelectorAll('text[fill="' + C_123abc + '"]')].map(n => Number(n.textContent));
   expect(Math.max(...labels)).toBeGreaterThan(400);
   expect(chart.yMax).toBeNull();
 });

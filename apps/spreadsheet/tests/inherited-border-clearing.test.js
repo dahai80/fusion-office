@@ -1,10 +1,11 @@
 import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { MAX_ROW } from '../src/core/refs.js';
+import { C_2255cc, C_aa3388, C_fff0cc } from '../src/tokens/colors.js';
 
 const area = (r1, c1, r2 = r1, c2 = c1) => ({ r1, c1, r2, c2 });
-const column = { bl: true, br: true, bc: '#2255cc', bs: 'thick', bg: '#fff0cc', font: 'arial' };
-const row = { bt: true, btBorder: { bs: 'double', bc: '#aa3388' }, bold: true };
+const column = { bl: true, br: true, bc: C_2255cc, bs: 'thick', bg: C_fff0cc, font: 'arial' };
+const row = { bt: true, btBorder: { bs: 'double', bc: C_aa3388 }, bold: true };
 const book = () => new Workbook({ sheets: [{ name: 'Lines', rows: 2000, cols: 80,
   colStyles: { 2: column }, rowStyles: { 8: row },
   cells: { '5,2': { v: 8, s: { fmt: 'number', dec: 2, bb: true, bbBorder: { bs: 'dashed', bc: '#339944' } } },
@@ -20,7 +21,7 @@ it('clears borders on stored and unallocated cells while preserving values, form
   wb.applyBorders(id, area(5, 2, 10, 3), 'none');
   for (let r = 5; r <= 10; r++) for (let c = 2; c <= 3; c++) plain(wb, r, c);
   expect(wb.getDisplay(id, 5, 2)).toBe('8.00'); expect(wb.getValue(id, 6, 2)).toBe(24);
-  expect(wb.styleAt(id, 5, 2)).toMatchObject({ bg: '#fff0cc', font: 'arial' });
+  expect(wb.styleAt(id, 5, 2)).toMatchObject({ bg: C_fff0cc, font: 'arial' });
   expect(wb.styleAt(id, 8, 3).bold).toBe(true);
   expect(wb.styleAt(id, 4, 2).bl).toBe(true); expect(wb.styleAt(id, 8, 4).bt).toBe(true);
   expect(wb.activeSheet.cells.size).toBe(2);
@@ -48,7 +49,7 @@ it.each(['col', 'row'])('clears a whole %s without expanding its defaults into b
   if (axis === 'col') {
     plain(wb, 8, 2); plain(wb, MAX_ROW, 2);
     expect(wb.styleAt(id, 8, 3).bt).toBe(true);
-    expect(wb.activeSheet.colStyles.get(2)).toEqual({ bg: '#fff0cc', font: 'arial' });
+    expect(wb.activeSheet.colStyles.get(2)).toEqual({ bg: C_fff0cc, font: 'arial' });
   } else {
     plain(wb, 8, 2); expect(wb.styleAt(id, 9, 2).bl).toBe(true);
     expect(wb.activeSheet.rowStyles.get(8)).toEqual({ bold: true });
@@ -62,7 +63,7 @@ it('clears both line axes on Select All and preserves unrelated sparse resets', 
   wb.applyBorders(id, area(0, 0, 1999, 79), 'none', { scope: 'sheet' });
   plain(wb, MAX_ROW, 2); plain(wb, 8, 70);
   expect(wb.styleAt(id, 10, 2).bg).toBeFalsy();
-  expect(wb.styleAt(id, 11, 2).bg).toBe('#fff0cc');
+  expect(wb.styleAt(id, 11, 2).bg).toBe(C_fff0cc);
   expect(wb.activeSheet.styleResets.flatMap(x => x.keys)).not.toContain('bl');
 });
 

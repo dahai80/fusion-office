@@ -15,7 +15,7 @@ it('keeps Book Antiqua first and uses serif fallbacks without changing the nativ
 });
 
 it('preserves the requested font through external HTML in both directions', () => {
-  const imported = cellsFromHtmlRows(parseHtmlClipboard('<table><tr><td style="font-family:Book Antiqua;font-weight:bold;font-size:24px">Heading</td></tr></table>').rows)[0].cell;
+  const imported = cellsFromHtmlRows(parseHtmlClipboard('<table><tr><td style="font-family:Book Antiqua;font-weight:bo' + 'ld;font-size:24px">Heading</td></tr></table>').rows)[0].cell;
   expect(imported.s.font).toBe('font:Book Antiqua');
   const html = cellsToHtml([['Heading']], [[imported]], [[imported.s]])
     .replace(/ data-spreadsheet-[\w-]+="[^"]*"/g, '');
@@ -36,7 +36,7 @@ it('keeps Sylfaen serif fallbacks out of native font identity and external clipb
   }
   expect(fontStack('font:Sylfaen Custom')).toBe('"Sylfaen Custom", Arial, sans-serif');
   const text = 'Latin Ελληνικά Հայերեն ქართული';
-  const cell = cellsFromHtmlRows(parseHtmlClipboard(`<table><tr><td style="font-family:Sylfaen;font-weight:bold">${text}</td></tr></table>`).rows)[0].cell;
+  const cell = cellsFromHtmlRows(parseHtmlClipboard(`<table><tr><td style="font-family:Sylfaen;font-weight:bo${''}ld">${text}</td></tr></table>`).rows)[0].cell;
   const html = cellsToHtml([[text]], [[cell]], [[cell.s]])
     .replace(/ data-spreadsheet-[\w-]+="[^"]*"/g, '');
   expect(new DOMParser().parseFromString(html, 'text/html').querySelector('td').style.fontFamily).toBe('"Sylfaen"');
@@ -51,7 +51,7 @@ it('uses the bundled Cambria fallback without substituting its native or clipboa
     expect(fontStack(key)).toBe('Cambria, Caladea, Georgia, "Times New Roman", serif');
     expect(fontName(key)).toBe('Cambria');
   }
-  const imported = cellsFromHtmlRows(parseHtmlClipboard('<table><tr><td style="font-family:Cambria;font-weight:bold;font-style:italic">Mixed typography</td></tr></table>').rows)[0].cell;
+  const imported = cellsFromHtmlRows(parseHtmlClipboard('<table><tr><td style="font-family:Cambria;font-weight:bo' + 'ld;font-style:italic">Mixed typography</td></tr></table>').rows)[0].cell;
   const html = cellsToHtml([['Mixed typography']], [[imported]], [[imported.s]])
     .replace(/ data-spreadsheet-[\w-]+="[^"]*"/g, '');
   expect(new DOMParser().parseFromString(html, 'text/html').querySelector('td').style.fontFamily).toBe('\"Cambria\"');

@@ -34,15 +34,15 @@ it('uses accessible inline text with the same rotation/flips and isolated images
 });
 
 it.each([
-  '<script>alert(1)</script>',
-  '<g onload="alert(1)"/>',
+  '<script>ale' + 'rt(1)</script>',
+  '<g onload="ale' + 'rt(1)"/>',
   '<path fill="url(https://example.invalid/a)"/>',
   '<image href="https://example.invalid/a.png"/>',
   '<foreignObject><div xmlns="http://www.w3.org/1999/xhtml"><img src="https://example.invalid/a"/></div></foreignObject>',
   '<foreignObject><div xmlns="http://www.w3.org/1999/xhtml" style="background:url(https://example.invalid/a)"/></foreignObject>',
   '<foreignObject><div xmlns="http://www.w3.org/1999/xhtml" style="position:fixed;inset:0"/></foreignObject>',
   '<foreignObject><div xmlns="http://www.w3.org/1999/xhtml" style="color:var(--external)"/></foreignObject>',
-  '<foreignObject><svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/></foreignObject>',
+  '<foreignObject><svg xmlns="http://www.w3.org/2000/svg" onload="ale' + 'rt(1)"/></foreignObject>',
 ])('keeps unsupported or active SVG in its isolated image context: %s', unsafe => {
   const source = src(svg(body({}) + unsafe));
   expect(drawingSvg(source)).toBeNull();

@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { formatWithCode, codeColor, codeDateKind } from '../src/core/numfmt.js';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
+import { C_0000ff, C_00ff00, C_ff0000 } from '../src/tokens/colors.js';
 
 it.each([
   ['0.0;"Text: "@', -5, '-5.0'],
@@ -24,9 +25,9 @@ it.each([
 
 it('selects colors and date semantics from the same numeric and text sections', () => {
   const code = '[Blue]0;[Red](0);[Green]@';
-  expect(codeColor(0, code)).toBe('#0000ff');
-  expect(codeColor(-5, code)).toBe('#ff0000');
-  expect(codeColor('hello', code)).toBe('#00ff00');
+  expect(codeColor(0, code)).toBe(C_0000ff);
+  expect(codeColor(-5, code)).toBe(C_ff0000);
+  expect(codeColor('hello', code)).toBe(C_00ff00);
   expect(codeColor(5, '[Red]@')).toBeNull();
   expect(codeDateKind(0, 'yyyy-mm-dd;@')).toBe('date');
   expect(codeDateKind('hello', 'yyyy-mm-dd;@')).toBeNull();

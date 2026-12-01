@@ -7,16 +7,16 @@ import { FUNCTIONS, EMPTY } from '../src/core/formula/functions.js';
 // the check for a missing target did not see, so the prompt asked for a translation "to ." with
 // no language named. The hint promises English; an empty or blank target now asks for it.
 describe('TRANSLATE with an empty target', () => {
-  const prompt = (args) => FUNCTIONS.TRANSLATE.fn(args, { asyncValue: (kind, text) => text });
+  const translatePrompt = (args) => FUNCTIONS.TRANSLATE.fn(args, { asyncValue: (kind, text) => text });
 
   it('asks for English for an empty, blank or omitted target and names any other', () => {
-    expect(prompt(['hola', 'es', EMPTY])).toContain('from es to English.');
-    expect(prompt(['hola', EMPTY, EMPTY])).toContain('from the language it is written in to English.');
-    expect(prompt(['hola', 'es', '  '])).toContain('from es to English.');
-    expect(prompt(['hola', 'es', ''])).toContain('from es to English.');
-    expect(prompt(['hola', 'es'])).toContain('from es to English.');
-    expect(prompt(['hola', 'es', 'de'])).toContain('from es to de.');
-    expect(prompt(['hola', 'es', EMPTY])).not.toContain(' to .');
+    expect(translatePrompt(['hola', 'es', EMPTY])).toContain('from es to English.');
+    expect(translatePrompt(['hola', EMPTY, EMPTY])).toContain('from the language it is written in to English.');
+    expect(translatePrompt(['hola', 'es', '  '])).toContain('from es to English.');
+    expect(translatePrompt(['hola', 'es', ''])).toContain('from es to English.');
+    expect(translatePrompt(['hola', 'es'])).toContain('from es to English.');
+    expect(translatePrompt(['hola', 'es', 'de'])).toContain('from es to de.');
+    expect(translatePrompt(['hola', 'es', EMPTY])).not.toContain(' to .');
   });
 
   it('reaches the provider with English from a formula whose target slot is empty', async () => {

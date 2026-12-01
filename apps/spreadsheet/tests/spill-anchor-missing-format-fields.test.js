@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookToXlsx, workbookToOds } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 const anchor = { r1: 0, c1: 0, r2: 0, c2: 0 };
 function book(style = { fmt: 'percent', dec: 1 }) {
@@ -10,7 +11,7 @@ function book(style = { fmt: 'percent', dec: 1 }) {
   }] });
 }
 
-it.each([{ bold: true }, { bg: '#ffff00' }, { align: 'center' }])('keeps a spill destination\'s number format when the anchor gets %j', (patch) => {
+it.each([{ bold: true }, { bg: C_ffff00 }, { align: 'center' }])('keeps a spill destination\'s number format when the anchor gets %j', (patch) => {
   const wb = book(), id = wb.activeSheetId;
   expect(wb.getDisplay(id, 0, 1)).toBe('200.0%');
   wb.applyStyle(id, anchor, patch);

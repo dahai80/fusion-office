@@ -6,22 +6,23 @@
  * level; the caller filters and hands back fresh state with update().
  */
 import { TIMELINE_LEVELS, timelinePeriods, timelineSelectionLabel } from '../core/timeline.js';
+import { C_2b579a, C_5b9bd5, C_c8c8c8, C_d9e5f3, C_e1e1e1, C_f0f0f0, C_fff } from '../tokens/colors.js';
 
 const TILE = 44, GAP = 2;
 
 export function createTimelineControl(doc, change) {
   const make = (tag, className, css = '') => { const n = doc.createElement(tag); if (className) n.className = className; if (css) n.style.cssText = css; return n; };
   const node = make('div', 'timeline-control', 'display:flex;flex-direction:column;width:100%;height:100%;box-sizing:border-box;overflow:hidden;font:inherit;font-size:12px;'
-    + 'background:var(--surface,#fff);color:var(--ink,#222);border:1px solid var(--hairline,#c8c8c8)');
+    + 'background:var(--surface,' + C_fff + ');color:var(--ink,#222);border:1px solid var(--hairline,' + C_c8c8c8 + ')');
   node.setAttribute('role', 'group'); node.tabIndex = -1;
-  const header = make('div', 'timeline-header', 'display:flex;align-items:center;gap:4px;padding:4px 6px;flex:none;border-bottom:1px solid var(--hairline,#e1e1e1)');
+  const header = make('div', 'timeline-header', 'display:flex;align-items:center;gap:4px;padding:4px 6px;flex:none;border-bottom:1px solid var(--hairline,' + C_e1e1e1 + ')');
   const caption = make('span', '', 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600');
   const clear = make('button', 'timeline-clear', 'font:inherit;color:inherit;background:transparent;border:0;padding:2px 4px;cursor:pointer');
   clear.type = 'button'; clear.textContent = '×'; clear.title = 'Clear Filter'; clear.setAttribute('aria-label', 'Clear Filter');
   header.append(caption, clear);
   const bar = make('div', 'timeline-bar', 'display:flex;align-items:center;gap:6px;padding:4px 6px 0;flex:none');
   const label = make('span', 'timeline-label', 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap');
-  const level = make('select', 'timeline-level', 'font:inherit;font-size:11px;color:var(--accent,#2b579a);background:transparent;border:0;cursor:pointer');
+  const level = make('select', 'timeline-level', 'font:inherit;font-size:11px;color:var(--accent,' + C_2b579a + ');background:transparent;border:0;cursor:pointer');
   level.setAttribute('aria-label', 'Time level');
   for (const [key, text] of TIMELINE_LEVELS) { const o = doc.createElement('option'); o.value = key; o.textContent = text; level.append(o); }
   bar.append(label, level);
@@ -86,8 +87,8 @@ export function createTimelineControl(doc, change) {
     const period = periods[Number(tile.dataset.index)];
     const data = !state?.days?.size || [...Array(Math.min(400, period.end - period.start + 1)).keys()].some(i => state.days.has(period.start + i));
     tile.setAttribute('aria-selected', String(on));
-    tile.style.background = on ? 'var(--timeline-on,#5b9bd5)' : data ? 'var(--timeline-off,#d9e5f3)' : 'var(--timeline-empty,#f0f0f0)';
-    tile.style.color = on ? '#fff' : 'inherit';
+    tile.style.background = on ? 'var(--timeline-on,' + C_5b9bd5 + ')' : data ? 'var(--timeline-off,' + C_d9e5f3 + ')' : 'var(--timeline-empty,' + C_f0f0f0 + ')';
+    tile.style.color = on ? C_fff : 'inherit';
   }
   function render() {
     if (!control) return;

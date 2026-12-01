@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 // Large ranges must have the same complete appearance as small ones, while
 // storing formatting as line defaults or sparse rectangles.
@@ -56,8 +57,8 @@ describe('borders over a selection of more than 50,000 cells', () => {
   it('restyles the borders already on the sheet', () => {
     const { wb, id, rows } = bigSheet();
     wb.applyBorders(id, { r1: 2, c1: 2, r2: 3, c2: 3 }, 'all');
-    wb.applyBorders(id, { r1: 0, c1: 0, r2: rows - 1, c2: 25 }, 'restyle', { color: '#ff0000', style: 'thick' });
-    expect(wb.getCell(id, 2, 2).s).toMatchObject({ bc: '#ff0000', bs: 'thick' });
+    wb.applyBorders(id, { r1: 0, c1: 0, r2: rows - 1, c2: 25 }, 'restyle', { color: C_ff0000, style: 'thick' });
+    expect(wb.getCell(id, 2, 2).s).toMatchObject({ bc: C_ff0000, bs: 'thick' });
   });
 
   it('applies the whole gesture when a cell style pairs a style with a border', () => {

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
 import { cellsToHtml, parseHtmlClipboard } from '../src/core/clipboard.js';
+import { C_1368ac, C_ad3517 } from '../src/tokens/colors.js';
 
 const sides = ['bt', 'br', 'bb', 'bl'];
 const office = '<html xmlns:x="urn:schemas-microsoft-com:office:excel">';
@@ -14,10 +15,10 @@ it.each([
   ['1pt', 'medium'], ['1.25pt', 'medium'], ['1.49pt', 'medium'],
   ['1.5pt', 'thick'], ['2pt', 'thick'], ['3pt', 'thick'],
 ])('reads Excel point weight %s as %s', (width, bs) => {
-  const style = read(`border:${width} solid #1368ac`);
+  const style = read(`border:${width} solid ${C_1368ac}`);
   for (const side of sides) {
     expect(style[side]).toBe(true);
-    expect(style[`${side}Border`]).toEqual({ bs, bc: '#1368ac' });
+    expect(style[`${side}Border`]).toEqual({ bs, bc: C_1368ac });
   }
 });
 
@@ -64,7 +65,7 @@ const weights = [
   ['dotted', '0.5pt', '1px', 'dotted'], ['double', '1.5pt', '3px', 'double'],
 ];
 it.each(weights)('exports and reimports %s through private and external clipboard representations', (bs, point, pixel, cssStyle) => {
-  const s = { bt: true, br: true, bb: true, bl: true, bs, bc: '#ad3517' };
+  const s = { bt: true, br: true, bb: true, bl: true, bs, bc: C_ad3517 };
   const cells = [[{ v: 6, f: '2*3', s }]];
   const html = cellsToHtml([['6']], cells);
   expect(parseHtmlClipboard(html).cells).toEqual(cells);
@@ -78,7 +79,7 @@ it.each(weights)('exports and reimports %s through private and external clipboar
   for (const attr of [...doc.querySelector('table').attributes]) doc.querySelector('table').removeAttribute(attr.name);
   const parsed = parseHtmlClipboard(doc.documentElement.outerHTML);
   expect(parsed.cells).toBeUndefined();
-  for (const side of sides) expect(parsed.rows[0][0].style[`${side}Border`]).toEqual({ bs, bc: '#ad3517' });
+  for (const side of sides) expect(parsed.rows[0][0].style[`${side}Border`]).toEqual({ bs, bc: C_ad3517 });
   const page = new DOMParser().parseFromString(cellsToHtml([['6']], cells, null, null, null, { clipboard: false }), 'text/html');
   expect(page.querySelector('td').style.borderTopWidth).toBe(pixel);
 });

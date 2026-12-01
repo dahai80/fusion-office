@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 function sheetOf(rows, cols, dataRows, dataCols) {
   const wb = new Workbook();
@@ -47,12 +48,12 @@ describe('formatting a whole large sheet', () => {
 
   it('reaches the empty cells within a fresh sheet\'s size beyond the data, so what is typed next to it takes the format', () => {
     const { wb, id, sheet, whole } = sheetOf(20000, 26, 200, 5);
-    wb.applyStyle(id, whole, { bg: '#ffff00' });
+    wb.applyStyle(id, whole, { bg: C_ffff00 });
     // 200 rows of data, 100 more below them, across every column: 300 × 26 cells, of which 1,000 held values.
     expect(sheet.cells.size).toBe(300 * 26);
-    expect(wb.getCell(id, 199, 4).s).toEqual({ bg: '#ffff00' });
-    expect(wb.getCell(id, 250, 20).s).toEqual({ bg: '#ffff00' });
-    expect(wb.getCell(id, 0, 25).s).toEqual({ bg: '#ffff00' });
+    expect(wb.getCell(id, 199, 4).s).toEqual({ bg: C_ffff00 });
+    expect(wb.getCell(id, 250, 20).s).toEqual({ bg: C_ffff00 });
+    expect(wb.getCell(id, 0, 25).s).toEqual({ bg: C_ffff00 });
     expect(wb.getCell(id, 300, 0)).toBeUndefined();
     expect(wb.getCell(id, 19999, 25)).toBeUndefined();
   });

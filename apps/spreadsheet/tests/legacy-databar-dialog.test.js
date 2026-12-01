@@ -4,11 +4,12 @@ import {Workbook} from '../src/core/workbook.js';
 import {openConditionalFormatting} from '../src/ui/condformat.js';
 import {closeAllModals} from '../src/ui/modal.js';
 import {paintDataBar} from '../src/ui/data-bar.js';
+import { C_638ec6 } from '../src/tokens/colors.js';
 beforeEach(()=>vi.stubGlobal('matchMedia',()=>({matches:false,addEventListener(){},removeEventListener(){}})));
 afterEach(()=>{closeAllModals();vi.unstubAllGlobals();document.body.replaceChildren();});
 function open(){
  const wb=new Workbook(),id=wb.activeSheetId,range={r1:1,c1:1,r2:3,c2:1};
- wb.addRule(id,{type:'databar',barMode:'legacy',barFullHeight:true,range,barMinFormula:'0',barMaxFormula:'100',barMinLength:10,barMaxLength:90,barColor:'#638ec6',style:{}});
+ wb.addRule(id,{type:'databar',barMode:'legacy',barFullHeight:true,range,barMinFormula:'0',barMaxFormula:'100',barMinLength:10,barMaxLength:90,barColor:C_638ec6,style:{}});
  wb.markClean();wb.clearHistory();
  openConditionalFormatting({wb,sheetId:()=>id,range:()=>range,grid:{focus(){}}});
  document.querySelector('.names-main').click();
@@ -37,11 +38,11 @@ it('clears native bar fields when changing the condition type',()=>{
 });
 it('uses a gradient and native insets without altering ordinary app bars',()=>{
  const cell=document.createElement('div');
- paintDataBar(cell,{bar:.5,barColor:'#638ec6',barGradient:true,barFullHeight:true});
+ paintDataBar(cell,{bar:.5,barColor:C_638ec6,barGradient:true,barFullHeight:true});
  expect(cell.style.backgroundImage).toContain('rgba(99, 142, 198, 0) 50%');
  expect(cell.style.backgroundSize).toBe('calc(100% - 4px) calc(100% - 4px)');
  expect(cell.style.backgroundPosition).toBe('2px 50%');
- paintDataBar(cell,{bar:.5,barColor:'#638ec6'});
+ paintDataBar(cell,{bar:.5,barColor:C_638ec6});
  expect(cell.style.backgroundSize).toBe('100% 70%');expect(cell.style.backgroundPosition).toBe('0px 50%');
 });
 
@@ -49,7 +50,7 @@ it('prints the same gradient, inset, and value visibility as the grid',async()=>
  const {buildPrintTable}=await import('../src/ui/print.js');
  const wb=new Workbook(),id=wb.activeSheetId;
  wb.setInput(id,0,0,'20');
- wb.addRule(id,{type:'databar',barMode:'legacy',range:{r1:0,c1:0,r2:0,c2:0},barMinFormula:'0',barMaxFormula:'40',barOnly:true,barColor:'#638ec6'});
+ wb.addRule(id,{type:'databar',barMode:'legacy',range:{r1:0,c1:0,r2:0,c2:0},barMinFormula:'0',barMaxFormula:'40',barOnly:true,barColor:C_638ec6});
  const td=buildPrintTable(wb,id).querySelector('tbody td'),grid=document.createElement('div');
  paintDataBar(grid,wb.conditionalStyle(id,0,0,20));
  expect(td.style.backgroundImage).toBe(grid.style.backgroundImage);expect(td.style.backgroundSize).toBe(grid.style.backgroundSize);

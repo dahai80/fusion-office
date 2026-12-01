@@ -9,6 +9,7 @@ import { createGrid } from '../src/ui/grid.js';
 import { buildPrintTable } from '../src/ui/print.js';
 import { cellPrintBorders } from '../src/ui/print-borders.js';
 import { createBorderResolver } from '../src/core/shared-borders.js';
+import { C_0000ff, C_cc00cc, C_ff0000 } from '../src/tokens/colors.js';
 
 let grid;
 beforeEach(() => {
@@ -23,7 +24,7 @@ beforeEach(() => {
 afterEach(() => { grid?.destroy(); grid = null; vi.restoreAllMocks(); vi.unstubAllGlobals(); document.body.replaceChildren(); });
 const box = (r, c) => ({ r1: r, c1: c, r2: r, c2: c });
 const style = (side, bs, bc) => ({ [side]: !!bs, [`${side}Border`]: bs ? { bs, bc } : null });
-const red = '#ff0000', blue = '#0000ff';
+const red = C_ff0000, blue = C_0000ff;
 async function mount(wb) {
   grid = createGrid({ wb, sheetId: wb.activeSheetId, announce() {} }); document.body.append(grid.el);
   await new Promise(resolve => setTimeout(resolve, 5));
@@ -103,7 +104,7 @@ it('ignores a border beyond the printed selection instead of dropping its outsid
 it.each(['row', 'col'])('skips hidden %s borders and compares the nearest visible edges in grid and print', async axis => {
   const wb = new Workbook(), id = wb.activeSheetId, vertical = axis === 'row';
   for (const [position, side, bs, bc] of [[0, vertical ? 'bb' : 'br', 'thin', red],
-    [1, vertical ? 'bb' : 'br', 'double', '#cc00cc'], [2, vertical ? 'bt' : 'bl', 'thick', blue]]) {
+    [1, vertical ? 'bb' : 'br', 'double', C_cc00cc], [2, vertical ? 'bt' : 'bl', 'thick', blue]]) {
     wb.setCells(id, [{ r: vertical ? position : 0, c: vertical ? 0 : position, cell: { v: position, s: style(side, bs, bc) } }]);
   }
   wb.setHidden(id, axis, [1], true);
@@ -117,7 +118,7 @@ it.each(['row', 'col'])('skips hidden %s borders and compares the nearest visibl
 
 it('compares merged perimeter segments independently without borrowing hidden interior edges', async () => {
   const wb = new Workbook({ sheets: [{ merges: [{ r1: 1, c1: 1, r2: 2, c2: 2 }], cells: {
-    '1,1': { v: 'Merged', s: style('br', 'double', '#cc00cc') },
+    '1,1': { v: 'Merged', s: style('br', 'double', C_cc00cc) },
     '1,2': { s: style('br', 'thin', red) }, '2,1': { s: style('bb', 'thin', red) },
     '2,2': { s: { ...style('br', 'thin', red), ...style('bb', 'thin', red) } },
     '1,3': { v: 'Strong', s: style('bl', 'thick', blue) }, '2,3': { v: 'Equal', s: style('bl', 'thin', blue) },

@@ -4,8 +4,9 @@ import {dataBar} from '../src/core/condformat.js';
 import {readXlsxConditionalFormats} from '../src/core/xlsx-condformat.js';
 import {workbookFromFile,workbookToXlsx} from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_638ec6 } from '../src/tokens/colors.js';
 
-const rule={type:'databar',barMode:'legacy',barColor:'#638ec6'};
+const rule={type:'databar',barMode:'legacy',barColor:C_638ec6};
 // ISO 29500 length interpolation, with equal and reversed thresholds checked
 // against Excel 16.113 for Mac (databar-edge-oracle.xlsx, 2026-09-22).
 it.each([
@@ -23,7 +24,7 @@ it('keeps native percentages, typed eligibility and invalid thresholds distinct 
  expect(dataBar({...rule,barMinLength:25,barMaxLength:75},10,0,40).bar).toBe(.375);
  for(const value of ['10',true,null,{error:'#N/A'}])expect(dataBar(rule,value,0,40)).toBeNull();
  for(const max of ['40',true,{error:'#REF!'},NaN,Infinity])expect(dataBar(rule,10,0,max)).toBeNull();
- expect(dataBar({type:'databar',barColor:'#638ec6'},10,10,40)).toEqual({bar:.25,barColor:'#638ec6'});
+ expect(dataBar({type:'databar',barColor:C_638ec6},10,10,40)).toEqual({bar:.25,barColor:C_638ec6});
 });
 const imported=(limits,sqref='C3:C7',attrs='')=>readXlsxConditionalFormats(`<conditionalFormatting sqref="${sqref}"><cfRule type="dataBar" priority="1"><dataBar ${attrs}>${limits.map(([type,val])=>`<cfvo type="${type}"${val==null?'':` val="${val}"`}/>`).join('')}<color rgb="FF638EC6"/></dataBar></cfRule></conditionalFormatting>`,{});
 const make=(limits,sqref,attrs)=>{

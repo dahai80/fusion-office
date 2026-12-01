@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { editorView } from '../src/views/editor.js';
 import { Doc } from '../src/lib/doc.js';
 import * as notifications from '../src/ui/toast.js';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 // The format painter only listened for a pointer release: armed from the
 // keyboard and moved to the target with the arrows, nothing could apply it,
@@ -33,7 +34,7 @@ async function mount() {
   const wb = doc.wb;
   const id = wb.activeSheetId;
   wb.setInput(id, 0, 0, 'Title');
-  wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bold: true, bg: '#ffff00' });
+  wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bold: true, bg: C_ffff00 });
   for (let r = 1; r < 4; r++) wb.setInput(id, r, 0, `row ${r}`);
   view = editorView({ doc, goHome: vi.fn(), openPath: vi.fn(), newDoc: vi.fn(), templateDoc: vi.fn(), importFile: vi.fn() });
   document.querySelector('#app').append(view.el);
@@ -56,7 +57,7 @@ it('paints the cells moved to with the keyboard when the command runs again', as
   key(viewport, 'ArrowDown');
   paintFormat();
   await vi.advanceTimersByTimeAsync(1);
-  expect(wb.getCell(id, 2, 0).s).toMatchObject({ bold: true, bg: '#ffff00' });
+  expect(wb.getCell(id, 2, 0).s).toMatchObject({ bold: true, bg: C_ffff00 });
   expect(wb.getCell(id, 1, 0)?.s?.bold).toBeUndefined();
   expect(painting()).toBe(false);
   expect(viewport.getAttribute('aria-activedescendant')).toBe('gc-2-0');
@@ -90,7 +91,7 @@ it('paints on Enter without moving the selection down, and Enter on the source s
   key(viewport, 'ArrowDown');
   key(viewport, 'Enter');
   await vi.advanceTimersByTimeAsync(1);
-  expect(wb.getCell(id, 2, 0).s).toMatchObject({ bold: true, bg: '#ffff00' });
+  expect(wb.getCell(id, 2, 0).s).toMatchObject({ bold: true, bg: C_ffff00 });
   expect(wb.getCell(id, 1, 0)?.s?.bold).toBeUndefined();
   expect(wb.getCell(id, 3, 0)?.s?.bold).toBeUndefined();
   expect(painting()).toBe(false);
@@ -127,7 +128,7 @@ it('replaces inherited target formatting when applying the painter with Enter', 
   key(viewport, 'ArrowRight'); await vi.advanceTimersByTimeAsync(1);
   const before = wb.toJSON();
   key(viewport, 'Enter'); await vi.advanceTimersByTimeAsync(1);
-  expect(wb.styleAt(id, 0, 1)).toMatchObject({ bold: true, bg: '#ffff00', italic: null, fmt: null, cur: null, bb: null, bs: null });
+  expect(wb.styleAt(id, 0, 1)).toMatchObject({ bold: true, bg: C_ffff00, italic: null, fmt: null, cur: null, bb: null, bs: null });
   expect(wb.getCell(id, 0, 1).f).toBe('2*9'); expect(wb.getValue(id, 0, 1)).toBe(18);
   expect(painting()).toBe(false);
   wb.undo(); expect(wb.toJSON()).toEqual(before);

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest';
 import { createGrid } from '../src/ui/grid.js';
 import { Workbook } from '../src/core/workbook.js';
 import * as S from '../src/core/selection.js';
+import { C_ffcc00 } from '../src/tokens/colors.js';
 
 const grids = [];
 const LONG = 'x'.repeat(40);
@@ -27,7 +28,7 @@ async function mount({ align = 'left', frozen = false } = {}) {
   const wb = new Workbook(), id = wb.activeSheetId;
   const c = align === 'left' ? 0 : 2;
   wb.setInput(id, 0, c, LONG);
-  wb.applyStyle(id, { r1: 0, c1: c, r2: 0, c2: c }, { align, bg: '#ffcc00', bb: '#123456' });
+  wb.applyStyle(id, { r1: 0, c1: c, r2: 0, c2: c }, { align, bg: C_ffcc00, bb: '#123456' });
   if (frozen) wb.setFrozen(id, 1, 3);
   const grid = createGrid({ wb, sheetId: id });
   grids.push(grid);

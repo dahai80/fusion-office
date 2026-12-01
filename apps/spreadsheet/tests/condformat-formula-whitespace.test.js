@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { openConditionalFormatting } from '../src/ui/condformat.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_fef3c7 } from '../src/tokens/colors.js';
 vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 beforeEach(() => {
   vi.useFakeTimers(); vi.stubGlobal('matchMedia', () => ({ matches: true })); document.body.innerHTML = '<div id="app"></div>';
@@ -18,7 +19,7 @@ it('applies a whitespace-prefixed formula accepted by the formatting dialog', ()
   document.querySelector('[aria-label="Value"]').value = '  =A2>5  ';
   document.querySelector('form').requestSubmit();
   expect(document.querySelector('.field-error').hidden).toBe(true); expect(wb.sheet(id).rules).toHaveLength(1);
-  expect(wb.conditionalStyle(id, 2, 0, 9)).toMatchObject({ bg: '#fef3c7' });
+  expect(wb.conditionalStyle(id, 2, 0, 9)).toMatchObject({ bg: C_fef3c7 });
   expect(wb.conditionalStyle(id, 1, 0, 3)).toBeNull();
-  wb.undo(); expect(wb.sheet(id).rules).toHaveLength(0); wb.redo(); expect(wb.conditionalStyle(id, 2, 0, 9)).toMatchObject({ bg: '#fef3c7' });
+  wb.undo(); expect(wb.sheet(id).rules).toHaveLength(0); wb.redo(); expect(wb.conditionalStyle(id, 2, 0, 9)).toMatchObject({ bg: C_fef3c7 });
 });

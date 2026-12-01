@@ -3,6 +3,7 @@ import { JSDOM } from 'jsdom';
 import { Workbook } from '../src/core/workbook.js';
 import { createSlicerControl } from '../src/ui/slicer.js';
 import { slicerItems, setSlicerSelection } from '../src/core/slicer.js';
+import { C_0000ff, C_ff0000 } from '../src/tokens/colors.js';
 const model = { title: 'Category', w: 320, h: 150, rowHeight: 24 * 9525, columnCount: 2, startItem: 0, showCaption: true };
 const data = ['Alpha', 'Beta', '', '<script>'].map(value => ({ value, selected: true, available: true }));
 function make(change = () => true) {
@@ -67,7 +68,7 @@ it('keeps scroll position on data updates and responds to explicit start-item ch
 });
 it('applies hover paint, restores normal paint, and isolates pointer gestures from sheet dragging', () => {
   const { dom, control, item } = make();
-  control.update(model, data, { items: { selectedItemWithData: { bg: '#ff0000' }, hoveredSelectedItemWithData: { bg: '#0000ff' } } });
+  control.update(model, data, { items: { selectedItemWithData: { bg: C_ff0000 }, hoveredSelectedItemWithData: { bg: C_0000ff } } });
   item('Alpha').dispatchEvent(new dom.window.Event('pointerenter')); expect(item('Alpha').style.backgroundColor).toBe('rgb(0, 0, 255)');
   item('Alpha').dispatchEvent(new dom.window.Event('pointerleave')); expect(item('Alpha').style.backgroundColor).toBe('rgb(255, 0, 0)');
   let drag = false; control.node.parentElement.addEventListener('pointerdown', () => { drag = true; });

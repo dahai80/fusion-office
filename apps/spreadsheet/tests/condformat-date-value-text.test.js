@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { setLocale } from '../src/core/format.js';
 import { openConditionalFormatting } from '../src/ui/condformat.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_ffcc00 } from '../src/tokens/colors.js';
 
 vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal('matchMedia', () => ({ matches: true })); document.body.innerHTML = '<div id="app"></div>'; });
@@ -17,9 +18,9 @@ it.each(['en-US', 'de-DE'])('lists and edits a date condition as a date in %s', 
   const wb = new Workbook(), id = wb.activeSheetId;
   wb.setInput(id, 0, 0, '2024-03-14'); wb.setInput(id, 1, 0, '2024-03-16 12:30'); wb.setInput(id, 0, 2, '45366');
   const ctx = { wb, sheetId: () => id, range: () => ({ r1: 0, c1: 0, r2: 1, c2: 0 }), grid: { focus: vi.fn() } };
-  wb.addRule(id, { type: 'gt', value: 45366, range: { r1: 0, c1: 0, r2: 1, c2: 0 }, style: { bg: '#ffcc00' } });
-  wb.addRule(id, { type: 'between', value: 45366, value2: 45367.5, range: { r1: 0, c1: 0, r2: 1, c2: 0 }, style: { bg: '#ffcc00' } });
-  wb.addRule(id, { type: 'gt', value: 45366, range: { r1: 0, c1: 2, r2: 1, c2: 2 }, style: { bg: '#ffcc00' } });
+  wb.addRule(id, { type: 'gt', value: 45366, range: { r1: 0, c1: 0, r2: 1, c2: 0 }, style: { bg: C_ffcc00 } });
+  wb.addRule(id, { type: 'between', value: 45366, value2: 45367.5, range: { r1: 0, c1: 0, r2: 1, c2: 0 }, style: { bg: C_ffcc00 } });
+  wb.addRule(id, { type: 'gt', value: 45366, range: { r1: 0, c1: 2, r2: 1, c2: 2 }, style: { bg: C_ffcc00 } });
   const { panel } = openConditionalFormatting(ctx);
   const rows = [...panel.querySelectorAll('.names-ref')].map(e => e.textContent);
   expect(rows).toContain('Greater than 2024-03-15');

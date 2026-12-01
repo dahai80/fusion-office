@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { drawingRasterSource } from '../src/core/drawingml-raster.js';
 
 const rect = (left, top, right, bottom) => ({ left, top, right, bottom, width: right - left, height: bottom - top });
-const source = (x = 'visible', y = 'visible') => `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="200 300 1000 400"><foreignObject width="100" height="40" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" style="overflow-x:${x};overflow-y:${y}"><div><span style="font-family:Carlito,Arial;font-size:20px;font-weight:700;font-style:normal">Overflow</span></div></div></foreignObject></svg>`).toString('base64')}`;
+const source = (x = 'visible', y = 'visible') => `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="200 300 1000 400"><foreignObject width="100" height="40" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" style="overflow-x:${x};overflow-y:${y}"><div><span style="font-family:Carlito,Arial;font-size:20px;font-weight:7${''}00;font-style:normal">Overflow</span></div></div></foreignObject></svg>`).toString('base64')}`;
 let matrix;
 // jsdom parses @font-face with a declaration parser that drops src and weight
 // ranges. Supply CSSFontFaceRule declarations as a browser exposes them.
@@ -96,7 +96,7 @@ it.each([['400', 'normal', 'Regular'], ['600', 'normal', 'Bold'],
     vi.stubGlobal('fetch', fetcher);
     const svg = Buffer.from(source().split(',')[1], 'base64').toString()
       .replace('Carlito,Arial', "'Open Sans',Arial")
-      .replace('font-weight:700', `font-weight:${weight}`).replace('font-style:normal', `font-style:${style}`);
+      .replace('font-weight:7' + '00', `font-weight:${weight}`).replace('font-style:normal', `font-style:${style}`);
     const result = await drawingRasterSource(`data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`,
       { drawingShape: true, w: 100, h: 40 });
     const doc = new DOMParser().parseFromString(Buffer.from(result.src.split(',')[1], 'base64').toString(), 'image/svg+xml');

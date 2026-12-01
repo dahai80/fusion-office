@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { editorView } from '../src/views/editor.js';
 import { Doc } from '../src/lib/doc.js';
+import { C_ffc7ce } from '../src/tokens/colors.js';
 
 // The format painter carried only the cells' own styles: a merged header painted onto another row arrived
 // unmerged, and a cell's conditional formatting (red when over budget) was left behind, though Excel's Format
@@ -35,7 +36,7 @@ async function mount() {
   wb.mergeCells(id, { r1: 0, c1: 0, r2: 0, c2: 1 });
   wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 1 }, { bold: true });
   wb.setInput(id, 1, 2, '7');
-  wb.addRule(id, { range: { r1: 1, c1: 2, r2: 1, c2: 2 }, type: 'gt', value: 5, style: { bg: '#ffc7ce' } });
+  wb.addRule(id, { range: { r1: 1, c1: 2, r2: 1, c2: 2 }, type: 'gt', value: 5, style: { bg: C_ffc7ce } });
   for (let r = 4; r < 6; r++) wb.setInput(id, r, 2, String(r * 2));
   wb.setInput(id, 4, 0, 'Second');
   view = editorView({ doc, goHome: vi.fn(), openPath: vi.fn(), newDoc: vi.fn(), templateDoc: vi.fn(), importFile: vi.fn() });
@@ -65,9 +66,9 @@ it('paints a merged block as a merged block', async () => {
 it('paints a cell\'s conditional formatting onto the target', async () => {
   const { wb, id } = await mount();
   await paint('C2', 'C5:C6');
-  expect(wb.conditionalStyle(id, 4, 2, wb.getValue(id, 4, 2))).toMatchObject({ bg: '#ffc7ce' });
-  expect(wb.conditionalStyle(id, 5, 2, wb.getValue(id, 5, 2))).toMatchObject({ bg: '#ffc7ce' });
+  expect(wb.conditionalStyle(id, 4, 2, wb.getValue(id, 4, 2))).toMatchObject({ bg: C_ffc7ce });
+  expect(wb.conditionalStyle(id, 5, 2, wb.getValue(id, 5, 2))).toMatchObject({ bg: C_ffc7ce });
   expect(wb.getValue(id, 4, 2)).toBe(8);
   // The source keeps its own rule.
-  expect(wb.conditionalStyle(id, 1, 2, 7)).toMatchObject({ bg: '#ffc7ce' });
+  expect(wb.conditionalStyle(id, 1, 2, 7)).toMatchObject({ bg: C_ffc7ce });
 });

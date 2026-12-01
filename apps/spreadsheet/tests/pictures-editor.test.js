@@ -5,6 +5,7 @@ import { Doc } from '../src/lib/doc.js';
 import { session } from '../src/lib/session.js';
 import * as P from '../src/lib/puter.js';
 import { closeMenu } from '../src/ui/menu.js';
+import { C_ffeeaa } from '../src/tokens/colors.js';
 
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 const SRC = `data:image/png;base64,${PNG}`;
@@ -58,11 +59,11 @@ function select(objectId) {
 
 it('places a picture from Puter into the active cell, as one undoable step that keeps the cell format', async () => {
   const { wb, id } = await setup();
-  wb.applyStyle(id, { r1: 3, c1: 2, r2: 3, c2: 2 }, { bg: '#ffeeaa' }); wb.clearHistory();
+  wb.applyStyle(id, { r1: 3, c1: 2, r2: 3, c2: 2 }, { bg: C_ffeeaa }); wb.clearHistory();
   view.goTo('Sheet1!C4');
   view.run('insertImagePuter', 'cell'); await settle();
   readers[0].result = SRC; readers[0].onload(); await settle();
-  expect(wb.getCell(id, 3, 2)).toMatchObject({ v: { image: SRC, fit: 'contain', alt: 'Team logo' }, s: { bg: '#ffeeaa' } });
+  expect(wb.getCell(id, 3, 2)).toMatchObject({ v: { image: SRC, fit: 'contain', alt: 'Team logo' }, s: { bg: C_ffeeaa } });
   expect(wb.sheet(id).charts).toHaveLength(0);
   const cell = view.el.querySelector('#gc-3-2');
   expect(cell.classList.contains('img-cell')).toBe(true);

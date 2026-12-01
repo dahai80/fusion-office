@@ -1,3 +1,4 @@
+import { C_0e7490, C_1d4ed8, C_6d28d9, C_7c2d12, C_a21caf, C_b45309, C_be185d, C_c62828 } from '../tokens/colors.js';
 /**
  * Shared definitions of the co-authoring protocol, used by the browser and by the room worker: roles,
  * encodings, signatures, invitation links, peer topology and people's colors. Adapted from the Whiteboard
@@ -150,7 +151,7 @@ export function topology(roster) {
 }
 
 /** Colors for people, far apart in hue and none of them the green of this person's own selection; white text on each meets 4.5:1 (checked by tests). */
-export const PERSON_COLORS = ['#c62828', '#1d4ed8', '#b45309', '#6d28d9', '#0e7490', '#be185d', '#475569', '#a21caf', '#7c2d12'];
+export const PERSON_COLORS = [C_c62828, C_1d4ed8, C_b45309, C_6d28d9, C_0e7490, C_be185d, '#475569', C_a21caf, C_7c2d12];
 
 const colorSlot = (id) => {
   let h = 2166136261;

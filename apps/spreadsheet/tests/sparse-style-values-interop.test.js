@@ -3,11 +3,12 @@ import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { xlsxResetCells } from '../src/core/xlsx-style-resets.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_bb3300, C_f0e0cc } from '../src/tokens/colors.js';
 
-const values = { br: true, brBorder: { bs: 'double', bc: '#225599' }, bg: '#f0e0cc', bold: false, color: '#663399' };
+const values = { br: true, brBorder: { bs: 'double', bc: '#225599' }, bg: C_f0e0cc, bold: false, color: '#663399' };
 const book = () => new Workbook({ normalFont: { name: 'Arial', sz: 11, bold: true }, sheets: [{ name: 'Values',
   styleResets: [{ range: { r1: 3, c1: 2, r2: 6, c2: 4 }, keys: Object.keys(values), values }],
-  cells: { '4,3': { v: 8 }, '5,3': { f: 'D5*2' }, '1,15': { v: 'Replacement format', s: { bt: true, bs: 'dashed', bc: '#bb3300' } } },
+  cells: { '4,3': { v: 8 }, '5,3': { f: 'D5*2' }, '1,15': { v: 'Replacement format', s: { bt: true, bs: 'dashed', bc: C_bb3300 } } },
 }] });
 const partText = (zip, path) => new TextDecoder().decode(X.CFB.find(zip, path).content);
 function setPart(zip, path, value) { const part = X.CFB.find(zip, path); part.content = new TextEncoder().encode(value); part.size = part.content.length; }
@@ -40,7 +41,7 @@ it('accepts native edits and No Border instead of reviving private sparse border
     .replace(/(<c\b[^>]*\br="D6"[^>]*\bs=")\d+"/, (_, prefix) => `${prefix}0"`);
   setPart(zip, path, xml);
   const wb = await workbookFromFile(bytes(zip), 'edited.xlsx'), id = wb.activeSheetId;
-  expect(side(wb.styleAt(id, 4, 3), 'bt')).toEqual({ bs: 'dashed', bc: '#bb3300' });
+  expect(side(wb.styleAt(id, 4, 3), 'bt')).toEqual({ bs: 'dashed', bc: C_bb3300 });
   expect(side(wb.styleAt(id, 4, 3), 'br')).toBeNull();
   expect(side(wb.styleAt(id, 5, 3), 'br')).toBeNull();
   expect(side(wb.styleAt(id, 6, 3), 'br')).toEqual(values.brBorder);

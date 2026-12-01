@@ -7,6 +7,7 @@ import { closeAllModals } from '../src/ui/modal.js';
 import { closeMenu } from '../src/ui/menu.js';
 import { colorScheme } from '../src/core/workbook-theme.js';
 import { seriesColor, SERIES_COLORS } from '../src/ui/chartsvg.js';
+import { C_4f81bd } from '../src/tokens/colors.js';
 
 let view;
 beforeEach(() => {
@@ -38,7 +39,7 @@ it('applies a gallery theme from Page Layout ▸ Themes, recolouring theme fills
   const accent = document.querySelector('.menu .swatches-theme [aria-label="Accent 1"]');
   expect(document.querySelectorAll('.menu .swatches-theme .swatch')).toHaveLength(60);
   accent.click(); await flush();
-  expect(wb.styleAt(id, 0, 0).bg).toMatchObject({ theme: 4, rgb: '#4f81bd' });
+  expect(wb.styleAt(id, 0, 0).bg).toMatchObject({ theme: 4, rgb: C_4f81bd });
   expect(view.el.querySelector('.ribbon-home [aria-label^="Apply fill color"]').getAttribute('aria-label')).toBe('Apply fill color accent 1');
 
   tab('Page Layout').click(); await flush();
@@ -59,7 +60,7 @@ it('applies a gallery theme from Page Layout ▸ Themes, recolouring theme fills
   expect(document.querySelector('.menu .swatches-theme [aria-label="Accent 1"]').style.background).toContain('20, 151, 166');
   closeMenu();
   wb.undo(); await flush();
-  expect(wb.styleAt(id, 0, 0).bg.rgb).toBe('#4f81bd');
+  expect(wb.styleAt(id, 0, 0).bg.rgb).toBe(C_4f81bd);
   expect(seriesColor({}, 0)).toBe(SERIES_COLORS[0]);
 });
 

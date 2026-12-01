@@ -3,6 +3,7 @@ import * as X from '../src/vendor/xlsx.mjs';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { textBoxText, textBoxStyle } from '../src/core/charts.js';
 import { shapeXlsx } from './helpers/xlsx-shape-fixture.js';
+import { C_fff254, C_fff25480 } from '../src/tokens/colors.js';
 
 function edit(zip, name, fn) {
   const part = X.CFB.find(zip, name);
@@ -23,7 +24,7 @@ async function native(wb) {
   return { wb: await workbookFromFile(bytes(zip)), xml: new TextDecoder().decode(X.CFB.find(zip, '/xl/drawings/drawing1.xml').content) };
 }
 
-it.each([[100000, '#fff254'], [50000, '#fff25480']])('keeps solid linked rectangles live with opacity %i through native cycles', async (opacity, bg) => {
+it.each([[100000, C_fff254], [50000, C_fff25480]])('keeps solid linked rectangles live with opacity %i through native cycles', async (opacity, bg) => {
   let wb = await workbookFromFile(fixture({ opacity }));
   for (let pass = 0; pass < 3; pass++) {
     const sheet = wb.activeSheet, label = sheet.charts[0];

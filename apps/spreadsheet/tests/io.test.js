@@ -21,7 +21,7 @@ function build() {
   set(budget, 'E2', 'TRUE');
   set(budget, 'F2', '=Data!A1*2');
   set(data, 'A1', '21');
-  wb.applyStyle(budget.id, parseRange('A1:B1'), { bold: true, bg: '#eeeeee' });
+  wb.applyStyle(budget.id, parseRange('A1:B1'), { bold: true, bg: C_eeeeee });
   wb.applyBorders(budget.id, parseRange('A1:B4'), 'outer');
   wb.applyStyle(budget.id, parseRange('B2:B4'), { fmt: 'currency', dec: 2 });
   wb.setColWidth(budget.id, 0, 180);
@@ -32,9 +32,9 @@ function build() {
   wb.defineName('Amounts', 'Budget!$B$2:$B$3');
   wb.setNote(budget.id, 1, 0, 'Due on the 1st');
   wb.setNote(budget.id, 9, 9, 'Note on an empty cell');
-  wb.addRule(budget.id, { range: parseRange('B2:B3'), type: 'gt', value: 1000, style: { bg: '#fde8e8' } });
+  wb.addRule(budget.id, { range: parseRange('B2:B3'), type: 'gt', value: 1000, style: { bg: C_fde8e8 } });
   wb.addValidation(budget.id, { range: parseRange('E2:E5'), type: 'checkbox' });
-  wb.setSheetColor(data.id, '#1baf7a');
+  wb.setSheetColor(data.id, C_1baf7a);
   wb.addSheet('Hidden one');
   wb.setSheetHidden(wb.sheets[2].id, true);
   wb.setFilterRange(budget.id, parseRange('A1:B3'));
@@ -81,7 +81,7 @@ describe('xlsx round trip', () => {
     expect(cell('E2').v).toBe(true);
     expect(cell('F2').f).toBe('Data!A1*2');
     expect(back.getValue(budget.id, 1, 5)).toBe(42);
-    expect(cell('A1').s).toMatchObject({ bold: true, bg: '#eeeeee', bt: true, bl: true });
+    expect(cell('A1').s).toMatchObject({ bold: true, bg: C_eeeeee, bt: true, bl: true });
     expect(cell('B4').s).toMatchObject({ bb: true, br: true });
     expect(back.colWidth(budget.id, 0)).toBe(180);
     expect(budget).toMatchObject({ frozenRows: 1, frozenCols: 1 });
@@ -93,9 +93,9 @@ describe('xlsx round trip', () => {
     expect(back.getNote(budget.id, 9, 9)).toBe('Note on an empty cell');
     expect(back.getCell(budget.id, 9, 9)).toBeUndefined();
     expect(budget.rules).toHaveLength(1);
-    expect(back.conditionalStyle(budget.id, 1, 1, 1500)).toEqual({ bg: '#fde8e8' });
+    expect(back.conditionalStyle(budget.id, 1, 1, 1500)).toEqual({ bg: C_fde8e8 });
     expect(back.validationAt(budget.id, 1, 4)).toMatchObject({ type: 'checkbox' });
-    expect(data.color).toBe('#1baf7a');
+    expect(data.color).toBe(C_1baf7a);
     expect(budget.filter).toEqual({ range: { r1: 0, c1: 0, r2: 2, c2: 1 }, criteria: { 0: { values: ['Rent'] } } });
     expect([...budget.filterHidden]).toEqual([2]);
     expect(back.getValue(budget.id, 1, 6)).toBe(1950.5);
@@ -201,6 +201,7 @@ describe('delimiter detection', () => {
 
 import { workbookToXlsx as toXlsxFit, workbookFromFile as fromFileFit } from '../src/core/io.js';
 import { Workbook as WorkbookFit } from '../src/core/workbook.js';
+import { C_1baf7a, C_eeeeee, C_fde8e8 } from '../src/tokens/colors.js';
 
 describe('column fit on open', () => {
   it('marks delimited text imports for fitting, never workbooks', async () => {
@@ -283,7 +284,7 @@ describe('TSV and web page export', () => {
     const id = wb.sheets[0].id;
     const set = (a1, text) => { const { r, c } = parseCellRef(a1); wb.setInput(id, r, c, text); };
     set('A1', 'Item'); set('B1', 'Amount'); set('A2', 'Rent <big>'); set('B2', '1500'); set('A3', 'Hidden'); set('B3', '1');
-    wb.applyStyle(id, parseRange('A1:B1'), { bold: true, bg: '#eeeeee' });
+    wb.applyStyle(id, parseRange('A1:B1'), { bold: true, bg: C_eeeeee });
     wb.applyStyle(id, parseRange('B2:B2'), { fmt: 'currency', dec: 0 });
     wb.setColWidth(id, 0, 180);
     wb.setHidden(id, 'row', [2], true);

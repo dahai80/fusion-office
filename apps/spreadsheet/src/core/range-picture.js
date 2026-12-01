@@ -16,6 +16,7 @@ import { createBorderResolver } from './shared-borders.js';
 import { codeColor } from './numfmt.js';
 import { isError } from './formula/functions.js';
 import { isCellPicture, cellPictureAspect } from './cell-picture.js';
+import { C_c00000, C_ffffff } from '../tokens/colors.js';
 
 /** Past this many cells a picture of a range is not drawn (the reference most likely names whole columns). */
 export const RANGE_PICTURE_MAX_CELLS = 20000;
@@ -50,7 +51,7 @@ export function rangePictureSize(wb, sheetId, range) {
  * hidden) or is too large to draw. `fontFamily` stands in for cells with no font of their own; `idPrefix`
  * keeps the picture's clip ids apart from another's drawn into the same page.
  */
-export function rangePicture(wb, sheetId, range, { fontFamily = DEFAULT_FONT, background = '#ffffff', idPrefix = 'rp' } = {}) {
+export function rangePicture(wb, sheetId, range, { fontFamily = DEFAULT_FONT, background = C_ffffff, idPrefix = 'rp' } = {}) {
   const sheet = wb.sheet(sheetId);
   if (!sheet || sheet.kind === 'chart') return null;
   const n = normalizeRange(range);
@@ -135,7 +136,7 @@ export function rangePicture(wb, sheetId, range, { fontFamily = DEFAULT_FONT, ba
       const lineHeight = size * 1.2, block = lineHeight * lineList.length;
       const top = st.valign === 'top' ? y + 2 : st.valign === 'bottom' ? y + h - block - 2 : y + (h - block) / 2;
       const sectionColor = !cf?.color && st.fmt === 'custom' && st.code ? codeColor(value, st.code, wb.colorPalette) : null;
-      const color = isError(value) ? '#c00000' : fontColorCss(cf?.color) || sectionColor || fontColorCss(st.color) || '#000000';
+      const color = isError(value) ? C_c00000 : fontColorCss(cf?.color) || sectionColor || fontColorCss(st.color) || '#000000';
       const decoration = [st.underline && 'underline', st.strike && 'line-through'].filter(Boolean).join(' ');
       const attrs = [`font-family="${esc(fontStack(st.font) || fontFamily)}"`, `font-size="${px(size)}"`, `fill="${esc(color === 'windowtext' ? '#000000' : color)}"`,
         `text-anchor="${anchor}"`, (st.bold || cf?.bold) && 'font-weight="bold"', (st.italic || cf?.italic) && 'font-style="italic"', decoration && `text-decoration="${decoration}"`]

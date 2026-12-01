@@ -3,6 +3,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { parseCellRef, parseRange } from '../src/core/cell.js';
 import { chartData, niceScale, axisLabel, defaultChart, normalizeChart, histogramBins, waterfallSteps } from '../src/core/charts.js';
 import { renderChartSvg, renderSparklineSvg, linearFit } from '../src/ui/chartsvg.js';
+import { C_1baf7a, C_337bfc, C_ABCDEF, C_C22A2A, C_abcdef, C_c22a2a, C_e4e3dd, C_eb6834, C_ff0000, C_ffffff } from '../src/tokens/colors.js';
 
 function book(cells) {
   const wb = new Workbook();
@@ -130,7 +131,7 @@ describe('sparklines', () => {
     expect((line.match(/<polyline /g) || []).length).toBe(2); // the gap splits the line
     const cols = renderSparklineSvg({ type: 'column', values: [1, -2, 3], color: 'green' }, 100, 20);
     expect((cols.match(/<rect /g) || []).length).toBe(3);
-    expect(cols).toContain('#1baf7a');
+    expect(cols).toContain(C_1baf7a);
     expect(cols).toContain('var(--critical)');
     const wl = renderSparklineSvg({ type: 'winloss', values: [5, -1, 0] }, 60, 20);
     expect((wl.match(/<rect /g) || []).length).toBe(3);
@@ -242,7 +243,7 @@ describe('standalone SVG export', () => {
   it('resolves theme variables, honours fallbacks, and names a font', async () => {
     const { standaloneSvg, renderChartSvg } = await import('../src/ui/chartsvg.js');
     const { normalizeChart } = await import('../src/core/charts.js');
-    const vars = { '--ink': '#111111', '--surface': '#ffffff', '--grid': '#e4e3dd', '--ink-2': '#444444', '--ink-3': '#777777' };
+    const vars = { '--ink': '#111111', '--surface': C_ffffff, '--grid': C_e4e3dd, '--ink-2': '#444444', '--ink-3': '#777777' };
     const data = { categories: ['A', 'B'], series: [{ name: 'S', values: [1, 2] }], x: null, hasHeaders: true, orientation: 'cols' };
     const chart = normalizeChart({ type: 'column', range: { r1: 0, c1: 0, r2: 2, c2: 1 }, anchor: { r: 0, c: 3 }, title: 'T' });
     const raw = renderChartSvg(data, chart, 300, 200);
@@ -291,8 +292,8 @@ describe('chart appearance options', () => {
     const colored = { ...base, colors: ['#123456', null] };
     const svg = renderChartSvg(data, colored, 480, 300);
     expect(svg).toContain('fill="#123456"');
-    expect(svg).toContain('fill="var(--series-2, #eb6834)"'); // the second series keeps its palette colour, from the theme's token
-    expect(normalizeChart({ ...colored, anchor: { r: 0, c: 0 }, colors: ['#123456', 'nope', '#ABCDEF', null] }).colors).toEqual(['#123456', null, '#abcdef']);
+    expect(svg).toContain('fill="var(--series-2, ' + C_eb6834 + ')"'); // the second series keeps its palette colour, from the theme's token
+    expect(normalizeChart({ ...colored, anchor: { r: 0, c: 0 }, colors: ['#123456', 'nope', C_ABCDEF, null] }).colors).toEqual(['#123456', null, C_abcdef]);
     const pie = renderChartSvg(data, { ...base, type: 'pie', colors: ['#111111'] }, 480, 300);
     expect(pie).toContain('fill="#111111"');
 
@@ -356,9 +357,9 @@ describe('combo, histogram, and waterfall charts', () => {
     const { wb, id } = book(TABLE);
     const chart = { ...defaultChart(parseRange('A1:C4'), { r: 0, c: 4 }), type: 'combo' };
     const svg = renderChartSvg(chartData(wb, id, chart), chart, 480, 300);
-    expect((svg.match(/<rect [^>]*fill="var\(--series-1, #337bfc\)"/g) || []).length).toBe(3 + 1); // three Sales columns and a legend swatch
+    expect((svg.match(new RegExp('<rect [^>]*fill="var\\(--series-1, ' + C_337bfc + '\\)"', 'g')) || []).length).toBe(3 + 1); // three Sales columns and a legend swatch
     expect((svg.match(/<polyline /g) || []).length).toBe(1);
-    expect(svg).toContain('stroke="var(--series-2, #eb6834)"');
+    expect(svg).toContain('stroke="var(--series-2, ' + C_eb6834 + ')"');
     expect(normalizeChart({ ...chart, anchor: { r: 0, c: 0 } }).type).toBe('combo');
   });
 
@@ -388,7 +389,7 @@ describe('combo, histogram, and waterfall charts', () => {
     const chart = { ...defaultChart(parseRange('A1:B4'), { r: 0, c: 4 }), type: 'waterfall', labels: true };
     const svg = renderChartSvg(chartData(wb, id, chart), chart, 480, 300);
     expect(svg).toContain('>Total<');
-    expect(svg).toContain('fill="var(--critical, #c22a2a)"');
+    expect(svg).toContain('fill="var(--critical, ' + C_c22a2a + ')"');
     expect(svg).toContain('−30');
     expect((svg.match(/stroke-dasharray="2 2"/g) || []).length).toBe(3);
     expect(svg).toContain('Increase');
@@ -450,7 +451,7 @@ describe('duplicating a chart', () => {
     const wb = new Workbook();
     const id = wb.sheets[0].id;
     wb.setInput(id, 0, 0, 'a'); wb.setInput(id, 0, 1, '3');
-    const first = wb.addChart(id, { ...defaultChart(parseRange('A1:B1'), { r: 2, c: 0 }), title: 'Sales', colors: ['#ff0000'] });
+    const first = wb.addChart(id, { ...defaultChart(parseRange('A1:B1'), { r: 2, c: 0 }), title: 'Sales', colors: [C_ff0000] });
     const second = wb.duplicateChart(id, first);
     expect(second).toBeTruthy();
     expect(second).not.toBe(first);
@@ -461,7 +462,7 @@ describe('duplicating a chart', () => {
     expect(copy.anchor).toEqual({ r: 3, c: 0 });
     expect(copy.dx).toBe(orig.dx + 24);
     expect(copy.dy).toBe(orig.dy + 24 - wb.rowHeight(id, 2));
-    expect(copy.colors).toEqual(['#ff0000']);
+    expect(copy.colors).toEqual([C_ff0000]);
     expect(copy.range).toEqual(orig.range);
     expect(wb.sheet(id).charts.length).toBe(2);
     wb.undo();
@@ -489,11 +490,11 @@ describe('text boxes as floating objects', () => {
   it('normalizes a text box with its style and keeps it in the sheet', async () => {
     const { normalizeChart, isTextBox, textBoxStyle } = await import('../src/core/charts.js');
     const { Workbook } = await import('../src/core/workbook.js');
-    const box = normalizeChart({ type: 'text', text: 'Q3 review', anchor: { r: 1, c: 2 }, w: 10, h: 10, style: { size: 18, bold: true, color: '#C22A2A', bg: 'red', align: 'center', valign: 'middle', border: false } });
+    const box = normalizeChart({ type: 'text', text: 'Q3 review', anchor: { r: 1, c: 2 }, w: 10, h: 10, style: { size: 18, bold: true, color: C_C22A2A, bg: 'red', align: 'center', valign: 'middle', border: false } });
     expect(isTextBox(box)).toBe(true);
     expect(box.w).toBe(40);
-    expect(box.style).toEqual({ size: 18, bold: true, italic: false, color: '#c22a2a', bg: null, align: 'center', valign: 'middle', border: false });
-    expect(textBoxStyle(box)).toMatchObject({ fontSize: '18px', fontWeight: '600', color: '#c22a2a', textAlign: 'center', alignItems: 'center' });
+    expect(box.style).toEqual({ size: 18, bold: true, italic: false, color: C_c22a2a, bg: null, align: 'center', valign: 'middle', border: false });
+    expect(textBoxStyle(box)).toMatchObject({ fontSize: '18px', fontWeight: '600', color: C_c22a2a, textAlign: 'center', alignItems: 'center' });
     expect(normalizeChart({ type: 'text', anchor: { r: 0, c: 0 } }).style.size).toBe(13);
     const wb = new Workbook();
     const id = wb.sheets[0].id;

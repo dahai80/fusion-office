@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { writeNativePivotPaint as write } from '../src/core/native-pivot-paint-xml.js';
 import { readNativePivotPaint as read, nativePivotPaintLayers, nativePivotPaintAt } from '../src/core/native-pivot-paint.js';
 import { parseModelXml } from '../src/core/data-model-metadata.js';
+import { C_aabbcc, C_abc, C_abcd, C_abcdef, C_ffffff } from '../src/tokens/colors.js';
 const names = node => Array.from(node.childNodes).filter(n => n.nodeType === 1).map(n => n.localName);
 
 it('writes only supplied properties, including explicit emphasis, fill and alignment resets', () => {
@@ -22,7 +23,7 @@ it('keeps matching palette references and converts foreign palette references to
   const xml = write({ color }, { palette: { theme: ['#123456'] } });
   expect(xml).toContain('theme="0"');
   expect(read(xml, { themeElements: { clrScheme: [{ rgb: '123456' }] } }).color).toMatchObject(color);
-  expect(read(write({ color }, { palette: { theme: ['#ffffff'] } })).color).toBe('#123456');
+  expect(read(write({ color }, { palette: { theme: [C_ffffff] } })).color).toBe('#123456');
   expect(read(write({ color: null })).color).toBe('windowtext');
 });
 it.each(['theme', 'indexed'])('retains %s pivot fill references and resolves foreign palettes to source paint', key => {
@@ -34,26 +35,26 @@ it.each(['theme', 'indexed'])('retains %s pivot fill references and resolves for
   const xml = write({ bg }, { palette });
   expect(xml).toContain(`<bgColor ${key}="4"/>`);
   expect(read(xml, themes).bg).toEqual(bg);
-  expect(read(write({ bg }, { palette: { [key]: [null, null, null, null, '#aabbcc'] } })).bg).toBe('#286844');
+  expect(read(write({ bg }, { palette: { [key]: [null, null, null, null, C_aabbcc] } })).bg).toBe('#286844');
 });
 it('preserves per-edge pens and explicit clears in SpreadsheetML child order', () => {
-  const style = { bold: true, size: 16, color: '#112233', font: 'calibri', fmt: 'custom', code: '0%', bg: '#abcdef',
+  const style = { bold: true, size: 16, color: '#112233', font: 'calibri', fmt: 'custom', code: '0%', bg: C_abcdef,
     align: 'right', valign: 'top', wrap: true, indent: 3, bl: true, blBorder: { bs: 'thick', bc: '#102030' },
-    br: false, bt: true, btBorder: { bs: 'double', bc: null }, bb: false, bv: false, bh: true, bhBorder: { bs: 'dashed', bc: '#aabbcc' } };
+    br: false, bt: true, btBorder: { bs: 'double', bc: null }, bb: false, bv: false, bh: true, bhBorder: { bs: 'dashed', bc: C_aabbcc } };
   const root = parseModelXml(write(style, { numberFormatId: 181 }));
   expect(names(root)).toEqual(['font', 'numFmt', 'fill', 'alignment', 'border']);
   expect(names(root.firstChild)).toEqual(['b', 'sz', 'color', 'name']);
   expect(names(root.lastChild)).toEqual(['left', 'right', 'top', 'bottom', 'vertical', 'horizontal']);
   const layers = nativePivotPaintLayers([{ range: { r1: 3, c1: 2, r2: 5, c2: 4 }, dxf: write(style, { numberFormatId: 181 }) }]);
-  expect(nativePivotPaintAt(layers, 3, 2)).toMatchObject({ blBorder: { bs: 'thick', bc: '#102030' }, btBorder: { bs: 'double', bc: null }, bbBorder: { bs: 'dashed', bc: '#aabbcc' }, br: false, size: 16, indent: 3 });
+  expect(nativePivotPaintAt(layers, 3, 2)).toMatchObject({ blBorder: { bs: 'thick', bc: '#102030' }, btBorder: { bs: 'double', bc: null }, bbBorder: { bs: 'dashed', bc: C_aabbcc }, br: false, size: 16, indent: 3 });
 });
 it.each([
   { bold: null }, { italic: 1 }, { size: 0 }, { size: 546 }, { size: Infinity }, { font: null },
-  { color: undefined }, { color: '#abc' }, { bg: '#abcd' }, { bg: null }, { align: 'general' }, { valign: 'justify' },
+  { color: undefined }, { color: C_abc }, { bg: C_abcd }, { bg: null }, { align: 'general' }, { valign: 'justify' },
   { wrap: 1 }, { indent: 251 }, { indent: -1 }, { indent: 0.5 }, { rot: 91 }, { unknown: true },
   { fmt: 'currency' }, { code: '0' }, { fmt: 'custom', code: 42 },
   { bs: 'thin' }, { blBorder: { bs: 'thin' } }, { bl: false, blBorder: { bs: 'thin' } },
-  { bl: true, bs: 'dashDot' }, { bl: true, blBorder: { future: true } }, { bl: true, bc: '#abc' }, { bh: 'true' },
+  { bl: true, bs: 'dashDot' }, { bl: true, blBorder: { future: true } }, { bl: true, bc: C_abc }, { bh: 'true' },
 ])('rejects unresolved or unrepresentable paint %j without modifying it', style => {
   const before = structuredClone(style); expect(() => write(style)).toThrow(); expect(style).toEqual(before);
 });

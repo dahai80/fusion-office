@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 // The filter menu's value list skipped rows the user had hidden by hand while _applyFilter went on judging
 // them, so a row could be filtered out by a value that was never on offer to untick: tick everything the
@@ -29,9 +30,9 @@ describe('the filter menu lists the values of rows hidden by hand', () => {
 
   it('counts a hidden row\'s fill in the colour list too', () => {
     const { wb, id } = book();
-    wb.applyStyle(id, parseRange('A3:A3'), { bg: '#ffff00' });
+    wb.applyStyle(id, parseRange('A3:A3'), { bg: C_ffff00 });
     wb.setHidden(id, 'row', [2], true);
-    expect(wb.filterColors(id, 0)).toEqual([{ color: '#ffff00', count: 1 }, { color: '', count: 2 }]);
+    expect(wb.filterColors(id, 0)).toEqual([{ color: C_ffff00, count: 1 }, { color: '', count: 2 }]);
   });
 
   it('still filters a hidden row out when its value is unticked, and shows it again when it is ticked back', () => {

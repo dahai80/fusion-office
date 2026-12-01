@@ -1,3 +1,4 @@
+import { C_ff0000 } from '../tokens/colors.js';
 /** Native (x14) data-bar geometry, expressed as fractions of the drawable cell. */
 const clamp = x => Math.max(0, Math.min(1, x));
 const hex = (value, fallback) => /^#[0-9a-f]{6}$/i.test(value || '') ? value : fallback;
@@ -51,11 +52,11 @@ export function extendedDataBar(rule, value, min, max, color, rightToLeft = fals
   const mirror = rule.barDirection === 'rightToLeft' || (rule.barDirection == null || rule.barDirection === 'context') && rightToLeft;
   if (mirror) { left = 1 - left - length; axis = 1 - axis; reverse = !reverse; }
   const negative = value < 0;
-  const fill = negative && !rule.barNegativeColorSame ? hex(rule.barNegativeColor, '#ff0000') : color;
+  const fill = negative && !rule.barNegativeColorSame ? hex(rule.barNegativeColor, C_ff0000) : color;
   const border = hex(rule.barBorderColor, color);
   return { bar: length, barStart: clamp(left), barReverse: reverse, barColor: fill,
     barNative: true, barFullHeight: true, barGradient: rule.barGradient !== false,
-    ...(rule.barBorder ? { barBorderColor: negative && rule.barNegativeBorderColorSame === false ? hex(rule.barNegativeBorderColor, '#ff0000') : border } : {}),
+    ...(rule.barBorder ? { barBorderColor: negative && rule.barNegativeBorderColorSame === false ? hex(rule.barNegativeBorderColor, C_ff0000) : border } : {}),
     ...(mode !== 'none' && axis > 0 && axis < 1 ? { barAxis: axis, barAxisColor: hex(rule.barAxisColor, '#000000') } : {}),
     ...(rule.barOnly ? { barOnly: true } : {}) };
 }

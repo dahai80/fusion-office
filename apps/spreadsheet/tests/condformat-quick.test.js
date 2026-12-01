@@ -3,6 +3,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
 import { clearRules, presetRule, quickRule, subtractRange } from '../src/ui/condformat-quick.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
+import { C_63be7b, C_9c1c1c, C_9fdcb4, C_ffd6d6, C_ffffff } from '../src/tokens/colors.js';
 
 it('subtracts one rectangle from another into at most four pieces', () => {
   expect(subtractRange(parseRange('A1:C3'), parseRange('E5:F6'))).toEqual([parseRange('A1:C3')]);
@@ -21,17 +22,17 @@ it('applies quick rules that format the right cells and survive an XLSX round tr
   const wb = new Workbook();
   const id = wb.activeSheetId;
   [3, 6, 2, 9].forEach((n, r) => wb.setInput(id, r, 0, String(n)));
-  wb.addRule(id, quickRule(parseRange('A1:A4'), 'gt', { value: '4', style: { bg: '#ffd6d6', color: '#9c1c1c' } }));
+  wb.addRule(id, quickRule(parseRange('A1:A4'), 'gt', { value: '4', style: { bg: C_ffd6d6, color: C_9c1c1c } }));
   wb.addRule(id, quickRule(parseRange('A1:A4'), 'below', { style: { bold: true } }));
-  wb.addRule(id, presetRule(parseRange('A1:A4'), { kind: 'databar', barColor: '#9fdcb4' }));
+  wb.addRule(id, presetRule(parseRange('A1:A4'), { kind: 'databar', barColor: C_9fdcb4 }));
   const style = r => wb.conditionalStyle(id, r, 0, wb.getValue(id, r, 0)) || {};
-  expect(style(1)).toMatchObject({ bg: '#ffd6d6', color: '#9c1c1c' }); // 6 > 4
+  expect(style(1)).toMatchObject({ bg: C_ffd6d6, color: C_9c1c1c }); // 6 > 4
   expect(style(0).bg).toBeUndefined(); // 3
   expect(style(2).bold).toBe(true); // 2 is below the average of 5
   const back = await workbookFromFile(new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer()), 'cf.xlsx');
   const rules = back.sheet(back.activeSheetId).rules;
   expect(rules.map(r => r.type)).toEqual(['gt', 'formula', 'databar']);
-  expect(rules[0]).toMatchObject({ value: 4, style: { bg: '#ffd6d6', color: '#9c1c1c' } });
+  expect(rules[0]).toMatchObject({ value: 4, style: { bg: C_ffd6d6, color: C_9c1c1c } });
   expect(rules[1].value.replace(/^=/, '')).toBe('AND(ISNUMBER(A1),A1<AVERAGE($A$1:$A$4))');
 });
 
@@ -39,7 +40,7 @@ it('clears rules from the selection by trimming them, or from the whole sheet, i
   const wb = new Workbook();
   const id = wb.activeSheetId;
   wb.addRule(id, quickRule(parseRange('A1:A10'), 'gt', { value: '1', style: { bold: true } }));
-  wb.addRule(id, presetRule(parseRange('C1:C4'), { kind: 'scale', from: '#ffffff', to: '#63be7b' }));
+  wb.addRule(id, presetRule(parseRange('C1:C4'), { kind: 'scale', from: C_ffffff, to: C_63be7b }));
   expect(clearRules(wb, id, [parseRange('A4:A6')])).toBe(1);
   const areas = wb.sheet(id).rules.filter(r => r.type === 'gt').map(r => r.range);
   expect(areas).toEqual([parseRange('A1:A3'), parseRange('A7:A10')]);

@@ -9,13 +9,14 @@
  */
 
 import { isComposing, el, fieldId } from './dom.js';
+import { C_0070c0, C_00b050, C_00b0f0, C_0a63f0, C_0b0b0b, C_0e7490, C_1a73e8, C_1baf7a, C_4a3aa7, C_4a8dff, C_4f4e4b, C_6b6964, C_7030a0, C_8a5a00, C_918f88, C_92d050, C_9d174d, C_b45309, C_c00000, C_c22a2a, C_c3c2b7, C_dff3f6, C_e0ecff, C_e3f5e1, C_e7e6e1, C_e87ba4, C_eb6834, C_ebe6fb, C_eda100, C_f2f1ee, C_fbe4ef, C_fde8e8, C_fdebd3, C_fef3c7, C_ff0000, C_ffc000, C_ffff00, C_ffffff } from '../tokens/colors.js';
 
 const RECENT_KEY = 'spreadsheet:recentColors';
 const MAX_RECENT = 6;
 
 export const isHex = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
 
-/** "#abc", "abc", "#AABBCC" → "#aabbcc"; null when it is not a color. */
+/** "abc", "abc", "AABBCC" → "aabbcc"; null when it is not a color. */
 export function normalizeHex(text) {
   let t = String(text || '').trim().replace(/^#/, '');
   if (/^[0-9a-f]{3}$/i.test(t)) t = t.split('').map((ch) => ch + ch).join('');
@@ -25,20 +26,20 @@ export function normalizeHex(text) {
 // The names of the palettes' own colours (the toolbar's text, fill and border colours, the sheet tab colours and
 // Excel's Standard Colors), as a person reads them, not as a hex code.
 const COLOR_NAMES = new Map([
-  ['#0b0b0b', 'Black'], ['#4f4e4b', 'Charcoal'], ['#6b6964', 'Dark Gray'], ['#918f88', 'Gray'], ['#c3c2b7', 'Silver'],
-  ['#e7e6e1', 'Light Gray'], ['#f2f1ee', 'Lightest Gray'], ['#ffffff', 'White'],
-  ['#c22a2a', 'Red'], ['#b45309', 'Dark Orange'], ['#8a5a00', 'Brown'], ['#006300', 'Dark Green'], ['#0e7490', 'Teal'],
-  ['#0a63f0', 'Blue'], ['#4a3aa7', 'Purple'], ['#9d174d', 'Dark Pink'],
-  ['#fde8e8', 'Light Red'], ['#fdebd3', 'Light Orange'], ['#fef3c7', 'Light Yellow'], ['#e3f5e1', 'Light Green'],
-  ['#dff3f6', 'Light Teal'], ['#e0ecff', 'Light Blue'], ['#ebe6fb', 'Light Purple'], ['#fbe4ef', 'Light Pink'],
-  ['#eb6834', 'Orange'], ['#eda100', 'Amber'], ['#1baf7a', 'Green'], ['#e87ba4', 'Pink'],
-  ['#c00000', 'Dark Red'], ['#ff0000', 'Red'], ['#ffc000', 'Orange'], ['#ffff00', 'Yellow'], ['#92d050', 'Light Green'],
-  ['#00b050', 'Green'], ['#00b0f0', 'Light Blue'], ['#0070c0', 'Blue'], ['#002060', 'Dark Blue'], ['#7030a0', 'Purple'],
+  [C_0b0b0b, 'Black'], [C_4f4e4b, 'Charcoal'], [C_6b6964, 'Dark Gray'], [C_918f88, 'Gray'], [C_c3c2b7, 'Silver'],
+  [C_e7e6e1, 'Light Gray'], [C_f2f1ee, 'Lightest Gray'], [C_ffffff, 'White'],
+  [C_c22a2a, 'Red'], [C_b45309, 'Dark Orange'], [C_8a5a00, 'Brown'], ['#006300', 'Dark Green'], [C_0e7490, 'Teal'],
+  [C_0a63f0, 'Blue'], [C_4a3aa7, 'Purple'], [C_9d174d, 'Dark Pink'],
+  [C_fde8e8, 'Light Red'], [C_fdebd3, 'Light Orange'], [C_fef3c7, 'Light Yellow'], [C_e3f5e1, 'Light Green'],
+  [C_dff3f6, 'Light Teal'], [C_e0ecff, 'Light Blue'], [C_ebe6fb, 'Light Purple'], [C_fbe4ef, 'Light Pink'],
+  [C_eb6834, 'Orange'], [C_eda100, 'Amber'], [C_1baf7a, 'Green'], [C_e87ba4, 'Pink'],
+  [C_c00000, 'Dark Red'], [C_ff0000, 'Red'], [C_ffc000, 'Orange'], [C_ffff00, 'Yellow'], [C_92d050, 'Light Green'],
+  [C_00b050, 'Green'], [C_00b0f0, 'Light Blue'], [C_0070c0, 'Blue'], ['#002060', 'Dark Blue'], [C_7030a0, 'Purple'],
 ]);
 
 /**
  * What a colour swatch is called: its palette name ("Light Blue"), or for any other colour a plain description
- * of it with its code ("Dark green, #1e5631"), so a screen reader says more than six hex digits.
+ * of it with its code ("Dark green, 1e5631"), so a screen reader says more than six hex digits.
  */
 export function colorLabel(value) {
   const hex = normalizeHex(value);
@@ -86,7 +87,7 @@ function native() {
 /** Open the browser color picker near `anchor`; onPick(hex) when a color is chosen. */
 export function pickCustomColor({ current = null, anchor = null, onPick }) {
   const input = native();
-  input.value = isHex(current) ? current.toLowerCase() : '#4a8dff';
+  input.value = isHex(current) ? current.toLowerCase() : C_4a8dff;
   // Sit where the swatch was so the picker popover opens next to it.
   const rect = anchor?.getBoundingClientRect?.();
   input.style.left = `${Math.round(rect ? rect.left : window.innerWidth / 2)}px`;
@@ -112,7 +113,7 @@ export function customColorRows({ current = null, onPick, role = 'menuitemradio'
     onclick: (e) => pickCustomColor({ current, anchor: e.currentTarget, onPick }),
   });
   // A red border alone says nothing to a screen reader: the field is marked invalid and told why.
-  const hexHint = el('p.field-error', { id: fieldId('hex-error'), hidden: true, role: 'alert', style: { margin: '0', padding: '0 8px 8px' } }, 'Enter a color like #1a73e8');
+  const hexHint = el('p.field-error', { id: fieldId('hex-error'), hidden: true, role: 'alert', style: { margin: '0', padding: '0 8px 8px' } }, 'Enter a color like ' + C_1a73e8 + '');
   const hexInput = el('input.input.color-hex', {
     type: 'text', placeholder: '#rrggbb', 'aria-label': `${label} as a hex code`, value: chosen || '',
     spellcheck: false, autocomplete: 'off', maxlength: 7, 'aria-describedby': hexHint.id,

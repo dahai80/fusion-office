@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as XLSX from '../src/vendor/xlsx.mjs';
 import { Workbook } from '../src/core/workbook.js';
 import { META_SHEET, workbookFromFile, workbookToXlsx } from '../src/core/io.js';
+import { C_ffeeaa } from '../src/tokens/colors.js';
 
 describe('metadata sheet name collisions', () => {
   it.each(['__proto__', 'constructor', 'toString'])('preserves metadata for a sheet named %s', async (name) => {
@@ -9,11 +10,11 @@ describe('metadata sheet name collisions', () => {
     const id = wb.activeSheetId;
     wb.renameSheet(id, name);
     wb.setInput(id, 0, 0, '42');
-    wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bold: true, bg: '#ffeeaa' });
+    wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bold: true, bg: C_ffeeaa });
     wb.setFrozen(id, 2, 1);
     const back = await workbookFromFile(await workbookToXlsx(wb), 'named.xlsx');
     expect(back.activeSheet.name).toBe(name);
-    expect(back.getCell(back.activeSheetId, 0, 0)).toMatchObject({ v: 42, s: { bold: true, bg: '#ffeeaa' } });
+    expect(back.getCell(back.activeSheetId, 0, 0)).toMatchObject({ v: 42, s: { bold: true, bg: C_ffeeaa } });
     expect(back.activeSheet.frozenRows).toBe(2);
     expect(back.activeSheet.frozenCols).toBe(1);
   });

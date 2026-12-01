@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { MAX_ROW, MAX_COL, adjustRefForInsert } from '../src/core/refs.js';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 const column = { r1: 0, c1: 1, r2: MAX_ROW, c2: 1 };
 function edgeBook() {
   return new Workbook({ sheets: [{ name: 'Sheet1', rows: 100, cols: 26,
     cells: { '0,1': { v: 5 }, '0,3': { f: 'SUM(B1:B1048576)' }, '0,4': { f: 'B1048576' }, '0,5': { f: 'SUM(A1:XFD1)' } },
-    rules: [{ type: 'gt', value: 3, range: { ...column }, style: { bg: '#ffff00' } }],
+    rules: [{ type: 'gt', value: 3, range: { ...column }, style: { bg: C_ffff00 } }],
     validations: [{ type: 'number', range: { ...column } }],
     protectedRanges: [{ range: { ...column } }],
     charts: [{ type: 'column', range: { ...column }, anchor: { r: 0, c: 7 } }] }] });

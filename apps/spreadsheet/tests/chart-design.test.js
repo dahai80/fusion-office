@@ -7,6 +7,7 @@ import * as X from '../src/vendor/xlsx.mjs';
 import { newExcelChart } from '../src/core/chart-subtypes.js';
 import { CHART_STYLES, chartElementPatch, chartElementState, chartSeriesSources, chartStylePatch, colorPalettes, colorsPatch, detachedChart,
   elementFormatPatch, quickLayoutPatch, quickLayoutsFor, recommendedSubtypes, seriesSourcesPatch, switchRowColumnPatch } from '../src/core/chart-design.js';
+import { C_00ff00, C_4472c4, C_5b9bd5, C_70ad47, C_a5a5a5, C_ed7d31, C_eeeeee, C_ff0000, C_ffc000, C_fff2cc, C_ffff00, C_ffffff } from '../src/tokens/colors.js';
 
 function setup(subtype = 'columnClustered', rows = [['Month', 'North', 'South'], ['Jan', 12, 9], ['Feb', 15, 11], ['Mar', 9, 14]]) {
   const wb = new Workbook();
@@ -69,15 +70,15 @@ describe('Quick Layout, Chart Styles and Change Colors', () => {
     apply(chartStylePatch(chart(), 6, { seriesCount: 2 }));
     expect(chart().appearance.background).toBe('#404040');
     apply(chartStylePatch(chart(), 1, { seriesCount: 2 }));
-    expect(chart().appearance.background).toBe('#ffffff');
+    expect(chart().appearance.background).toBe(C_ffffff);
   });
 
   it('colours series from a palette built on the theme accents', () => {
     const { chart, apply } = setup();
-    const { colorful, monochromatic } = colorPalettes(['#4472c4', '#ed7d31', '#a5a5a5', '#ffc000', '#5b9bd5', '#70ad47']);
+    const { colorful, monochromatic } = colorPalettes([C_4472c4, C_ed7d31, C_a5a5a5, C_ffc000, C_5b9bd5, C_70ad47]);
     expect(colorful).toHaveLength(4);
     expect(monochromatic).toHaveLength(6);
-    expect(colorful[0].colors[0]).toBe('#4472c4');
+    expect(colorful[0].colors[0]).toBe(C_4472c4);
     apply(colorsPatch(chart(), monochromatic[1].colors, 2));
     expect(chart().colors).toEqual(monochromatic[1].colors.slice(0, 2));
   });
@@ -130,24 +131,24 @@ describe('Select Data and Switch Row/Column', () => {
 describe('Format: Shape Fill, Outline and Effects', () => {
   it('formats the chart area, plot area, title, legend, a series and a point', () => {
     const { chart, apply, svg } = setup();
-    apply(elementFormatPatch(chart(), 'chartArea', { fill: '#fff2cc', outline: '#000000' }));
-    expect(chart().appearance).toMatchObject({ background: '#fff2cc', borderColor: '#000000' });
-    apply(elementFormatPatch(chart(), 'plotArea', { fill: '#eeeeee' }));
+    apply(elementFormatPatch(chart(), 'chartArea', { fill: C_fff2cc, outline: '#000000' }));
+    expect(chart().appearance).toMatchObject({ background: C_fff2cc, borderColor: '#000000' });
+    apply(elementFormatPatch(chart(), 'plotArea', { fill: C_eeeeee }));
     expect(svg()).toContain('data-el="plotArea" x=');
-    expect(svg()).toContain('fill="#eeeeee"');
-    apply(elementFormatPatch(chart(), 'title', { fill: '#ffff00', outline: '#ff0000' }));
-    expect(chart().appearance.titleBox).toEqual({ fill: '#ffff00', stroke: '#ff0000' });
+    expect(svg()).toContain('fill="' + C_eeeeee + '"');
+    apply(elementFormatPatch(chart(), 'title', { fill: C_ffff00, outline: C_ff0000 }));
+    expect(chart().appearance.titleBox).toEqual({ fill: C_ffff00, stroke: C_ff0000 });
     apply(elementFormatPatch(chart(), 'legend', { outline: '#333333' }));
     expect(chart().appearance.legendBox.stroke).toBe('#333333');
-    apply(elementFormatPatch(chart(), 'series:1', { fill: '#00ff00', outline: '#000000', outlineWidth: 2 }));
-    expect(chart().colors[1]).toBe('#00ff00');
+    apply(elementFormatPatch(chart(), 'series:1', { fill: C_00ff00, outline: '#000000', outlineWidth: 2 }));
+    expect(chart().colors[1]).toBe(C_00ff00);
     expect(chart().appearance.bars[1]).toMatchObject({ stroke: '#000000', strokeWidth: 2 });
     apply(elementFormatPatch(chart(), 'point:0:2', { fill: '#123456' }));
     expect(chart().appearance.pointColors[0]).toEqual([{ index: 2, color: '#123456' }]);
     apply(elementFormatPatch(chart(), 'series:0', { effect: { shadow: true } }));
     expect(svg()).toContain('filter="url(#chart-fx-shadow)"');
-    apply(elementFormatPatch(chart(), 'gridlines-y', { outline: '#ff0000' }));
-    expect(svg()).toMatch(/stroke="#ff0000"[^>]*data-el="gridlines-y"/);
+    apply(elementFormatPatch(chart(), 'gridlines-y', { outline: C_ff0000 }));
+    expect(svg()).toMatch(new RegExp('stroke="' + C_ff0000 + '"[^>]*data-el="gridlines-y"'));
   });
 });
 

@@ -6,6 +6,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { paintDataBar } from '../src/ui/data-bar.js';
 import { buildPrintTable } from '../src/ui/print.js';
 import { cellsToHtml, parseHtmlClipboard, cellsFromHtmlRows } from '../src/core/clipboard.js';
+import { C_abcdef } from '../src/tokens/colors.js';
 
 // App bars intentionally use a continuous minimum-to-maximum scale, including
 // for negative values, and keep their historical full bar for a zero span.
@@ -41,7 +42,7 @@ it('preserves small, constant, reversed, positive and negative bound behavior', 
 const make = () => {
   const wb = new Workbook(), id = wb.activeSheetId;
   wb.setCells(id, [-1e308, -5e307, 0, 5e307, 1e308].map((v, r) => ({ r, c: 0, cell: { v } })));
-  wb.addRule(id, { type: 'databar', range: { r1: 0, c1: 0, r2: 4, c2: 0 }, style: {}, barColor: '#abcdef' });
+  wb.addRule(id, { type: 'databar', range: { r1: 0, c1: 0, r2: 4, c2: 0 }, style: {}, barColor: C_abcdef });
   return wb;
 };
 const bars = wb => Array.from({ length: 5 }, (_, r) => wb.conditionalStyle(wb.activeSheetId, r, 0, wb.getValue(wb.activeSheetId, r, 0)).bar);

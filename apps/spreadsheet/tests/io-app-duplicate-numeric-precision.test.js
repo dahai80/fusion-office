@@ -3,6 +3,7 @@ import {Workbook} from '../src/core/workbook.js';
 import {workbookFromFile,workbookToXlsx} from '../src/core/io.js';
 import {conditionalRuleFormula} from '../src/core/condformat-formula.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_b6e6ad } from '../src/tokens/colors.js';
 
 const cases=[
  ['unit',[1,1.000000000000001,1],[true,false,true]],
@@ -24,7 +25,7 @@ it.each(cases)('keeps app-authored numeric duplicate identities after native-onl
  for(const type of ['dup','unique']){
   let wb=new Workbook(),id=wb.activeSheetId;
   wb.setCells(id,values.map((v,r)=>({r,c:2,cell:typeof v==='object'?v:{v}})));
-  const rule={type,range:{r1:0,c1:2,r2:values.length-1,c2:2},style:{bg:'#b6e6ad'}};
+  const rule={type,range:{r1:0,c1:2,r2:values.length-1,c2:2},style:{bg:C_b6e6ad}};
   wb.addRule(id,rule);
   const expected=duplicates.map(v=>type==='dup'?v:!v);
   const read=()=>values.map((_,r)=>!!wb.conditionalStyle(id,r,2,wb.getValue(id,r,2))?.bg);

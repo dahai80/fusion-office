@@ -3,9 +3,10 @@ import { Workbook } from '../src/core/workbook.js';
 import { mapPasteMerges, planPasteMerges } from '../src/core/paste-merges.js';
 import * as X from '../src/vendor/xlsx.mjs';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
+import { C_abcdef } from '../src/tokens/colors.js';
 
 const merged = [{ r1: 0, c1: 0, r2: 0, c2: 1 }];
-const cells = [[{ v: 'Title', s: { bg: '#abcdef' } }, null], [{ v: 12 }, { v: 13 }]];
+const cells = [[{ v: 'Title', s: { bg: C_abcdef } }, null], [{ v: 12 }, { v: 13 }]];
 const values = wb => wb.rangeValues(wb.activeSheetId, { r1: 3, c1: 2, r2: 4, c2: 3 });
 
 it('pastes cells, notes and merges in one reversible step and exports native merge geometry', async () => {
@@ -91,11 +92,11 @@ it('does not hide old destination values under a merged skip-blanks paste', () =
 it('copies covered-cell styles when incoming geometry replaces an offset destination merge', () => {
   const wb = new Workbook(), id = wb.activeSheetId;
   wb.setInput(id, 1, 2, 'Old'); wb.mergeCells(id, { r1: 1, c1: 1, r2: 1, c2: 2 });
-  const block = Array.from({ length: 2 }, () => Array.from({ length: 3 }, () => ({ v: null, s: { bg: '#abcdef' } })));
+  const block = Array.from({ length: 2 }, () => Array.from({ length: 3 }, () => ({ v: null, s: { bg: C_abcdef } })));
   block[0][0].v = 'New';
   wb.pasteCells(id, block, 0, 0, null, null, { merges: [{ r1: 0, c1: 0, r2: 1, c2: 2 }] });
   expect(wb.activeSheet.merges).toEqual([{ r1: 0, c1: 0, r2: 1, c2: 2 }]);
-  expect(wb.styleAt(id, 1, 2).bg).toBe('#abcdef');
+  expect(wb.styleAt(id, 1, 2).bg).toBe(C_abcdef);
   wb.unmergeCells(id, { r1: 0, c1: 0, r2: 1, c2: 2 });
   expect(wb.getValue(id, 1, 2)).toBeNull();
 });

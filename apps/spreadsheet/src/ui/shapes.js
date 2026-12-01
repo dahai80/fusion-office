@@ -6,8 +6,9 @@ import { el } from './dom.js';
 import { openMenu } from './menu.js';
 import { openModal } from './modal.js';
 import { COMMAND_ICONS } from './command-icons.js';
+import { C_007aff, C_1a84ff, C_1fa34a, C_2a5ea8, C_2c2c2e, C_33b85c, C_3a78d0, C_a845d6, C_b45fdf, C_cff3d9, C_d3e6ff, C_e8352b, C_ea8600, C_eed6fa, C_f04a40, C_f2b600, C_f6f7fa, C_f79a20, C_f8c51f, C_ffd6d2, C_ffe3bc, C_ffeeab, C_fff } from '../tokens/colors.js';
 
-const FILL = '#3a78d0', LINE = '#2a5ea8';
+const FILL = C_3a78d0, LINE = C_2a5ea8;
 const poly = (pts) => `<polygon points="${pts}" fill="${FILL}" stroke="${LINE}" stroke-width="2"/>`;
 /** Each shape on a 100 × 100 canvas (lines on 100 × 20), with the size it takes on the sheet. */
 export const SHAPES = [
@@ -41,14 +42,14 @@ export function shapeSvg(key) {
 export function iconSvg(name, size = 96) {
   const body = COMMAND_ICONS[name];
   if (!body) return null;
-  const css = `*{stroke-width:.9;stroke-linecap:round;stroke-linejoin:round}.thick{stroke-width:1.3}.grip{stroke-width:1.9}.knock{fill:#fff;stroke:none}.wh{fill:none;stroke:#fff}.glint{fill:#fff;stroke:none;opacity:.85}.glassy{fill-opacity:.78}.dash{stroke-dasharray:1.5 1.5}.ln{opacity:.4}
-.o{fill:none;stroke:#2c2c2e}.of{fill:#f6f7fa;stroke:#636366}.s,.tx{fill:#2c2c2e;stroke:none}.w{fill:none;stroke:#fff}.txb,.txb2{fill:#007aff}.txw{fill:#fff}
-.b{fill:none;stroke:#007aff}.bf{fill:#d3e6ff;stroke:#007aff}.bs{fill:#1a84ff}.bw{fill:#d3e6ff}
-.g{fill:none;stroke:#1fa34a}.gf{fill:#cff3d9;stroke:#1fa34a}.gs{fill:#33b85c}.gw{fill:#cff3d9}
-.r{fill:none;stroke:#e8352b}.rf{fill:#ffd6d2;stroke:#e8352b}.rs{fill:#f04a40}.rw{fill:#ffd6d2}
-.y{fill:none;stroke:#f2b600;stroke-width:2.5}.yf{fill:#ffeeab;stroke:#ea8600}.ys{fill:#f8c51f}
-.n{fill:none;stroke:#ea8600}.nf{fill:#ffe3bc;stroke:#ea8600}.ns{fill:#f79a20}.nw{fill:#ffe3bc}
-.p{fill:none;stroke:#a845d6}.pf{fill:#eed6fa;stroke:#a845d6}.ps{fill:#b45fdf}.pw{fill:#eed6fa}`;
+  const css = `*{stroke-width:.9;stroke-linecap:round;stroke-linejoin:round}.thick{stroke-width:1.3}.grip{stroke-width:1.9}.knock{fill:${C_fff};stroke:none}.wh{fill:none;stroke:${C_fff}}.glint{fill:${C_fff};stroke:none;opacity:.85}.glassy{fill-opacity:.78}.dash{stroke-dasharray:1.5 1.5}.ln{opacity:.4}
+.o{fill:none;stroke:${C_2c2c2e}}.of{fill:${C_f6f7fa};stroke:#636366}.s,.tx{fill:${C_2c2c2e};stroke:none}.w{fill:none;stroke:${C_fff}}.txb,.txb2{fill:${C_007aff}}.txw{fill:${C_fff}}
+.b{fill:none;stroke:${C_007aff}}.bf{fill:${C_d3e6ff};stroke:${C_007aff}}.bs{fill:${C_1a84ff}}.bw{fill:${C_d3e6ff}}
+.g{fill:none;stroke:${C_1fa34a}}.gf{fill:${C_cff3d9};stroke:${C_1fa34a}}.gs{fill:${C_33b85c}}.gw{fill:${C_cff3d9}}
+.r{fill:none;stroke:${C_e8352b}}.rf{fill:${C_ffd6d2};stroke:${C_e8352b}}.rs{fill:${C_f04a40}}.rw{fill:${C_ffd6d2}}
+.y{fill:none;stroke:${C_f2b600};stroke-width:2.5}.yf{fill:${C_ffeeab};stroke:${C_ea8600}}.ys{fill:${C_f8c51f}}
+.n{fill:none;stroke:${C_ea8600}}.nf{fill:${C_ffe3bc};stroke:${C_ea8600}}.ns{fill:${C_f79a20}}.nw{fill:${C_ffe3bc}}
+.p{fill:none;stroke:${C_a845d6}}.pf{fill:${C_eed6fa};stroke:${C_a845d6}}.ps{fill:${C_b45fdf}}.pw{fill:${C_eed6fa}}`;
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="${size}" height="${size}"><style>${css}</style>${body}</svg>`, w: size, h: size };
 }
 

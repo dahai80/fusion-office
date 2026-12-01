@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 // A drag-move carried notes, merges, validation rules and conditional formats
 // along with the cells; a cut followed by a paste left them all at the source.
@@ -12,7 +13,7 @@ function book() {
   wb.setNote(id, 0, 0, 'a note');
   wb.mergeCells(id, { r1: 0, c1: 0, r2: 0, c2: 1 });
   wb.addValidation(id, { type: 'number', range: { r1: 1, c1: 0, r2: 1, c2: 0 } });
-  wb.addRule(id, { type: 'gt', value: 3, range: { r1: 1, c1: 0, r2: 1, c2: 1 }, style: { bg: '#ffff00' } });
+  wb.addRule(id, { type: 'gt', value: 3, range: { r1: 1, c1: 0, r2: 1, c2: 1 }, style: { bg: C_ffff00 } });
   return { wb, id };
 }
 const cutBlock = (wb, id, range) => {

@@ -3,6 +3,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { MAX_COL, MAX_ROW } from '../src/core/refs.js';
 import { DRAFT_ENCODING, packDraftWorkbook, unpackDraftWorkbook } from '../src/lib/draft-codec.js';
 import { clearDraft, draftKey, draftRevision, listDrafts, loadDraft, moveDraft, parkDraft, readableDraft, saveDraft } from '../src/lib/drafts.js';
+import { C_abcdef } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   const values = new Map();
@@ -15,7 +16,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 it('keeps small books with whole-column formatting below the existing draft cap without losing metadata', () => {
-  const style = { font: 'arial', fs: 16, bold: true, bg: '#112233', color: '#abcdef', align: 'center', wrap: true, code: '0.0000' };
+  const style = { font: 'arial', fs: 16, bold: true, bg: '#112233', color: C_abcdef, align: 'center', wrap: true, code: '0.0000' };
   const columns = Object.fromEntries(Array.from({ length: MAX_COL + 1 }, (_, c) => [c, style]));
   const widths = Object.fromEntries(Array.from({ length: MAX_COL + 1 }, (_, c) => [c, { width: c % 3 ? 8.43 : 12.7, pixels: c % 3 ? 64 : 94 }]));
   const wb = new Workbook({ sheets: ['Summary', 'Details'].map(name => ({ name, colStyles: columns,
@@ -38,7 +39,7 @@ it('keeps small books with whole-column formatting below the existing draft cap 
 });
 
 it('preserves sparse indices, row metadata, false/zero values, and native width precision', () => {
-  const style = { bold: false, indent: 0, color: '#123456', bg: '#abcdef' };
+  const style = { bold: false, indent: 0, color: '#123456', bg: C_abcdef };
   const book = { sheets: [{ cells: {}, colStyles: { 1: style, 7: style, [MAX_COL]: style },
     rowStyles: { 0: style, 20: style, [MAX_ROW]: style },
     nativeWidths: { font: { name: 'Arial', sz: 11 }, cols: { 0: { width: 0, pixels: 1 }, 2: { width: 13.7109375, pixels: 101 }, 4: { width: 13.7109375, pixels: 101 } } } }] };

@@ -3,6 +3,7 @@ import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { openSparklineDialog } from '../src/ui/sparklinedialog.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_ff0088 } from '../src/tokens/colors.js';
 beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal('matchMedia', () => ({ matches: true })); document.body.innerHTML = '<div id="app"></div>'; });
 afterEach(() => { closeAllModals(); vi.runAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); document.body.replaceChildren(); });
 const setup = () => {
@@ -37,7 +38,7 @@ it('edits axes and colors and validates the date-category count', () => {
   change('Use a date axis', true); expect(input('Date range for the group').disabled).toBe(false);
   change('Date range for the group', 'A4:B4'); save(); expect(wb.canUndo()).toBe(false);
   expect(input('Date range for the group').getAttribute('aria-invalid')).toBe('true');
-  change('Date range for the group', 'A4:C4'); change('Series color', '#ff0088'); change('Minimum scale', 'custom'); change('Minimum value', '-5'); save();
+  change('Date range for the group', 'A4:C4'); change('Series color', C_ff0088); change('Minimum scale', 'custom'); change('Minimum value', '-5'); save();
   expect(wb.sheet('s').sparklineGroups[0]).toMatchObject({ dateAxis: true, dateFormula: 'A4:C4', minAxisType: 'custom', manualMin: -5, colorSeries: { rgb: 'FFFF0088' } });
 });
 it('no-op save does not flatten theme colors or create history', () => {

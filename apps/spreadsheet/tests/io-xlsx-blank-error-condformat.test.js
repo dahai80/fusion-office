@@ -9,9 +9,10 @@ import { cellName } from '../src/core/cell.js';
 import { xmlText } from '../src/core/xlsx-export-styles.js';
 import { otherProgramsXlsx } from './helpers/xlsx-fixture.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_b6e6ad } from '../src/tokens/colors.js';
 
 const native = JSON.parse(fs.readFileSync('tests/fixtures/reference-blank-error-condformat.json', 'utf8'));
-const paint = { bg: '#b6e6ad' };
+const paint = { bg: C_b6e6ad };
 const look = (wb, r, c) => wb.conditionalStyle(wb.activeSheetId, r, c, wb.getValue(wb.activeSheetId, r, c));
 const ruleXml = (type, formula, sqref, extra = '') => `<conditionalFormatting sqref="${sqref}"><cfRule type="${type}" dxfId="0" priority="1" ${extra}>${formula == null ? '' : `<formula>${xmlText(formula)}</formula>`}</cfRule></conditionalFormatting>`;
 const ordinaryFormula = (type, cell) => type === 'containsBlanks' ? `LEN(TRIM(${cell}))=0`

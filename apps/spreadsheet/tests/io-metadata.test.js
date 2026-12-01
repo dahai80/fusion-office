@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import * as XLSX from '../src/vendor/xlsx.mjs';
 import { META_SHEET, workbookFromFile, workbookToXlsx, sheetToHtml } from '../src/core/io.js';
+import { C_ABCDEF, C_fef3c7 } from '../src/tokens/colors.js';
 
 afterEach(() => { delete Object.prototype.s; });
 
@@ -93,19 +94,19 @@ describe('style values from the metadata sheet', () => {
 
   it('drops colors, alignments, and sizes that are not well formed, keeping the rest', async () => {
     const wb = await importStyles({ '0,0': {
-      bold: true, color: 'red;background:url(https://attacker.example/beacon)', bg: '#ABCDEF', align: 'right;color:red', valign: 'top',
+      bold: true, color: 'red;background:url(https://attacker.example/beacon)', bg: C_ABCDEF, align: 'right;color:red', valign: 'top',
       size: '12px;color:red', indent: { toString: () => '1;x' }, dec: 2,
     } });
-    expect(wb.getCell(wb.activeSheetId, 0, 0).s).toEqual({ bold: true, bg: '#ABCDEF', valign: 'top', dec: 2 });
+    expect(wb.getCell(wb.activeSheetId, 0, 0).s).toEqual({ bold: true, bg: C_ABCDEF, valign: 'top', dec: 2 });
   });
 
   it('writes only well-formed style values into the exported web page', async () => {
-    const wb = await importStyles({ '0,0': { color: 'red;background:url(https://attacker.example/beacon)', bg: '#fef3c7', align: 'left' } });
+    const wb = await importStyles({ '0,0': { color: 'red;background:url(https://attacker.example/beacon)', bg: C_fef3c7, align: 'left' } });
     // A style that slipped past the import (an older file, a future key) is still written safely.
     wb.activeSheet.cells.get('0,0').s.size = '13px;background:url(https://attacker.example/x)';
     const html = sheetToHtml(wb, wb.activeSheetId);
     expect(html).not.toContain('attacker.example');
-    expect(html).toContain('background-color:#fef3c7');
+    expect(html).toContain('background-color:' + C_fef3c7 + '');
     expect(html).toContain('text-align:left');
   });
 });

@@ -15,6 +15,7 @@ import { taskListXlsx } from './helpers/xlsx-task-list-fixture.js';
 import { loanXlsx } from './helpers/xlsx-loan-fixture.js';
 import { shapeXlsx } from './helpers/xlsx-shape-fixture.js';
 import { buildPrintSheet } from '../src/ui/print.js';
+import { C_ad3456 } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return 1000; } });
@@ -380,7 +381,7 @@ it('renders reference font colors in cells, table headers and print, and updates
   };
   try {
     await flush(); check('rgb(40, 104, 68)');
-    wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { color: '#ad3456' });
+    wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { color: C_ad3456 });
     await flush(); check('rgb(173, 52, 86)');
     wb.undo(); await flush(); check('rgb(40, 104, 68)');
   } finally { grid.destroy(); }

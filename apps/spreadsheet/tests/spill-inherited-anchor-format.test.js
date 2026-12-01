@@ -2,9 +2,10 @@ import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx, workbookToOds } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 function book(axis, own) {
-  const style = { fmt: 'currency', cur: 'USD', dec: 2, bold: true, bg: '#ffff00' };
+  const style = { fmt: 'currency', cur: 'USD', dec: 2, bold: true, bg: C_ffff00 };
   return new Workbook({ sheets: [{ name: 'Prices',
     ...(axis === 'row' ? { rowStyles: { 0: style } } : { colStyles: { 0: style } }),
     cells: { '0,0': { f: axis === 'row' ? 'SEQUENCE(3)' : 'SEQUENCE(1,3)', ...(own ? { s: own } : {}) } },

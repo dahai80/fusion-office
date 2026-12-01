@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { FUNCTIONS, compareValues, criteriaMatcher } from '../src/core/formula/functions.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as XLSX from '../src/vendor/xlsx.mjs';
+import { C_abcdef } from '../src/tokens/colors.js';
 
 const native = JSON.parse(readFileSync(new URL('./fixtures/reference-comparison-spaces.json', import.meta.url)));
 const separators = native.rows.filter(row => /\p{Zs}/u.test(row.value)).map(row => row.value[1]);
@@ -83,11 +84,11 @@ describe('Excel space-separator comparison', () => {
     const wb = new Workbook(), id = wb.activeSheetId;
     wb.setCells(id, [{ r: 0, c: 0, cell: { v: 'a\u2007b' } }]);
     wb.setInput(id, 0, 1, '=COUNTIF(A:A,"a b")+COUNTIF(A:A,"a b")');
-    wb.addRule(id, { type: 'formula', range: { r1: 0, c1: 0, r2: 4, c2: 0 }, value: 'COUNTIF($A$1:$A$5,A1)>1', style: { bg: '#abcdef' } });
+    wb.addRule(id, { type: 'formula', range: { r1: 0, c1: 0, r2: 4, c2: 0 }, value: 'COUNTIF($A$1:$A$5,A1)>1', style: { bg: C_abcdef } });
     expect(wb.getValue(id, 0, 1)).toBe(2);
     wb.setCells(id, [{ r: 1, c: 0, cell: { v: 'a b' } }]);
     expect(wb.getValue(id, 0, 1)).toBe(4);
-    expect(wb.conditionalStyle(id, 0, 0, wb.getValue(id, 0, 0))?.bg).toBe('#abcdef');
+    expect(wb.conditionalStyle(id, 0, 0, wb.getValue(id, 0, 0))?.bg).toBe(C_abcdef);
     wb.undo();
     expect(wb.getValue(id, 0, 1)).toBe(2);
     expect(wb.conditionalStyle(id, 0, 0, wb.getValue(id, 0, 0))?.bg).toBeUndefined();

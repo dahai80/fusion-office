@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { stylesheet, declared, themeTokens, parseColor, contrast } from './helpers/css.js';
 import { FILL_COLORS } from '../src/ui/toolbar.js';
+import { C_c3c2b7 } from '../src/tokens/colors.js';
 
 const css = stylesheet('grid.css');
 
@@ -31,7 +32,7 @@ describe('the active cell border', () => {
       const bg = parseColor(fill);
       // The one exception: the light theme's mid grey, where the accent is 2.9:1 and a white line
       // cannot help. A dark line would fix it, but at the price of a dark ring on every plain cell.
-      const floor = theme === 'light' && fill === '#c3c2b7' ? 2.85 : 3;
+      const floor = theme === 'light' && fill === C_c3c2b7 ? 2.85 : 3;
       expect(Math.max(contrast(accent, bg), contrast(line, bg)), `${theme}: ${fill}`).toBeGreaterThanOrEqual(floor);
     }
   });

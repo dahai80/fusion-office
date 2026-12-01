@@ -2,6 +2,7 @@ import {expect,it} from 'vitest';
 import {MAX_ROW,MAX_COL} from '../src/core/refs.js';
 import {Workbook} from '../src/core/workbook.js';
 import {workbookFromFile,workbookToXlsx,workbookToOds} from '../src/core/io.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 function setup(external=false,formula=null) {
   const data={name:'Data',cells:Object.fromEntries(Array.from({length:12},(_,r)=>[`${r},4`,{v:r%3===0?9:3}]))};
   const owner=external?{name:'Report',protected:true}:data;
@@ -37,7 +38,7 @@ it.each(['row','col'])('continues the criterion on replacement cells when a %s b
   for(let r=3;r<=8;r++)expect(wb.sheet(id).filterHidden.has(r)).toBe(!(wb.getValue(id,r,2)>0));
 });
 it('refreshes dependent color and value filters after source formulas move',()=>{
-  const wb=new Workbook({sheets:[{name:'Data',cells:{'1,1':{f:'ROW()'}}},{name:'Colors',cells:{'0,0':{v:'Header'},'1,0':{v:'One'}},rules:[{type:'formula',value:'Data!B2>2',range:{r1:1,c1:0,r2:1,c2:0},style:{bg:'#ff0000'}}],filter:{range:{r1:0,c1:0,r2:1,c2:0},criteria:{0:{color:'#ff0000'}}}},{name:'Values',cells:{'0,0':{v:'Header'},'1,0':{f:'Data!B2'}},filter:{range:{r1:0,c1:0,r2:1,c2:0},criteria:{0:{values:['3']}}}}]});
+  const wb=new Workbook({sheets:[{name:'Data',cells:{'1,1':{f:'ROW()'}}},{name:'Colors',cells:{'0,0':{v:'Header'},'1,0':{v:'One'}},rules:[{type:'formula',value:'Data!B2>2',range:{r1:1,c1:0,r2:1,c2:0},style:{bg:C_ff0000}}],filter:{range:{r1:0,c1:0,r2:1,c2:0},criteria:{0:{color:C_ff0000}}}},{name:'Values',cells:{'0,0':{v:'Header'},'1,0':{f:'Data!B2'}},filter:{range:{r1:0,c1:0,r2:1,c2:0},criteria:{0:{values:['3']}}}}]});
   for(const s of wb.sheets.slice(1))expect([...s.filterHidden]).toEqual([1]);
   wb.insertCells(wb.sheets[0].id,{r1:0,c1:1,r2:0,c2:1},'down');
   for(const s of wb.sheets.slice(1))expect([...s.filterHidden]).toEqual([]);

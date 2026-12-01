@@ -3,6 +3,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { chartData, normalizeChart } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { progressChartXlsx } from './helpers/xlsx-progress-chart-fixture.js';
+import { C_c67431 } from '../src/tokens/colors.js';
 
 const bars = svg => [...svg.matchAll(/<rect class="chart-series chart-bar" x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)" fill="([^"]+)"/g)]
   .map(m => ({ x: +m[1], y: +m[2], width: +m[3], height: +m[4], fill: m[5] }));
@@ -12,13 +13,13 @@ it('preserves compact progress bars, point colors, fonts and fixed percentage ax
   for (let pass = 0; pass < 2; pass++) {
     const sheet = wb.sheets[0], chart = sheet.charts[0];
     expect(chart).toMatchObject({ type: 'bar', yMax: 1, h: 76.8, appearance: { hideXAxis: true, yStep: .25, gapWidth: 7,
-      background: 'none', border: false, plotStroke: '#000000', pointColors: [[{ index: 0, color: '#c67431' }]], yStyle: { font: 'corbel', italic: true } } });
+      background: 'none', border: false, plotStroke: '#000000', pointColors: [[{ index: 0, color: C_c67431 }]], yStyle: { font: 'corbel', italic: true } } });
     expect(wb.styleAt(sheet.id, 0, 0)).toMatchObject({ font: 'impact', size: 128 / 3 });
     expect(wb.styleAt(sheet.id, 4, 4).font).toBe('corbel');
     const data = chartData(wb, sheet.id, chart), svg = renderChartSvg(data, chart, chart.w, chart.h);
     expect(data.series[0]).toMatchObject({ name: 'Progress 1 of 6', values: [1 / 6] });
     expect(bars(svg)).toHaveLength(1);
-    expect(bars(svg)[0].fill).toBe('#c67431');
+    expect(bars(svg)[0].fill).toBe(C_c67431);
     expect(svg).toContain('height="76.8"');
     expect(svg).toContain('font-style="italic"');
     expect(svg).toContain('class="chart-plot-border"');

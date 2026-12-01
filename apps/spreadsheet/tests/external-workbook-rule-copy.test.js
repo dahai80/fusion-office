@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import * as X from '../src/vendor/xlsx.mjs';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 const nativeRoundtrip=async wb=>{
   const zip=X.CFB.read(new Uint8Array(await(await workbookToXlsx(wb)).arrayBuffer()),{type:'array'});
   const part=X.CFB.find(zip,'/xl/workbook.xml');
@@ -15,14 +16,14 @@ const setup=()=>{
 };
 it('preserves row-relative conditional formulas when their source table is omitted', async()=>{
   const source=setup(),id=source.activeSheetId;
-  source.addRule(id,{type:'formula',range:{r1:5,c1:4,r2:6,c2:4},value:'Amounts[@Amount]>7',style:{bg:'#ff0000'}});
+  source.addRule(id,{type:'formula',range:{r1:5,c1:4,r2:6,c2:4},value:'Amounts[@Amount]>7',style:{bg:C_ff0000}});
   const original=source.toJSON();
   let copy=source.sheetToWorkbook(id,{sourceWorkbook:'https://example.com/source.xlsx'});
   for(let cycle=0;cycle<2;cycle++) {
     expect(copy.activeSheet.rules[0].value).toContain('$C$6:$C$7');
     expect(copy.activeSheet.rules[0].value).not.toContain('NaN');
     expect(copy.conditionalStyle(copy.activeSheetId,5,4,1)).toBeNull();
-    expect(copy.conditionalStyle(copy.activeSheetId,6,4,1)).toEqual({bg:'#ff0000'});
+    expect(copy.conditionalStyle(copy.activeSheetId,6,4,1)).toEqual({bg:C_ff0000});
     copy=await nativeRoundtrip(copy);
   }
   expect(source.toJSON()).toEqual(original);

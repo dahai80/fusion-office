@@ -4,6 +4,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { chartData } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { taskListXlsx } from './helpers/xlsx-task-list-fixture.js';
+import { C_ffffff } from '../src/tokens/colors.js';
 
 it('keeps task summaries live across disjoint chart sources, edits, and save/reopen', async () => {
   let wb = await workbookFromFile(taskListXlsx(), 'tasks.xlsx');
@@ -26,8 +27,8 @@ it('keeps task summaries live across disjoint chart sources, edits, and save/reo
     expect(rendered).not.toMatch(/Excluded|999/);
     expect(svg).not.toMatch(/NaN|Infinity/);
     expect(wb.conditionalStyle(s.id, 4, 8, wb.getValue(s.id, 4, 8))).toMatchObject({ bar: .1 + .8 / 3, barOnly: true });
-    expect(wb.conditionalStyle(s.id, 1, 13, 'Next Week')).toMatchObject({ color: '#ffffff' });
-    expect(wb.conditionalStyle(s.id, 4, 13, 'Tomorrow')).toMatchObject({ color: '#ffffff' });
+    expect(wb.conditionalStyle(s.id, 1, 13, 'Next Week')).toMatchObject({ color: C_ffffff });
+    expect(wb.conditionalStyle(s.id, 4, 13, 'Tomorrow')).toMatchObject({ color: C_ffffff });
     expect(wb.conditionalStyle(s.id, 12, 13, ' ')).toBeNull();
     expect(artwork).toMatchObject({ type: 'image', rotation: 20, border: false });
     expect(artwork.w).toBeGreaterThan(304); // rotated children extend beyond the anchor box

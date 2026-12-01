@@ -3,6 +3,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { chartData } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { paretoXlsx } from './helpers/xlsx-pareto-fixture.js';
+import { C_273e55, C_f3aea7, C_fbe4e2 } from '../src/tokens/colors.js';
 
 it('preserves a Pareto report, both axes, live series, two-cell anchors and embedded artwork through save/reopen', async () => {
   let wb = await workbookFromFile(paretoXlsx(), 'pareto.xlsx');
@@ -12,7 +13,7 @@ it('preserves a Pareto report, both axes, live series, two-cell anchors and embe
     expect(wb.colWidth(sheet.id, 3)).toBe(893); // wider than the app's interactive resize cap
     expect(wb.getCell(sheet.id, 0, 0).s).toMatchObject({ font: 'aharoni', size: 96, bold: true });
     expect(chart).toMatchObject({ type: 'combo', anchor: { r: 2, c: 3 }, dx: 10, dy: 4, w: 700, secondaryAxis: true,
-      colors: ['#273e55', '#f3aea7'], appearance: { background: '#fbe4e2', border: false, y2Max: 1, y2Format: '0.00%', gapWidth: 269 } });
+      colors: [C_273e55, C_f3aea7], appearance: { background: C_fbe4e2, border: false, y2Max: 1, y2Format: '0.00%', gapWidth: 269 } });
     expect(chart.h).toBeCloseTo(169.6);
     expect(image).toMatchObject({ type: 'image', anchor: { r: 0, c: 3 }, dx: 40, dy: 10, w: 600, h: 170, flipH: true, border: false, title: 'Cost analysis illustration' });
     expect(image.src).toMatch(/^data:image\/png;base64,iVBOR/);

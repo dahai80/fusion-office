@@ -1,9 +1,10 @@
 import { expect, it } from 'vitest';
 import { Workbook, cloneCell } from '../src/core/workbook.js';
+import { C_3467ab, C_ab6734, C_ff0000, C_ffffff } from '../src/tokens/colors.js';
 
 const area = (r1, c1, r2 = r1, c2 = c1) => ({ r1, c1, r2, c2 });
-const edge = { bs: 'double', bc: '#3467ab' };
-const columnStyle = () => ({ bt: true, bb: true, btBorder: { ...edge }, bbBorder: { bs: 'dashed', bc: '#ab6734' } });
+const edge = { bs: 'double', bc: C_3467ab };
+const columnStyle = () => ({ bt: true, bb: true, btBorder: { ...edge }, bbBorder: { bs: 'dashed', bc: C_ab6734 } });
 const book = () => new Workbook({ sheets: [{ name: 'Borders', rows: 2000, cols: 80,
   colStyles: { 4: columnStyle() }, rowStyles: { 8: { bl: true, br: true, bs: 'thick', bc: '#389561' } },
   cells: { '6,4': { v: 5 }, '7,4': { f: 'E7*2' } } }] });
@@ -27,7 +28,7 @@ it('copies inherited descriptors into independent cells and format-only pastes',
   wb.pasteStyles(id, copied, 30, 12);
   expect(wb.getValue(id, 30, 12)).toBe(21);
   expect(wb.styleAt(id, 30, 12)).toMatchObject(columnStyle());
-  copied[0][0].s.btBorder.bc = '#ffffff';
+  copied[0][0].s.btBorder.bc = C_ffffff;
   expect(wb.styleAt(id, 6, 4).btBorder).toEqual(edge);
   expect(wb.styleAt(id, 20, 12).btBorder).toEqual(edge);
   expect(wb.styleAt(id, 30, 12).btBorder).toEqual(edge);
@@ -36,15 +37,15 @@ it('copies inherited descriptors into independent cells and format-only pastes',
 it('keeps descriptor inputs, JSON, duplicated sheets and line-format history independent', () => {
   const style = columnStyle();
   const wb = new Workbook({ sheets: [{ name: 'Borders', colStyles: { 4: style } }] }), id = wb.activeSheetId;
-  style.btBorder.bc = '#ffffff';
-  const json = wb.toJSON(); json.sheets[0].colStyles[4].btBorder.bc = '#ffffff';
+  style.btBorder.bc = C_ffffff;
+  const json = wb.toJSON(); json.sheets[0].colStyles[4].btBorder.bc = C_ffffff;
   expect(wb.styleAt(id, 40, 4).btBorder).toEqual(edge);
   const dup = wb.duplicateSheet(id);
-  dup.colStyles.get(4).btBorder.bc = '#ff0000';
+  dup.colStyles.get(4).btBorder.bc = C_ff0000;
   expect(wb.styleAt(id, 40, 4).btBorder).toEqual(edge);
   const patch = { btBorder: { bs: 'medium', bc: '#448899' } };
   wb.applyStyle(id, area(0, 4, wb.sheet(id).rows - 1, 4), patch);
-  patch.btBorder.bc = '#ffffff';
+  patch.btBorder.bc = C_ffffff;
   expect(wb.styleAt(id, 300, 4).btBorder).toEqual({ bs: 'medium', bc: '#448899' });
   wb.undo(); expect(wb.styleAt(id, 300, 4).btBorder).toEqual(edge);
   wb.redo(); expect(wb.styleAt(id, 300, 4).btBorder).toEqual({ bs: 'medium', bc: '#448899' });

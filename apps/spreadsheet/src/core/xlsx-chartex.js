@@ -11,6 +11,7 @@ import { quoteSheet } from './refs.js';
 import { fontName, styleToNumFmt } from './format.js';
 import { xmlTag as tag, xmlText } from './xlsx-export-styles.js';
 import { seriesColor } from '../ui/chartsvg.js';
+import { C_d9d9d9, C_ffffff } from '../tokens/colors.js';
 
 export const CHARTEX_TYPES = new Set(['treemap', 'sunburst', 'boxWhisker', 'funnel']);
 export const CHARTEX_NS = 'http://schemas.microsoft.com/office/drawing/2014/chartex';
@@ -127,8 +128,8 @@ export function chartExXml(X, wb, sheet, ch) {
     (ch.titleRef ? tag('cx:f', {}, xmlText(ch.titleRef)) : '') + tag('cx:v', {}, xmlText(data.titles?.title ?? ch.title ?? ''))))
     + (ap.titleStyle ? textProps(ap.titleStyle) : '')) : '';
   const legend = ch.legend !== false ? tag('cx:legend', { pos: { top: 't', right: 'r', bottom: 'b' }[ch.legendPos] || 'b', align: 'ctr', overlay: 0 }, ap.legendStyle ? textProps(ap.legendStyle) : null) : '';
-  const area = tag('cx:spPr', {}, paint(ap.background === 'none' ? null : ap.background || '#ffffff')
-    + tag('a:ln', {}, paint(ap.border === false || ap.borderColor === 'none' ? null : ap.borderColor || '#d9d9d9')));
+  const area = tag('cx:spPr', {}, paint(ap.background === 'none' ? null : ap.background || C_ffffff)
+    + tag('a:ln', {}, paint(ap.border === false || ap.borderColor === 'none' ? null : ap.borderColor || C_d9d9d9)));
   return HEADER + tag('cx:chartSpace', { 'xmlns:a': A, 'xmlns:r': 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'xmlns:cx': CHARTEX_NS },
     tag('cx:chartData', {}, dataXml)
     + tag('cx:chart', {}, title + tag('cx:plotArea', {}, tag('cx:plotAreaRegion', {}, seriesXml) + axes) + legend)
@@ -143,7 +144,7 @@ export function chartExFrame(ch, id, relId, nonVisual) {
     + tag('a:graphic', {}, tag('a:graphicData', { uri: CHARTEX_NS }, tag('cx:chart', { 'xmlns:cx': CHARTEX_NS, 'r:id': relId }))));
   const note = tag('xdr:sp', { macro: '', textlink: '' }, tag('xdr:nvSpPr', {}, tag('xdr:cNvPr', { id, name: ch.title || `Chart ${id}` }) + tag('xdr:cNvSpPr', {}, tag('a:spLocks', { noTextEdit: 1 })))
     + tag('xdr:spPr', {}, tag('a:xfrm', {}, tag('a:off', { x: 0, y: 0 }) + tag('a:ext', { cx: 4572000, cy: 2743200 })) + tag('a:prstGeom', { prst: 'rect' }, tag('a:avLst'))
-      + paint('#ffffff') + tag('a:ln', { w: 9525 }, paint('#d9d9d9')))
+      + paint(C_ffffff) + tag('a:ln', { w: 9525 }, paint(C_d9d9d9)))
     + tag('xdr:txBody', {}, tag('a:bodyPr', { vertOverflow: 'clip', horzOverflow: 'clip' }) + tag('a:lstStyle')
       + tag('a:p', {}, tag('a:r', {}, tag('a:rPr', { lang: 'en-US', sz: 1100 }) + tag('a:t', {}, `This ${{ treemap: 'treemap', sunburst: 'sunburst', boxWhisker: 'box and whisker', funnel: 'funnel' }[ch.type] || ''} chart needs a newer spreadsheet app to be shown.`)))));
   return tag('mc:AlternateContent', { 'xmlns:mc': 'http://schemas.openxmlformats.org/markup-compatibility/2006' },

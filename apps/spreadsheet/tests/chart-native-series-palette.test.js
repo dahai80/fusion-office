@@ -5,6 +5,7 @@ import { chartData } from '../src/core/charts.js';
 import { seriesColor } from '../src/ui/chartsvg.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_abcdef } from '../src/tokens/colors.js';
 
 const chart = wb => wb.activeSheet.charts[0];
 function fixture(type, colors) {
@@ -43,7 +44,7 @@ it.each(['column', 'bar', 'line', 'area', 'scatter', 'bubble', 'combo', 'radar']
   }
 });
 it('preserves sparse explicit colors through copying, metadata and native export without changing the source', async () => {
-  const colors = Array(30).fill(null); colors[7] = '#123456'; colors[19] = '#abcdef';
+  const colors = Array(30).fill(null); colors[7] = '#123456'; colors[19] = C_abcdef;
   const original = fixture('column', colors), before = JSON.stringify(chart(original));
   let wb = original.sheetToWorkbook(original.activeSheetId, { sourceWorkbook: '/Source.xlsx' });
   wb = (await cycle(wb, true)).wb;

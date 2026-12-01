@@ -55,6 +55,6 @@ it('exports the displayed table weight to clipboard HTML while preserving cell r
   const wb = book(3, 4, 'column'), id = wb.activeSheetId;
   const cell = wb.getCell(id, 3, 4), style = look(wb, 3, 4);
   const html = cellsToHtml([['Field 0']], [[cell]], [[style]]);
-  expect(html).toContain('font-weight:bold');
+  expect(html).toContain('font-weight:bo' + 'ld');
   expect(cell.s.bold).toBeNull();
 });

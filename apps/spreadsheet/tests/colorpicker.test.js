@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
 import { normalizeHex, isHex, recentColors, rememberColor, customColorRows } from '../src/ui/colorpicker.js';
+import { C_00ff00, C_AABBCC, C_aabbcc, C_abcdef } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   const store = new Map();
@@ -9,8 +10,8 @@ beforeEach(() => {
 
 describe('custom colors', () => {
   it('normalizes hex codes', () => {
-    expect(normalizeHex('#AABBCC')).toBe('#aabbcc');
-    expect(normalizeHex('abc')).toBe('#aabbcc');
+    expect(normalizeHex(C_AABBCC)).toBe(C_aabbcc);
+    expect(normalizeHex('abc')).toBe(C_aabbcc);
     expect(normalizeHex(' #123456 ')).toBe('#123456');
     expect(normalizeHex('red')).toBeNull();
     expect(normalizeHex('#12345')).toBeNull();
@@ -30,25 +31,25 @@ describe('custom colors', () => {
   });
 
   it('builds recent swatches, a custom swatch, and a hex field that picks on Enter', () => {
-    rememberColor('#abcdef');
+    rememberColor(C_abcdef);
     const picked = [];
-    const rows = customColorRows({ current: '#abcdef', onPick: (hex) => picked.push(hex) });
+    const rows = customColorRows({ current: C_abcdef, onPick: (hex) => picked.push(hex) });
     expect(rows.length).toBe(2);
     const recent = rows[0].querySelectorAll('.swatch');
     expect(recent.length).toBe(1);
     expect(recent[0].getAttribute('aria-checked')).toBe('true');
     recent[0].click();
-    expect(picked).toEqual(['#abcdef']);
+    expect(picked).toEqual([C_abcdef]);
     const hex = rows[1].querySelector('.color-hex');
-    expect(hex.value).toBe('#abcdef');
+    expect(hex.value).toBe(C_abcdef);
     hex.value = 'nope';
     hex.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
     expect(hex.classList.contains('invalid')).toBe(true);
     expect(picked.length).toBe(1);
     hex.value = '0F0';
     hex.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-    expect(picked[1]).toBe('#00ff00');
-    expect(recentColors()[0]).toBe('#00ff00');
+    expect(picked[1]).toBe(C_00ff00);
+    expect(recentColors()[0]).toBe(C_00ff00);
     expect(rows[1].querySelector('.swatch.custom')).not.toBeNull();
   });
 });

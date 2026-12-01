@@ -9,6 +9,7 @@ import { COMMAND_ICONS, commandIcon } from '../src/ui/command-icons.js';
 import { icon } from '../src/ui/icons.js';
 import { colorLabel } from '../src/ui/colorpicker.js';
 import { FILL_COLORS } from '../src/ui/toolbar.js';
+import { C_ff0000, C_ffff00 } from '../src/tokens/colors.js';
 
 let view;
 beforeEach(() => {
@@ -297,9 +298,9 @@ it('applies the last colour picked with one click of Fill Color or Font Color, y
   const apply = label => view.el.querySelector(`.ribbon-home [aria-label^="Apply ${label}"]`);
   expect(apply('fill color').getAttribute('aria-label')).toBe('Apply fill color yellow'); // named, not read out as a hex code
   apply('fill color').click(); await flush();
-  expect(wb.styleAt(id, 0, 0).bg).toBe('#ffff00');
+  expect(wb.styleAt(id, 0, 0).bg).toBe(C_ffff00);
   apply('font color').click(); await flush();
-  expect(wb.styleAt(id, 0, 0).color).toBe('#ff0000');
+  expect(wb.styleAt(id, 0, 0).color).toBe(C_ff0000);
   // A colour from the arrow's palette is applied and becomes the button's colour.
   view.el.querySelector('.ribbon-home [aria-label="Fill color"]').click(); await flush();
   const swatch = document.querySelector('.menu .swatches:not(.swatches-theme) .swatch:not(.none)');

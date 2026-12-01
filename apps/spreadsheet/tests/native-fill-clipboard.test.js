@@ -3,23 +3,24 @@ import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { normalizeNativeFill, nativeFillOverridesNormal } from '../src/core/native-fill.js';
 import { cellsToHtml, parseHtmlClipboard, cellsFromHtmlRows } from '../src/core/clipboard.js';
+import { C_4f81bd, C_bbddee, C_ffffff } from '../src/tokens/colors.js';
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 it('reads native automatic No fill as a complete clear despite global td shading', () => {
   const html = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><style>
-    td { background: #bbddee; } .none { mso-background-source: auto; mso-pattern: auto; }
+    td { background: ${C_bbddee}; } .none { mso-background-source: auto; mso-pattern: auto; }
     .white { background: white; mso-pattern: black none; }
     </style><table><tr><td class="none" x:str>Clear</td><td class="white" x:str>White</td><td x:str>Default</td></tr></table></html>`;
   const parsed = parseHtmlClipboard(html), cells = cellsFromHtmlRows(parsed.rows).map(({ cell }) => cell);
-  expect(cells.map(cell => cell.s.bg)).toEqual([null, '#ffffff', '#bbddee']);
-  const target = new Workbook({ normalStyle: { bg: '#bbddee' } });
+  expect(cells.map(cell => cell.s.bg)).toEqual([null, C_ffffff, C_bbddee]);
+  const target = new Workbook({ normalStyle: { bg: C_bbddee } });
   target.pasteCells(target.activeSheetId, [cells], 0, 0);
   expect(target.styleAt(target.activeSheetId, 0, 0).bg).toBeNull();
-  expect(target.styleAt(target.activeSheetId, 0, 1).bg).toBe('#ffffff');
+  expect(target.styleAt(target.activeSheetId, 0, 1).bg).toBe(C_ffffff);
 });
 
 it('writes public No fill hints while keeping private clear bindings intact', () => {
   const nativeFill = normalizeNativeFill({ key: 'none', xml: `<fill xmlns="${MAIN}"><patternFill patternType="none"/></fill>` });
-  const html = cellsToHtml([['Clear', 'White']], [[{ v: 'Clear', s: { bg: null, nativeFill } }, { v: 'White', s: { bg: '#ffffff' } }]]);
+  const html = cellsToHtml([['Clear', 'White']], [[{ v: 'Clear', s: { bg: null, nativeFill } }, { v: 'White', s: { bg: C_ffffff } }]]);
   const doc = new DOMParser().parseFromString(html, 'text/html');
   expect(doc.querySelector('td').getAttribute('style')).toContain('mso-pattern:auto');
   expect(parseHtmlClipboard(html).cells[0][0].s.nativeFill.key).toBe('none');
@@ -28,7 +29,7 @@ it('writes public No fill hints while keeping private clear bindings intact', ()
   }
   const publicRows = parseHtmlClipboard(doc.documentElement.outerHTML).rows;
   expect(publicRows[0][0].style.bg).toBeNull();
-  expect(publicRows[0][1].style.bg).toBe('#ffffff');
+  expect(publicRows[0][1].style.bg).toBe(C_ffffff);
 });
 
 it('compares table fill bindings with Normal, including No fill and edited paint', () => {
@@ -37,7 +38,7 @@ it('compares table fill bindings with Normal, including No fill and edited paint
   expect(nativeFillOverridesNormal({ bg: normal.paint, nativeFill: normal }, normal)).toBe(false);
   expect(nativeFillOverridesNormal({ bg: null, nativeFill: none }, normal)).toBe(true);
   expect(nativeFillOverridesNormal({ bg: null, nativeFill: null }, normal)).toBe(true);
-  expect(nativeFillOverridesNormal({ bg: '#ffffff', nativeFill: normal }, normal)).toBe(true);
+  expect(nativeFillOverridesNormal({ bg: C_ffffff, nativeFill: normal }, normal)).toBe(true);
   expect(nativeFillOverridesNormal({ bg: null, nativeFill: none }, none)).toBe(false);
   const duplicate = normalizeNativeFill({ ...none, key: 'duplicate' });
   expect(nativeFillOverridesNormal({ bg: null, nativeFill: duplicate }, none)).toBe(true);
@@ -52,7 +53,7 @@ it('interns clipboard definitions and preserves a shared resource through intern
   expect(parsed.cells[0][0].s.nativeFill).toBe(parsed.cells[0][1].s.nativeFill);
   const target = new Workbook(); target.pasteCells(target.activeSheetId, parsed.cells, 3, 4);
   expect(target.getCell(target.activeSheetId, 3, 4).s.nativeFill.key).toBe('same');
-  expect(html).toContain('background-color:#4f81bd');
+  expect(html).toContain('background-color:' + C_4f81bd + '');
 });
 
 it.each(['dangling', 'conflicting', 'malformed'])('falls back to visible public HTML when a resource definition is %s', problem => {

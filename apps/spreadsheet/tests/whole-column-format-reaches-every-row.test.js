@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createGrid } from '../src/ui/grid.js';
 import { Workbook } from '../src/core/workbook.js';
 import * as S from '../src/core/selection.js';
+import { C_ffeeee } from '../src/tokens/colors.js';
 
 /**
  * A format applied to a whole column lives on the column (see whole-column-format.test.js), so the
@@ -42,7 +43,7 @@ describe('a fill given to a whole column', () => {
     const { wb, id, node } = await mount((wb2, id2) => {
       wb2.setInput(id2, 0, 0, 'Item');
       wb2.setInput(id2, 0, 1, 'Price');
-      wb2.applyStyle(id2, wholeCol(wb2, id2, 1), { bg: '#ffeeee' });
+      wb2.applyStyle(id2, wholeCol(wb2, id2, 1), { bg: C_ffeeee });
       wb2.ensureSize(id2, 400, 26);
     });
     expect(wb.getCell(id, 150, 1)).toBeUndefined(); // no stored cell down there, and none wanted
@@ -54,7 +55,7 @@ describe('a fill given to a whole column', () => {
 
   it('is what a label from the left stops its opaque backing at, as a painted cell is', async () => {
     const { node } = await mount((wb2, id2) => {
-      wb2.applyStyle(id2, wholeCol(wb2, id2, 2), { bg: '#ffeeee' });
+      wb2.applyStyle(id2, wholeCol(wb2, id2, 2), { bg: C_ffeeee });
       wb2.ensureSize(id2, 400, 26);
       wb2.setInput(id2, 150, 0, 'a title far longer than its own column can show');
     });
@@ -105,10 +106,10 @@ describe('Filter and Sort by colour', () => {
     const wb = new Workbook();
     const id = wb.sheets[0].id;
     for (const [r, v] of ['Price', 1, 2, 3].entries()) wb.setInput(id, r, 1, String(v));
-    wb.applyStyle(id, wholeCol(wb, id, 1), { bg: '#ffeeee' });
+    wb.applyStyle(id, wholeCol(wb, id, 1), { bg: C_ffeeee });
     wb.setFilterRange(id, { r1: 0, c1: 1, r2: 3, c2: 1 });
-    expect(wb._cellFill(wb.sheet(id), 2, 1)).toBe('#ffeeee');
-    expect(wb.filterColors(id, 1)).toEqual([{ color: '#ffeeee', count: 3 }]);
+    expect(wb._cellFill(wb.sheet(id), 2, 1)).toBe(C_ffeeee);
+    expect(wb.filterColors(id, 1)).toEqual([{ color: C_ffeeee, count: 3 }]);
   });
 });
 

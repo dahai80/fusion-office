@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { installGatewayMock } from './gateway-mock.js';
+import { C_fef3c7, C_ffcc00 } from '../../src/tokens/colors.js';
 
 const MOD = process.platform === 'darwin' ? 'Meta' : 'Control';
-const ALL_TOOLS = 22;
+const ALL_TOOLS = 23;
 
 function cell(page, r, c) {
     return page.locator(`#gc-${r}-${c}`);
@@ -106,7 +107,7 @@ test('drives the writing and formatting tools through the assistant panel', asyn
         { prompt: 'Fill the totals column', tool: { name: 'fill_formula', arguments: { range: 'C5:C6', formula: '=B5*2' } }, reply: 'Filled C5:C6.' },
         {
             prompt: 'Bold and highlight the header',
-            tool: { name: 'format_cells', arguments: { range: 'A1:B1', bold: true, fill_color: '#fef3c7' } },
+            tool: { name: 'format_cells', arguments: { range: 'A1:B1', bold: true, fill_color: C_fef3c7 } },
             reply: 'Formatted A1:B1.',
         },
         {
@@ -116,7 +117,7 @@ test('drives the writing and formatting tools through the assistant panel', asyn
         },
         {
             prompt: 'Highlight amounts over 35',
-            tool: { name: 'add_conditional_format', arguments: { range: 'B5:B6', rule: 'gt', value: '35', fill_color: '#ffcc00' } },
+            tool: { name: 'add_conditional_format', arguments: { range: 'B5:B6', rule: 'gt', value: '35', fill_color: C_ffcc00 } },
             reply: 'Highlighted amounts over 35.',
         },
         {

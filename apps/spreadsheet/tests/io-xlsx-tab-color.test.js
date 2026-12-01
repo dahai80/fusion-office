@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { otherProgramsXlsx } from './helpers/xlsx-fixture.js';
+import { C_00ff00, C_d99694, C_ff0000 } from '../src/tokens/colors.js';
 
 // A sheet's tab colour travels in this app's sidecar; another program's <sheetPr><tabColor>
 // was ignored, so an Excel file's coloured tabs opened grey and were saved back that way.
@@ -18,15 +19,15 @@ it('reads the tab colour another program wrote, and keeps it through a save', as
     },
   });
   const wb = await workbookFromFile(bytes, 'tabs.xlsx');
-  expect(wb.sheets.map((s) => s.color)).toEqual(['#ff0000', '#d99694', null, null]);
+  expect(wb.sheets.map((s) => s.color)).toEqual([C_ff0000, C_d99694, null, null]);
   const back = await workbookFromFile(await workbookToXlsx(wb), 'tabs.xlsx');
-  expect(back.sheets.map((s) => s.color)).toEqual(['#ff0000', '#d99694', null, null]);
+  expect(back.sheets.map((s) => s.color)).toEqual([C_ff0000, C_d99694, null, null]);
 });
 
 it('lets the sidecar\'s own record win over a tab colour written into the same file', async () => {
   const wb = new Workbook({ sheets: [{ name: 'Data' }] });
   wb.setInput(wb.activeSheetId, 0, 0, '1');
-  wb.setSheetColor(wb.activeSheetId, '#00ff00');
+  wb.setSheetColor(wb.activeSheetId, C_00ff00);
   const saved = new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer());
   const X = await import('../src/vendor/xlsx.mjs');
   const zip = X.CFB.read(saved, { type: 'array' });
@@ -35,5 +36,5 @@ it('lets the sidecar\'s own record win over a tab colour written into the same f
   sheet.content = new TextEncoder().encode(xml);
   sheet.size = sheet.content.length;
   const back = await workbookFromFile(X.CFB.write(zip, { type: 'array', fileType: 'zip' }), 'mine.xlsx');
-  expect(back.sheets[0].color).toBe('#00ff00');
+  expect(back.sheets[0].color).toBe(C_00ff00);
 });

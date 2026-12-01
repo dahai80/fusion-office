@@ -6,6 +6,7 @@ import { buildPrintTable } from '../src/ui/print.js';
 import { cellsToHtml, parseHtmlClipboard, cellsFromHtmlRows } from '../src/core/clipboard.js';
 import { normalIndentUnit } from '../src/core/normal-font.js';
 import * as S from '../src/core/selection.js';
+import { C_ab1234 } from '../src/tokens/colors.js';
 
 let grid, spaceWidth;
 beforeEach(() => {
@@ -53,7 +54,7 @@ it('round-trips inherited font formatting through external HTML without private 
 });
 
 it.each(['normal', '400', '500'])('retains explicit font resets from external HTML: %s', weight => {
-  const wb = new Workbook({ normalFont: { name: 'Arial', sz: 10, bold: true, italic: true, underline: 'single', strike: true, color: '#ab1234' } }), id = wb.activeSheetId;
+  const wb = new Workbook({ normalFont: { name: 'Arial', sz: 10, bold: true, italic: true, underline: 'single', strike: true, color: C_ab1234 } }), id = wb.activeSheetId;
   const html = `<table><tr><td style="font-weight:${weight};font-style:normal;text-decoration:none;color:#000000">Plain</td></tr></table>`;
   const cell = cellsFromHtmlRows(parseHtmlClipboard(html).rows)[0].cell;
   wb.pasteCells(id, [[cell]], 0, 0);

@@ -5,6 +5,7 @@ import { templateById } from '../src/core/templates.js';
 import { bandColor } from '../src/core/condformat.js';
 import { openConditionalFormatting } from '../src/ui/condformat.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_0b0b0b, C_e0ecff, C_f7f7f5, C_fde8e8, C_ffffff } from '../src/tokens/colors.js';
 
 vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 beforeEach(() => {
@@ -18,7 +19,7 @@ afterEach(() => { closeAllModals(); vi.clearAllTimers(); vi.useRealTimers(); vi.
 
 // An alternating-colors rule with no header colour of its own paints its header in its first colour.
 // The dialog fell back to the palette's default instead, so the Header swatch reported a colour the
-// rule does not paint — #e0ecff over a #f7f7f5 header.
+// rule does not paint — e0ecff over a f7f7f5 header.
 const panel = () => document.querySelector('.modal-panel');
 const chosen = (label) => panel().querySelector(`[aria-label="${label}"] [aria-checked="true"]`).getAttribute('aria-label');
 const pick = (label, hex) => [...panel().querySelectorAll(`[aria-label="${label}"] .swatch`)].find((b) => b.getAttribute('aria-label') === hex).click();
@@ -39,7 +40,7 @@ function implied() {
   const wb = new Workbook();
   const id = wb.activeSheetId;
   ['1', '2', '3'].forEach((v, r) => wb.setInput(id, r, 0, v));
-  wb.addRule(id, { range: { r1: 0, c1: 0, r2: 2, c2: 0 }, type: 'bands', style: {}, header: false, color1: '#f7f7f5', color2: '#ffffff' });
+  wb.addRule(id, { range: { r1: 0, c1: 0, r2: 2, c2: 0 }, type: 'bands', style: {}, header: false, color1: C_f7f7f5, color2: C_ffffff });
   ready(wb);
   return { wb, id, rule: wb.sheet(id).rules[0] };
 }
@@ -54,13 +55,13 @@ function schedule() {
 it('shows a rule with no header colour of its own the colour it actually paints', () => {
   const { wb, id, rule } = implied();
   expect(rule.headerColor).toBeUndefined();
-  expect(rule.color1).toBe('#f7f7f5');
+  expect(rule.color1).toBe(C_f7f7f5);
   open(wb, id);
   panel().querySelector('.names-main').click();
   // Tied to what the grid paints, so the two cannot drift apart again.
   expect(chosen('Header color')).toBe(paintedHeader(rule));
-  expect(chosen('Header color')).toBe('#f7f7f5');
-  expect(chosen('First color')).toBe('#f7f7f5');
+  expect(chosen('Header color')).toBe(C_f7f7f5);
+  expect(chosen('First color')).toBe(C_f7f7f5);
 });
 
 it('shows the Weekly schedule band rule the colour it paints, whatever the template stores', () => {
@@ -98,13 +99,13 @@ it('keeps the header on the colour the swatch shows when only First color change
   const { wb, id } = implied();
   open(wb, id);
   panel().querySelector('.names-main').click();
-  pick('First color', '#e0ecff');
-  expect(chosen('Header color')).toBe('#f7f7f5'); // untouched by the user, so untouched by the save
+  pick('First color', C_e0ecff);
+  expect(chosen('Header color')).toBe(C_f7f7f5); // untouched by the user, so untouched by the save
   submit();
   const saved = wb.sheet(id).rules[0];
-  expect(saved.color1).toBe('#e0ecff');
+  expect(saved.color1).toBe(C_e0ecff);
   // The header no longer follows the band: the rule now carries the colour the swatch showed.
-  expect(paintedHeader(saved)).toBe('#f7f7f5');
+  expect(paintedHeader(saved)).toBe(C_f7f7f5);
 });
 
 it('shows a header colour the rule does carry, and a rule with neither falls back to the default', () => {
@@ -112,12 +113,12 @@ it('shows a header colour the rule does carry, and a rule with neither falls bac
   const id = wb.activeSheetId;
   ['1', '2', '3'].forEach((v, r) => wb.setInput(id, r, 0, v));
   const range = { r1: 0, c1: 0, r2: 2, c2: 0 };
-  wb.addRule(id, { range, type: 'bands', style: {}, color1: '#fde8e8', color2: '#ffffff', headerColor: '#0b0b0b' });
+  wb.addRule(id, { range, type: 'bands', style: {}, color1: C_fde8e8, color2: C_ffffff, headerColor: C_0b0b0b });
   wb.addRule(id, { range, type: 'bands', style: {} });
   open(wb, id);
   const rows = [...panel().querySelectorAll('.names-main')];
   rows[0].click();
-  expect(chosen('Header color')).toBe('#0b0b0b');
+  expect(chosen('Header color')).toBe(C_0b0b0b);
   rows[1].click();
-  expect(chosen('Header color')).toBe('#e0ecff');
+  expect(chosen('Header color')).toBe(C_e0ecff);
 });

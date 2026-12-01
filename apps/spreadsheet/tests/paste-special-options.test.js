@@ -4,6 +4,7 @@ import { editorView } from '../src/views/editor.js';
 import { Doc } from '../src/lib/doc.js';
 import { closeMenu } from '../src/ui/menu.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 // The Paste Special dialog as composable options: every combination of what to paste, an
 // operation, Skip blanks and Transpose is written once and undone in one step.
@@ -187,14 +188,14 @@ describe('the Paste Special dialog', () => {
     const { wb, id, special } = await mount((wb, id) => {
       wb.setInput(id, 0, 0, '5'); wb.setInput(id, 1, 0, '=A1+1'); wb.setInput(id, 1, 1, '=$A$1+A1'); wb.setInput(id, 0, 1, '=H2');
       wb.applyStyle(id, { r1: 0, c1: 0, r2: 1, c2: 1 }, { bold: true });
-      wb.applyStyle(id, { r1: 4, c1: 3, r2: 5, c2: 4 }, { bg: '#ffff00' });
+      wb.applyStyle(id, { r1: 4, c1: 3, r2: 5, c2: 4 }, { bg: C_ffff00 });
     });
     await special('A1:B2', 'D5', { what: 'formulas', transpose: true });
     expect(wb.getValue(id, 4, 3)).toBe(5);
     expect(wb.getCell(id, 4, 4).f).toBe('D5+1');
     expect(wb.getCell(id, 5, 4).f).toBe('$D$5+D5');
     expect(wb.getCell(id, 5, 3).f).toBe('E12');
-    expect(wb.styleAt(id, 4, 4)).toMatchObject({ bg: '#ffff00' });
+    expect(wb.styleAt(id, 4, 4)).toMatchObject({ bg: C_ffff00 });
     expect(wb.styleAt(id, 4, 4)?.bold).toBeFalsy();
     expect(steps(wb)).toBe(1);
   });

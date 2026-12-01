@@ -5,9 +5,10 @@ import { Workbook } from '../src/core/workbook.js';
 import {
   buildStroke, buildShape, recognizeShape, isInk, inkLines, touchesLines, insideLasso, nextName, penLabel, normalizePen, simplify, convexHull,
 } from '../src/core/ink.js';
+import { C_FFFF00, C_e71224, C_ffff00 } from '../src/tokens/colors.js';
 
 const svgUrl = svg => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
-const pen = { kind: 'pen', color: '#e71224', width: 1 };
+const pen = { kind: 'pen', color: C_e71224, width: 1 };
 const wave = Array.from({ length: 40 }, (_, i) => ({ x: 20 + i * 4, y: 50 + Math.sin(i / 4) * 20 }));
 function addInk(wb, built, title = 'Ink 1', at = { r: 1, c: 1 }) {
   return wb.addChart(wb.activeSheetId, { type: 'image', src: svgUrl(built.svg), title, anchor: at, dx: 3, dy: 4, w: built.box.w, h: built.box.h,
@@ -26,7 +27,7 @@ it('builds a stroke as a freeform with the pen colour and width, inside a box pa
   const s = buildStroke(wave, pen);
   expect(s.box.x).toBeLessThan(20);
   expect(s.box.w).toBeGreaterThan(156);
-  expect(s.svg).toContain('stroke="#e71224"');
+  expect(s.svg).toContain('stroke="' + C_e71224 + '"');
   expect(s.svg).toContain('stroke-linecap="round"');
   const sp = s.nativeDrawing.node;
   expect(sp.name).toBe('sp');
@@ -39,7 +40,7 @@ it('builds a stroke as a freeform with the pen colour and width, inside a box pa
 });
 
 it('draws the highlighter half transparent with square ends, and a pressure stroke as a filled outline', () => {
-  const h = buildStroke(wave, { kind: 'highlighter', color: '#ffff00', width: 6 });
+  const h = buildStroke(wave, { kind: 'highlighter', color: C_ffff00, width: 6 });
   const ln = h.nativeDrawing.node.children[0].children[3];
   expect(ln.attrs.cap).toBe('sq');
   expect(ln.children[0].children[0].children[0]).toMatchObject({ name: 'alpha', attrs: { val: 50000 } });
@@ -48,15 +49,15 @@ it('draws the highlighter half transparent with square ends, and a pressure stro
   const spPr = pressed.nativeDrawing.node.children[0];
   expect(spPr.children.map(c => c.name)).toEqual(['xfrm', 'custGeom', 'solidFill', 'ln']);
   expect(spPr.children[3].children[0].name).toBe('noFill');
-  expect(pressed.svg).toContain('fill="#e71224"');
+  expect(pressed.svg).toContain('fill="' + C_e71224 + '"');
   expect(buildStroke([{ x: 5, y: 5 }], pen).box.w).toBeGreaterThan(3);
 });
 
 it('names pens by colour and width and reads stored pens safely', () => {
   expect(penLabel({ kind: 'pen', color: '#000000', width: 0.5 })).toBe('Pen: Black, 0.5 mm');
-  expect(penLabel({ kind: 'highlighter', color: '#ffff00', width: 6 })).toBe('Highlighter: Yellow, 6 mm');
+  expect(penLabel({ kind: 'highlighter', color: C_ffff00, width: 6 })).toBe('Highlighter: Yellow, 6 mm');
   expect(normalizePen({ kind: 'marker', color: '#000000' })).toBeNull();
-  expect(normalizePen({ kind: 'highlighter', color: '#FFFF00', width: 99 })).toMatchObject({ color: '#ffff00', width: 6 });
+  expect(normalizePen({ kind: 'highlighter', color: C_FFFF00, width: 99 })).toMatchObject({ color: C_ffff00, width: 6 });
   expect(nextName([{ title: 'Ink 1' }, { title: 'Ink 7' }, { title: 'Rectangle 2' }], 'Ink')).toBe('Ink 8');
   expect(simplify([{ x: 0, y: 0 }, { x: 1, y: 0.01 }, { x: 2, y: 0 }])).toHaveLength(2);
   expect(convexHull([{ x: 0, y: 0 }, { x: 2, y: 0 }, { x: 1, y: 1 }, { x: 2, y: 2 }, { x: 0, y: 2 }])).toHaveLength(4);
@@ -108,7 +109,7 @@ it('reads an ink object back as lines for the eraser and the lasso, at its curre
 it('saves ink as a freeform shape Excel opens, and reads it back as ink that undoes and erases', async () => {
   const wb = new Workbook();
   const id = addInk(wb, buildStroke(wave, pen));
-  addInk(wb, buildStroke(wave, { kind: 'highlighter', color: '#ffff00', width: 6 }), 'Ink 2', { r: 6, c: 2 });
+  addInk(wb, buildStroke(wave, { kind: 'highlighter', color: C_ffff00, width: 6 }), 'Ink 2', { r: 6, c: 2 });
   addInk(wb, buildShape(recognizeShape(jitter(along([{ x: 10, y: 10 }, { x: 150, y: 10 }, { x: 150, y: 90 }, { x: 10, y: 90 }]))), pen), 'Rectangle 3', { r: 10, c: 0 });
   wb.updateChart(wb.activeSheetId, id, { w: wb.chartById(wb.activeSheetId, id).w * 1.5 }, 'Resize');
   const { wb: back, xml } = await external(wb);

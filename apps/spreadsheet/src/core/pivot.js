@@ -12,6 +12,7 @@ import { refToText } from './refs.js';
 import { isError, compareStoredValues, criteriaMatcher } from './formula/functions.js';
 import { MAX_ROWS, MAX_COLS } from './workbook.js';
 import { maxOf } from './numeric.js';
+import { C_0a63f0, C_f2f1ee } from '../tokens/colors.js';
 
 export class PivotSizeError extends Error {}
 
@@ -269,7 +270,7 @@ export function buildPivot(wb, sheetId, spec) {
   const numStyle = (extra = {}) => ({ ...(valueStyle || {}), ...extra });
   const cells = [];
   const put = (r, c, cell) => cells.push({ r, c, cell });
-  const headerStyle = { bold: true, bg: '#f2f1ee' };
+  const headerStyle = { bold: true, bg: C_f2f1ee };
 
   // Filter cells and the criteria they add to every formula.
   const filterCells = [];
@@ -281,7 +282,7 @@ export function buildPivot(wb, sheetId, spec) {
     put(i, 0, { v: fields[flt.field].label, f: null, s: { bold: true } });
     // The chosen value reads like its cell, and so does one picked from the list later: under
     // the All label the cell already carries the format the field's numbers share (dates as dates).
-    put(i, 1, { v: has ? flt.value : allLabel, f: null, s: { color: '#0a63f0', ...((has && styles.get(flt.value)) || fieldStyle(styles) || {}) } });
+    put(i, 1, { v: has ? flt.value : allLabel, f: null, s: { color: C_0a63f0, ...((has && styles.get(flt.value)) || fieldStyle(styles) || {}) } });
     filterCells.push({ r: i, c: 1, values: [allLabel, ...values] });
     const cell = `$B$${i + 1}`;
     const all = `${cell}=${literal(allLabel)}`;

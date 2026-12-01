@@ -6,6 +6,7 @@ import { materializeNativePivotReport } from '../src/core/native-pivot-materiali
 import { commitNativePivotReports } from '../src/core/native-pivot-commit.js';
 import { Workbook } from '../src/core/workbook.js';
 import { nativeRoundTrip } from './helpers/linked-model-workbook.js';
+import { C_00ff00, C_ff0000 } from '../src/tokens/colors.js';
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const dxf = color => `<dxf xmlns="${MAIN}"><fill><patternFill patternType="solid"><bgColor rgb="FF${color}"/></patternFill></fill></dxf>`;
@@ -41,8 +42,8 @@ it('styles above-group totals and collapsed outer groups as subheadings while le
   expect(layers).toHaveLength(5);
   expect(layers.every(l => l.type.endsWith('RowSubheading'))).toBe(true);
   const paint = nativePivotPaintLayers(layers);
-  expect(nativePivotPaintAt(paint, 4, 8).bg).toBe('#ff0000');
-  expect(nativePivotPaintAt(paint, 7, 8).bg).toBe('#00ff00');
+  expect(nativePivotPaintAt(paint, 4, 8).bg).toBe(C_ff0000);
+  expect(nativePivotPaintAt(paint, 7, 8).bg).toBe(C_00ff00);
   expect(nativePivotPaintAt(paint, 9, 8)).toEqual({});
 });
 

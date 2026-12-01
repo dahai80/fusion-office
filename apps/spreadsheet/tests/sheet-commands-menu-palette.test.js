@@ -6,6 +6,7 @@ import { editorView } from '../src/views/editor.js';
 import { Doc } from '../src/lib/doc.js';
 import { closeMenu } from '../src/ui/menu.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_c22a2a } from '../src/tokens/colors.js';
 
 // Renaming, duplicating, moving, colouring, protecting, hiding and deleting a sheet lived in the sheet
 // tab's menu alone. The Insert menu's Sheet submenu and the palette now offer them for the active sheet,
@@ -115,7 +116,7 @@ describe('the editor', () => {
     expect(swatch).toBeTruthy();
     swatch.click();
     await vi.advanceTimersByTimeAsync(1);
-    expect(wb.sheet(first).color).toBe('#c22a2a');
+    expect(wb.sheet(first).color).toBe(C_c22a2a);
   });
 
   it('hides and deletes the active sheet, asking first only when it holds work, and greys both for the last sheet', async () => {

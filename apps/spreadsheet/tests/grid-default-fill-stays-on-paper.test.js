@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { createGrid } from '../src/ui/grid.js';
+import { C_ffeecc } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 1000 });
@@ -30,7 +31,7 @@ it('leaves the default cell fill unset without a workbook default, so cells reso
 
 it('still carries a workbook default fill to spilling and merged cells', async () => {
   const wb = new Workbook();
-  wb.nativeDefaultCellFormat = { style: { bg: '#ffeecc' } }; // the projection an imported cell XF zero with a fill gives
+  wb.nativeDefaultCellFormat = { style: { bg: C_ffeecc } }; // the projection an imported cell XF zero with a fill gives
   const grid = createGrid({ wb, sheetId: wb.activeSheetId }); document.body.append(grid.el);
   try {
     await flush();

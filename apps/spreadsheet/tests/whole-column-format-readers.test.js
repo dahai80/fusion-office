@@ -6,6 +6,7 @@ import { chartData } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { cellsToHtml } from '../src/core/clipboard.js';
 import { parseRange } from '../src/core/cell.js';
+import { C_00ff00, C_ffff00 } from '../src/tokens/colors.js';
 
 // A format applied to a whole column or row is kept on the line itself, so it holds for the rows the
 // sheet has not reached yet without storing a cell for each of them. Print, charts and the clipboard
@@ -24,7 +25,7 @@ describe('printing a whole-column or whole-row format', () => {
   it('prints a value written far below the format with the column\'s fill, weight and number format', () => {
     const { wb, id } = big();
     wb.setInput(id, 0, 0, 'Name');
-    wb.applyStyle(id, wholeColumn(wb, id, 1), { bg: '#ffff00', bold: true, fmt: 'currency', cur: 'USD' });
+    wb.applyStyle(id, wholeColumn(wb, id, 1), { bg: C_ffff00, bold: true, fmt: 'currency', cur: 'USD' });
     wb.setCells(id, [{ r: 3000, c: 1, cell: { v: 5, f: null } }], 'Paste');
     const last = [...bodyRows(buildPrintTable(wb, id)).pop().children];
     expect(last[1].textContent).toBe('$5.00');
@@ -34,7 +35,7 @@ describe('printing a whole-column or whole-row format', () => {
 
   it('prints the fill of a blank cell in such a column, as the grid draws it', () => {
     const { wb, id } = big();
-    wb.applyStyle(id, wholeColumn(wb, id, 1), { bg: '#ffff00' });
+    wb.applyStyle(id, wholeColumn(wb, id, 1), { bg: C_ffff00 });
     wb.setCells(id, [{ r: 2000, c: 0, cell: { v: 'a', f: null } }, { r: 2000, c: 2, cell: { v: 'c', f: null } }], 'Paste');
     const row = [...bodyRows(buildPrintTable(wb, id))[0].children];
     expect(row.map((td) => td.textContent)).toEqual(['a', '', 'c']);
@@ -44,9 +45,9 @@ describe('printing a whole-column or whole-row format', () => {
   it('still takes such a format as a column or row format, not as the printed block\'s edge', () => {
     const { wb, id } = big();
     for (let r = 0; r < 10; r++) for (let c = 0; c < 3; c++) wb.setInput(id, r, c, String(r + c));
-    wb.applyStyle(id, wholeColumn(wb, id, 1), { bg: '#ffff00' }); // through the data
-    wb.applyStyle(id, wholeColumn(wb, id, 5), { bg: '#ffff00' }); // beside it
-    wb.applyStyle(id, { r1: 20, c1: 0, r2: 20, c2: wb.sheet(id).cols - 1 }, { bg: '#00ff00' }); // below it
+    wb.applyStyle(id, wholeColumn(wb, id, 1), { bg: C_ffff00 }); // through the data
+    wb.applyStyle(id, wholeColumn(wb, id, 5), { bg: C_ffff00 }); // beside it
+    wb.applyStyle(id, { r1: 20, c1: 0, r2: 20, c2: wb.sheet(id).cols - 1 }, { bg: C_00ff00 }); // below it
     const table = buildPrintTable(wb, id);
     // The cells the format materialised beside the data must not stretch the block either.
     expect(bodyRows(table)).toHaveLength(10);
@@ -70,7 +71,7 @@ describe('printing a whole-column or whole-row format', () => {
     const lined = new Workbook();
     const lid = lined.sheets[0].id;
     for (let r = 0; r < 200; r++) for (let c = 0; c < 20; c++) lined.setInput(lid, r, c, String(r + c));
-    lined.applyStyle(lid, wholeColumn(lined, lid, 1), { bg: '#ffff00' });
+    lined.applyStyle(lid, wholeColumn(lined, lid, 1), { bg: C_ffff00 });
     expect(count(lined, lid)).toBeLessThanOrEqual(2 * 200 * 20);
   });
 });
@@ -93,13 +94,13 @@ describe('a chart over a whole-column format', () => {
 describe('copying a cell in a whole-column format', () => {
   it('writes the format the column gives it into the HTML flavour, leaving the embedded cells alone', () => {
     const { wb, id } = big();
-    wb.applyStyle(id, wholeColumn(wb, id, 1), { bg: '#ffff00', fmt: 'currency', cur: 'USD' });
+    wb.applyStyle(id, wholeColumn(wb, id, 1), { bg: C_ffff00, fmt: 'currency', cur: 'USD' });
     wb.setCells(id, [{ r: 3000, c: 1, cell: { v: 5, f: null } }], 'Paste');
     const range = { r1: 3000, c1: 1, r2: 3000, c2: 1 };
     const cells = wb.copyRange(id, range);
     const styles = [[wb.styleAt(id, 3000, 1)]];
     const html = cellsToHtml([[wb.getDisplay(id, 3000, 1)]], cells, null, [[5]], null, { styles });
-    expect(html).toContain('background-color:#ffff00');
+    expect(html).toContain('background-color:' + C_ffff00 + '');
     expect(html).toContain('mso-number-format');
     // The embedded copy is the cells as the sheet stores them, so an in-app paste is unchanged.
     expect(html).toContain(`data-spreadsheet-cells="${JSON.stringify(cells).replace(/"/g, '&quot;')}"`);

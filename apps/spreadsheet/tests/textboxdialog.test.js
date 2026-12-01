@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { openTextBoxDialog } from '../src/ui/textboxdialog.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_abcdef, C_c22a2a } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -78,24 +79,24 @@ it('moves the alignment tab stop on click and leaves composition keys alone', ()
 });
 
 it('preserves imported text and fill colors when editing only the caption', () => {
-  const { wb, sheetId, id, modal, submit, text } = setup({ color: '#123456', bg: '#abcdef', bold: true });
+  const { wb, sheetId, id, modal, submit, text } = setup({ color: '#123456', bg: C_abcdef, bold: true });
   expect(modal.panel.querySelector('[aria-label="Text color"]').value).toBe('#123456');
-  expect(modal.panel.querySelector('[aria-label="Fill color"]').value).toBe('#abcdef');
+  expect(modal.panel.querySelector('[aria-label="Fill color"]').value).toBe(C_abcdef);
   text.value = 'Updated';
   submit();
-  expect(wb.chartById(sheetId, id)).toMatchObject({ text: 'Updated', style: { color: '#123456', bg: '#abcdef', bold: true } });
+  expect(wb.chartById(sheetId, id)).toMatchObject({ text: 'Updated', style: { color: '#123456', bg: C_abcdef, bold: true } });
   wb.undo();
-  expect(wb.chartById(sheetId, id)).toMatchObject({ text: 'Original', style: { color: '#123456', bg: '#abcdef' } });
+  expect(wb.chartById(sheetId, id)).toMatchObject({ text: 'Original', style: { color: '#123456', bg: C_abcdef } });
   wb.redo();
   expect(wb.chartById(sheetId, id).text).toBe('Updated');
 });
 
 it('allows replacing custom colors with palette colors or no fill', () => {
-  const { wb, sheetId, id, modal, submit } = setup({ color: '#123456', bg: '#abcdef' });
-  modal.panel.querySelector('[aria-label="Text color"]').value = '#c22a2a';
+  const { wb, sheetId, id, modal, submit } = setup({ color: '#123456', bg: C_abcdef });
+  modal.panel.querySelector('[aria-label="Text color"]').value = C_c22a2a;
   modal.panel.querySelector('[aria-label="Fill color"]').value = '';
   submit();
-  expect(wb.chartById(sheetId, id).style).toMatchObject({ color: '#c22a2a', bg: null });
+  expect(wb.chartById(sheetId, id).style).toMatchObject({ color: C_c22a2a, bg: null });
 });
 
 it.each([false, true])('keeps overlong text available for correction when editing=%s', (editing) => {

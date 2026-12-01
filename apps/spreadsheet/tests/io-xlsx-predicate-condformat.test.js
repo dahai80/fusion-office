@@ -5,9 +5,10 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { matchesRule, DATE_PERIODS, todaySerialUTC, numberOfText } from '../src/core/condformat.js';
 import { conditionalRuleFormula } from '../src/core/condformat-formula.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_0000ff, C_aadd88, C_ff0000 } from '../src/tokens/colors.js';
 
 const parser = new (new JSDOM('').window.DOMParser)();
-const range = { r1: 2, c1: 3, r2: 32, c2: 4 }, paint = { bg: '#aadd88', color: '#174411', br: true, brBorder: { bs: 'thin', bc: '#225533' } };
+const range = { r1: 2, c1: 3, r2: 32, c2: 4 }, paint = { bg: C_aadd88, color: '#174411', br: true, brBorder: { bs: 'thin', bc: '#225533' } };
 const values = [null, '', 0, 1, -2, 12.5, false, true, ' ', ' A * ? ~ " text ', '12.5', '1.25e1', '1-2', '0x10', '$12', '12%', '1,234', ' 12.5 ', '\u00a012.5\u00a0', '\t12.5\t', 'FALSE', 'A&B 🛒', { f: '1/0' }, { f: 'NA()' }, { f: '""' }, { f: '0.1+0.2' }, 1e21, '1 2', '\u200012.5\u2000', 'INF', '1e999'];
 const definitions = [
   ['gt', '10'], ['gte', 12.5], ['lt', '0'], ['lte', '-2'], ['between', 20, 1],
@@ -78,8 +79,8 @@ it('uses the same plain-number grammar in matching and native expressions', () =
 it.each([false, true])('preserves priorities, stops, clears and repeat saves (native-only=%s)', async nativeOnly => {
   let wb = new Workbook(); populate(wb);
   wb.addRule(wb.activeSheetId, { type: 'notEmpty', range, stopIfTrue: false, style: paint });
-  wb.addRule(wb.activeSheetId, { type: 'gt', value: 10, range, stopIfTrue: true, style: { bg: '#ff0000', bold: true, bt: false } });
-  wb.addRule(wb.activeSheetId, { type: 'empty', range, style: { bg: '#0000ff' } });
+  wb.addRule(wb.activeSheetId, { type: 'gt', value: 10, range, stopIfTrue: true, style: { bg: C_ff0000, bold: true, bt: false } });
+  wb.addRule(wb.activeSheetId, { type: 'empty', range, style: { bg: C_0000ff } });
   const expected = values.map((_, i) => look(wb, i + 2, 3));
   for (let save = 0; save < 2; save++) {
     const { back, sheet } = await exported(wb, nativeOnly);

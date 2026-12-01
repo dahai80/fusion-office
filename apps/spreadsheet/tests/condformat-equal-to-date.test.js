@@ -3,6 +3,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { setLocale } from '../src/core/format.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_ffcc00 } from '../src/tokens/colors.js';
 
 afterEach(() => setLocale('en-US'));
 
@@ -22,7 +23,7 @@ it.each([
   ['eq', '3/15/2024', [1, 2, 6]], ['neq', '3/15/2024', [0, 3, 4, 5]], ['eq', '25:30', [4]], ['eq', 'Jan 2024', [5]], ['eq', 'abc', []],
 ])('%s %s matches the dates and times it names, and the same text', async (type, value, rows) => {
   const { wb, id } = book();
-  wb.addRule(id, { type, value, range, style: { bg: '#ffcc00' } });
+  wb.addRule(id, { type, value, range, style: { bg: C_ffcc00 } });
   expect(painted(wb, id)).toEqual(rows);
   // The rule as Excel reads it from the file (the app's own copy of its rules left out) paints the same cells.
   const zip = X.CFB.read(new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer()), { type: 'array' });
@@ -38,6 +39,6 @@ it('reads the date in the regional format it was typed in', () => {
   setLocale('de-DE');
   const wb = new Workbook(), id = wb.activeSheetId;
   wb.setInput(id, 0, 0, '15.03.2024');
-  wb.addRule(id, { type: 'eq', value: '15.03.2024', range: { r1: 0, c1: 0, r2: 0, c2: 0 }, style: { bg: '#ffcc00' } });
-  expect(wb.conditionalStyle(id, 0, 0, wb.getValue(id, 0, 0))?.bg).toBe('#ffcc00');
+  wb.addRule(id, { type: 'eq', value: '15.03.2024', range: { r1: 0, c1: 0, r2: 0, c2: 0 }, style: { bg: C_ffcc00 } });
+  expect(wb.conditionalStyle(id, 0, 0, wb.getValue(id, 0, 0))?.bg).toBe(C_ffcc00);
 });

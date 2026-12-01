@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import * as X from '../src/vendor/xlsx.mjs';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToOds } from '../src/core/io.js';
+import { C_3366ff, C_ff0000 } from '../src/tokens/colors.js';
 
 // LibreOffice keeps a sheet's frozen rows and columns, its tab colour and the sheet a book opens on in its
 // view settings (settings.xml, ooo:view-settings), which an .ods from here did not write and which were not
@@ -15,7 +16,7 @@ it('writes the frozen panes, tab colours and open sheet where LibreOffice reads 
   const wb = new Workbook({ sheets: [{ name: 'Summary' }, { name: 'Q1 & Q2' }, { name: 'Notes' }] });
   const [, data, notes] = wb.sheets;
   wb.setFrozen(data.id, 1, 2);
-  wb.setSheetColor(data.id, '#3366ff');
+  wb.setSheetColor(data.id, C_3366ff);
   wb.setFrozen(notes.id, 3, 0);
   wb.setActiveSheet(data.id);
   const bytes = new Uint8Array(await (await workbookToOds(wb, { settings: false })).arrayBuffer());
@@ -31,7 +32,7 @@ it('writes the frozen panes, tab colours and open sheet where LibreOffice reads 
   // Read back as another program's file (no settings of this app's own), they come through.
   const back = await workbookFromFile(bytes, 'quarters.ods');
   expect(back.sheets.map((s) => [s.name, s.frozenRows, s.frozenCols, s.color])).toEqual([
-    ['Summary', 0, 0, null], ['Q1 & Q2', 1, 2, '#3366ff'], ['Notes', 3, 0, null]]);
+    ['Summary', 0, 0, null], ['Q1 & Q2', 1, 2, C_3366ff], ['Notes', 3, 0, null]]);
   expect(back.activeSheet.name).toBe('Q1 & Q2');
 });
 
@@ -55,6 +56,6 @@ it("reads a LibreOffice file's view settings, leaving a plain split and an autom
   X.CFB.utils.cfb_add(zip, 'settings.xml', new TextEncoder().encode(settings));
   const wb = await workbookFromFile(new Uint8Array(X.CFB.write(zip, { type: 'array', fileType: 'zip' })), 'libre.ods');
   expect(wb.sheets.map((s) => [s.name, s.frozenRows, s.frozenCols, s.color])).toEqual([
-    ['Sheet1', 1, 0, null], ['Sheet2', 0, 0, '#ff0000'], ['Sheet3', 0, 1, null]]);
+    ['Sheet1', 1, 0, null], ['Sheet2', 0, 0, C_ff0000], ['Sheet3', 0, 1, null]]);
   expect(wb.activeSheet.name).toBe('Sheet3');
 });

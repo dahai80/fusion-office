@@ -6,6 +6,7 @@ import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { bubbleXlsx } from './helpers/xlsx-bubble-fixture.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_aabbcc } from '../src/tokens/colors.js';
 const decode = part => new TextDecoder().decode(part.content);
 async function native(wb) {
   const zip = X.CFB.read(new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer()), { type: 'array' });
@@ -68,11 +69,11 @@ it('preserves scaling, negative bubbles, size mode, hidden labels and label fiel
 it('writes chart annotation relationships, escaped multiline text and relative placement', async () => {
   const wb = await workbookFromFile(bubbleXlsx());
   wb.sheets[0].charts[0].appearance.annotations = [{ text: 'A & B < C\nSecond line', box: { x: .1, y: .2, w: .3, h: .4 },
-    style: { font: 'arial', size: 18, bold: true, italic: true, color: '#123456' }, align: 'right', fill: '#aabbcc', stroke: '#334455' }];
+    style: { font: 'arial', size: 18, bold: true, italic: true, color: '#123456' }, align: 'right', fill: C_aabbcc, stroke: '#334455' }];
   const result = await native(wb), note = result.wb.sheets[0].charts[0].appearance.annotations[0];
   expect(note.text).toBe('A & B < C\nSecond line');
   expect(note.style).toEqual(wb.sheets[0].charts[0].appearance.annotations[0].style);
-  expect(note).toMatchObject({ align: 'right', fill: '#aabbcc', stroke: '#334455' });
+  expect(note).toMatchObject({ align: 'right', fill: C_aabbcc, stroke: '#334455' });
   expect(note.box.w).toBeCloseTo(.3); expect(note.box.h).toBeCloseTo(.4);
   const rel = decode(X.CFB.find(result.zip, '/xl/charts/_rels/chart1_1.xml.rels'));
   expect(rel).toContain('/chartUserShapes');

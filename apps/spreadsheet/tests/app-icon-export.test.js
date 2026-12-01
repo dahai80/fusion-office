@@ -4,6 +4,7 @@ import { ICON_SETS } from '../src/core/condformat.js';
 import { NATIVE_ICON_SETS } from '../src/core/native-icons.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_abcdef } from '../src/tokens/colors.js';
 const families={arrows:'3Arrows',traffic:'3TrafficLights1',flags:'3Flags',stars:'3Stars',checks:'3Symbols2'};
 const range={r1:2,c1:2,r2:6,c2:2};
 function make(values,options={}){
@@ -50,11 +51,11 @@ it('preserves predicates, hidden values, independent priorities and later fills'
  const wb=make([0,25,50,75,100],{iconOnly:true,iconActiveFormula:'D3',stopIfTrue:true}),id=wb.activeSheetId;
  [1,0,1,0,1].forEach((v,i)=>wb.setInput(id,i+2,3,String(v)));
  wb.addRule(id,{type:'icons',range,set:'checks'});
- wb.addRule(id,{type:'gt',range,value:-1,style:{bg:'#abcdef',bold:true}});
+ wb.addRule(id,{type:'gt',range,value:-1,style:{bg:C_abcdef,bold:true}});
  const zip=await zipOf(wb);removePrivate(zip);const back=await reopen(zip);
  for(let r=2;r<=6;r++){
   match(wb,back,r,2,r%2===0?'arrows':'checks');
-  expect(look(back,r)).toMatchObject({bg:'#abcdef',bold:true});
+  expect(look(back,r)).toMatchObject({bg:C_abcdef,bold:true});
  }
 });
 it('retains independent copied source domains, including empty sources and undo',async()=>{

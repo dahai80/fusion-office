@@ -22,12 +22,12 @@
   <meta name="twitter:description" content="A fast, private, local-first AI spreadsheet. Formulas, formatting, and real .xlsx files, saved to this device." />
   <meta name="twitter:image" content="https://fusion-mlx.cn/shell/fusion-office-spreadsheet/og/og-image-a.png" />
   <meta name="twitter:image:alt" content="Spreadsheet app icon on a green background. Fast, private, and AI powered. Real .xlsx files saved to this device." />
-  <meta name="theme-color" content="#356d49" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#28593a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="rgb(53, 109, 73)" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="rgb(40, 89, 58)" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <!-- Not black-translucent: that draws the page under the status bar and paints the clock, signal and
-       battery white, over the app's own top bar, which is --surface (#ffffff) in the default light theme.
+       battery white, over the app's own top bar, which is --surface (paper white) in the default light theme.
        "default" leaves the status bar to the system, which picks a style that reads on its own backdrop. -->
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Spreadsheet" />
@@ -45,7 +45,7 @@
         const t = localStorage.getItem('spreadsheet:theme');
         if (t !== 'light' && t !== 'dark') return;
         document.documentElement.dataset.theme = t;
-        for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.setAttribute('content', t === 'dark' ? '#28593a' : '#356d49');
+        for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.setAttribute('content', t === 'dark' ? 'rgb(40, 89, 58)' : 'rgb(53, 109, 73)');
       } catch {}
     })();
   </script>

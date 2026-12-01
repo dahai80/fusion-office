@@ -5,6 +5,7 @@ import { sheetToHtml, workbookToXlsx, workbookFromFile } from '../src/core/io.js
 import { Workbook } from '../src/core/workbook.js';
 import { formatValue, numFmtToStyle } from '../src/core/format.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_1a1a1a, C_dddddd } from '../src/tokens/colors.js';
 
 // Office number-format escapes use four hex digits; adjacent digits, letters
 // and whitespace are literal code characters, unlike standard CSS escapes.
@@ -114,8 +115,8 @@ describe('quoted labels in copied number formats', () => {
     const page = sheetToHtml(wb, id);
     expect(page).not.toContain('data-spreadsheet-cells');
     const { rows } = parseHtmlClipboard(page);
-    const layout = { color: '#1a1a1a', wrap: true, valign: 'middle' };
-    for (const side of ['bt', 'br', 'bb', 'bl']) { layout[side] = true; layout[`${side}Border`] = { bs: 'thin', bc: '#dddddd' }; }
+    const layout = { color: C_1a1a1a, wrap: true, valign: 'middle' };
+    for (const side of ['bt', 'br', 'bb', 'bl']) { layout[side] = true; layout[`${side}Border`] = { bs: 'thin', bc: C_dddddd }; }
     expect(rows[0].map((cell) => cell.style)).toEqual([{ ...layout, fmt: 'currency', cur: 'USD', dec: 2, group: false }, { ...layout, fmt: 'custom', code: '"Q"0' }]);
     const cells = cellsFromHtmlRows(rows).map(({ cell }) => cell);
     expect(formatValue(cells[0].v, cells[0].s)).toBe('$5.00');

@@ -21,11 +21,12 @@ import {
   deleteThreadsWhere, threadCells, authorInitials, lastThreadItem, setThreadAssignee, MAX_COMMENT_TEXT,
 } from '../core/comments.js';
 import { findMentions, mentionRuns, mentionedPeople } from '../core/mentions.js';
+import { C_2e8a57, C_2f6fb0, C_3b6f8f, C_5a6b2a, C_7a4a2e, C_8a4fb3, C_a8336b, C_b5582a } from '../tokens/colors.js';
 
 export const COMMENT_COMMANDS = new Set(['newComment', 'replyComment', 'deleteComment', 'prevComment', 'nextComment', 'toggleComments', 'showComment']);
 
 const HOVER_DELAY = 350;
-const BADGE_COLORS = ['#8a4fb3', '#2f6fb0', '#2e8a57', '#b5582a', '#a8336b', '#5a6b2a', '#3b6f8f', '#7a4a2e'];
+const BADGE_COLORS = [C_8a4fb3, C_2f6fb0, C_2e8a57, C_b5582a, C_a8336b, C_5a6b2a, C_3b6f8f, C_7a4a2e];
 const badgeColor = (name) => {
   let h = 0;
   for (const ch of String(name)) h = (h * 31 + ch.codePointAt(0)) >>> 0;

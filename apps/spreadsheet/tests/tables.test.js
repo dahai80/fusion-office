@@ -5,6 +5,7 @@ import { workbookToXlsx, workbookFromFile } from '../src/core/io.js';
 import { parseTableSpec, renderTableSpec, validateTableName, renameColumnInFormula, renameTableInFormula, tableRefsToA1 } from '../src/core/tables.js';
 import { tokenize } from '../src/core/formula/tokenizer.js';
 import { MAX_ROW } from '../src/core/refs.js';
+import { C_d9e1f2 } from '../src/tokens/colors.js';
 
 function book() {
   const wb = new Workbook();
@@ -80,7 +81,7 @@ describe('tables in a workbook', () => {
     expect(val('H2')).toBe(5);
     expect(wb.getDisplay(id, 0, 3)).toBe('Amount');
     expect(wb.conditionalStyle(id, 0, 0, null)).toMatchObject({ bold: true });
-    expect(wb.conditionalStyle(id, 1, 0, null)).toMatchObject({ bg: '#d9e1f2' });
+    expect(wb.conditionalStyle(id, 1, 0, null)).toMatchObject({ bg: C_d9e1f2 });
     expect(wb.conditionalStyle(id, 2, 0, null)).toBeNull();
   });
 

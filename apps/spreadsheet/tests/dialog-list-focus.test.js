@@ -8,6 +8,7 @@ import { openNamesManager } from '../src/ui/names.js';
 import { openProtectedRanges } from '../src/ui/protect.js';
 import { openSortDialog } from '../src/ui/sortdialog.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_fef3c7 } from '../src/tokens/colors.js';
 
 vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 
@@ -41,7 +42,7 @@ it('keeps the focus in the conditional-format list after a rule is deleted or mo
   const wb = new Workbook();
   const id = wb.activeSheetId;
   // Different conditions remain separate editable groups.
-  for (const [index, col] of ['A', 'B', 'C'].entries()) wb.addRule(id, { range: parseRange(`${col}1:${col}5`), type: 'gt', value: index + 1, style: { bg: '#fef3c7' } });
+  for (const [index, col] of ['A', 'B', 'C'].entries()) wb.addRule(id, { range: parseRange(`${col}1:${col}5`), type: 'gt', value: index + 1, style: { bg: C_fef3c7 } });
   const { panel } = openConditionalFormatting(ctxFor(wb));
   press(panel, 'Delete rule for A1:A5');
   expect(focused()).toBe('Delete rule for B1:B5');

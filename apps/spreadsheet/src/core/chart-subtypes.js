@@ -9,10 +9,11 @@
  */
 import { normalizeRange } from './cell.js';
 import { chartData, defaultChart } from './charts.js';
+import { C_d9d9d9, C_ffffff } from '../tokens/colors.js';
 
-// Default chart text: Text 1 at 65% (#595959); its lines: Text 1 at 15% (#D9D9D9).
+// Default chart text: Text 1 at 65% (#595959); its lines: Text 1 at 15% (D9D9D9).
 export const CHART_TEXT_GREY = '#595959';
-export const CHART_LINE_GREY = '#d9d9d9';
+export const CHART_LINE_GREY = C_d9d9d9;
 // Points as the model's pixels (the appearance stores sizes at 96 dpi, as imported charts do).
 const pt = n => Math.round(n * 4 / 3 * 100) / 100;
 
@@ -140,7 +141,7 @@ export function excelChartAppearance(subtype, { font = 'calibri' } = {}) {
   const s = typeof subtype === 'string' ? chartSubtype(subtype) : subtype;
   const label = textStyle(font, pt(9));
   const appearance = {
-    background: '#ffffff', border: true, borderColor: CHART_LINE_GREY, roundedCorners: false, excelLayout: true,
+    background: C_ffffff, border: true, borderColor: CHART_LINE_GREY, roundedCorners: false, excelLayout: true,
     textStyle: textStyle(font, pt(10)), titleStyle: textStyle(font, pt(14)), legendStyle: label,
     xStyle: label, yStyle: label, y2Style: label,
     legendPos: 'bottom',
@@ -158,7 +159,7 @@ export function excelChartAppearance(subtype, { font = 'calibri' } = {}) {
   }
   if (s.type === 'line' || s.type === 'area') appearance.categoryBetween = s.type === 'line';
   if (s.type === 'pie' || s.type === 'donut') {
-    appearance.pie = { holeSize: 75, firstSliceAngle: 0, varyColors: true, stroke: '#ffffff', strokeWidth: 1, points: [],
+    appearance.pie = { holeSize: 75, firstSliceAngle: 0, varyColors: true, stroke: C_ffffff, strokeWidth: 1, points: [],
       labels: { style: textStyle(font, pt(9), '#404040'), value: false, category: false, percent: false, series: false, hidden: false,
         leaderLines: true, position: 'bestFit', separator: ', ', numberFormat: '', points: [] } };
   }

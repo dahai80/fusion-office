@@ -3,6 +3,7 @@ import { JSDOM } from 'jsdom';
 import * as X from '../src/vendor/xlsx.mjs';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToOds } from '../src/core/io.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 const parser = new (new JSDOM('').window.DOMParser)();
 const NS = 'urn:oasis:names:tc:opendocument:xmlns:table:1.0';
 function source(rows = [['Value'], [3], [9]]) {
@@ -62,8 +63,8 @@ it('writes field offsets, AND conditions and literal case-sensitive value sets f
 });
 it('retains conditional fill dependencies for color filters', async () => {
   const wb = source();
-  wb.addRule(wb.activeSheetId, { range: { r1: 1, c1: 0, r2: 2, c2: 0 }, type: 'gt', value: 5, style: { bg: '#ff0000' } });
-  wb.setFilterCriteria(wb.activeSheetId, 0, { color: '#ff0000' });
+  wb.addRule(wb.activeSheetId, { range: { r1: 1, c1: 0, r2: 2, c2: 0 }, type: 'gt', value: 5, style: { bg: C_ff0000 } });
+  wb.setFilterCriteria(wb.activeSheetId, 0, { color: C_ff0000 });
   expect(hidden(wb)).toEqual([1]);
   const imported = await workbookFromFile(await workbookToOds(wb), 'color.ods');
   expect(hidden(imported)).toEqual([1]);

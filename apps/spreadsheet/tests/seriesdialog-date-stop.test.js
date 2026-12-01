@@ -27,21 +27,21 @@ function open(wb, id, range) {
   openSeriesDialog({ wb, sheetId: () => id, range: () => range, grid });
   const panel = document.querySelector('.modal-panel');
   const q = (label) => panel.querySelector(`[aria-label="${label}"]`);
-  return { panel, grid, q, alert: () => panel.querySelector('[role="alert"]'), closing: () => panel.closest('.modal-root').classList.contains('closing'), submit: () => panel.querySelector('form').requestSubmit() };
+  return { panel, grid, q, banner: () => panel.querySelector('[role="alert"]'), closing: () => panel.closest('.modal-root').classList.contains('closing'), submit: () => panel.querySelector('form').requestSubmit() };
 }
 
 it('reads the stop value of a date series as a typed date', () => {
   const wb = new Workbook();
   const id = wb.activeSheetId;
   wb.setInput(id, 0, 0, '2024-01-01');
-  const { q, alert, closing, submit } = open(wb, id, parseRange('A1'));
+  const { q, banner, closing, submit } = open(wb, id, parseRange('A1'));
   expect(q('Type').value).toBe('date');
   expect(q('Stop value').type).toBe('text');
   expect(q('Stop value').placeholder).toMatch(/\d{4}-\d{2}-\d{2}|date/i);
   q('Stop value').value = 'soon';
   submit();
-  expect(alert().hidden).toBe(false);
-  expect(alert().textContent).toMatch(/date/i);
+  expect(banner().hidden).toBe(false);
+  expect(banner().textContent).toMatch(/date/i);
   expect(closing()).toBe(false);
   q('Stop value').value = 'Jan 5, 2024';
   submit();

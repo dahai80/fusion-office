@@ -5,6 +5,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { otherProgramsXlsx } from './helpers/xlsx-fixture.js';
 import { cellsToHtml, parseHtmlClipboard, cellsFromHtmlRows } from '../src/core/clipboard.js';
+import { C_aabbcc, C_fedcba, C_ffeedd } from '../src/tokens/colors.js';
 
 const parser = new (new JSDOM('').window.DOMParser)();
 async function exported(wb) {
@@ -37,9 +38,9 @@ it.each(['C3:C7', 'F9:H12'])('exports imported text comparisons on %s as live na
   expect(sheet.querySelector('cfRule').getAttribute('type')).toBe('cellIs');
   expect(sheet.querySelector('cfRule').getAttribute('operator')).toBe('equal');
   expect(back.activeSheet.rules).toHaveLength(1);
-  expect(look(back, g.r1, g.c1)).toMatchObject({ bg: '#fedcba', color: '#123456' });
+  expect(look(back, g.r1, g.c1)).toMatchObject({ bg: C_fedcba, color: '#123456' });
   back.setInput(back.activeSheetId, g.r2, g.c2, 'A & B 🛒');
-  expect(look(back, g.r2, g.c2)).toMatchObject({ bg: '#fedcba' });
+  expect(look(back, g.r2, g.c2)).toMatchObject({ bg: C_fedcba });
   back.setInput(back.activeSheetId, g.r1, g.c1, 'Different');
   expect(look(back, g.r1, g.c1)).toBeNull();
 });
@@ -49,8 +50,8 @@ it('retains priority, mixed references, stop rules, and differential border rese
   const range = { r1: 2, c1: 2, r2: 5, c2: 3 };
   wb.setInput(id, 0, 0, '10'); wb.setInput(id, 2, 2, '12'); wb.setInput(id, 3, 2, '8');
   const rules = [
-    { value: ' = $C3>$A$1', stopIfTrue: false, style: { bg: '#ffeedd', bold: false, bt: false, br: true, brBorder: { bs: 'double', bc: '#345678' } } },
-    { value: '$C3>0', stopIfTrue: false, style: { bg: '#aabbcc', color: '#123456' } },
+    { value: ' = $C3>$A$1', stopIfTrue: false, style: { bg: C_ffeedd, bold: false, bt: false, br: true, brBorder: { bs: 'double', bc: '#345678' } } },
+    { value: '$C3>0', stopIfTrue: false, style: { bg: C_aabbcc, color: '#123456' } },
     { value: '$C3>11', stopIfTrue: true, style: {} },
     { value: 'TRUE', style: { bold: true } },
   ];
@@ -71,7 +72,7 @@ it('retains priority, mixed references, stop rules, and differential border rese
   expect(dxf.querySelector('top').hasAttribute('style')).toBe(false);
   expect(dxf.querySelector('right').getAttribute('style')).toBe('double');
   back.setInput(back.activeSheetId, 0, 0, '20');
-  expect(look(back, 2, 2)).toMatchObject({ bg: '#aabbcc', color: '#123456' });
+  expect(look(back, 2, 2)).toMatchObject({ bg: C_aabbcc, color: '#123456' });
   expect(look(back, 2, 2)?.bold).toBeUndefined();
 });
 
@@ -80,8 +81,8 @@ it('shares differential formats with tables and writes rules before validations 
   wb.setInput(id, 0, 0, 'Amount'); wb.setInput(id, 1, 0, '5'); wb.setInput(id, 2, 0, '7');
   const range = { r1: 1, c1: 0, r2: 4, c2: 0 };
   wb.activeSheet.tables.push({ id: 'items', name: 'Items', range: { r1: 0, c1: 0, r2: 2, c2: 0 }, style: 'custom', banded: true,
-    customStyle: { headerRow: { bg: '#ffeedd', bold: true } } });
-  wb.addRule(id, { type: 'formula', range, value: 'A2>AVERAGE(Items[Amount])', style: { bg: '#ffeedd', bold: true } });
+    customStyle: { headerRow: { bg: C_ffeedd, bold: true } } });
+  wb.addRule(id, { type: 'formula', range, value: 'A2>AVERAGE(Items[Amount])', style: { bg: C_ffeedd, bold: true } });
   wb.addValidation(id, { type: 'list', range, source: '5,7,9' });
   const { back, sheet, styles } = await exported(wb);
   expect(sheet.querySelector('formula').textContent).toBe('A2>AVERAGE($A$2:$A$3)');
@@ -89,18 +90,18 @@ it('shares differential formats with tables and writes rules before validations 
   expect(children.indexOf('conditionalFormatting')).toBeLessThan(children.indexOf('dataValidations'));
   expect(children.indexOf('conditionalFormatting')).toBeLessThan(children.indexOf('tableParts'));
   expect(styles.querySelectorAll('dxf')).toHaveLength(1);
-  expect(look(back, 2, 0)).toMatchObject({ bg: '#ffeedd', bold: true });
+  expect(look(back, 2, 0)).toMatchObject({ bg: C_ffeedd, bold: true });
 });
 
 it('keeps copied sheet rules live and retains their displayed colors in external HTML paste', async () => {
   const wb = new Workbook(), id = wb.activeSheetId, range = { r1: 3, c1: 2, r2: 4, c2: 2 };
   wb.setInput(id, 3, 2, '12');
-  wb.addRule(id, { type: 'formula', range, value: 'C4>10', style: { color: '#123456', bg: '#fedcba', bold: true } });
+  wb.addRule(id, { type: 'formula', range, value: 'C4>10', style: { color: '#123456', bg: C_fedcba, bold: true } });
   const copied = wb.duplicateSheet(id);
   const { back } = await exported(wb);
   const sheet = back.sheets.find(s => s.name === copied.name);
   back.setInput(sheet.id, 4, 2, '15');
-  expect(back.conditionalStyle(sheet.id, 4, 2, 15)).toMatchObject({ bg: '#fedcba' });
+  expect(back.conditionalStyle(sheet.id, 4, 2, 15)).toMatchObject({ bg: C_fedcba });
   const html = cellsToHtml([['12']], wb.copyRange(id, { ...range, r2: 3 }), [[look(wb, 3, 2)]], [[12]]);
   // External clipboard HTML carries the evaluated appearance, not the
   // workbook's rule records. Re-pasting it must preserve typed values/styles.
@@ -109,6 +110,6 @@ it('keeps copied sheet rules live and retains their displayed colors in external
     const external = html.replace(/ data-spreadsheet-[\w-]+="[^"]*"/g, '');
     const pasted = cellsFromHtmlRows(parseHtmlClipboard(external).rows)[0].cell;
     expect(pasted.v).toBe(12);
-    expect(pasted.s).toMatchObject({ color: '#123456', bg: '#fedcba', bold: true });
+    expect(pasted.s).toMatchObject({ color: '#123456', bg: C_fedcba, bold: true });
   } finally { vi.unstubAllGlobals(); }
 });

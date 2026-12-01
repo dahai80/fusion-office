@@ -4,6 +4,7 @@ import { editorView } from '../src/views/editor.js';
 import { Doc } from '../src/lib/doc.js';
 import { buildPrintTable } from '../src/ui/print.js';
 import { summarize } from '../src/ui/statusbar.js';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 // A format given to a whole column lives on the column, so a cell far below the stored ones carries
 // nothing of its own. The toolbar read the cell's own style alone, so standing on such a cell it said
@@ -80,7 +81,7 @@ it('clears inherited formatting through the toolbar and refreshes the grid, char
   const doc = new Doc({ name: 'Clear', path: 'Spreadsheets/Clear.xlsx' });
   const wb = doc.wb, id = wb.activeSheetId;
   // Values loaded after line formatting have no own styles, so clearing them changes only the sparse exceptions.
-  wb.sheet(id).colStyles.set(1, { fmt: 'currency', cur: 'USD', bold: true, bg: '#ffff00' });
+  wb.sheet(id).colStyles.set(1, { fmt: 'currency', cur: 'USD', bold: true, bg: C_ffff00 });
   wb.setCells(id, [
     { r: 0, c: 0, cell: { v: 'Item' } }, { r: 0, c: 1, cell: { v: 'Amount' } },
     { r: 1, c: 0, cell: { v: 'A' } }, { r: 1, c: 1, cell: { v: 12 } },

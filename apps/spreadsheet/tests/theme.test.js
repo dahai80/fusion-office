@@ -32,11 +32,11 @@ describe('theme', () => {
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(localStorage.getItem('spreadsheet:theme')).toBe('dark');
     expect(currentTheme()).toBe('dark');
-    expect(document.querySelector('meta[name="theme-color"]').getAttribute('content')).toBe('#28593a');
+    expect(document.querySelector('meta[name="theme-color"]').getAttribute('content')).toBe('rgb(40, 89, 58)');
 
     applyTheme('light');
     expect(currentTheme()).toBe('light');
-    expect(document.querySelector('meta[name="theme-color"]').getAttribute('content')).toBe('#356d49');
+    expect(document.querySelector('meta[name="theme-color"]').getAttribute('content')).toBe('rgb(53, 109, 73)');
 
     applyTheme('system');
     expect(document.documentElement.dataset.theme).toBeUndefined();

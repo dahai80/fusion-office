@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { editorView } from '../src/views/editor.js';
 import { Doc } from '../src/lib/doc.js';
 import { parseHtmlClipboard } from '../src/core/clipboard.js';
+import { C_abcdef, C_ffffff } from '../src/tokens/colors.js';
 
 const storage = new Map();
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
@@ -52,8 +53,8 @@ async function mount(prep) {
 it.each([false, true])('copies conditional looks of spilled numbers and booleans, including styled destinations=%s', async (styled) => {
   const { wb, id, copy } = await mount((wb, id) => {
     wb.setInput(id, 0, 0, '={0;2;"";FALSE}');
-    if (styled) wb.applyStyle(id, { r1: 1, c1: 0, r2: 1, c2: 0 }, { italic: true, bg: '#ffffff' });
-    wb.addRule(id, { range: { r1: 0, c1: 0, r2: 4, c2: 0 }, type: 'notEmpty', style: { bg: '#123456', color: '#abcdef', bold: true } });
+    if (styled) wb.applyStyle(id, { r1: 1, c1: 0, r2: 1, c2: 0 }, { italic: true, bg: C_ffffff });
+    wb.addRule(id, { range: { r1: 0, c1: 0, r2: 4, c2: 0 }, type: 'notEmpty', style: { bg: '#123456', color: C_abcdef, bold: true } });
   });
   expect(wb.getValue(id, 1, 0)).toBe(2);
   expect(wb.getValue(id, 3, 0)).toBe(false);
@@ -69,7 +70,7 @@ it.each([false, true])('copies conditional looks of spilled numbers and booleans
   // HTML carries the appearance for other apps; the embedded copy keeps the editable source styles.
   const cells = parseHtmlClipboard(html).cells;
   expect(cells[0][0].f).toBe('{0;2;"";FALSE}');
-  expect(cells[1][0]?.s?.bg).toBe(styled ? '#ffffff' : undefined);
+  expect(cells[1][0]?.s?.bg).toBe(styled ? C_ffffff : undefined);
   expect(cells[1][0]?.s?.bold).toBeUndefined();
   expect(wb.canUndo()).toBe(false);
 });

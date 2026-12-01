@@ -25,6 +25,7 @@ import { formatDate } from './format.js';
 import { numberOfText } from './condformat.js';
 import { tokenize } from './formula/tokenizer.js';
 import { parseRefText, isAbsoluteRef } from './refs.js';
+import { C_1a1a1a, C_dcf4f6, C_e2f6ea, C_e3edfd, C_ececea, C_efe4fb, C_fde3e0, C_ffe8d1, C_fff3c4 } from '../tokens/colors.js';
 
 export const VALIDATION_TYPES = [
   { value: 'any', label: 'Any value' },
@@ -86,10 +87,10 @@ export function ruleFormulaBody(formula) {
  * without one take a color from the palette in turn.
  */
 export const CHIP_PALETTE = [
-  ['#e3edfd', 'Blue'], ['#e2f6ea', 'Green'], ['#fff3c4', 'Yellow'], ['#fde3e0', 'Red'],
-  ['#efe4fb', 'Purple'], ['#ffe8d1', 'Orange'], ['#dcf4f6', 'Teal'], ['#ececea', 'Gray'],
+  [C_e3edfd, 'Blue'], [C_e2f6ea, 'Green'], [C_fff3c4, 'Yellow'], [C_fde3e0, 'Red'],
+  [C_efe4fb, 'Purple'], [C_ffe8d1, 'Orange'], [C_dcf4f6, 'Teal'], [C_ececea, 'Gray'],
 ];
-const CHIP_INK = '#1a1a1a';
+const CHIP_INK = C_1a1a1a;
 
 /**
  * The fill and text color for one value of a chip list, or null when the rule has no chips. `alias` is

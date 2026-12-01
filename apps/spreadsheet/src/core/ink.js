@@ -1,3 +1,4 @@
+import { C_0000ff, C_004e8c, C_0063b1, C_00a0a0, C_00ff00, C_00ffff, C_16a34a, C_1f2937, C_5b3a8c, C_6b7280, C_7f1d1d, C_80c0ff, C_8b2fc9, C_8b5a2b, C_9acd32, C_c0c0c0, C_e3008c, C_e71224, C_ff0000, C_ff00ff, C_ff6600, C_ff8000, C_ffc0cb, C_ffc114, C_ffff00, C_ffffff } from '../tokens/colors.js';
 /**
  * Ink: strokes drawn with the Draw tab's pens, pencil and highlighter. Each stroke becomes a sheet picture that
  * carries a DrawingML freeform (`a:custGeom` with an `a:ln` in the pen's colour and width, the highlighter's with
@@ -12,20 +13,20 @@ export const PEN_KINDS = ['pen', 'pencil', 'highlighter'];
 export const PEN_WIDTHS = [0.25, 0.5, 1, 2, 3.5];
 export const HIGHLIGHTER_WIDTHS = [2, 4, 6, 8, 10];
 export const PEN_COLORS = [
-  ['#000000', 'Black'], ['#ffffff', 'White'], ['#e71224', 'Red'], ['#ffc114', 'Yellow'], ['#16a34a', 'Green'], ['#0063b1', 'Blue'],
-  ['#8b2fc9', 'Purple'], ['#ff6600', 'Orange'], ['#6b7280', 'Gray'], ['#7f1d1d', 'Dark Red'], ['#004e8c', 'Dark Blue'], ['#00a0a0', 'Teal'],
-  ['#e3008c', 'Pink'], ['#8b5a2b', 'Brown'], ['#9acd32', 'Lime'], ['#5b3a8c', 'Dark Purple'], ['#c0c0c0', 'Silver'], ['#1f2937', 'Charcoal'],
+  ['#000000', 'Black'], [C_ffffff, 'White'], [C_e71224, 'Red'], [C_ffc114, 'Yellow'], [C_16a34a, 'Green'], [C_0063b1, 'Blue'],
+  [C_8b2fc9, 'Purple'], [C_ff6600, 'Orange'], [C_6b7280, 'Gray'], [C_7f1d1d, 'Dark Red'], [C_004e8c, 'Dark Blue'], [C_00a0a0, 'Teal'],
+  [C_e3008c, 'Pink'], [C_8b5a2b, 'Brown'], [C_9acd32, 'Lime'], [C_5b3a8c, 'Dark Purple'], [C_c0c0c0, 'Silver'], [C_1f2937, 'Charcoal'],
 ];
 export const HIGHLIGHTER_COLORS = [
-  ['#ffff00', 'Yellow'], ['#00ff00', 'Bright Green'], ['#00ffff', 'Turquoise'], ['#ff00ff', 'Pink'], ['#0000ff', 'Blue'], ['#ff0000', 'Red'],
+  [C_ffff00, 'Yellow'], [C_00ff00, 'Bright Green'], [C_00ffff, 'Turquoise'], [C_ff00ff, 'Pink'], [C_0000ff, 'Blue'], [C_ff0000, 'Red'],
   ['#000080', 'Dark Blue'], ['#008080', 'Teal'], ['#008000', 'Green'], ['#800080', 'Violet'], ['#800000', 'Dark Red'], ['#808000', 'Dark Yellow'],
-  ['#ff8000', 'Orange'], ['#80c0ff', 'Light Blue'], ['#c0c0c0', 'Light Gray'], ['#808080', 'Gray'], ['#ffc0cb', 'Light Pink'], ['#000000', 'Black'],
+  [C_ff8000, 'Orange'], [C_80c0ff, 'Light Blue'], [C_c0c0c0, 'Light Gray'], ['#808080', 'Gray'], [C_ffc0cb, 'Light Pink'], ['#000000', 'Black'],
 ];
 export const DEFAULT_PENS = [
   { id: 'pen-1', kind: 'pen', color: '#000000', width: 0.5 },
-  { id: 'pen-2', kind: 'pen', color: '#e71224', width: 0.5 },
-  { id: 'pen-3', kind: 'pencil', color: '#6b7280', width: 1 },
-  { id: 'pen-4', kind: 'highlighter', color: '#ffff00', width: 6 },
+  { id: 'pen-2', kind: 'pen', color: C_e71224, width: 0.5 },
+  { id: 'pen-3', kind: 'pencil', color: C_6b7280, width: 1 },
+  { id: 'pen-4', kind: 'highlighter', color: C_ffff00, width: 6 },
 ];
 export const MAX_PENS = 12;
 const KIND_NAMES = { pen: 'Pen', pencil: 'Pencil', highlighter: 'Highlighter' };

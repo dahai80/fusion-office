@@ -2,16 +2,17 @@ import { expect, it } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { normalizeChart } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
+import { C_2468ab } from '../src/tokens/colors.js';
 const parser = new (new JSDOM('', { url: 'https://example.test' }).window.DOMParser)();
 const data = { categories: ['A', 'B', 'C'], series: [{ name: 'Values', values: [7, 18, 27] }] };
 function draw(appearance = {}, height = 180) {
   const chart = normalizeChart({ type: 'bar', anchor: { r: 0, c: 0 }, range: { r1: 0, c1: 0, r2: 2, c2: 1 }, legend: false,
-    appearance: { plot: { x: .25, y: .01, w: .65, h: .96 }, yStyle: { size: 16, color: '#2468ab' }, ...appearance } });
+    appearance: { plot: { x: .25, y: .01, w: .65, h: .96 }, yStyle: { size: 16, color: C_2468ab }, ...appearance } });
   const before = JSON.stringify(chart.appearance.plot), svg = renderChartSvg(data, chart, 420, height);
   expect(svg).not.toMatch(/NaN|Infinity/);
   expect(JSON.stringify(chart.appearance.plot)).toBe(before);
   const doc = parser.parseFromString(svg, 'image/svg+xml'), rect = doc.querySelector('clipPath rect');
-  return { labels: [...doc.querySelectorAll('text[fill="#2468ab"]')], plot: {
+  return { labels: [...doc.querySelectorAll('text[fill="' + C_2468ab + '"]')], plot: {
     x: +rect.getAttribute('x'), y: +rect.getAttribute('y') + 1, w: +rect.getAttribute('width'), h: +rect.getAttribute('height') - 2,
   }, chart };
 }
@@ -41,7 +42,7 @@ it('retains an ample manual plot and reserves nothing for hidden or empty labels
   }
 });
 it('uses label font size when fitting a compact chart', () => {
-  const small = draw({ yStyle: { size: 10, color: '#2468ab' } }), large = draw({ yStyle: { size: 24, color: '#2468ab' } });
+  const small = draw({ yStyle: { size: 10, color: C_2468ab } }), large = draw({ yStyle: { size: 24, color: C_2468ab } });
   expect(large.plot.h).toBeLessThan(small.plot.h);
   for (const label of large.labels) expect(+label.getAttribute('y') + 24 * .2).toBeLessThan(180);
 });

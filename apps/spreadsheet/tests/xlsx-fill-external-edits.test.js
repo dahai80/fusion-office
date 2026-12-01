@@ -3,10 +3,11 @@ import * as X from '../src/vendor/xlsx.mjs';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { xlsxAttr, xlsxElements } from '../src/core/xlsx-styles.js';
+import { C_aabbcc, C_abcdef, C_cCdDeE, C_ffcc88, C_ffffff } from '../src/tokens/colors.js';
 
 const source = () => new Workbook({ sheets: [{ name: 'Colors',
   colStyles: { 0: { bg: '#112233', font: 'arial' }, 3: { bg: '#445566', font: 'courier' } },
-  rowStyles: { 4: { bg: '#ffcc88', bold: true } },
+  rowStyles: { 4: { bg: C_ffcc88, bold: true } },
   cells: { '0,0': { v: 'Own', s: { bg: '#008844' } }, '1,0': { v: 2 },
     '2,0': { v: 'No fill', s: { bg: null } }, '3,0': { s: { bg: '#008844', font: 'georgia' } }, '4,1': { v: 'Row' } },
 }] });
@@ -52,7 +53,7 @@ it('retains unchanged private fill inheritance, explicit no-fill resets and empt
 });
 
 it.each(['cell', 'column', 'row'])('accepts replaced %s fills through app/native saves and internal copy/paste', async target => {
-  const wb = source(), color = '#cCdDeE';
+  const wb = source(), color = C_cCdDeE;
   const match = target === 'cell' ? cellAt('A1') : target === 'column'
     ? h => /^<col\b/.test(h) && xlsxAttr(h, 'min') === '1' || /^<c\b/.test(h) && /^A\d+$/.test(xlsxAttr(h, 'r'))
     : h => /^<row\b/.test(h) && xlsxAttr(h, 'r') === '5' || /^<c\b/.test(h) && /\D5$/.test(xlsxAttr(h, 'r'));
@@ -71,17 +72,17 @@ it.each(['cell', 'column', 'row'])('accepts replaced %s fills through app/native
 
 it('keeps stored fills and native row fills when only a column default changes, without freezing row fonts', async () => {
   const wb = source();
-  const back = await read(editFill(await bytes(wb), h => /^<col\b/.test(h) && xlsxAttr(h, 'min') === '1', solid('#abcdef')));
-  expect(bg(back, 80, 0)).toBe('#abcdef');
+  const back = await read(editFill(await bytes(wb), h => /^<col\b/.test(h) && xlsxAttr(h, 'min') === '1', solid(C_abcdef)));
+  expect(bg(back, 80, 0)).toBe(C_abcdef);
   expect(bg(back, 0, 0)).toBe('#008844'); expect(bg(back, 1, 0)).toBe('#112233');
-  expect(bg(back, 4, 0)).toBe('#ffcc88');
+  expect(bg(back, 4, 0)).toBe(C_ffcc88);
   expect(back.activeSheet.rowStyles.get(4)).toEqual({ ...wb.activeSheet.rowStyles.get(4), nativeFill: null });
-  back.setInput(back.activeSheetId, 80, 0, 'New'); expect(bg(back, 80, 0)).toBe('#abcdef');
+  back.setInput(back.activeSheetId, 80, 0, 'New'); expect(bg(back, 80, 0)).toBe(C_abcdef);
 });
 
-it.each([solid('#ffffff'), '<patternFill patternType="none"><fgColor rgb="FFFF0000"/></patternFill>'])('distinguishes explicit white from no fill and clears a stale private fill (%s)', async pattern => {
+it.each([solid(C_ffffff), '<patternFill patternType="none"><fgColor rgb="FFFF0000"/></patternFill>'])('distinguishes explicit white from no fill and clears a stale private fill (%s)', async pattern => {
   const back = await read(editFill(await bytes(source()), cellAt('A1'), pattern));
-  const expected = pattern.includes('solid') ? '#ffffff' : null;
+  const expected = pattern.includes('solid') ? C_ffffff : null;
   expect(bg(back, 0, 0)).toBe(expected);
   expect(bg(await read(await bytes(back)), 0, 0)).toBe(expected);
 });
@@ -108,7 +109,7 @@ it('lets a native cell fill override a private clear-format region while retaini
   json.sheets[0].styleResets = [{ range: { r1: 1, c1: 0, r2: 2, c2: 0 }, keys: ['bg'] }];
   const wb = new Workbook(json);
   expect(bg(wb, 1, 0)).toBeNull();
-  const back = await read(editFill(await bytes(wb), cellAt('A2'), solid('#aabbcc')));
-  expect(bg(back, 1, 0)).toBe('#aabbcc'); expect(bg(back, 2, 0)).toBeNull();
+  const back = await read(editFill(await bytes(wb), cellAt('A2'), solid(C_aabbcc)));
+  expect(bg(back, 1, 0)).toBe(C_aabbcc); expect(bg(back, 2, 0)).toBeNull();
   expect(back.activeSheet.styleResets).toEqual(wb.activeSheet.styleResets);
 });

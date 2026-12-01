@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createGrid } from '../src/ui/grid.js';
 import { Workbook, DEFAULT_ROW_HEIGHT } from '../src/core/workbook.js';
 import * as S from '../src/core/selection.js';
+import { C_ffcc00 } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return 800; } });
@@ -36,7 +37,7 @@ describe('a merged block whose anchor line is hidden', () => {
   it('is drawn as its visible rows, with its value and fill', async () => {
     const { grid, node } = await mount((wb, id) => {
       wb.setInput(id, 0, 0, 'Title');
-      wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bg: '#ffcc00' });
+      wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bg: C_ffcc00 });
       wb.mergeCells(id, { r1: 0, c1: 0, r2: 2, c2: 1 });
       wb.setHidden(id, 'row', [0], true);
     });

@@ -4,6 +4,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { xlsxResetCells } from '../src/core/xlsx-style-resets.js';
 import * as X from '../src/vendor/xlsx.mjs';
 import { MAX_ROW, MAX_COL } from '../src/core/refs.js';
+import { C_aabbcc, C_abcdef } from '../src/tokens/colors.js';
 
 async function saved(wb) {
   const bytes = new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer());
@@ -18,7 +19,7 @@ const at = (wb, r, c) => wb.styleAt(wb.activeSheetId, r, c);
 
 it('materializes blank clear-format exceptions with native fonts, fills, number formats, borders and alignment', async () => {
   const wb = new Workbook({ sheets: [{ name: 'Data', colStyles: { 2: {
-    font: 'georgia', bold: true, bg: '#abcdef', fmt: 'currency', cur: 'EUR', dec: 3,
+    font: 'georgia', bold: true, bg: C_abcdef, fmt: 'currency', cur: 'EUR', dec: 3,
     align: 'right', indent: 2, wrap: true, bt: true, bb: true,
   } } }] });
   wb.clearRange(wb.activeSheetId, { r1: 4, c1: 2, r2: 6, c2: 2 }, { contents: false, styles: true });
@@ -29,8 +30,8 @@ it('materializes blank clear-format exceptions with native fonts, fills, number 
     expect(s?.font || 'calibri').toBe('calibri'); expect(s?.fmt || 'general').toBe('general');
     expect(s?.align).toBeFalsy();
   }
-  expect(at(native, 3, 2)).toMatchObject({ font: 'georgia', bold: true, bg: '#abcdef', fmt: 'currency' });
-  expect(at(native, 7, 2)).toMatchObject({ bg: '#abcdef' });
+  expect(at(native, 3, 2)).toMatchObject({ font: 'georgia', bold: true, bg: C_abcdef, fmt: 'currency' });
+  expect(at(native, 7, 2)).toMatchObject({ bg: C_abcdef });
   expect([...xml.matchAll(/<c\b/g)]).toHaveLength(3);
   expect(wb.toJSON()).toEqual(before); expect(wb.activeSheet.cells.size).toBe(0);
 });
@@ -60,13 +61,13 @@ it('restores default digit grouping when clearing an inherited false grouping fl
 });
 
 it('handles intersecting defaults, skipped rows and existing cells without duplicate native records', async () => {
-  const wb = new Workbook({ sheets: [{ name: 'Data', colStyles: { 1: { bg: '#abcdef' } }, rowStyles: { 4: { bold: true } },
+  const wb = new Workbook({ sheets: [{ name: 'Data', colStyles: { 1: { bg: C_abcdef } }, rowStyles: { 4: { bold: true } },
     cells: { '3,1': { v: 7 }, '4,1': { f: 'B4*2' }, '5,2': { v: null, s: { italic: true } } },
   }] });
   wb.clearRange(wb.activeSheetId, { r1: 3, c1: 1, r2: 5, c2: 2 }, { contents: false, styles: true, skipRow: r => r === 4 });
   const { native, xml } = await saved(wb);
   expect(at(native, 3, 1)?.bg).toBeFalsy(); expect(at(native, 5, 1)?.bg).toBeFalsy();
-  expect(at(native, 4, 1)).toMatchObject({ bg: '#abcdef', bold: true });
+  expect(at(native, 4, 1)).toMatchObject({ bg: C_abcdef, bold: true });
   expect(native.getValue(native.activeSheetId, 4, 1)).toBe(14);
   const addresses = [...xml.matchAll(/<c\b[^>]*\br="([^"]+)"/g)].map(m => m[1]);
   expect(new Set(addresses).size).toBe(addresses.length);
@@ -74,7 +75,7 @@ it('handles intersecting defaults, skipped rows and existing cells without dupli
 
 it('exports whole-column clears across sparse row defaults without materializing the rest of the column', async () => {
   const wb = new Workbook({ sheets: [{ name: 'Data', rows: 400, cols: 26,
-    rowStyles: { 5: { italic: true, bg: '#aabbcc' }, 30: { bold: true } }, colStyles: { 2: { fmt: 'percent' } },
+    rowStyles: { 5: { italic: true, bg: C_aabbcc }, 30: { bold: true } }, colStyles: { 2: { fmt: 'percent' } },
   }] });
   wb.clearRange(wb.activeSheetId, { r1: 0, c1: 2, r2: 399, c2: 2 }, { contents: false, styles: true });
   const { native, xml } = await saved(wb);
@@ -118,7 +119,7 @@ it('skips large no-op rectangles masked by contiguous row overrides in work prop
 });
 
 it('matches per-cell inheritance across clipped runs, gaps, mixed keys and overlapping resets', () => {
-  const styles = [{}, { bg: '#123456' }, { bg: null }, { bold: true }, { bold: false }, { bg: '#abcdef', bold: true }];
+  const styles = [{}, { bg: '#123456' }, { bg: null }, { bold: true }, { bold: false }, { bg: C_abcdef, bold: true }];
   const sheet = {
     colStyles: new Map(styles.map((s, c) => [c + 1, s])),
     rowStyles: new Map(styles.flatMap((s, r) => [[r * 3, s], [r * 3 + 1, { ...s, italic: true }]])),

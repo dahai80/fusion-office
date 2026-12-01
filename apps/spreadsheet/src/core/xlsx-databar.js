@@ -2,6 +2,7 @@ import { conditionalThresholdIsFormula, readConditionalThreshold } from './condi
 import { duplicateSourceFormula } from './conditional-duplicates.js';
 import { fromFileFormula } from './xlfn.js';
 import { xlsxAttr as attr, xlsxElements as elements, xlsxColor, xlsxText } from './xlsx-styles.js';
+import { C_ff0000 } from '../tokens/colors.js';
 
 const contents = tag => xlsxText(tag?.replace(/^<[^>]+>|<\/[^>]+>$/g, ''))?.trim();
 const bool = (xml, key, fallback) => attr(xml, key) == null ? fallback : ['1', 'true'].includes(attr(xml, key));
@@ -50,7 +51,7 @@ export function readExtendedBar(entry, fallbackColor, themes, definedNames) {
     barDirection: direction, barAxisPosition: axis, barGradient: bool(bar, 'gradient', true), barBorder: bool(bar, 'border', false),
     barNegativeColorSame: bool(bar, 'negativeBarColorSameAsPositive', false),
     barNegativeBorderColorSame: bool(bar, 'negativeBarBorderColorSameAsPositive', true),
-    barBorderColor: color('borderColor') || fill, barNegativeColor: color('negativeFillColor') || '#ff0000',
-    barNegativeBorderColor: color('negativeBorderColor') || '#ff0000', barAxisColor: color('axisColor') || '#000000',
+    barBorderColor: color('borderColor') || fill, barNegativeColor: color('negativeFillColor') || C_ff0000,
+    barNegativeBorderColor: color('negativeBorderColor') || C_ff0000, barAxisColor: color('axisColor') || '#000000',
     ...(!bool(bar, 'showValue', true) ? { barOnly: true } : {}) };
 }

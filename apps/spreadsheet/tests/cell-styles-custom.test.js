@@ -7,12 +7,13 @@ import {
   normalizeCellStyles, stylePatch, styleFromPreset, styleFromCell, styleNameProblem, foldFormat, styleAsCell, partSummary,
   mergeStyleLists, clashingStyleNames,
 } from '../src/core/custom-cell-styles.js';
+import { C_1f3b73, C_4a8dff, C_fff2cc } from '../src/tokens/colors.js';
 
 const BRAND = {
   name: 'Brand total',
   parts: { number: true, alignment: false, font: true, border: true, fill: true, protection: false },
-  style: { fmt: 'currency', dec: 2, bold: true, color: '#1f3b73', size: 16, bg: '#fff2cc', align: 'center' },
-  borders: [{ side: 'bottom', style: 'double', color: '#4a8dff' }],
+  style: { fmt: 'currency', dec: 2, bold: true, color: C_1f3b73, size: 16, bg: C_fff2cc, align: 'center' },
+  borders: [{ side: 'bottom', style: 'double', color: C_4a8dff }],
 };
 
 const bytesOf = async (wb) => new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer());
@@ -21,25 +22,25 @@ const part = (bytes, path) => new TextDecoder().decode(X.CFB.find(X.CFB.read(byt
 describe('custom cell style definitions', () => {
   it('keeps only the included parts, unique names and known edges', () => {
     const [def] = normalizeCellStyles([BRAND, { ...BRAND, name: 'brand TOTAL' }, { name: '' }, null]);
-    expect(def.style).toEqual({ fmt: 'currency', dec: 2, bold: true, color: '#1f3b73', size: 16, bg: '#fff2cc' }); // alignment is left out
-    expect(def.borders).toEqual([{ side: 'bottom', style: 'double', color: '#4a8dff' }]);
+    expect(def.style).toEqual({ fmt: 'currency', dec: 2, bold: true, color: C_1f3b73, size: 16, bg: C_fff2cc }); // alignment is left out
+    expect(def.borders).toEqual([{ side: 'bottom', style: 'double', color: C_4a8dff }]);
     expect(normalizeCellStyles([BRAND, { ...BRAND, name: 'brand TOTAL' }])).toHaveLength(1);
   });
 
   it('applies only the included parts, resetting what the style leaves unset within them', () => {
     const { patch, borders } = stylePatch(normalizeCellStyles([BRAND])[0]);
-    expect(patch).toMatchObject({ fmt: 'currency', dec: 2, bold: true, italic: null, bg: '#fff2cc', cellStyle: 'Brand total' });
+    expect(patch).toMatchObject({ fmt: 'currency', dec: 2, bold: true, italic: null, bg: C_fff2cc, cellStyle: 'Brand total' });
     expect(patch).not.toHaveProperty('align');
     expect(patch).not.toHaveProperty('locked');
     expect(borders[0]).toEqual({ kind: 'none' });
-    expect(borders).toContainEqual({ kind: 'bottom', style: 'double', color: '#4a8dff' });
-    expect(borders).toContainEqual({ kind: 'horizontal', style: 'double', color: '#4a8dff' });
+    expect(borders).toContainEqual({ kind: 'bottom', style: 'double', color: C_4a8dff });
+    expect(borders).toContainEqual({ kind: 'horizontal', style: 'double', color: C_4a8dff });
   });
 
   it('turns presets and cells into definitions, and folds a Format Cells result into a scratch style', () => {
     const heading = styleFromPreset(CELL_STYLES.find((s) => s.key === 'heading'));
     expect(heading.parts).toMatchObject({ font: true, border: true, fill: false, number: false });
-    expect(heading.borders).toEqual([{ side: 'bottom', style: 'medium', color: '#4a8dff' }]);
+    expect(heading.borders).toEqual([{ side: 'bottom', style: 'medium', color: C_4a8dff }]);
     const normal = styleFromPreset(CELL_STYLES[0]);
     expect(Object.values(normal.parts).every(Boolean)).toBe(true);
     const fromCell = styleFromCell('Mine', { bold: true, bt: true, bs: 'thin', bc: '#000000', locked: false });
@@ -51,7 +52,7 @@ describe('custom cell style definitions', () => {
     expect(folded.bl && folded.br && folded.bt && folded.bb).toBe(true);
     expect(folded.blBorder).toEqual({ bs: 'thick', bc: null });
     expect(partSummary(normalizeCellStyles([BRAND])[0], 'number')).toBe('Currency, 2 decimal places');
-    expect(partSummary(normalizeCellStyles([BRAND])[0], 'border')).toBe('Bottom double #4a8dff');
+    expect(partSummary(normalizeCellStyles([BRAND])[0], 'border')).toBe('Bottom double ' + C_4a8dff + '');
   });
 
   it('refuses empty, built-in and duplicate names', () => {
@@ -121,8 +122,8 @@ describe('workbook named styles', () => {
     const nativeOnly = await workbookFromFile(new Uint8Array(X.CFB.write(zip, { type: 'array', fileType: 'zip' })), 'n.xlsx');
     const brand = nativeOnly.cellStyles.find((s) => s.name === 'Brand total');
     expect(brand.parts).toEqual(BRAND.parts);
-    expect(brand.style).toMatchObject({ bold: true, color: '#1f3b73', bg: '#fff2cc', fmt: 'currency' });
-    expect(brand.borders).toEqual([{ side: 'bottom', style: 'double', color: '#4a8dff' }]);
+    expect(brand.style).toMatchObject({ bold: true, color: C_1f3b73, bg: C_fff2cc, fmt: 'currency' });
+    expect(brand.borders).toEqual([{ side: 'bottom', style: 'double', color: C_4a8dff }]);
     const quiet = nativeOnly.cellStyles.find((s) => s.name === 'Quiet');
     expect(quiet.style).toMatchObject({ italic: true, locked: false });
     expect(nativeOnly.getCell(nativeOnly.activeSheetId, 0, 0).s.cellStyle).toBe('Brand total');

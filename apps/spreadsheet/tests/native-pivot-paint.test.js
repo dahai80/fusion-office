@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { readNativePivotPaint, nativePivotPaintLayers, nativePivotPaintAt, nativePivotCellNumberFormat as resolve } from '../src/core/native-pivot-paint.js';
+import { C_00ff00, C_abc123, C_abcdef, C_ff0000, C_ffffff } from '../src/tokens/colors.js';
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const dxf = body => `<dxf xmlns="${MAIN}">${body}</dxf>`;
 const range = { r1: 4, c1: 2, r2: 8, c2: 5 };
@@ -20,14 +21,14 @@ it('preserves layer order even when the spatial index visits regions in another 
 });
 it('separates inherited base formatting from explicit direct overrides', () => {
   const layers = compile('<font><b val="0"/><i val="0"/></font><fill><patternFill patternType="none"/></fill>');
-  const base = { bold: true, italic: true, bg: '#abcdef', valign: 'middle', fmt: 'custom', code: '0.00' };
+  const base = { bold: true, italic: true, bg: C_abcdef, valign: 'middle', fmt: 'custom', code: '0.00' };
   const result = nativePivotPaintAt(layers, 6, 3, { base, direct: { bg: '#123456', bold: true } });
   expect(result).toEqual({ bold: true, italic: false, bg: '#123456', valign: 'middle', fmt: 'custom', code: '0.00' });
   expect(base.italic).toBe(true);
 });
 it('does not share mutable pens with inputs, compiled layers or returned cell styles', () => {
   const layers = compile('<border><horizontal style="thin"><color rgb="FF123456"/></horizontal></border>');
-  const first = nativePivotPaintAt(layers, 6, 3); first.btBorder.bc = '#ffffff';
+  const first = nativePivotPaintAt(layers, 6, 3); first.btBorder.bc = C_ffffff;
   expect(nativePivotPaintAt(layers, 6, 3).btBorder.bc).toBe('#123456');
   expect(Object.isFrozen(layers)).toBe(true); expect(Object.isFrozen(layers[0].style.bhBorder)).toBe(true);
 });
@@ -65,10 +66,10 @@ it('stays sparse for whole-sheet layers and reuses identical decoded formats', (
 
 it('captures base and direct edge pens independently of later layers global stroke settings', () => {
   const layers = compile('<border><bottom style="thick"><color rgb="FF0000FF"/></bottom></border>');
-  const base = { bt: true, bs: 'medium', bc: '#ff0000' };
-  const paint = nativePivotPaintAt(layers, 8, 3, { base, direct: { bb: true, bs: 'dashed', bc: '#00ff00' } });
-  expect(paint.btBorder).toEqual({ bs: 'medium', bc: '#ff0000' });
-  expect(paint.bbBorder).toEqual({ bs: 'dashed', bc: '#00ff00' });
+  const base = { bt: true, bs: 'medium', bc: C_ff0000 };
+  const paint = nativePivotPaintAt(layers, 8, 3, { base, direct: { bb: true, bs: 'dashed', bc: C_00ff00 } });
+  expect(paint.btBorder).toEqual({ bs: 'medium', bc: C_ff0000 });
+  expect(paint.bbBorder).toEqual({ bs: 'dashed', bc: C_00ff00 });
   expect(nativePivotPaintAt(layers, 8, 3, { base, direct: { bt: false } }).btBorder).toBeNull();
 });
 
@@ -88,9 +89,9 @@ it('rejects missing format owners and unresolved or invalid format identifiers',
 });
 it('applies refresh number formats after old direct cell formats while keeping other direct properties', () => {
   const layers = compile('<numFmt numFmtId="190" formatCode="0.00%"/>');
-  const direct = { fmt: 'currency', code: '0.0', bg: '#abc123' };
+  const direct = { fmt: 'currency', code: '0.0', bg: C_abc123 };
   expect(nativePivotPaintAt(layers, 5, 3, { direct, numberFormat: { fmt: 'custom', code: 'General' } }))
-    .toMatchObject({ fmt: 'custom', code: 'General', bg: '#abc123' });
+    .toMatchObject({ fmt: 'custom', code: 'General', bg: C_abc123 });
   expect(nativePivotPaintAt(layers, 5, 3, { direct })).toMatchObject(direct);
 });
 

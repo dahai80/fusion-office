@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_abcdef } from '../src/tokens/colors.js';
 const range={r1:2,c1:2,r2:6,c2:2};
 function make(options={}) {
  const wb=new Workbook(),id=wb.activeSheetId;
@@ -61,8 +62,8 @@ it('reserves icon priority and honors stopIfTrue below the first boundary',()=>{
  for(const stopIfTrue of [false,true]) {
   const wb=make({iconOnly:true,stopIfTrue}),id=wb.activeSheetId;
   wb.addRule(id,{...wb.activeSheet.rules[0],iconSet:'3Flags',iconOnly:false,iconThreshold0:'-10',stopIfTrue:false});
-  wb.addRule(id,{type:'gt',range,value:-2,style:{bg:'#abcdef'},stopIfTrue:false});
+  wb.addRule(id,{type:'gt',range,value:-2,style:{bg:C_abcdef},stopIfTrue:false});
   expect(look(wb,2)).toMatchObject({icon:'',iconImage:null,iconOnly:true});
-  expect(look(wb,2).bg).toBe(stopIfTrue?undefined:'#abcdef');
+  expect(look(wb,2).bg).toBe(stopIfTrue?undefined:C_abcdef);
  }
 });

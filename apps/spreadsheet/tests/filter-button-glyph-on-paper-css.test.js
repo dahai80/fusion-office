@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { stylesheet, parseRules, declared } from './helpers/css.js';
 
 // The AutoFilter button sits in a cell, on the sheet's paper, which is white in every theme. With the app
-// set to dark mode its arrow and funnel turned light grey (#d0d0d0), about 1.5:1 on the white button, so
+// set to dark mode its arrow and funnel turned light grey (d0d0d0), about 1.5:1 on the white button, so
 // the filter buttons of a header row could hardly be seen.
 describe('AutoFilter button glyphs', () => {
   const css = stylesheet('chrome.css');

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { editorView } from '../src/views/editor.js';
 import { Doc } from '../src/lib/doc.js';
+import { C_ffeeee } from '../src/tokens/colors.js';
 
 /** Typed values keep destination defaults; copied cells replace the full format. */
 const wholeCol = (wb, id, c) => ({ r1: 0, c1: c, r2: wb.sheet(id).rows - 1, c2: c });
@@ -10,7 +11,7 @@ const wholeCol = (wb, id, c) => ({ r1: 0, c1: c, r2: wb.sheet(id).rows - 1, c2: 
 function book() {
   const wb = new Workbook();
   const id = wb.sheets[0].id;
-  wb.applyStyle(id, wholeCol(wb, id, 1), { fmt: 'currency', cur: 'USD', dec: 2, bg: '#ffeeee' });
+  wb.applyStyle(id, wholeCol(wb, id, 1), { fmt: 'currency', cur: 'USD', dec: 2, bg: C_ffeeee });
   wb.ensureSize(id, 400, 26);
   return { wb, id };
 }
@@ -20,7 +21,7 @@ describe('a value written into a formatted column far below the stored cells', (
     const { wb, id } = book();
     wb.setInput(id, 250, 1, '10');
     wb.pasteCells(id, [[{ v: 20, f: null }], [{ v: 30, f: null }]], 251, 1, { r: 0, c: 0 });
-    expect(wb.getCell(id, 250, 1).s).toMatchObject({ fmt: 'currency', bg: '#ffeeee' });
+    expect(wb.getCell(id, 250, 1).s).toMatchObject({ fmt: 'currency', bg: C_ffeeee });
     expect(wb.styleAt(id, 251, 1)).toMatchObject({ fmt: null, cur: null, dec: null, bg: null });
     expect(wb.styleAt(id, 252, 1)).toMatchObject({ fmt: null, bg: null });
   });
@@ -31,7 +32,7 @@ describe('a value written into a formatted column far below the stored cells', (
     expect(wb.styleAt(id, 260, 1)).toMatchObject({ bg: null });
     expect(wb.styleAt(id, 261, 1)).toMatchObject({ bg: null });
     wb.pasteCells(id, [[{ v: 5, f: null, s: { bold: true } }]], 270, 1, { r: 0, c: 0 }, null, { keepStyles: true });
-    expect(wb.styleAt(id, 270, 1)).toMatchObject({ fmt: 'currency', bg: '#ffeeee' });
+    expect(wb.styleAt(id, 270, 1)).toMatchObject({ fmt: 'currency', bg: C_ffeeee });
     expect(wb.styleAt(id, 270, 1).bold).toBeUndefined(); // formulas only keeps the destination's formatting
   });
 
@@ -47,7 +48,7 @@ describe('a value written into a formatted column far below the stored cells', (
     wb.setCells(id, [{ r: 300, c: 1, cell: { v: 1, f: null } }, { r: 301, c: 1, cell: { v: 2, f: null } }], 'Import');
     wb.fill(id, { r1: 300, c1: 1, r2: 301, c2: 1 }, { r1: 300, c1: 1, r2: 304, c2: 1 });
     expect(wb.getValue(id, 304, 1)).toBe(5);
-    expect(wb.getCell(id, 304, 1).s).toMatchObject({ fmt: 'currency', bg: '#ffeeee' });
+    expect(wb.getCell(id, 304, 1).s).toMatchObject({ fmt: 'currency', bg: C_ffeeee });
     expect(wb.getDisplay(id, 304, 1)).toBe('$5.00');
   });
 

@@ -5,6 +5,7 @@ import { chartData } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_00aa6699, C_aa004466, C_cc2255, C_eeaa00 } from '../src/tokens/colors.js';
 const decode = part => new TextDecoder().decode(part.content);
 function fixture() {
   return new Workbook({ sheets: [{ name: 'Report', charts: [{ type: 'radar', title: 'Performance', anchor: { r: 0, c: 0 }, range: { r1: 0, c1: 0, r2: 3, c2: 2 },
@@ -32,9 +33,9 @@ function styled(style, legendPos = 'bottom') {
   ch.legendPos = legendPos;
   ch.colors = [];
   ch.appearance = { radar: { style, series: [0,1].map(i => ({
-    stroke: i ? '#66009999' : '#aa004466', dash: i ? 'dot' : 'dash', markerSymbol: i ? 'square' : 'diamond',
-    gradient: { angle: i ? 90 : 0, stops: [{offset:0,color:'#123456',opacity:.4},{offset:1,color:'#eeaa00',opacity:1}] },
-  })) }, lines: [0,1].map(i => ({width:i+2,marker:style==='marker',markerSize:9,markerFill:'#00aa6699',markerStroke:'#770099'})) };
+    stroke: i ? '#66009999' : C_aa004466, dash: i ? 'dot' : 'dash', markerSymbol: i ? 'square' : 'diamond',
+    gradient: { angle: i ? 90 : 0, stops: [{offset:0,color:'#123456',opacity:.4},{offset:1,color:C_eeaa00,opacity:1}] },
+  })) }, lines: [0,1].map(i => ({width:i+2,marker:style==='marker',markerSize:9,markerFill:C_00aa6699,markerStroke:'#770099'})) };
   return new Workbook(wb.toJSON());
 }
 function keys(doc) { return [...doc.querySelectorAll('.chart-radar-legend-key')]; }
@@ -54,7 +55,7 @@ function samePaint(doc, style) {
     }
     const mark = key.querySelector('.chart-radar-legend-marker');
     expect(!!mark).toBe(style === 'marker');
-    if (mark) { expect(mark.getAttribute('fill')).toBe('#00aa6699'); expect(mark.getAttribute('stroke')).toBe('#770099'); }
+    if (mark) { expect(mark.getAttribute('fill')).toBe(C_00aa6699); expect(mark.getAttribute('stroke')).toBe('#770099'); }
   }
 }
 it.each(['standard','marker','filled'].flatMap(style => ['top','bottom','right'].map(pos=>[style,pos])))('matches %s series artwork in the %s legend', (style,pos) => {
@@ -81,9 +82,9 @@ it('keeps hidden legend entries mapped to the original series',()=>{
   chart(wb).legend=false;expect(keys(draw(wb))).toHaveLength(0);
 });
 it('applies explicit series color edits to both filled series and legend swatch',()=>{
-  const wb=styled('filled');chart(wb).colors=['#cc2255'];
-  const doc=draw(wb);expect(doc.querySelector('.chart-radar-series').getAttribute('fill')).toBe('#cc2255');
-  expect(keys(doc)[0].querySelector('rect').getAttribute('fill')).toBe('#cc2255');
+  const wb=styled('filled');chart(wb).colors=[C_cc2255];
+  const doc=draw(wb);expect(doc.querySelector('.chart-radar-series').getAttribute('fill')).toBe(C_cc2255);
+  expect(keys(doc)[0].querySelector('rect').getAttribute('fill')).toBe(C_cc2255);
   expect(keys(doc)[1].querySelector('rect').getAttribute('fill')).toMatch(/^url\(#/);
 });
 it('does not invent visible line or marker paint in a legend key',()=>{

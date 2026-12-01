@@ -1,3 +1,4 @@
+import { C_2563eb, C_fde68a } from '../tokens/colors.js';
 /**
  * The script API, described: what the Code Editor's completions offer and its reference lists. Kept beside the
  * runtime (script-runtime.src.js); a test checks every method here exists there and the other way round.
@@ -24,7 +25,7 @@ export const SCRIPT_API = {
     ['setVisible', '(visible)', 'Show or hide the sheet.', 'chain'],
     ['activate', '()', 'Bring the sheet to the front.', 'chain'],
     ['delete', '()', 'Delete the sheet.'],
-    ['setTabColor', '(color)', 'Colour the sheet’s tab ("#2563eb", or null for none).', 'chain'],
+    ['setTabColor', '(color)', 'Colour the sheet’s tab ("' + C_2563eb + '", or null for none).', 'chain'],
     ['getRange', '(address?)', 'Cells by address: "B2", "A1:C10", "A:C", "3:5"; the whole sheet with no address.'],
     ['getCell', '(row, column)', 'One cell by 0-based row and column.'],
     ['getUsedRange', '(valuesOnly?)', 'The block from the first to the last cell holding anything, or null.', 'async'],
@@ -102,7 +103,7 @@ export const SCRIPT_API = {
     ['getRowHeight', '()', 'The first row’s height in pixels.', 'async'],
   ],
   Fill: [
-    ['setColor', '(color)', 'Fill with a colour: "#fde68a", "yellow"…', 'chain'],
+    ['setColor', '(color)', 'Fill with a colour: "' + C_fde68a + '", "yellow"…', 'chain'],
     ['clear', '()', 'Remove the fill.', 'chain'],
     ['getColor', '()', 'The first cell’s fill colour, or null.', 'async'],
   ],

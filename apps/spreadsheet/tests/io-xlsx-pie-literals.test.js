@@ -4,6 +4,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { chartData } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { pieXlsx } from './helpers/xlsx-pie-fixture.js';
+import { C_aabbcc } from '../src/tokens/colors.js';
 
 const points = (kind, data, count = data.length) => `<c:${kind}><c:formatCode>0.00</c:formatCode><c:ptCount val="${count}"/>${data.map(([i, v]) => `<c:pt idx="${i}"><c:v>${v}</c:v></c:pt>`).join('')}</c:${kind}>`;
 const literalValues = points('numLit', [[3, 7.5], [0, 2.5]], 5);
@@ -98,15 +99,15 @@ it.each(['pieChart', 'doughnutChart'])('exports %s as an editable native chart w
 
 it('exports hidden labels, series field templates, explicit no-fill and hairline point borders', async () => {
   const wb = await workbookFromFile(pieXlsx(), 'styles.xlsx'), chart = wb.sheets[0].charts[0], pie = chart.appearance.pie;
-  pie.varyColors = false; pie.color = '#aabbcc'; pie.stroke = 'none'; pie.strokeWidth = 0;
+  pie.varyColors = false; pie.color = C_aabbcc; pie.stroke = 'none'; pie.strokeWidth = 0;
   pie.points = [{ index: 1, stroke: 'none', strokeWidth: 0 }];
   chart.appearance.pointColors = [[{ index: 0, color: 'none' }]];
   pie.labels.content = [{ kind: 'series' }, { kind: 'text', text: ': ' }, { kind: 'category' }, { kind: 'text', text: '\n' }, { kind: 'value' }];
   pie.labels.points = [{ ...pie.labels, index: 2, hidden: true }];
   const back = await nativeOnly(wb), after = back.sheets[0].charts[0].appearance;
-  expect(after.pie).toMatchObject({ varyColors: false, color: '#aabbcc', stroke: 'none', strokeWidth: 0,
+  expect(after.pie).toMatchObject({ varyColors: false, color: C_aabbcc, stroke: 'none', strokeWidth: 0,
     points: [{ index: 1, stroke: 'none', strokeWidth: 0 }] });
-  expect(after.pointColors[0]).toEqual([{ index: 0, color: 'none' }, ...[1, 2, 3].map(index => ({ index, color: '#aabbcc' }))]);
+  expect(after.pointColors[0]).toEqual([{ index: 0, color: 'none' }, ...[1, 2, 3].map(index => ({ index, color: C_aabbcc }))]);
   expect(after.pie.labels.points.find(p => p.index === 0).content).toEqual(pie.labels.content);
   expect(after.pie.labels.points.find(p => p.index === 2).hidden).toBe(true);
 });

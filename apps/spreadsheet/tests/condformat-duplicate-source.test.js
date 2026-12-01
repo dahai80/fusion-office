@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { openConditionalFormatting } from '../src/ui/condformat.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_b6e6ad } from '../src/tokens/colors.js';
 vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 beforeEach(() => { vi.stubGlobal('matchMedia', () => ({ matches: true })); document.body.innerHTML = '<div id="app"></div>'; });
 afterEach(() => { closeAllModals(); vi.unstubAllGlobals(); document.body.replaceChildren(); });
@@ -10,7 +11,7 @@ const range = { r1:0,c1:0,r2:1,c2:0 };
 function setup(rule={}) {
   const wb=new Workbook(), id=wb.activeSheetId;
   wb.setInput(id,0,0,'1');wb.setInput(id,1,0,'1');
-  wb.addRule(id,{type:'dup',range,duplicateRange:'$A$1:$A$2',style:{bg:'#b6e6ad'},...rule});
+  wb.addRule(id,{type:'dup',range,duplicateRange:'$A$1:$A$2',style:{bg:C_b6e6ad},...rule});
   const {panel}=openConditionalFormatting({wb,sheetId:()=>id,range:()=>range,grid:{focus(){}}});
   panel.querySelector('.names-main').click();
   return {wb,id,panel,field:label=>panel.querySelector(`[aria-label="${label}"]`),submit:()=>panel.querySelector('form').requestSubmit()};
@@ -28,7 +29,7 @@ it('edits the counting scope independently of the painted cells and supports und
   expect(wb.activeSheet.rules[0].range).toEqual(range);
   expect(wb.activeSheet.rules[0].duplicateRange).toBe('$A$1');
   expect(wb.conditionalStyle(id,0,0,1)).toBeNull();
-  wb.undo();expect(wb.conditionalStyle(id,0,0,1)).toEqual({bg:'#b6e6ad'});
+  wb.undo();expect(wb.conditionalStyle(id,0,0,1)).toEqual({bg:C_b6e6ad});
 });
 it('rejects invalid or missing-sheet sources with a focused correction field',()=>{
   const {wb,field,submit}=setup(),before=wb.toJSON();

@@ -21,6 +21,7 @@ import { hebrewDate, hebrewNames, hebrewLegacyWeekday, HEBREW_NAME_YEAR_END } fr
 import { isLunisolarCalendar, lunisolarDate, lunisolarNames, lunisolarLegacyWeekday } from './lunisolar.js';
 import { DEFAULT_COLOR_PALETTE } from './font-color.js';
 import { numberShape, shapeDigits, shapeDateField, expandedGeneral, shapeGeneral, normalizeNumberDigits } from './number-shape.js';
+import { C_0000ff, C_00ff00, C_00ffff, C_ff0000, C_ff00ff, C_ffff00, C_ffffff } from '../tokens/colors.js';
 
 /** The most characters a format code may have (the .xlsx limit); a longer one is refused wherever codes come in. */
 export const MAX_FORMAT_CODE_LENGTH = 255;
@@ -1665,7 +1666,7 @@ export function formatCodeError(code) {
 
 export const isValidFormatCode = (code) => formatCodeError(code) == null;
 
-const SECTION_COLORS = { black: '#000000', blue: '#0000ff', cyan: '#00ffff', green: '#00ff00', magenta: '#ff00ff', red: '#ff0000', white: '#ffffff', yellow: '#ffff00' };
+const SECTION_COLORS = { black: '#000000', blue: C_0000ff, cyan: C_00ffff, green: C_00ff00, magenta: C_ff00ff, red: C_ff0000, white: C_ffffff, yellow: C_ffff00 };
 
 /** A section's text color as CSS, resolving numbered colors in the workbook palette. */
 export function codeColor(value, code, palette = null) {

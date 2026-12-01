@@ -8,9 +8,10 @@ import { el, isComposing } from './dom.js';
 import { openModal, fieldAlert } from './modal.js';
 import { TEXT_SIZES, TEXT_MAX_LENGTH, textBoxText } from '../core/charts.js';
 import { EFFECT_LEVELS } from '../core/theme-effects.js';
+import { C_0a63f0, C_1a1a1a, C_1baf7a, C_4a3aa7, C_6b6964, C_b8860b, C_c22a2a, C_e2f6ea, C_e3f0ff, C_eb6834, C_f2f1ee, C_fde8e8, C_fff7c2, C_ffffff } from '../tokens/colors.js';
 
-const COLORS = [['', 'Automatic'], ['#1a1a1a', 'Black'], ['#6b6964', 'Gray'], ['#c22a2a', 'Red'], ['#eb6834', 'Orange'], ['#b8860b', 'Gold'], ['#1baf7a', 'Green'], ['#0a63f0', 'Blue'], ['#4a3aa7', 'Purple'], ['#ffffff', 'White']];
-const FILLS = [['', 'None'], ['#ffffff', 'White'], ['#fff7c2', 'Yellow'], ['#e3f0ff', 'Blue'], ['#e2f6ea', 'Green'], ['#fde8e8', 'Red'], ['#f2f1ee', 'Gray'], ['#1a1a1a', 'Black']];
+const COLORS = [['', 'Automatic'], [C_1a1a1a, 'Black'], [C_6b6964, 'Gray'], [C_c22a2a, 'Red'], [C_eb6834, 'Orange'], [C_b8860b, 'Gold'], [C_1baf7a, 'Green'], [C_0a63f0, 'Blue'], [C_4a3aa7, 'Purple'], [C_ffffff, 'White']];
+const FILLS = [['', 'None'], [C_ffffff, 'White'], [C_fff7c2, 'Yellow'], [C_e3f0ff, 'Blue'], [C_e2f6ea, 'Green'], [C_fde8e8, 'Red'], [C_f2f1ee, 'Gray'], [C_1a1a1a, 'Black']];
 
 export function openTextBoxDialog(ctx, { textbox = null } = {}) {
   const { wb } = ctx;

@@ -5,6 +5,7 @@ import { parseRange } from '../src/core/cell.js';
 import { openMoveSheetDialog } from '../src/ui/movesheet.js';
 import { placeSheet } from '../src/core/sheet-placement.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_ddeeff } from '../src/tokens/colors.js';
 
 beforeEach(() => { vi.stubGlobal('matchMedia', () => ({ matches: true })); });
 afterEach(() => { closeAllModals(); document.body.replaceChildren(); vi.unstubAllGlobals(); });
@@ -37,7 +38,7 @@ it('copies before the source with self references, styles, names and unique tabl
   [['Item', 'Value'], ['Notebook', '12']].forEach((row, r) => row.forEach((value, c) => wb.setInput(id, r, c, value)));
   wb.addTable(id, parseRange('A1:B2'), { name: 'Supplies' });
   wb.setInput(id, 1, 3, '=First!B2*2');
-  wb.applyStyle(id, parseRange('B2:D2'), { fmt: 'currency', bold: true, bg: '#ddeeff' });
+  wb.applyStyle(id, parseRange('B2:D2'), { fmt: 'currency', bold: true, bg: C_ddeeff });
   wb.defineName('Amount', 'First!$B$2', 'First');
   wb.setSheetProtected(id, true);
   const original = wb.toJSON();
@@ -48,7 +49,7 @@ it('copies before the source with self references, styles, names and unique tabl
   expect(wb.getValue(copy.id, 1, 3)).toBe(24);
   expect(wb.getCell(copy.id, 1, 3).f).toContain("'First (copy)'!B2");
   expect(wb.getDisplay(copy.id, 1, 3)).toBe('$24.00');
-  expect(wb.styleAt(copy.id, 1, 3).bg).toBe('#ddeeff');
+  expect(wb.styleAt(copy.id, 1, 3).bg).toBe(C_ddeeff);
   expect(copy.protected).toBe(true);
   expect(copy.tables[0].name).not.toBe('Supplies');
   expect(wb.names.find(n => n.sheet === copy.name && n.name === 'Amount').ref).toContain(copy.name);

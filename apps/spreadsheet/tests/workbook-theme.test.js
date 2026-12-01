@@ -9,6 +9,7 @@ import {
 } from '../src/core/workbook-theme.js';
 import { tableStyle } from '../src/core/tables.js';
 import { cellStyle } from '../src/core/cellstyles.js';
+import { C_4f81bd, C_ffffff } from '../src/tokens/colors.js';
 
 const themeXml = async wb => {
   const zip = X.CFB.read(new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer()), { type: 'array' });
@@ -27,9 +28,9 @@ describe('theme catalogue', () => {
   });
 
   it('offers tint rows by lightness', () => {
-    expect(themeTints('#ffffff')).toEqual([-0.05, -0.15, -0.25, -0.35, -0.5]);
+    expect(themeTints(C_ffffff)).toEqual([-0.05, -0.15, -0.25, -0.35, -0.5]);
     expect(themeTints('#000000')).toEqual([0.5, 0.35, 0.25, 0.15, 0.05]);
-    expect(themeTints('#4f81bd')).toEqual([0.8, 0.6, 0.4, -0.25, -0.5]);
+    expect(themeTints(C_4f81bd)).toEqual([0.8, 0.6, 0.4, -0.25, -0.5]);
     expect(themeTints('#eeece1')).toEqual([-0.1, -0.25, -0.5, -0.75, -0.9]);
     const grid = themeColorGrid(DEFAULT_COLOR_PALETTE.theme);
     expect(grid).toHaveLength(6);

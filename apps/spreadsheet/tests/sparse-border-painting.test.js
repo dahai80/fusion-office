@@ -3,6 +3,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { borderSnapshot } from '../src/core/border-regions.js';
 import { xlsxResetCells } from '../src/core/xlsx-style-resets.js';
 import { MAX_ROW, MAX_COL } from '../src/core/refs.js';
+import { C_aa2233, C_fff0cc } from '../src/tokens/colors.js';
 const rect = (r1, c1, r2 = r1, c2 = c1) => ({ r1, c1, r2, c2 });
 const block = rect(2, 2, 1300, 60);
 const book = extra => new Workbook({ sheets: [{ name: 'Paint', rows: 2000, cols: 80, ...extra }] });
@@ -31,7 +32,7 @@ it.each(['all', 'outer', 'inner', 'horizontal', 'vertical', 'top', 'bottom', 'le
 });
 
 it('preserves own colors, mixed inherited weights, values, formulas and masks when painting new sides', () => {
-  const wb = book({ colStyles: { 4: { br: true, bc: '#112233', bs: 'double', bg: '#fff0cc' } },
+  const wb = book({ colStyles: { 4: { br: true, bc: '#112233', bs: 'double', bg: C_fff0cc } },
     rowStyles: { 900: { bt: true, btBorder: { bs: 'dotted', bc: '#118855' } } },
     cells: { '800,4': { v: 8, s: { bc: '#992233', bs: 'thin', bl: false } }, '801,4': { f: 'E801*2' } } }), id = wb.activeSheetId;
   wb.applyBorders(id, block, 'all');
@@ -39,7 +40,7 @@ it('preserves own colors, mixed inherited weights, values, formulas and masks wh
   expect(snapshot(wb, 800, 4).bl).toBe(true);
   expect(snapshot(wb, 900, 4).btBorder).toEqual({ bs: 'dotted', bc: '#118855' });
   expect(snapshot(wb, 900, 4).brBorder).toEqual({ bs: 'double', bc: '#112233' });
-  expect(wb.getValue(id, 801, 4)).toBe(16); expect(wb.styleAt(id, 801, 4).bg).toBe('#fff0cc');
+  expect(wb.getValue(id, 801, 4)).toBe(16); expect(wb.styleAt(id, 801, 4).bg).toBe(C_fff0cc);
   expect(wb.activeSheet.cells.size).toBe(2);
 });
 
@@ -110,7 +111,7 @@ it('updates both default axes on Select All without freezing inherited pen compo
 it.each([false, true])('matches direct-cell painting across mixed styles and repeated gestures (merged=%s)', merged => {
   const styles = [
     { bt: true, bs: 'double', bc: '#225599' },
-    { bl: true, blBorder: { bs: 'dotted', bc: '#118855' }, bc: '#aa2233', bs: 'thick' },
+    { bl: true, blBorder: { bs: 'dotted', bc: '#118855' }, bc: C_aa2233, bs: 'thick' },
     { br: false, bb: true, bs: 'thin', bc: '#663399' },
   ];
   const make = (rows, cols) => {

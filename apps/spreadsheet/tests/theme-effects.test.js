@@ -5,6 +5,7 @@ import { workbookToXlsx, workbookFromFile } from '../src/core/io.js';
 import { applyWorkbookTheme, applyGalleryTheme, workbookTheme, readThemeInfo, writeThemeInfo } from '../src/core/workbook-theme.js';
 import { EFFECT_SCHEMES, effectScheme, themeEffectCss, textBoxEffectCss, writeEffectScheme, readEffectSchemeName, effectStyleListXml } from '../src/core/theme-effects.js';
 import { normalizeChart } from '../src/core/charts.js';
+import { C_ffffff } from '../src/tokens/colors.js';
 
 const theme1 = async wb => {
   const zip = X.CFB.read(new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer()), { type: 'array' });
@@ -74,7 +75,7 @@ it('draws a text box that uses a theme effect with the workbook scheme, and save
   expect(normalizeChart({ type: 'text', text: 'x', anchor: { r: 0, c: 0 }, style: { effectRef: 2 } }).style.effectRef).toBe(2);
   expect(normalizeChart({ type: 'text', text: 'x', anchor: { r: 0, c: 0 }, style: { effectRef: 7 } }).style.effectRef).toBeUndefined();
   const wb = new Workbook(); const id = wb.activeSheetId;
-  const boxId = wb.addChart(id, { type: 'text', text: 'Glow', anchor: { r: 1, c: 1 }, w: 160, h: 60, style: { bg: '#ffffff', effectRef: 3 } });
+  const boxId = wb.addChart(id, { type: 'text', text: 'Glow', anchor: { r: 1, c: 1 }, w: 160, h: 60, style: { bg: C_ffffff, effectRef: 3 } });
   const box = () => wb.chartById(id, boxId);
   // The default scheme's intense effect: a shadow and a bevel.
   expect(textBoxEffectCss(wb, box()).filter).toMatch(/^drop-shadow\(0\.00px 2\.41px/);

@@ -14,6 +14,7 @@ import { conditionalRuleGroups } from '../core/conditional-groups.js';
 import { CELL_STYLES } from '../core/cellstyles.js';
 import { numberOf, equalValueOf, ruleValueText } from './condformat.js';
 import { dateTimeKind } from '../core/format.js';
+import { C_5a8ac6, C_63be7b, C_8fb8ff, C_9fdcb4, C_c3c2b7, C_c9b8f5, C_f6a6a6, C_f8696b, C_fcfcff, C_ffd58a, C_ffeb84 } from '../tokens/colors.js';
 
 const styleOf = key => ({ ...CELL_STYLES.find(s => s.key === key)?.patch });
 /** Formats a quick rule can apply, drawn from the app's own Good, Bad and Neutral cell styles. */
@@ -40,12 +41,12 @@ export const QUICK_RULES = {
   below: { title: 'Below Average', prompt: 'Format cells that are BELOW the average for the selected range:', type: 'formula', args: 0, average: '<' },
 };
 
-const BAR_COLORS = [['Blue', '#8fb8ff'], ['Green', '#9fdcb4'], ['Orange', '#ffd58a'], ['Red', '#f6a6a6'], ['Purple', '#c9b8f5'], ['Gray', '#c3c2b7']];
+const BAR_COLORS = [['Blue', C_8fb8ff], ['Green', C_9fdcb4], ['Orange', C_ffd58a], ['Red', C_f6a6a6], ['Purple', C_c9b8f5], ['Gray', C_c3c2b7]];
 export const SCALES = [
-  ['Green - Yellow - Red', '#63be7b', '#ffeb84', '#f8696b'], ['Red - Yellow - Green', '#f8696b', '#ffeb84', '#63be7b'],
-  ['Green - White - Red', '#63be7b', '#fcfcff', '#f8696b'], ['Red - White - Green', '#f8696b', '#fcfcff', '#63be7b'],
-  ['Blue - White - Red', '#5a8ac6', '#fcfcff', '#f8696b'], ['White - Green', '#fcfcff', null, '#63be7b'],
-  ['Green - White', '#63be7b', null, '#fcfcff'], ['White - Red', '#fcfcff', null, '#f8696b'],
+  ['Green - Yellow - Red', C_63be7b, C_ffeb84, C_f8696b], ['Red - Yellow - Green', C_f8696b, C_ffeb84, C_63be7b],
+  ['Green - White - Red', C_63be7b, C_fcfcff, C_f8696b], ['Red - White - Green', C_f8696b, C_fcfcff, C_63be7b],
+  ['Blue - White - Red', C_5a8ac6, C_fcfcff, C_f8696b], ['White - Green', C_fcfcff, null, C_63be7b],
+  ['Green - White', C_63be7b, null, C_fcfcff], ['White - Red', C_fcfcff, null, C_f8696b],
 ];
 
 /** The menu's items; `run` reaches the editor's commands. */

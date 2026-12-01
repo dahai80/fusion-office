@@ -12,6 +12,7 @@ import { bandPolygon, boxGroups, boxStats, buildHierarchy, hierarchyDepth, hiera
   surfaceBands, surfaceGrid, surfaceTriangles, topAncestor, treemapLayout } from '../core/chart-special.js';
 import { seriesColor, seriesPaint, inkOn, svgEsc as esc, svgNum as f, chartTipText as tipText, layoutLegend, chartAreaRect, elementEffectDefs,
   effectAttr, chartTextBox, legendBoxRect, axisTextWidth, scaleTicks, chartMarker, categoryShortener, shadeColor, PLOT_STYLE, MARK_BUDGET, cappedLegend } from './chartsvg.js';
+import { C_d9d9d9, C_ffffff } from '../tokens/colors.js';
 
 export const SPECIAL_CHART_TYPES = new Set(['treemap', 'sunburst', 'boxWhisker', 'funnel', 'stock', 'surface']);
 
@@ -138,7 +139,7 @@ function renderTreemap(data, chart, width, height) {
   const { parts, plot, st, a } = fr;
   const mode = chart.treemapLabels || 'overlapping', labelStyle = st.label;
   const layout = treemapLayout(root, plot, { labels: mode, bannerHeight: labelStyle.size * 1.6, gap: 2 });
-  const stroke = a ? (a.background === 'none' ? '#ffffff' : a.background) : 'var(--surface)';
+  const stroke = a ? (a.background === 'none' ? C_ffffff : a.background) : 'var(--surface)';
   const marks = [], names = [], leafColors = new Map((a?.pointColors?.[0] || []).map(p => [p.index, p.color]));
   layout.forEach(item => {
     const { node } = item, leaf = !node.children.length;
@@ -194,7 +195,7 @@ function renderSunburst(data, chart, width, height) {
   const { parts, plot, st, a } = fr;
   const cx = plot.x + plot.w / 2, cy = plot.y + plot.h / 2, R = Math.max(10, Math.min(plot.w, plot.h) / 2);
   const hole = R / (depth + 1) * .45, ring = (R - hole) / Math.max(1, depth);
-  const stroke = a ? (a.background === 'none' ? '#ffffff' : a.background) : 'var(--surface)';
+  const stroke = a ? (a.background === 'none' ? C_ffffff : a.background) : 'var(--surface)';
   const marks = [], labels = [];
   const many = arcs.length > MARK_BUDGET;
   for (const arc of arcs) {
@@ -224,7 +225,7 @@ function valueAxis(fr, chart, scale, style, { side = 'left', grid = true, format
   const width = Math.max(0, ...ticks.map(v => axisTextWidth(label(v), st.value))) + 8;
   return { ticks, label, width, draw(plot, y) {
     const out = [];
-    const gridStyle = a?.gridlineStyles?.y, gridColor = gridStyle?.color && gridStyle.color !== 'none' ? gridStyle.color : a ? '#d9d9d9' : 'var(--grid)';
+    const gridStyle = a?.gridlineStyles?.y, gridColor = gridStyle?.color && gridStyle.color !== 'none' ? gridStyle.color : a ? C_d9d9d9 : 'var(--grid)';
     for (const v of ticks) {
       const yy = y(v);
       if (grid && side === 'left') out.push(`<line class="chart-gridline" x1="${f(plot.x)}" y1="${f(yy)}" x2="${f(plot.x + plot.w)}" y2="${f(yy)}" stroke="${esc(gridColor)}" stroke-width="${gridStyle?.width ?? 1}"/>`);
@@ -242,7 +243,7 @@ function categoryAxis(fr, categories, plot, slot) {
   const short = categoryShortener(categories, 18);
   const widest = maxOf(categories.map(c => axisTextWidth(short(c), st.axis)), 0);
   const every = Math.max(1, Math.ceil((widest + 8) / Math.max(1, slot)));
-  const axisColor = a?.axisStyles?.x?.color && a.axisStyles.x.color !== 'none' ? a.axisStyles.x.color : a ? '#d9d9d9' : 'var(--grid)';
+  const axisColor = a?.axisStyles?.x?.color && a.axisStyles.x.color !== 'none' ? a.axisStyles.x.color : a ? C_d9d9d9 : 'var(--grid)';
   const out = [`<line class="chart-axis-line" x1="${f(plot.x)}" y1="${f(plot.y + plot.h)}" x2="${f(plot.x + plot.w)}" y2="${f(plot.y + plot.h)}" stroke="${esc(axisColor)}" stroke-width="1" data-el="xAxis"/>`];
   categories.forEach((c, i) => {
     if (i % every || !c) return;
@@ -363,7 +364,7 @@ function renderStock(data, chart, width, height) {
   if (stock.missing) return message(chart, width, height, `A stock chart needs ${stock.missing.join(', ')} columns, in that order`);
   const n = stock.categories.length, volume = !!stock.volume, open = !!stock.open;
   const priceStyle = stock.styles.close;
-  const up = chart.colors?.[volume ? 1 : 0] || (chart.appearance ? '#ffffff' : 'var(--surface)'), down = chart.colors?.[volume ? 2 : 1] || (chart.appearance ? '#404040' : 'var(--ink-2)');
+  const up = chart.colors?.[volume ? 1 : 0] || (chart.appearance ? C_ffffff : 'var(--surface)'), down = chart.colors?.[volume ? 2 : 1] || (chart.appearance ? '#404040' : 'var(--ink-2)');
   const lineInk = chart.appearance ? '#404040' : 'var(--ink-2)';
   const entries = [
     ...(volume ? [{ name: stock.names.volume, i: 0, paint: seriesPaint(chart, 0) }] : []),
@@ -463,7 +464,7 @@ function drawContour(fr, chart, grid, bands, tris, bandOf, wire) {
   // Categories run across, series up the plot, as a surface seen from above.
   const X = u => plot.x + u / (grid.rows - 1) * plot.w, Y = v => plot.y + plot.h - v / (grid.cols - 1) * plot.h;
   const pts = poly => poly.map(p => `${f(X(p[0]))},${f(Y(p[1]))}`).join(' ');
-  parts.push(`<rect class="chart-plot" x="${f(plot.x)}" y="${f(plot.y)}" width="${f(plot.w)}" height="${f(plot.h)}" fill="${esc(a?.plotFill && a.plotFill !== 'none' ? a.plotFill : 'none')}" stroke="${a ? '#d9d9d9' : 'var(--grid)'}" data-el="plotArea"/>`);
+  parts.push(`<rect class="chart-plot" x="${f(plot.x)}" y="${f(plot.y)}" width="${f(plot.w)}" height="${f(plot.h)}" fill="${esc(a?.plotFill && a.plotFill !== 'none' ? a.plotFill : 'none')}" stroke="${a ? '' + C_d9d9d9 + '' : 'var(--grid)'}" data-el="plotArea"/>`);
   bands.bands.forEach((band, k) => {
     const paint = seriesPaint(chart, k);
     if (wire) {
@@ -504,7 +505,7 @@ function drawSurface3d(fr, chart, grid, bands, tris, bandOf, wire, style) {
   const ox = room.x + (room.w - (maxX - minX) * k) / 2 - minX * k, oy = room.y + (room.h - (maxY - minY) * k) / 2 - minY * k;
   const screen = p => { const q = project(p); return { sx: ox + q.x * k, sy: oy + q.y * k, depth: q.depth }; };
   const at = (u, v, z) => screen(norm(u, v, z));
-  const gridInk = a ? '#d9d9d9' : 'var(--grid)', axisInk = st.axis;
+  const gridInk = a ? C_d9d9d9 : 'var(--grid)', axisInk = st.axis;
   // The back walls and floor, with a line at each band edge, behind everything.
   const wall = pts => pts.map(p => { const s = screen(p); return `${f(s.sx)},${f(s.sy)}`; }).join(' ');
   const zOf = v => (v - bands.min) / (bands.max - bands.min || 1) * height;

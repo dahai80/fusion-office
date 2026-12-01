@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 function setup() {
   const wb = new Workbook(), id = wb.activeSheetId;
@@ -58,10 +59,10 @@ describe('filtering an explicit list without activating its menu', () => {
     [{ text: '0' }, ['Alpha', 'Beta', 'Gamma']],
     [{ op: 'between', value: '15', value2: '35' }, ['Beta', 'Alpha']],
     [{ formula: '=B2>=30' }, ['Alpha', 'Gamma']],
-    [{ color: '#ff0000' }, ['Gamma']],
+    [{ color: C_ff0000 }, ['Gamma']],
   ])('shares application semantics for %j', (criteria, expected) => {
     const { wb, id, target } = setup();
-    wb.applyStyle(id, parseRange('B5'), { bg: '#ff0000' });
+    wb.applyStyle(id, parseRange('B5'), { bg: C_ff0000 });
     wb.setFilterCriteria(id, 1, criteria, target);
     expect([...wb.filterAvailableValues(id, 0, target)]).toEqual(expected);
     const visibleValues = new Set();

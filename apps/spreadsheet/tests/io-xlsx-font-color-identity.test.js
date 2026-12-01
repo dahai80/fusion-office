@@ -7,6 +7,7 @@ import { parseRange } from '../src/core/cell.js';
 import { fontColorCss, normalizeFontColor } from '../src/core/font-color.js';
 import { otherProgramsXlsx } from './helpers/xlsx-fixture.js';
 import { cellsToHtml, parseHtmlClipboard } from '../src/core/clipboard.js';
+import { C_3256a9, C_913c57, C_9b2138, C_ABCDEF, C_abcdef, C_f00, C_ff0000 } from '../src/tokens/colors.js';
 
 async function saved(wb) {
   const blob = await workbookToXlsx(wb);
@@ -32,13 +33,13 @@ it.each([
   const wb = new Workbook({ normalFont: color ? { name: 'Calibri', sz: 12, color } : null, sheets: [{
     cells: Object.fromEntries(colors.flatMap((color, c) => [[`0,${c}`, { v: `Header ${c}`, ...(color ? { s: { color } } : {}) }], [`1,${c}`, { v: c + 1 }]])),
     tables: [{ name: 'Items', style: 'custom', range: parseRange('A1:D5'), customStyle: {
-      headerRow: { color: '#843721', bold: true }, wholeTable: { color: '#3256a9' },
+      headerRow: { color: '#843721', bold: true }, wholeTable: { color: C_3256a9 },
     } }],
   }] });
   const out = await saved(wb);
   for (const back of [wb, new Workbook(wb.toJSON()), await read(out.data), await read(out.native())]) {
     expect(colors.map((_, c) => look(back, 0, c).color)).toEqual(expected);
-    expect(look(back, 1, 0).color).toBe('#3256a9');
+    expect(look(back, 1, 0).color).toBe(C_3256a9);
   }
 });
 
@@ -81,11 +82,11 @@ it.each([{}, { theme: 12, rgb: '#000000', base: '#000000' }, { theme: 0, rgb: 'u
 it('copies reference colors between different palettes using source paint, without changing either palette', async () => {
   const color = { theme: 4, base: '#286844', rgb: '#286844' };
   const source = new Workbook({ colorPalette: { theme: [null, '#000000', null, null, '#286844'] }, sheets: [{ cells: { '0,0': { v: 'Copied', s: { color } } } }] });
-  const target = new Workbook({ colorPalette: { theme: [null, '#000000', null, null, '#9b2138'] } });
+  const target = new Workbook({ colorPalette: { theme: [null, '#000000', null, null, C_9b2138] } });
   const id = target.activeSheetId;
   target.pasteCells(id, source.copyRange(source.activeSheetId, parseRange('A1')), 2, 2);
   expect(fontColorCss(target.styleAt(id, 2, 2).color)).toBe('#286844');
-  expect(target.colorPalette.theme[4]).toBe('#9b2138');
+  expect(target.colorPalette.theme[4]).toBe(C_9b2138);
   expect(source.colorPalette.theme[4]).toBe('#286844');
   const out = await saved(target);
   for (const back of [await read(out.data), await read(out.native())]) {
@@ -104,7 +105,7 @@ it('accepts an external theme edit over stale private resolved colors', async ()
   X.CFB.utils.cfb_add(zip, '/xl/theme/theme1.xml', new TextEncoder().encode(xml));
   const back = await read(X.CFB.write(zip, { type: 'array', fileType: 'zip' }));
   for (const [r,c] of [[0,0], [99,0], [2,9]]) {
-    expect(back.styleAt(back.activeSheetId, r, c).color).toEqual({ theme: 4, base: '#913c57', rgb: '#913c57' });
+    expect(back.styleAt(back.activeSheetId, r, c).color).toEqual({ theme: 4, base: C_913c57, rgb: C_913c57 });
   }
 });
 
@@ -112,10 +113,10 @@ it('detaches and validates reference colors supplied in formatting patches', () 
   const wb = new Workbook(), id = wb.activeSheetId;
   const color = { theme: 4, base: '#286844', rgb: '#286844' };
   wb.applyStyle(id, parseRange('B2'), { color });
-  color.base = color.rgb = '#ff0000';
+  color.base = color.rgb = C_ff0000;
   expect(wb.styleAt(id, 1, 1).color).toEqual({ theme: 4, base: '#286844', rgb: '#286844' });
   expect(Object.isFrozen(wb.styleAt(id, 1, 1).color)).toBe(true);
-  wb.applyStyle(id, parseRange('B2'), { color: { theme: -1, base: '#ff0000', rgb: '#ff0000' } });
+  wb.applyStyle(id, parseRange('B2'), { color: { theme: -1, base: C_ff0000, rgb: C_ff0000 } });
   expect(fontColorCss(wb.styleAt(id, 1, 1).color)).toBe('#286844');
 });
 
@@ -123,7 +124,7 @@ it('detaches rule reference colors across edits, JSON reloads and undo', () => {
   const wb = new Workbook(), id = wb.activeSheetId;
   const color = { theme: 4, base: '#286844', rgb: '#286844' };
   const rule = wb.addRule(id, { range: parseRange('B2:B5'), type: 'gt', value: 2, style: { color } });
-  color.base = color.rgb = '#ff0000';
+  color.base = color.rgb = C_ff0000;
   expect(fontColorCss(wb.activeSheet.rules[0].style.color)).toBe('#286844');
   const json = JSON.parse(JSON.stringify(wb.toJSON()));
   const copy = new Workbook(json);
@@ -131,12 +132,12 @@ it('detaches rule reference colors across edits, JSON reloads and undo', () => {
   expect(fontColorCss(copy.activeSheet.rules[0].style.color)).toBe('#286844');
   const next = { indexed: 2, base: '#345678', rgb: '#345678' };
   wb.updateRule(id, rule, { style: { color: next } });
-  next.rgb = next.base = '#abcdef';
+  next.rgb = next.base = C_abcdef;
   expect(fontColorCss(wb.activeSheet.rules[0].style.color)).toBe('#345678');
   wb.undo();
   expect(fontColorCss(wb.activeSheet.rules[0].style.color)).toBe('#286844');
 });
 
-it.each(['#f00', '#1234', '#12345678', '#ABCDEF', 'windowtext'])('retains existing CSS color paint %s', color => {
+it.each([C_f00, '#1234', '#12345678', C_ABCDEF, 'windowtext'])('retains existing CSS color paint %s', color => {
   expect(fontColorCss(color)).toBe(color);
 });

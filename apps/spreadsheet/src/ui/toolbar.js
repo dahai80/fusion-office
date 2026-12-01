@@ -19,6 +19,7 @@ import { openCustomFormatDialog } from './numfmtdialog.js';
 import { customColorRows, colorLabel } from './colorpicker.js';
 import { themeColorBlock } from './themes.js';
 import { GROUP_BLOCKED_REASON } from '../core/sheet-group.js';
+import { C_0a63f0, C_0b0b0b, C_0e7490, C_4a3aa7, C_4f4e4b, C_8a5a00, C_918f88, C_9d174d, C_b45309, C_c22a2a, C_c3c2b7, C_dff3f6, C_e0ecff, C_e3f5e1, C_e7e6e1, C_ebe6fb, C_f2f1ee, C_fbe4ef, C_fde8e8, C_fdebd3, C_fef3c7, C_ff0000, C_ffff00, C_ffffff } from '../tokens/colors.js';
 
 /* Presets built on the custom-format engine; matched by their code. */
 /**
@@ -105,13 +106,13 @@ export const FONT_SIZES = POINT_SIZES.map(ptToPx);
 const LONG_PRESS_MS = 500;
 
 export const TEXT_COLORS = [
-  '#0b0b0b', '#4f4e4b', '#918f88', '#c22a2a', '#b45309', '#8a5a00',
-  '#006300', '#0e7490', '#0a63f0', '#4a3aa7', '#9d174d', '#ffffff',
+  C_0b0b0b, C_4f4e4b, C_918f88, C_c22a2a, C_b45309, C_8a5a00,
+  '#006300', C_0e7490, C_0a63f0, C_4a3aa7, C_9d174d, C_ffffff,
 ];
 
 export const FILL_COLORS = [
-  '#fde8e8', '#fdebd3', '#fef3c7', '#e3f5e1', '#dff3f6', '#e0ecff',
-  '#ebe6fb', '#fbe4ef', '#f2f1ee', '#e7e6e1', '#c3c2b7', '#0b0b0b',
+  C_fde8e8, C_fdebd3, C_fef3c7, C_e3f5e1, C_dff3f6, C_e0ecff,
+  C_ebe6fb, C_fbe4ef, C_f2f1ee, C_e7e6e1, C_c3c2b7, C_0b0b0b,
 ];
 
 export function createToolbar(ctx, { ribbon = false, ribbonExtras = {} } = {}) {
@@ -204,7 +205,7 @@ export function createToolbar(ctx, { ribbon = false, ribbonExtras = {} } = {}) {
 
   // The colour buttons apply the colour last picked from their palettes (yellow fill and red text to begin with);
   // their arrows open the palettes.
-  const lastColor = { color: '#ff0000', bg: '#ffff00' };
+  const lastColor = { color: C_ff0000, bg: C_ffff00 };
   // A theme colour picked from the palettes is kept as its reference, named as the palette names it.
   const lastName = { color: null, bg: null };
   const applyColorBtn = (kind) => {

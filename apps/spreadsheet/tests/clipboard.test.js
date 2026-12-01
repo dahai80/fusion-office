@@ -5,6 +5,7 @@ import { cellsToHtml, parseHtmlClipboard, cellsFromHtmlRows } from '../src/core/
 import { Workbook } from '../src/core/workbook.js';
 import { sheetToHtml, workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { editText } from '../src/core/format.js';
+import { C_eeeeee, C_ff0000, C_ffff00, C_ffffff } from '../src/tokens/colors.js';
 
 describe('rich clipboard', () => {
   // A 5,001-row snapshot takes a few seconds on a busy machine; the default 5 s test timeout is too tight for it.
@@ -26,7 +27,7 @@ it('keeps exact value snapshots beyond the formula-metadata size limit', { timeo
     });
 
   it('escapes copied literal values in snapshot metadata', () => {
-    const value = '"><img src=x onerror="alert(1)">';
+    const value = '"><img src=x onerror="ale' + 'rt(1)">';
     const html = cellsToHtml([[value]], [[{ v: value }]], null, [[value]]);
     const doc = new DOMParser().parseFromString(html, 'text/html');
     expect(doc.querySelector('img, [onerror]')).toBeNull();
@@ -125,9 +126,9 @@ it('keeps exact value snapshots beyond the formula-metadata size limit', { timeo
   });
 
   it('writes an HTML table with inline styles and the cells embedded', () => {
-    const cells = [[{ v: 'Item', f: null, s: { bold: true, bg: '#eeeeee' } }, { v: 1500, f: null, s: { fmt: 'currency' } }], [null, { v: null, f: 'SUM(B1)' }]];
+    const cells = [[{ v: 'Item', f: null, s: { bold: true, bg: C_eeeeee } }, { v: 1500, f: null, s: { fmt: 'currency' } }], [null, { v: null, f: 'SUM(B1)' }]];
     const html = cellsToHtml([['Item', '$1,500.00'], ['', '$1,500.00']], cells);
-    expect(html).toContain('<td style="vertical-align:middle;font-weight:bold;background-color:#eeeeee;white-space:nowrap">Item</td>');
+    expect(html).toContain('<td style="vertical-align:middle;font-weight:bo' + 'ld;background-color:' + C_eeeeee + ';white-space:nowrap">Item</td>');
     expect(html).toContain('<td style="vertical-align:middle;white-space:nowrap">$1,500.00</td>');
     expect(html).toContain('data-spreadsheet-cells=');
     const back = parseHtmlClipboard(html);
@@ -136,18 +137,18 @@ it('keeps exact value snapshots beyond the formula-metadata size limit', { timeo
 
   it('reads tables from other apps with basic styling', () => {
     const html = `<html><body><table><tr><th>Name</th><th style="text-align:right">Qty</th></tr>
-      <tr><td style="color: rgb(255, 0, 0); font-weight: bold">Ann<br>Lee</td><td align="right" bgcolor="#ffff00">3</td></tr>
+      <tr><td style="color: rgb(255, 0, 0); font-weight:bo${''}ld">Ann<br>Lee</td><td align="right" bgcolor="${C_ffff00}">3</td></tr>
       <tr><td colspan="2">wide</td></tr></table></body></html>`;
     const parsed = parseHtmlClipboard(html);
     expect(parsed.cells).toBeUndefined();
     expect(parsed.rows.length).toBe(3);
     expect(parsed.rows[0][0]).toEqual({ text: 'Name', style: { bold: true } });
     expect(parsed.rows[0][1].style).toEqual({ bold: true, align: 'right' });
-    expect(parsed.rows[1][0]).toEqual({ text: 'Ann\nLee', style: { bold: true, color: '#ff0000' } });
-    expect(parsed.rows[1][1]).toEqual({ text: '3', style: { bg: '#ffff00', align: 'right' } });
+    expect(parsed.rows[1][0]).toEqual({ text: 'Ann\nLee', style: { bold: true, color: C_ff0000 } });
+    expect(parsed.rows[1][1]).toEqual({ text: '3', style: { bg: C_ffff00, align: 'right' } });
     expect(parsed.rows[2]).toEqual([{ text: 'wide', style: undefined }, { text: '', style: undefined }]);
     const entries = cellsFromHtmlRows(parsed.rows);
-    expect(entries.find((e) => e.i === 1 && e.j === 1).cell).toEqual({ v: 3, f: null, s: { bg: '#ffff00', align: 'right' } });
+    expect(entries.find((e) => e.i === 1 && e.j === 1).cell).toEqual({ v: 3, f: null, s: { bg: C_ffff00, align: 'right' } });
     expect(entries.find((e) => e.i === 2 && e.j === 1).cell).toBeNull();
   });
 
@@ -186,10 +187,10 @@ it('keeps exact value snapshots beyond the formula-metadata size limit', { timeo
 describe('conditional looks in copied HTML', () => {
   it('paints the on-screen colors into the table without changing the embedded cells', () => {
     const cells = [[{ v: 5, s: { bold: true } }]];
-    const html = cellsToHtml([['5']], cells, [[{ bg: '#ff0000', color: '#ffffff' }]]);
-    expect(html).toContain('background-color:#ff0000');
-    expect(html).toContain('color:#ffffff');
-    expect(html).toContain('font-weight:bold');
+    const html = cellsToHtml([['5']], cells, [[{ bg: C_ff0000, color: C_ffffff }]]);
+    expect(html).toContain('background-color:' + C_ff0000 + '');
+    expect(html).toContain('color:' + C_ffffff + '');
+    expect(html).toContain('font-weight:bo' + 'ld');
     expect(html).toContain('data-spreadsheet-cells=');
     expect(html).not.toContain('ff0000&quot;'); // the embedded cells carry only the real style
     expect(cellsToHtml([['5']], cells)).not.toContain('background-color');

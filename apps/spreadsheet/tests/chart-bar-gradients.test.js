@@ -5,8 +5,9 @@ import { Workbook } from '../src/core/workbook.js';
 import { chartData, normalizeChart } from '../src/core/charts.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { renderChartSvg, standaloneSvg } from '../src/ui/chartsvg.js';
+import { C_22aacc, C_abcdef, C_cc2244, C_ff0000, C_ffffff } from '../src/tokens/colors.js';
 const gradient = { angle: 45, scaled: false, stops: [
-  { offset: 0, color: '#cc2244', opacity: 0 }, { offset: .5, color: '#22aacc', opacity: .75 }, { offset: 1, color: '#334455', opacity: 1 },
+  { offset: 0, color: C_cc2244, opacity: 0 }, { offset: .5, color: C_22aacc, opacity: .75 }, { offset: 1, color: '#334455', opacity: 1 },
 ] };
 const make = (type = 'bar', extra = {}) => {
   const wb = new Workbook();
@@ -51,12 +52,12 @@ it('applies point gradients and explicit fills before series gradients, and pres
     points: [{ index: 0, gradient: { ...gradient, angle: 90 }, invertIfNegative: false }] }] } });
   let doc = render(wb);
   expect(doc.querySelectorAll('linearGradient')).toHaveLength(1);
-  expect([...doc.querySelectorAll('.chart-column')].map(n => n.getAttribute('fill'))[1]).toBe('#ffffff');
+  expect([...doc.querySelectorAll('.chart-column')].map(n => n.getAttribute('fill'))[1]).toBe(C_ffffff);
   const restored = await open(await save(wb));
   expect(restored.activeSheet.charts[0].appearance.bars[0].points[0].gradient.angle).toBe(90);
-  wb.updateChart(wb.activeSheetId, wb.activeSheet.charts[0].id, { colors: ['#abcdef'] });
+  wb.updateChart(wb.activeSheetId, wb.activeSheet.charts[0].id, { colors: [C_abcdef] });
   doc = render(wb); expect(doc.querySelectorAll('linearGradient')).toHaveLength(1); // point override remains
-  const seriesOnly = make('bar', { colors: ['#abcdef'] });
+  const seriesOnly = make('bar', { colors: [C_abcdef] });
   expect(render(seriesOnly).querySelectorAll('linearGradient')).toHaveLength(0);
   expect(get(await save(seriesOnly), '/xl/charts/chart1_1.xml')).not.toContain('gradFill');
 });
@@ -72,5 +73,5 @@ it('decodes preset colors and ordered alpha transforms without dropping fully tr
   const zip = await save(make());
   set(zip, '/xl/charts/chart1_1.xml', get(zip, '/xl/charts/chart1_1.xml').replace('<a:srgbClr val="CC2244"><a:alpha val="0"/></a:srgbClr>', '<a:prstClr val="red"><a:alpha val="80000"/><a:alphaMod val="50000"/><a:alphaOff val="10000"/></a:prstClr>'));
   const back = await open(zip), stop = back.activeSheet.charts[0].appearance.bars[0].gradient.stops[0];
-  expect(stop).toEqual({ offset: 0, color: '#ff0000', opacity: .5 });
+  expect(stop).toEqual({ offset: 0, color: C_ff0000, opacity: .5 });
 });

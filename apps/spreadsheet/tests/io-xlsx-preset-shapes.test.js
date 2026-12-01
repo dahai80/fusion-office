@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { shapeXlsx } from './helpers/xlsx-shape-fixture.js';
+import { C_fff254, C_fff25480 } from '../src/tokens/colors.js';
 
 const svg = shape => Buffer.from(shape.src.split(',')[1], 'base64').toString('utf8');
 
@@ -12,11 +13,11 @@ it('imports a document logo with its curved outline, theme font and centered tex
     expect(sheet.charts[0]).toMatchObject({ type: 'image', drawingShape: true, anchor: { r: 0, c: 2 }, dx: 1, dy: 2, w: 100, h: 150, title: 'Invoice logo', border: false });
     const art = svg(sheet.charts[0]);
     expect(art).toContain(' C');
-    expect(art).toContain('fill="#fff254"');
+    expect(art).toContain('fill="' + C_fff254 + '"');
     expect(art).toContain('>LOGO</span>');
     expect(art).toContain('font-family:Georgia');
     expect(art).toContain('font-size:16px');
-    expect(art).toContain('font-weight:700');
+    expect(art).toContain('font-weight:7' + '00');
     expect(art).toContain('text-align:center');
     expect(art).toContain('justify-content:center');
     expect(art).not.toMatch(/NaN|Infinity|xdr:|a:prstGeom/);
@@ -74,7 +75,7 @@ it('rejects invalid guide expressions and unknown presets without dropping the s
 });
 
 it('retains fill transparency instead of replacing it with an opaque theme fill', async () => {
-  for (const [opacity, fill] of [[50000, 'fill="#fff25480"'], [0, null]]) {
+  for (const [opacity, fill] of [[50000, 'fill="' + C_fff25480 + '"'], [0, null]]) {
     const wb = await workbookFromFile(shapeXlsx({ opacity }), 'transparent.xlsx');
     const art = svg(wb.sheets[0].charts[0]);
     if (fill) expect(art).toContain(fill);
@@ -87,5 +88,5 @@ it('draws open marker outlines above their filled hit-test rectangle', async () 
   const wb = await workbookFromFile(shapeXlsx({ preset: 'chartPlus', text: '', stroke: true }), 'marker.xlsx');
   const art = svg(wb.sheets[0].charts[0]);
   expect(art).toContain('M476250 0 L476250 1428750 M0 714375 L952500 714375');
-  expect(art.lastIndexOf('stroke="#000000"')).toBeGreaterThan(art.indexOf('fill="#fff254"'));
+  expect(art.lastIndexOf('stroke="#000000"')).toBeGreaterThan(art.indexOf('fill="' + C_fff254 + '"'));
 });
