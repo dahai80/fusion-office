@@ -2,14 +2,15 @@ import { expect, it, vi } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { normalizeChart } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
+import { C_2468ab } from '../src/tokens/colors.js';
 
 const parser = new (new JSDOM('').window.DOMParser)();
 function render({ type = 'column', categories = ['First category', 'Second category', 'Third category', 'Fourth category'], appearance = {}, width = 360, height = 280 } = {}) {
   const chart = normalizeChart({ type, legend: false, anchor: { r: 0, c: 3 }, range: { r1: 0, c1: 0, r2: 4, c2: 1 },
-    appearance: { xStyle: { size: 16, color: '#2468ab' }, yStyle: { size: 13, color: '#000000' }, xRotationAuto: false, xLabelSkip: 1, ...appearance } });
+    appearance: { xStyle: { size: 16, color: C_2468ab }, yStyle: { size: 13, color: '#000000' }, xRotationAuto: false, xLabelSkip: 1, ...appearance } });
   const svg = renderChartSvg({ categories, series: [{ name: 'Data', values: categories.map((_, i) => i + 1) }] }, chart, width, height);
   const doc = parser.parseFromString(svg, 'image/svg+xml');
-  const labels = [...doc.querySelectorAll('text')].filter(n => n.getAttribute('fill') === '#2468ab');
+  const labels = [...doc.querySelectorAll('text')].filter(n => n.getAttribute('fill') === C_2468ab);
   return { chart, svg, doc, labels, plot: doc.querySelector('clipPath rect') };
 }
 const lines = label => label.querySelectorAll('tspan').length ? [...label.querySelectorAll('tspan')].map(n => n.textContent) : [label.textContent];
@@ -139,7 +140,7 @@ it('constrains a saved inner plot only when its multiline bottom labels would be
 
 it.each([14.67, 14.666666666666666, 17.3])('retains a saved plot for single-line labels at fractional size %s', size => {
   const { labels, plot } = render({ width: 600, height: 180, categories: ['A', 'B'],
-    appearance: { xStyle: { size, color: '#2468ab' }, plot: { x: .2, y: .1, w: .6, h: .8 } } });
+    appearance: { xStyle: { size, color: C_2468ab }, plot: { x: .2, y: .1, w: .6, h: .8 } } });
   expect(labels.every(n => lines(n).length === 1)).toBe(true);
   // Ascent + descent can round above the font size; that is not another line.
   expect(+plot.getAttribute('height')).toBe(146);

@@ -2,6 +2,7 @@ import { DEFAULT_FONT_COLOR } from '../src/core/font-color.js';
 import { expect, it } from 'vitest';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { degreeRoadmapXlsx } from './helpers/xlsx-degree-roadmap-fixture.js';
+import { C_e2f0d9, C_ededed, C_ffffff } from '../src/tokens/colors.js';
 
 it.each([null, ''])('keeps unstyled course tables and the precise Calibri layout through save/reopen (style %j)', async styleName => {
   let wb = await workbookFromFile(degreeRoadmapXlsx({ styleName }), 'roadmap.xlsx');
@@ -10,8 +11,8 @@ it.each([null, ''])('keeps unstyled course tables and the precise Calibri layout
     expect(s.tables[0].style).toBe('none');
     expect(wb.conditionalStyle(id, 22, 1, 'Subject')).toBeNull();
     expect(wb.conditionalStyle(id, 23, 1, 'ECE')).toBeNull();
-    expect(wb.getCell(id, 22, 1).s).toMatchObject({ font: 'calibri', size: 44 / 3, color: DEFAULT_FONT_COLOR, bold: true, bg: '#ededed', wrap: true, valign: 'bottom' });
-    expect(wb.getCell(id, 23, 1).s).toMatchObject({ font: 'calibri', size: 44 / 3, bg: '#e2f0d9' });
+    expect(wb.getCell(id, 22, 1).s).toMatchObject({ font: 'calibri', size: 44 / 3, color: DEFAULT_FONT_COLOR, bold: true, bg: C_ededed, wrap: true, valign: 'bottom' });
+    expect(wb.getCell(id, 23, 1).s).toMatchObject({ font: 'calibri', size: 44 / 3, bg: C_e2f0d9 });
     expect(wb.getCell(id, 0, 0).s.size).toBeCloseTo(80 / 3);
     expect(wb.rowHeight(id, 22)).toBe(41);
     expect(wb.colWidth(id, 1)).toBe(134);
@@ -34,7 +35,7 @@ it('still imports named table styles and lets a user change an unstyled table', 
   const wb = await workbookFromFile(degreeRoadmapXlsx(), 'plain.xlsx');
   const s = wb.activeSheet, table = s.tables[0];
   wb.updateTable(s.id, table.id, { style: 'blue' });
-  expect(wb.conditionalStyle(s.id, 22, 1, 'Subject').color).toBe('#ffffff');
+  expect(wb.conditionalStyle(s.id, 22, 1, 'Subject').color).toBe(C_ffffff);
   wb.undo();
   expect(wb.conditionalStyle(s.id, 22, 1, 'Subject')).toBeNull();
 });

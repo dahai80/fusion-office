@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { Workbook, MAX_ROWS } from '../src/core/workbook.js';
 import { MAX_ROW, MAX_COL } from '../src/core/refs.js';
+import { C_f00, C_ffffff } from '../src/tokens/colors.js';
 
 it('reads whole-column and whole-row references the way range boxes accept them', () => {
   const wb = new Workbook();
@@ -39,13 +40,13 @@ it('keeps whole-column scale, duplicate and banding rules cheap by reading only 
   const id = wb.activeSheetId;
   const { range } = wb.rangeFromText(id, 'B:B');
   for (let r = 0; r < 50; r++) wb.setInput(id, r, 1, String(r % 7));
-  wb.addRule(id, { range, type: 'scale', from: '#ffffff', to: '#000000' });
-  wb.addRule(id, { range, type: 'dup', style: { color: '#f00' } });
+  wb.addRule(id, { range, type: 'scale', from: C_ffffff, to: '#000000' });
+  wb.addRule(id, { range, type: 'dup', style: { color: C_f00 } });
   wb.addRule(id, { range, type: 'bands', color1: '#111111', color2: '#222222', header: false });
   wb.setFilterRange(id, { r1: 0, c1: 1, r2: 49, c2: 1 });
   wb.setFilterCriteria(id, 1, { values: ['1', '2', '3', '4', '5', '6'] });
   const started = performance.now();
   for (let r = 0; r < 50; r++) wb.conditionalStyle(id, r, 1, r % 7);
   expect(performance.now() - started).toBeLessThan(500);
-  expect(wb.conditionalStyle(id, 1, 1, 1)).toMatchObject({ color: '#f00' });
+  expect(wb.conditionalStyle(id, 1, 1, 1)).toMatchObject({ color: C_f00 });
 });

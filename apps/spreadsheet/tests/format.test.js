@@ -26,6 +26,7 @@ import {
   parseInput, formatValue, formatGeneral, editText, ymdToSerial, serialToYMD, dateToSerial,
   styleToNumFmt, numFmtToStyle, defaultAlign,
 } from '../src/core/format.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 describe('parseInput', () => {
   it('infers numbers, booleans, formulas, and text', () => {
@@ -221,7 +222,7 @@ describe('border css', () => {
   it('maps styles to width and line style', async () => {
     const { borderCss, BORDER_STYLES } = await import('../src/core/format.js');
     expect(borderCss({})).toEqual({ width: '1px', style: 'solid', color: null });
-    expect(borderCss({ bs: 'medium', bc: '#ff0000' })).toEqual({ width: '2px', style: 'solid', color: '#ff0000' });
+    expect(borderCss({ bs: 'medium', bc: C_ff0000 })).toEqual({ width: '2px', style: 'solid', color: C_ff0000 });
     expect(borderCss({ bs: 'thick' }).width).toBe('3px');
     expect(borderCss({ bs: 'dashed' }).style).toBe('dashed');
     expect(borderCss({ bs: 'dotted' }).style).toBe('dotted');

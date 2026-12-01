@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 const ROW = { r1: 0, c1: 0, r2: 0, c2: 2 };
 
@@ -22,11 +23,11 @@ describe('a transposed paste', () => {
     wb.setInput(id, 0, 0, '1');
     wb.setInput(id, 0, 2, '3', { style: { bold: true } });
     wb.setInput(id, 5, 0, 'was', { style: { italic: true } });
-    wb.setInput(id, 6, 0, 'x', { style: { bg: '#ffff00' } });
+    wb.setInput(id, 6, 0, 'x', { style: { bg: C_ffff00 } });
     wb.pasteCells(id, wb.copyRange(id, ROW), 5, 0, { r: 0, c: 0 }, null, { transpose: true, keepStyles: true });
     expect(wb.getCell(id, 5, 0)).toMatchObject({ v: 1, s: { italic: true } });
     // A blank copied cell clears the target's content and leaves its formatting.
-    expect(wb.getCell(id, 6, 0)).toEqual({ v: null, f: null, s: { bg: '#ffff00' } });
+    expect(wb.getCell(id, 6, 0)).toEqual({ v: null, f: null, s: { bg: C_ffff00 } });
     expect(wb.getCell(id, 7, 0).v).toBe(3);
     expect(wb.getCell(id, 7, 0).s).toBeUndefined();
   });

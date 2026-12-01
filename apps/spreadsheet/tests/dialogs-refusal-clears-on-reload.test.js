@@ -6,6 +6,7 @@ import { openValidationManager } from '../src/ui/validation.js';
 import { openProtectedRanges } from '../src/ui/protect.js';
 import { openNamesManager } from '../src/ui/names.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_fef3c7 } from '../src/tokens/colors.js';
 
 vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 beforeEach(() => {
@@ -44,7 +45,7 @@ const dataRange = { r1: 1, c1: 1, r2: 3, c2: 1 };
 describe('Conditional formatting', () => {
   const open = (seed) => {
     const { wb, id } = workbook();
-    if (seed) wb.addRule(id, { range: dataRange, type: 'gt', value: 10, style: { bg: '#fef3c7' } });
+    if (seed) wb.addRule(id, { range: dataRange, type: 'gt', value: 10, style: { bg: C_fef3c7 } });
     openConditionalFormatting({ wb, sheetId: () => id, range: () => dataRange, grid: grid() });
     return { wb, id };
   };

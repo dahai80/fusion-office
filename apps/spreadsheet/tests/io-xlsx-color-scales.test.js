@@ -6,6 +6,7 @@ import { readXlsxConditionalFormats } from '../src/core/xlsx-condformat.js';
 import { scaleColor } from '../src/core/condformat.js';
 import { otherProgramsXlsx } from './helpers/xlsx-fixture.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_0000ff, C_00f, C_0800f7, C_0f0, C_1a00e5, C_80007f, C_c0003f, C_e60019, C_f00, C_f80007, C_ff0, C_ff0000, C_ffff00, C_ffffff } from '../src/tokens/colors.js';
 
 const parser = new (new JSDOM('').window.DOMParser)();
 const colors = ['ff0000', '0000ff'], triple = ['ff0000', 'ffff00', '00ff00'];
@@ -62,18 +63,18 @@ it.each(cases)('preserves native %s through repeat saves and live edits', async 
 it.each([false, true])('exports app-created scales and custom limits (private=%s)', async privateData => {
   const wb = new Workbook(), id = wb.activeSheetId;
   wb.setCells(id, [0, 25, 50, 75, 100].map((v, i) => ({ r: i + 2, c: 3, cell: { v } })));
-  wb.addRule(id, { type: 'scale', range: g, from: '#f00', mid: '#ff0', to: '#0f0', scaleMin: ' = 20', scaleMid: '  ', scaleMax: ' =80' });
+  wb.addRule(id, { type: 'scale', range: g, from: C_f00, mid: C_ff0, to: C_0f0, scaleMin: ' = 20', scaleMid: '  ', scaleMax: ' =80' });
   const before = Array.from({ length: 5 }, (_, i) => look(wb, i + 2)), { wb: back } = await roundtrip(wb, privateData);
   expect(Array.from({ length: 5 }, (_, i) => look(back, i + 2))).toEqual(before);
-  expect(before[2]).toBe('#ffff00');
+  expect(before[2]).toBe(C_ffff00);
 });
 
 it.each(['min', 'percentile'])('shares %s statistics across disjoint areas without reading the gap', async type => {
   const wb = await native(type === 'min' ? [['min'], ['max']] : [['percentile', 25], ['percentile', 75]], colors, [0, 10, 999, 90, 100], 'D3:D4 D6:D7');
   expect(wb.activeSheet.rules).toHaveLength(2);
   expect(look(wb, 4)).toBeUndefined();
-  expect(look(wb, 3)).toBe(type === 'min' ? '#e60019' : '#f80007');
-  expect(look(wb, 5)).toBe(type === 'min' ? '#1a00e5' : '#0800f7');
+  expect(look(wb, 3)).toBe(type === 'min' ? C_e60019 : C_f80007);
+  expect(look(wb, 5)).toBe(type === 'min' ? C_1a00e5 : C_0800f7);
   const back = (await roundtrip(wb)).wb;
   for (const r of [2, 3, 4, 5, 6]) expect(look(back, r)).toBe(look(wb, r));
   wb.setInput(wb.activeSheetId, 6, 3, '200');
@@ -82,54 +83,54 @@ it.each(['min', 'percentile'])('shares %s statistics across disjoint areas witho
 
 it('ignores text, booleans, errors and blanks but includes calculated and spilled numbers', async () => {
   const wb = new Workbook(), id = wb.activeSheetId;
-  wb.addRule(id, { type: 'scale', range: { ...g, r2: 10 }, from: '#ff0000', to: '#0000ff' });
+  wb.addRule(id, { type: 'scale', range: { ...g, r2: 10 }, from: C_ff0000, to: C_0000ff });
   wb.setCells(id, [0, '1', true, { f: '1/0' }, null, { f: 'SEQUENCE(2,1,2,2)' }].map((v, i) => ({ r: i + 2, c: 3, cell: v && typeof v === 'object' ? v : { v } })));
   const back = (await roundtrip(wb)).wb;
-  expect([2, 3, 4, 5, 6, 7, 8].map(r => look(back, r))).toEqual(['#ff0000', undefined, undefined, undefined, undefined, '#80007f', '#0000ff']);
+  expect([2, 3, 4, 5, 6, 7, 8].map(r => look(back, r))).toEqual([C_ff0000, undefined, undefined, undefined, undefined, C_80007f, C_0000ff]);
 });
 
 it('preserves priorities, stops and nonconflicting formats around a color scale', async () => {
   const wb = new Workbook(), id = wb.activeSheetId;
   wb.setCells(id, [0, 1, 2, 3, 4].map((v, i) => ({ r: i + 2, c: 3, cell: { v } })));
-  wb.addRule(id, { type: 'formula', range: g, value: 'D3=1', stopIfTrue: true, style: { bg: '#ffffff' } });
-  wb.addRule(id, { type: 'scale', range: g, from: '#ff0000', to: '#0000ff' });
+  wb.addRule(id, { type: 'formula', range: g, value: 'D3=1', stopIfTrue: true, style: { bg: C_ffffff } });
+  wb.addRule(id, { type: 'scale', range: g, from: C_ff0000, to: C_0000ff });
   wb.addRule(id, { type: 'formula', range: g, value: 'TRUE', style: { bg: '#123456', bold: true } });
   const back = (await roundtrip(wb)).wb;
-  expect(look(back, 3)).toBe('#ffffff');
-  expect(back.conditionalStyle(back.activeSheetId, 4, 3, 2)).toEqual({ bg: '#80007f', bold: true });
+  expect(look(back, 3)).toBe(C_ffffff);
+  expect(back.conditionalStyle(back.activeSheetId, 4, 3, 2)).toEqual({ bg: C_80007f, bold: true });
 });
 
 it.each(['insertRows', 'insertCols', 'moveRows', 'moveCols', 'deleteRows', 'deleteCols', 'insertCells', 'deleteCells'])('keeps fixed cross-sheet thresholds live after %s and undo', method => {
-  const wb = new Workbook({ sheets: [{ name: 'Data', cells: { '2,1': { v: 0 }, '3,1': { v: 10 } } }, { name: 'Colors', cells: { '2,3': { v: 5 } }, rules: [{ type: 'scale', range: g, from: '#ff0000', to: '#0000ff', scaleMin: 'Data!$B$3', scaleMax: 'Data!$B$4' }] }] });
+  const wb = new Workbook({ sheets: [{ name: 'Data', cells: { '2,1': { v: 0 }, '3,1': { v: 10 } } }, { name: 'Colors', cells: { '2,3': { v: 5 } }, rules: [{ type: 'scale', range: g, from: C_ff0000, to: C_0000ff, scaleMin: 'Data!$B$3', scaleMax: 'Data!$B$4' }] }] });
   const id = wb.sheets[1].id, before = wb.toJSON();
   if (method === 'moveRows') wb.moveRows(wb.sheets[0].id, 2, 2, 6);
   else if (method === 'moveCols') wb.moveCols(wb.sheets[0].id, 1, 1, 5);
   else if (method.endsWith('Cells')) wb[method](wb.sheets[0].id, { r1: 0, c1: 1, r2: 0, c2: 1 });
   else wb[method](wb.sheets[0].id, 0, 1);
-  expect(look(wb, 2, 3, id)).toBe('#80007f');
+  expect(look(wb, 2, 3, id)).toBe(C_80007f);
   wb.undo(); expect(wb.toJSON()).toEqual(before);
   wb.renameSheet(wb.sheets[0].id, 'New Data');
   expect(wb.sheets[1].rules[0].scaleMin).toBe("'New Data'!$B$3");
-  expect(look(wb, 2, 3, id)).toBe('#80007f');
+  expect(look(wb, 2, 3, id)).toBe(C_80007f);
 });
 
 it('retains local scale formulas when duplicating a sheet', async () => {
   const wb = new Workbook(), id = wb.activeSheetId;
   wb.setCells(id, [{ r: 0, c: 0, cell: { v: 0 } }, { r: 1, c: 0, cell: { v: 10 } }, { r: 2, c: 3, cell: { v: 5 } }]);
-  wb.addRule(id, { type: 'scale', range: g, from: '#ff0000', to: '#0000ff', scaleMin: '$A$1', scaleMax: '$A$2' });
+  wb.addRule(id, { type: 'scale', range: g, from: C_ff0000, to: C_0000ff, scaleMin: '$A$1', scaleMax: '$A$2' });
   const copy = wb.duplicateSheet(id);
-  expect(look(wb, 2, 3, copy.id)).toBe('#80007f');
+  expect(look(wb, 2, 3, copy.id)).toBe(C_80007f);
   wb.setInput(copy.id, 1, 0, '20');
-  expect(look(wb, 2, 3, copy.id)).toBe('#c0003f');
-  expect(look(wb, 2, 3, id)).toBe('#80007f');
+  expect(look(wb, 2, 3, copy.id)).toBe(C_c0003f);
+  expect(look(wb, 2, 3, id)).toBe(C_80007f);
   const back = (await roundtrip(wb)).wb;
-  expect(look(back, 2, 3, back.sheets[1].id)).toBe('#c0003f');
+  expect(look(back, 2, 3, back.sheets[1].id)).toBe(C_c0003f);
 });
 
 it('evaluates fixed thresholds once per revision and notices volatile formulas', () => {
   const wb = new Workbook(), id = wb.activeSheetId;
   wb.setCells(id, Array.from({ length: 100 }, (_, r) => ({ r, c: 0, cell: { v: r } })));
-  wb.addRule(id, { type: 'scale', range: { r1: 0, c1: 0, r2: 1048575, c2: 0 }, scaleMin: '0', scaleMax: 'MAX($A:$A)', from: '#000000', to: '#ffffff' });
+  wb.addRule(id, { type: 'scale', range: { r1: 0, c1: 0, r2: 1048575, c2: 0 }, scaleMin: '0', scaleMax: 'MAX($A:$A)', from: '#000000', to: C_ffffff });
   const spy = vi.spyOn(wb, 'evalRuleFormula');
   for (let r = 0; r < 100; r++) look(wb, r, 0);
   expect(spy).toHaveBeenCalledTimes(2);
@@ -143,32 +144,32 @@ it('rejects malformed native thresholds and unsafe color strings', async () => {
   for (const stops of [[['num', 'SUM('], ['max']], [['percent', -1], ['max']], [['percentile', 101], ['max']], [['unknown'], ['max']]]) {
     expect(readXlsxConditionalFormats(scaleXml(stops), {}, {})).toEqual([]);
   }
-  expect(scaleColor({ from: 'url(https://invalid.test/x)', to: '#123456' }, 0, 0, 1)).toBe('#ffffff');
-  expect(scaleColor({ from: '#f00', to: '#00f' }, 1, 0, 1, [{ error: '#N/A' }, 0, 1])).toBeNull();
+  expect(scaleColor({ from: 'url(https://invalid.test/x)', to: '#123456' }, 0, 0, 1)).toBe(C_ffffff);
+  expect(scaleColor({ from: C_f00, to: C_00f }, 1, 0, 1, [{ error: '#N/A' }, 0, 1])).toBeNull();
 });
 
 it('retains names referenced only by scale thresholds in extracted sheets', () => {
   const wb = new Workbook(), id = wb.activeSheetId;
   wb.defineName('LowerLimit', '0'); wb.defineName('UpperLimit', '10');
   wb.setInput(id, 2, 3, '5');
-  wb.addRule(id, { type: 'scale', range: g, from: '#ff0000', to: '#0000ff', scaleMin: 'LowerLimit', scaleMax: 'UpperLimit' });
+  wb.addRule(id, { type: 'scale', range: g, from: C_ff0000, to: C_0000ff, scaleMin: 'LowerLimit', scaleMax: 'UpperLimit' });
   const extracted = wb.sheetToWorkbook(id);
   expect(extracted.names.map(n => n.name).sort()).toEqual(['LowerLimit', 'UpperLimit']);
-  expect(look(extracted, 2)).toBe('#80007f');
+  expect(look(extracted, 2)).toBe(C_80007f);
 });
 
 it('counts overlapping sqref areas in percentile statistics', async () => {
   const wb = await native([['num', 0], ['percentile', 40]], colors, [0, 10, 20, 30, 100], 'D3:D5 D5:D7');
-  expect(look(wb, 3)).toBe('#80007f');
+  expect(look(wb, 3)).toBe(C_80007f);
   const back = (await roundtrip(wb)).wb;
-  expect(look(back, 3)).toBe('#80007f');
+  expect(look(back, 3)).toBe(C_80007f);
 });
 
 it('excludes blanks and errors before combining separate percentile areas', async () => {
   const rows = '<row r="3"><c r="D3"><v>0</v></c></row><row r="4"><c r="D4"><v>10</v></c></row><row r="6"><c r="D6" t="e"><v>#DIV/0!</v></c></row><row r="7"><c r="D7"><v>90</v></c></row><row r="8"><c r="D8"><v>100</v></c></row>';
   const tail = scaleXml([['percentile', 25], ['percentile', 75]], colors, 'D3:D5 D6:D8');
   const wb = await workbookFromFile(otherProgramsXlsx({ sheetXml: { Data: { rows, tail } } }), 'areas.xlsx');
-  expect(look(wb, 3)).toBe('#f80007'); expect(look(wb, 6)).toBe('#0800f7');
+  expect(look(wb, 3)).toBe(C_f80007); expect(look(wb, 6)).toBe(C_0800f7);
   expect(look(wb, 4)).toBeUndefined(); expect(look(wb, 5)).toBeUndefined();
   const back = (await roundtrip(wb)).wb;
   for (let r = 2; r < 8; r++) expect(look(back, r)).toBe(look(wb, r));

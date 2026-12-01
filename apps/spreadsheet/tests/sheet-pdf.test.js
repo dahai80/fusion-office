@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { sheetsToPdf, textWidth, wrapLines, bandsOf, pdfByte } from '../src/core/sheet-pdf.js';
+import { C_1f4e79, C_ffcc00 } from '../src/tokens/colors.js';
 
 const text = (bytes) => String.fromCharCode(...bytes);
 
@@ -65,7 +66,7 @@ describe('sheetsToPdf', () => {
 
   it('fills, borders and colours cells, and wraps text that asks to', () => {
     const { wb, id } = book();
-    wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bg: '#ffcc00', bb: true, color: '#1f4e79', wrap: true });
+    wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bg: C_ffcc00, bb: true, color: C_1f4e79, wrap: true });
     wb.setInput(id, 0, 0, 'A long heading that has to wrap inside its cell');
     const s = text(sheetsToPdf(wb, [{ sheetId: id }]));
     expect(s).toMatch(/q 1 0\.8 0 rg [\d.]+ [\d.]+ [\d.]+ [\d.]+ re f Q/);

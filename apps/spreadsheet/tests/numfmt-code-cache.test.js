@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { codeColor, codeDateKind, formatWithCode } from '../src/core/numfmt.js';
 import { formatValue } from '../src/core/format.js';
+import { C_0000ff, C_ff0000 } from '../src/tokens/colors.js';
 
 // A custom format code was split into sections and tokenized on every call, and again by codeColor for
 // every rendered cell, which made a custom format four to ten times the cost of a built-in one. The
@@ -44,8 +45,8 @@ describe('the parsed format code cache', () => {
       expect(formatWithCode(-1234.5, code)).toBe('(1,234.50)');
       expect(formatWithCode(0, code)).toBe('zero');
       expect(formatWithCode('abc', code)).toBe('<abc>');
-      expect(codeColor(1, code)).toBe('#0000ff');
-      expect(codeColor(-1, code)).toBe('#ff0000');
+      expect(codeColor(1, code)).toBe(C_0000ff);
+      expect(codeColor(-1, code)).toBe(C_ff0000);
       expect(codeColor(0, code)).toBe(null);
       expect(formatWithCode(150, '[>=100]"big";"small"')).toBe('big');
       expect(formatWithCode(50, '[>=100]"big";"small"')).toBe('small');

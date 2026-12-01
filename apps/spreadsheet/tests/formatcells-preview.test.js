@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
 import { openFormatCellsDialog } from '../src/ui/formatcells.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_ddeeff } from '../src/tokens/colors.js';
 
 beforeEach(() => { vi.useFakeTimers(); vi.stubGlobal('matchMedia', () => ({ matches: true })); });
 afterEach(() => { closeAllModals(); vi.runAllTimers(); vi.useRealTimers(); vi.unstubAllGlobals(); document.body.replaceChildren(); });
@@ -31,7 +32,7 @@ it('previews appearance changes across tabs without editing the workbook or crea
   const { wb, before, field, choose, close, run } = open();
   choose('Category', 'currency'); choose('Negative numbers', 'redparen');
   choose('Horizontal', 'center'); choose('Vertical', 'top'); choose('Rotation (degrees, -90 to 90)', '30');
-  choose('Fill color', '#ddeeff');
+  choose('Fill color', C_ddeeff);
   const box = field('Alignment preview'), text = box.querySelector('.fc-preview-text');
   expect(text.textContent).toBe('($1,234.50)'); expect(text.style.color).toBe('rgb(255, 0, 0)');
   expect(box.style.justifyContent).toBe('center'); expect(box.style.alignItems).toBe('flex-start');

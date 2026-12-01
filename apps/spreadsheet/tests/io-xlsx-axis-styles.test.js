@@ -5,6 +5,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { chartData, normalizeChart } from '../src/core/charts.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
+import { C_2266aa99 } from '../src/tokens/colors.js';
 
 const parser = new (new JSDOM('', { url: 'https://test.invalid' }).window.DOMParser)();
 const doc = xml => parser.parseFromString(xml, 'application/xml');
@@ -48,11 +49,11 @@ it.each(['column', 'bar', 'line', 'scatter', 'combo'])('preserves %s axis line f
   let wb = await setup({ type });
   for (let pass = 0; pass < 2; pass++) {
     const chart = wb.sheets[0].charts[0], styles = chart.appearance.axisStyles;
-    expect(styles.y).toMatchObject({ color: '#2266aa99', width: 2, dash: 'dashDot', majorTick: 'out', minorTick: 'in', minorUnit: .5 });
+    expect(styles.y).toMatchObject({ color: C_2266aa99, width: 2, dash: 'dashDot', majorTick: 'out', minorTick: 'in', minorUnit: .5 });
     expect(styles.x.tickSkip).toBe(type === 'scatter' ? null : 2);
     if (type === 'combo') expect(styles.y2).toEqual(styles.y);
     const svg = draw(wb), line = svg.querySelector('.chart-axis-line.chart-axis-y');
-    expect(line.getAttribute('stroke')).toBe('#2266aa99');
+    expect(line.getAttribute('stroke')).toBe(C_2266aa99);
     expect(line.getAttribute('stroke-width')).toBe('2');
     expect(line.getAttribute('stroke-dasharray')).toBe('8 6 2 6');
     expect(svg.querySelectorAll('.chart-axis-y.chart-axis-tick-major')).toHaveLength(6);

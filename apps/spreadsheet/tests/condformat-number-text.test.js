@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { matchesRule } from '../src/core/condformat.js';
+import { C_f00 } from '../src/tokens/colors.js';
 
 const r = (type, value) => ({ type, value });
 
@@ -23,7 +24,7 @@ it('applies text rules to computed numbers the same way', () => {
   wb.setInput(id, 0, 0, '=0.1+0.2');
   wb.setInput(id, 1, 0, '=1/3');
   wb.addRule(id, { range: { r1: 0, c1: 0, r2: 1, c2: 0 }, type: 'endsWith', value: '4', style: { bold: true } });
-  wb.addRule(id, { range: { r1: 0, c1: 0, r2: 1, c2: 0 }, type: 'endsWith', value: '3', style: { color: '#f00' } });
-  expect(wb.conditionalStyle(id, 0, 0, wb.getValue(id, 0, 0))).toEqual({ color: '#f00' });
-  expect(wb.conditionalStyle(id, 1, 0, wb.getValue(id, 1, 0))).toEqual({ color: '#f00' });
+  wb.addRule(id, { range: { r1: 0, c1: 0, r2: 1, c2: 0 }, type: 'endsWith', value: '3', style: { color: C_f00 } });
+  expect(wb.conditionalStyle(id, 0, 0, wb.getValue(id, 0, 0))).toEqual({ color: C_f00 });
+  expect(wb.conditionalStyle(id, 1, 0, wb.getValue(id, 1, 0))).toEqual({ color: C_f00 });
 });

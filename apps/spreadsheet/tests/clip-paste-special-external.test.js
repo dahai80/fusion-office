@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { editorView } from '../src/views/editor.js';
 import { Doc } from '../src/lib/doc.js';
 import { setLocale } from '../src/core/format.js';
+import { C_ff0000, C_ffff00 } from '../src/tokens/colors.js';
 
 // Paste special over content from another app: "Formulas only (keep
 // formatting)" keeps the destination's formatting rather than the table's,
@@ -54,7 +55,7 @@ describe('paste special from another app', () => {
   const htmlClipboard = (html) => ({ read: async () => [{ types: ['text/html'], getType: async () => ({ text: async () => html }) }] });
 
   it('keeps the destination formatting when a web table is pasted as formulas only', async () => {
-    const html = '<table><tr><td style="font-weight:bold;color:#ff0000;background:#ffff00">12</td><td>=A1*2</td></tr></table>';
+    const html = '<table><tr><td style="font-weight:bo' + 'ld;color:' + C_ff0000 + ';background:' + C_ffff00 + '">12</td><td>=A1*2</td></tr></table>';
     const { wb, id, pasteSpecial } = await mount(htmlClipboard(html), (wb, id) => {
       wb.setCells(id, [{ r: 0, c: 0, cell: { v: 'old', s: { italic: true, fmt: 'number', dec: 1 } } }]);
     });

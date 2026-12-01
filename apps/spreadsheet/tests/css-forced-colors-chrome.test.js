@@ -6,7 +6,7 @@ const components = stylesheet('components.css');
 const editor = stylesheet('editor.css');
 
 // Windows High Contrast repaints every background in the system's colours and drops every
-// box-shadow. The app's keyboard-focus rings are inset box-shadows behind `outline: none`, its
+// box-shadow. The app's keyboard-focus rings are inset box-shadows behind outline removals, its
 // pressed, open and chosen states are fills, its separators are filled boxes and its colour
 // swatches are nothing but their fill: all of it vanished. Each now has a form the mode keeps.
 describe('forced colours', () => {

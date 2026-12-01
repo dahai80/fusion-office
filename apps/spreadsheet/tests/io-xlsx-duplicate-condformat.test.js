@@ -2,9 +2,10 @@ import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_b6e6ad, C_ff0000 } from '../src/tokens/colors.js';
 
 const values = [null, '', { f: '""' }, 0, '0', true, 'TRUE', false, 'FALSE', 'x', 'X', ' x ', 'x ', 'a*b', 'a?b', 'ab', 'acb', 'a~b', '>2', 3, 4, '2', '02', '2.0', 2, 2.0001, { f: '1/0' }, { f: '1/0' }, { f: 'NA()' }, 'NaN', '*', '?', '~', ' ', '  ', '\u00a0x\u00a0', '\u2000x\u2000', 'TRUE', 'FALSE', true, false, 'z', 'z', '007', 7, 'é', 'É', 'e'];
-const range = { r1: 2, c1: 3, r2: values.length + 1, c2: 3 }, paint = { bg: '#b6e6ad', bold: true };
+const range = { r1: 2, c1: 3, r2: values.length + 1, c2: 3 }, paint = { bg: C_b6e6ad, bold: true };
 const look = (wb, r) => wb.conditionalStyle(wb.activeSheetId, r, 3, wb.getValue(wb.activeSheetId, r, 3));
 async function save(wb, privateData) {
   const data = new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer()), zip = X.CFB.read(data, { type: 'array' });
@@ -47,14 +48,14 @@ it('preserves duplicate priorities, stop behavior, editing and undo after row in
   const wb = new Workbook(), id = wb.activeSheetId;
   wb.setCells(id, [1, 1, 2].map((v, i) => ({ r: i + 2, c: 3, cell: { v } })));
   const g = { ...range, r2: 4 };
-  wb.addRule(id, { type: 'dup', range: g, style: { bg: '#b6e6ad' }, stopIfTrue: false });
-  wb.addRule(id, { type: 'gt', range: g, value: 0, style: { bg: '#ff0000', bold: true } });
+  wb.addRule(id, { type: 'dup', range: g, style: { bg: C_b6e6ad }, stopIfTrue: false });
+  wb.addRule(id, { type: 'gt', range: g, value: 0, style: { bg: C_ff0000, bold: true } });
   const back = await save(wb, false), sid = back.activeSheetId;
-  expect(look(back, 2)).toEqual({ bg: '#b6e6ad', bold: true }); expect(look(back, 4)).toEqual({ bg: '#ff0000', bold: true });
-  back.insertRows(sid, 0, 1); expect(look(back, 3)).toEqual({ bg: '#b6e6ad', bold: true });
-  back.setInput(sid, 3, 3, '2'); expect(look(back, 3)).toEqual({ bg: '#b6e6ad', bold: true });
-  expect(look(back, 4)).toEqual({ bg: '#ff0000', bold: true });
-  back.undo(); back.undo(); expect(look(back, 2)).toEqual({ bg: '#b6e6ad', bold: true });
+  expect(look(back, 2)).toEqual({ bg: C_b6e6ad, bold: true }); expect(look(back, 4)).toEqual({ bg: C_ff0000, bold: true });
+  back.insertRows(sid, 0, 1); expect(look(back, 3)).toEqual({ bg: C_b6e6ad, bold: true });
+  back.setInput(sid, 3, 3, '2'); expect(look(back, 3)).toEqual({ bg: C_b6e6ad, bold: true });
+  expect(look(back, 4)).toEqual({ bg: C_ff0000, bold: true });
+  back.undo(); back.undo(); expect(look(back, 2)).toEqual({ bg: C_b6e6ad, bold: true });
 });
 
 it('includes styled spill cells once and excludes empty cells in whole-column duplicate ranges', async () => {

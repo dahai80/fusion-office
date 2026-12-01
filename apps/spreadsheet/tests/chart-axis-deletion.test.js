@@ -3,6 +3,7 @@ import { JSDOM } from 'jsdom';
 import { normalizeChart } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { chartAxisScale, chartAxisTransferBounds } from '../src/core/chart-axis-scale.js';
+import { C_cc2255 } from '../src/tokens/colors.js';
 
 const parser = new (new JSDOM('').window.DOMParser)();
 const data = { categories: ['A', 'B', 'C'], series: [{ name: 'Columns', values: [20, 80, 40] }, { name: 'Line', values: [2, 8, 4] }] };
@@ -10,8 +11,8 @@ function draw(appearance = {}, options = {}, input = data) {
   const chart = normalizeChart({ type: 'combo', secondaryAxis: true, anchor: { r: 0, c: 3 }, range: { r1: 0, c1: 0, r2: 2, c2: 1 },
     legend: false, yMin: 0, yMax: 1000, ...options, appearance: {
       plot: { x: .2, y: .2, w: .6, h: .6 }, y2Min: 0, y2Max: 100, yStep: 250, y2Step: 20,
-      yStyle: { color: '#336699' }, y2Style: { color: '#cc2255' }, y2Gridlines: true,
-      axisStyles: { x: { color: '#111111' }, y: { color: '#336699', majorTick: 'out' }, y2: { color: '#cc2255', majorTick: 'out' } },
+      yStyle: { color: '#336699' }, y2Style: { color: C_cc2255 }, y2Gridlines: true,
+      axisStyles: { x: { color: '#111111' }, y: { color: '#336699', majorTick: 'out' }, y2: { color: C_cc2255, majorTick: 'out' } },
       ...appearance,
     } });
   const before = JSON.stringify(chart), svg = renderChartSvg(input, chart, 600, 400);
@@ -25,7 +26,7 @@ function draw(appearance = {}, options = {}, input = data) {
 
 it.each([[false, false], [true, false], [false, true], [true, true]])('deletes value axes independently (%s, %s) while retaining their series and grids', (hideYAxis, hideY2Axis) => {
   const { doc, labels, bars, plot } = draw({ hideYAxis, hideY2Axis });
-  for (const [key, color, hidden] of [['y', '#336699', hideYAxis], ['y2', '#cc2255', hideY2Axis]]) {
+  for (const [key, color, hidden] of [['y', '#336699', hideYAxis], ['y2', C_cc2255, hideY2Axis]]) {
     expect(doc.querySelector(`.chart-axis-line.chart-axis-${key}`) == null).toBe(hidden);
     expect(doc.querySelectorAll(`.chart-axis-tick-major.chart-axis-${key}`).length > 0).toBe(!hidden);
     expect(labels(color).length > 0).toBe(!hidden);
@@ -64,7 +65,7 @@ it.each(['hideYAxis', 'hideY2Axis'])('retains each series direction with %s', hi
 it.each(['hideYAxis', 'hideY2Axis'])('includes stacked totals in the surviving automatic range with %s', hidden => {
   const input = { ...data, series: [data.series[0], { name: 'Stack', values: [30, 90, 20] }, data.series[1]] };
   const { labels, plot, bars } = draw({ [hidden]: true, yStep: null, y2Step: null, y2Min: null, y2Max: null }, { yMin: null, yMax: null, stacked: true }, input);
-  const maximum = Number(labels(hidden === 'hideYAxis' ? '#cc2255' : '#336699').at(-1));
+  const maximum = Number(labels(hidden === 'hideYAxis' ? C_cc2255 : '#336699').at(-1));
   expect(maximum).toBe(hidden === 'hideYAxis' ? 200 : 180);
   expect(+bars[1].getAttribute('height') + +bars[4].getAttribute('height')).toBeCloseTo(plot.h * 170 / maximum, 1);
 });
@@ -90,7 +91,7 @@ it.each([
 ])('transfers the unrounded primary range for %j', (primary, secondary, step, yMin, yMax, min, max) => {
   const input = { ...data, series: [{ name: 'Primary', values: primary }, { name: 'Secondary', values: secondary }] };
   const { labels, bars, plot } = draw({ hideYAxis: true, yStep: step, y2Step: step, y2Min: null, y2Max: null }, { yMin, yMax }, input);
-  const ticks = labels('#cc2255').map(Number);
+  const ticks = labels(C_cc2255).map(Number);
   expect(ticks[0]).toBeCloseTo(min);
   expect(ticks.at(-1)).toBeCloseTo(max);
   const crossing = Math.max(min, Math.min(max, 0));
@@ -121,7 +122,7 @@ it('keeps transfer headroom independent of units, sign symmetry and rounded prim
 it('transfers an empty primary default range and preserves unpadded percentage extents', () => {
   const empty = { ...data, series: [{ name: 'Empty', values: [null, null, null] }, { name: 'Line', values: [.02, .08, .04] }] };
   const appearance = { hideYAxis: true, yStep: .01, y2Step: .01, y2Min: null, y2Max: null };
-  const limits = result => [Number(result.labels('#cc2255')[0]), Number(result.labels('#cc2255').at(-1))];
+  const limits = result => [Number(result.labels(C_cc2255)[0]), Number(result.labels(C_cc2255).at(-1))];
   expect(limits(draw(appearance, { yMin: null, yMax: null }, empty))).toEqual([0, 1.11]);
   for (const sign of [1, -1]) {
     const values = [20, 80, 40].map(v => v * sign);
@@ -139,7 +140,7 @@ it('transfers an empty primary default range and preserves unpadded percentage e
 it('retains the deleted primary automatic grid interval when a larger secondary series extends the range', () => {
   const input = { ...data, series: [data.series[0], { name: 'Line', values: [200, 800, 400] }] };
   const { doc, labels } = draw({ hideYAxis: true, yStep: null, y2Step: null, y2Min: null, y2Max: null }, { yMin: null, yMax: null }, input);
-  expect(labels('#cc2255').at(-1)).toBe('900');
+  expect(labels(C_cc2255).at(-1)).toBe('900');
   expect(doc.querySelectorAll('.chart-gridline-y')).toHaveLength(91);
 });
 
@@ -160,11 +161,11 @@ it('hides deleted-axis display units without dropping titles or stored bounds', 
 
 it('includes deleted primary fixed bounds only when the surviving endpoint is automatic', () => {
   const automatic = draw({ hideYAxis: true, yStep: null, y2Step: null, y2Min: 10, y2Max: null, y2Format: '0' });
-  const labels = automatic.labels('#cc2255').map(Number);
+  const labels = automatic.labels(C_cc2255).map(Number);
   expect(labels[0]).toBe(10);
   expect(labels.at(-1)).toBeGreaterThanOrEqual(1000);
   const fixed = draw({ hideYAxis: true, y2Min: 10, y2Max: 100 });
-  expect(fixed.labels('#cc2255').map(Number)).toEqual([10, 30, 50, 70, 90]);
+  expect(fixed.labels(C_cc2255).map(Number)).toEqual([10, 30, 50, 70, 90]);
   const secondary = draw({ hideY2Axis: true, yStep: null, y2Min: -1000, y2Max: 1000 }, { yMin: null, yMax: null });
   expect(secondary.labels('#336699').map(Number)).toEqual([0, 10, 20, 30, 40, 50, 60, 70, 80, 90]);
 });
@@ -174,7 +175,7 @@ it.each(['hideYAxis', 'hideY2Axis'])('keeps percentage stack values and the ordi
   const { labels, bars, plot } = draw({ [hidden]: true, yStep: null, y2Step: null, y2Min: null, y2Max: null },
     { yMin: null, yMax: null, stacked: true, stack100: true }, input);
   const maximum = hidden === 'hideYAxis' ? 9 : 8;
-  expect(labels(hidden === 'hideYAxis' ? '#cc2255' : '#336699').at(-1)).toBe(hidden === 'hideYAxis' ? '9' : '800%');
+  expect(labels(hidden === 'hideYAxis' ? C_cc2255 : '#336699').at(-1)).toBe(hidden === 'hideYAxis' ? '9' : '800%');
   expect(+bars[0].getAttribute('height') + +bars[3].getAttribute('height')).toBeCloseTo(plot.h / maximum, 1);
 });
 

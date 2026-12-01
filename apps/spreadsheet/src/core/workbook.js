@@ -106,6 +106,7 @@ import { normalizeQueries, serializeQueries } from './queries.js';
 import { normalizeScripts, serializeScripts } from './scripts.js';
 import { installSheetGroups } from './sheet-group.js';
 import { normalizeChangeHistory, recordCellWrites, recordStep } from './change-history.js';
+import { C_4a8dff, C_e0ecff, C_ffffff } from '../tokens/colors.js';
 
 /** What a floating object is called in undo labels: chart, image, or text box. */
 function objectNoun(obj) {
@@ -1060,8 +1061,8 @@ const VALIDATION_DEFAULTS = { allowBlank: true, strict: true, chips: false, colo
 /** What a conditional-format rule's readers assume for a key it does not carry (see condformat.js). */
 const RULE_DEFAULTS = {
   style: {}, value: null, value2: null,
-  header: true, headerColor: (rule) => rule.color1 || '#e0ecff', color1: null, color2: null,
-  from: '#ffffff', to: '#4a8dff', mid: null,
+  header: true, headerColor: (rule) => rule.color1 || C_e0ecff, color1: null, color2: null,
+  from: C_ffffff, to: C_4a8dff, mid: null,
   barColor: DEFAULT_BAR_COLOR, set: 'arrows', lo: 33, hi: 67, iconOnly: false, iconReverse: false, iconCustom: false,
   ...Object.fromEntries(ICON_FORMULAS.map(key => [`${key}Gte`, true])),
 };

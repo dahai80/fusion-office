@@ -1,9 +1,10 @@
 import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 function book() {
   const wb = new Workbook({ sheets: [{ name: 'Sheet1', rows: 20000, cols: 26,
-    colStyles: { 1: { bg: '#ffff00', fmt: 'currency' } },
+    colStyles: { 1: { bg: C_ffff00, fmt: 'currency' } },
     rowStyles: { 5: { bold: true }, 19999: { italic: true } },
     cells: { '5,1': { v: 12, f: null }, '6,1': { v: null, f: 'B6*2' } },
   }] });
@@ -23,7 +24,7 @@ it.each([false, true])('clears row and column defaults together for the whole sh
   expect(wb.getValue(id, 6, 1)).toBe(contents ? null : 24);
   expect(wb.sheet(id).cells.size).toBe(contents ? 0 : 2);
   wb.undo();
-  expect(wb.styleAt(id, 5, 1)).toMatchObject({ bg: '#ffff00', fmt: 'currency', bold: true });
+  expect(wb.styleAt(id, 5, 1)).toMatchObject({ bg: C_ffff00, fmt: 'currency', bold: true });
   expect(wb.styleAt(id, 19999, 25)).toMatchObject({ italic: true });
   expect(wb.getValue(id, 6, 1)).toBe(24);
   expect(wb.canUndo()).toBe(false);

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { editorView } from '../src/views/editor.js';
 import { Doc } from '../src/lib/doc.js';
 import { cellsToHtml } from '../src/core/clipboard.js';
+import { C_ffdd99 } from '../src/tokens/colors.js';
 let html = '', text = '';
 let view;
 beforeEach(() => {
@@ -22,7 +23,7 @@ afterEach(() => {view?.destroy();view=null;vi.clearAllTimers();vi.useRealTimers(
 
 it.each(['internal', 'private', 'html'].flatMap(kind => ['all', 'Transposed', 'Skip blanks', 'Values only', 'Formulas only (keep formatting)'].map(mode => [kind, mode])))('replaces or keeps inherited destination formats: %s / %s', async (kind, mode) => {
   const doc = new Doc({ name: 'Paste formats', path: 'Spreadsheets/Paste formats.xlsx' }), wb = doc.wb, id = wb.activeSheetId;
-  wb.sheet(id).colStyles.set(3, { bold: true, bg: '#ffdd99', fmt: 'currency', cur: 'USD', dec: 2 });
+  wb.sheet(id).colStyles.set(3, { bold: true, bg: C_ffdd99, fmt: 'currency', cur: 'USD', dec: 2 });
   wb.sheet(id).rowStyles.set(4, { underline: true, wrap: true });
   wb.setCells(id, [{ r: 0, c: 0, cell: { v: 2, s: { italic: true } } }, { r: 4, c: 3, cell: { v: 99 } }]);
   const copied = wb.copyRange(id, { r1: 0, c1: 0, r2: 1, c2: 0 });
@@ -54,7 +55,7 @@ it.each(['internal', 'private', 'html'].flatMap(kind => ['all', 'Transposed', 'S
   expect(!!style.bold).toBe(kept); expect(!!style.bg).toBe(kept);
   expect(!!style.fmt).toBe(kept); expect(!!style.underline).toBe(kept);
   const blankStyle = wb.styleAt(id, mode === 'Transposed' ? 4 : 5, mode === 'Transposed' ? 4 : 3);
-  if (mode === 'Skip blanks' || kept) expect(blankStyle).toMatchObject({ bold: true, bg: '#ffdd99', fmt: 'currency' });
+  if (mode === 'Skip blanks' || kept) expect(blankStyle).toMatchObject({ bold: true, bg: C_ffdd99, fmt: 'currency' });
   else for (const key of ['bold', 'bg', 'fmt', 'underline', 'wrap']) expect(blankStyle?.[key], key).toBeFalsy();
   expect(wb.undoLabels()).toHaveLength(1); wb.undo(); view.goTo('Sheet1!D5'); expect(wb.toJSON()).toEqual(before);
 });

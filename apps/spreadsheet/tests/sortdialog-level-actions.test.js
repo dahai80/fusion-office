@@ -5,6 +5,7 @@ import { parseRange } from '../src/core/cell.js';
 import { openSortDialog } from '../src/ui/sortdialog.js';
 import { closeAllModals } from '../src/ui/modal.js';
 import { toast } from '../src/ui/toast.js';
+import { C_0000ff, C_ff0000 } from '../src/tokens/colors.js';
 
 vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 beforeEach(() => {
@@ -46,7 +47,7 @@ const data = [
 it('uses a fourth key to break ties while moving formulas, notes and formatting, with exact Undo', () => {
   const f = fixture(data);
   f.wb.setNote(f.id, 1, 4, 'Belongs to third');
-  f.wb.applyStyle(f.id, parseRange('E2'), { bold: true, bg: '#ff0000' });
+  f.wb.applyStyle(f.id, parseRange('E2'), { bold: true, bg: C_ff0000 });
   f.wb.clearHistory();
   const before = f.wb.toJSON();
   for (let i = 0; i < 3; i++) f.button('Add another level').click();
@@ -55,7 +56,7 @@ it('uses a fourth key to break ties while moving formulas, notes and formatting,
   f.submit();
   expect(f.wb.rangeValues(f.id, parseRange('E2:F6'))).toEqual([['first', 10], ['second', 20], ['third', 30], ['next', 0], ['last', 0]]);
   expect(f.wb.getCell(f.id, 3, 5).f).toBe('D4*10');
-  expect(f.wb.getCell(f.id, 3, 4).s).toMatchObject({ bold: true, bg: '#ff0000' });
+  expect(f.wb.getCell(f.id, 3, 4).s).toMatchObject({ bold: true, bg: C_ff0000 });
   expect(f.wb.getNote(f.id, 3, 4)).toBe('Belongs to third');
   expect(f.wb.undoLabel()).toBe('Sort');
   f.wb.undo();
@@ -87,21 +88,21 @@ it('reorders existing drafts and applies the new priority without changing the w
 
 it('copies a fill-color level after the selected row, then prioritizes two fills in the same column', () => {
   const f = fixture([['Score'], [3], [2], [4], [1], [5]], 'A1:A6');
-  f.wb.applyStyle(f.id, parseRange('A3'), { bg: '#0000ff' });
-  f.wb.applyStyle(f.id, parseRange('A5'), { bg: '#0000ff' });
-  f.wb.applyStyle(f.id, parseRange('A4'), { bg: '#ff0000' });
-  f.wb.applyStyle(f.id, parseRange('A6'), { bg: '#ff0000' });
+  f.wb.applyStyle(f.id, parseRange('A3'), { bg: C_0000ff });
+  f.wb.applyStyle(f.id, parseRange('A5'), { bg: C_0000ff });
+  f.wb.applyStyle(f.id, parseRange('A4'), { bg: C_ff0000 });
+  f.wb.applyStyle(f.id, parseRange('A6'), { bg: C_ff0000 });
   f.wb.clearHistory();
   const before = f.wb.toJSON();
   f.change('Sort on', 'color');
-  f.change('Fill color', '#ff0000');
+  f.change('Fill color', C_ff0000);
   f.button('Copy level').click();
   expect(f.rows()).toHaveLength(2);
   expect(f.field('Sort on', 1).value).toBe('color');
-  expect(f.field('Fill color', 1).value).toBe('#ff0000');
+  expect(f.field('Fill color', 1).value).toBe(C_ff0000);
   expect(f.field('Order', 1).value).toBe('colorTop');
   expect(document.activeElement).toBe(f.field('Sort by column', 1));
-  f.change('Fill color', '#0000ff', 1);
+  f.change('Fill color', C_0000ff, 1);
   f.button('Add another level').click();
   expect(f.field('Sort on', 2).value).toBe('value');
   f.submit();

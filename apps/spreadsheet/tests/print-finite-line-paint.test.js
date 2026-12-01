@@ -2,13 +2,14 @@
 import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { buildPrintTable } from '../src/ui/print.js';
+import { C_ffcc66, C_ffff00, C_ffffff } from '../src/tokens/colors.js';
 
 it.each(['row', 'column'])('includes finite fill and border overrides of a painted %s', axis => {
   const wb = new Workbook({ sheets: [{ cells: { '0,0': { v: 'Title' },
-    '4,3': { s: { bg: '#ffcc66' } }, '6,5': { s: { bc: '#993344' } },
-    '12,12': { s: { bg: '#ffffff' } } },
-    ...(axis === 'row' ? { rowStyles: { 4: { bg: '#ffffff' }, 6: { bb: true, bc: '#000000' }, 12: { bg: '#ffffff' } } }
-      : { colStyles: { 3: { bg: '#ffffff' }, 5: { bb: true, bc: '#000000' }, 12: { bg: '#ffffff' } } }),
+    '4,3': { s: { bg: C_ffcc66 } }, '6,5': { s: { bc: '#993344' } },
+    '12,12': { s: { bg: C_ffffff } } },
+    ...(axis === 'row' ? { rowStyles: { 4: { bg: C_ffffff }, 6: { bb: true, bc: '#000000' }, 12: { bg: C_ffffff } } }
+      : { colStyles: { 3: { bg: C_ffffff }, 5: { bb: true, bc: '#000000' }, 12: { bg: C_ffffff } } }),
   }] });
   const table = buildPrintTable(wb, wb.activeSheetId);
   expect(table.querySelectorAll('tr')).toHaveLength(7);
@@ -18,7 +19,7 @@ it.each(['row', 'column'])('includes finite fill and border overrides of a paint
 
 it('includes finite sparse fills over whole-column paint without materializing cells', () => {
   const wb = new Workbook({ sheets: [{ cells: { '0,0': { v: 'Title' } },
-    colStyles: { 1: { bg: '#ffffff' }, 2: { bg: '#ffffff' } },
+    colStyles: { 1: { bg: C_ffffff }, 2: { bg: C_ffffff } },
     styleResets: [{ range: { r1: 5, c1: 1, r2: 8, c2: 2 }, keys: ['bg'], values: { bg: '#339966' } }],
   }] });
   const table = buildPrintTable(wb, wb.activeSheetId);
@@ -29,8 +30,8 @@ it('includes finite sparse fills over whole-column paint without materializing c
 
 it('does not extend a sheet for repeated inherited paint or paint removals', () => {
   const wb = new Workbook({ sheets: [{ cells: { '0,0': { v: 'Title' },
-    '8,2': { s: { bg: '#ffff00' } }, '9,2': { s: { bg: null } }, '10,3': { s: { bb: false } } },
-    colStyles: { 2: { bg: '#ffff00' }, 3: { bb: true } },
+    '8,2': { s: { bg: C_ffff00 } }, '9,2': { s: { bg: null } }, '10,3': { s: { bb: false } } },
+    colStyles: { 2: { bg: C_ffff00 }, 3: { bb: true } },
   }] });
   const table = buildPrintTable(wb, wb.activeSheetId);
   expect(table.querySelectorAll('tr')).toHaveLength(1);
@@ -39,7 +40,7 @@ it('does not extend a sheet for repeated inherited paint or paint removals', () 
 
 it.each(['row', 'column'])('retains a finite override when full-%s paint is materialized as cells', axis => {
   const cells = { '0,0': { v: 'Title' } };
-  for (let n = 0; n < 12; n++) cells[axis === 'column' ? `${n},1` : `1,${n}`] = { s: { bg: '#ffff00' } };
+  for (let n = 0; n < 12; n++) cells[axis === 'column' ? `${n},1` : `1,${n}`] = { s: { bg: C_ffff00 } };
   cells[axis === 'column' ? '4,1' : '1,4'] = { s: { bg: '#339966' } };
   const wb = new Workbook({ sheets: [{ rows: 12, cols: 12, cells }] });
   const table = buildPrintTable(wb, wb.activeSheetId);

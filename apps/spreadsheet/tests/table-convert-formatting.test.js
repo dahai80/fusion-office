@@ -3,6 +3,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
 import { workbookToXlsx, workbookFromFile } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_70ad47, C_aa0000, C_ccddee, C_dddddd, C_ddeeff, C_e2efda, C_ffcc00, C_ffffff } from '../src/tokens/colors.js';
 
 function setup(options = {}) {
   const wb = new Workbook(), id = wb.activeSheetId;
@@ -20,11 +21,11 @@ it('retains header, stripes, column emphasis, totals and cell formats in one rev
   wb.clearHistory(); const before = wb.toJSON();
   wb.deleteTable(id, tid);
   expect(wb.tablesOn(id)).toEqual([]);
-  expect(wb.styleAt(id, 0, 1)).toMatchObject({ bg: '#70ad47', color: '#ffffff', bold: true });
-  expect(wb.styleAt(id, 1, 0)).toMatchObject({ bg: '#e2efda', bold: true });
+  expect(wb.styleAt(id, 0, 1)).toMatchObject({ bg: C_70ad47, color: C_ffffff, bold: true });
+  expect(wb.styleAt(id, 1, 0)).toMatchObject({ bg: C_e2efda, bold: true });
   expect(wb.styleAt(id, 2, 0)).toMatchObject({ bold: true });
   expect(wb.styleAt(id, 2, 1)?.bg).toBeUndefined();
-  expect(wb.styleAt(id, 4, 2)).toMatchObject({ bg: '#e2efda', bold: true, fmt: 'currency' });
+  expect(wb.styleAt(id, 4, 2)).toMatchObject({ bg: C_e2efda, bold: true, fmt: 'currency' });
   expect(wb.getValue(id, 0, 5)).toBe(8.75);
   expect(wb.getCell(id, 0, 5).f).not.toContain('Purchases');
   expect(wb.sheet(id).filter).toBeNull();
@@ -35,17 +36,17 @@ it('retains header, stripes, column emphasis, totals and cell formats in one rev
 
 it('keeps direct cell and line fills, number formats and live conditional rules', () => {
   const { wb, id, tid } = setup();
-  wb.applyStyle(id, parseRange('A1:A1'), { bg: '#ffcc00', color: '#aa0000' });
-  wb.applyStyle(id, parseRange('B1:B1048576'), { bg: '#dddddd', fmt: 'percent' });
+  wb.applyStyle(id, parseRange('A1:A1'), { bg: C_ffcc00, color: C_aa0000 });
+  wb.applyStyle(id, parseRange('B1:B1048576'), { bg: C_dddddd, fmt: 'percent' });
   wb.addRule(id, { type: 'formula', range: parseRange('C2:C4'), value: 'C2>2', style: { bg: '#990099' } });
   wb.deleteTable(id, tid);
-  expect(wb.styleAt(id, 0, 0)).toMatchObject({ bg: '#ffcc00', color: '#aa0000', bold: true });
-  expect(wb.styleAt(id, 1, 1)).toMatchObject({ bg: '#dddddd', fmt: 'percent' });
-  expect(wb.styleAt(id, 1, 2).bg).toBe('#e2efda');
+  expect(wb.styleAt(id, 0, 0)).toMatchObject({ bg: C_ffcc00, color: C_aa0000, bold: true });
+  expect(wb.styleAt(id, 1, 1)).toMatchObject({ bg: C_dddddd, fmt: 'percent' });
+  expect(wb.styleAt(id, 1, 2).bg).toBe(C_e2efda);
   expect(wb.conditionalStyle(id, 1, 2, 4.5)).toMatchObject({ bg: '#990099' });
   wb.setInput(id, 1, 2, '1');
   expect(wb.conditionalStyle(id, 1, 2, 1)).toBeNull();
-  expect(wb.styleAt(id, 1, 2).bg).toBe('#e2efda');
+  expect(wb.styleAt(id, 1, 2).bg).toBe(C_e2efda);
 });
 
 it('freezes imported differential borders, false font flags and stripes on blank cells', () => {
@@ -53,17 +54,17 @@ it('freezes imported differential borders, false font flags and stripes on blank
     '1,0': { v: 'a', s: { bold: false, bg: '#112233' } }, '1,1': { v: 2 } }, tables: [{ id: 't', name: 'Purchases',
     range: parseRange('A1:B6'), style: 'blue', banded: true, firstColumn: true, customStyle: {
       wholeTable: { italic: false, bv: true, bs: 'dashed', bc: '#334455' },
-      headerRow: { bold: true, bg: '#224466', color: '#ffffff' },
-      firstRowStripe: { bg: '#ccddee', stripeSize: 2 }, secondRowStripe: { bg: '#ddeeff', stripeSize: 1 },
+      headerRow: { bold: true, bg: '#224466', color: C_ffffff },
+      firstRowStripe: { bg: C_ccddee, stripeSize: 2 }, secondRowStripe: { bg: C_ddeeff, stripeSize: 1 },
       firstColumn: { bold: true },
     } }] }] });
   const id = wb.activeSheetId;
   const coats = Array.from({ length: 6 }, (_, r) => [0, 1].map(c => wb._tableStyleAt(wb.sheet(id), r, c)));
   wb.deleteTable(id, 't');
   expect(wb.styleAt(id, 1, 0)).toMatchObject({ bold: false, bg: '#112233', italic: false });
-  expect(wb.styleAt(id, 2, 1)).toMatchObject({ bg: '#ccddee', italic: false, bl: true, blBorder: { bs: 'dashed', bc: '#334455' } });
-  expect(wb.styleAt(id, 3, 1).bg).toBe('#ddeeff');
-  expect(wb.styleAt(id, 5, 1).bg).toBe('#ccddee');
+  expect(wb.styleAt(id, 2, 1)).toMatchObject({ bg: C_ccddee, italic: false, bl: true, blBorder: { bs: 'dashed', bc: '#334455' } });
+  expect(wb.styleAt(id, 3, 1).bg).toBe(C_ddeeff);
+  expect(wb.styleAt(id, 5, 1).bg).toBe(C_ccddee);
   for (let r = 0; r < 6; r++) for (let c = 0; c < 2; c++) {
     for (const key of ['bold', 'italic', 'bl', 'br', 'blBorder', 'brBorder']) if (coats[r][c][key] !== undefined)
       expect(wb.styleAt(id, r, c)[key]).toEqual(coats[r][c][key]);
@@ -88,7 +89,7 @@ it('handles a large sparse unbanded table without allocating its blank cells', (
   wb.deleteTable(id, 't');
   expect(wb.sheet(id).cells.size).toBe(count);
   expect(wb.sheet(id).styleResets.length).toBeLessThan(10);
-  expect(wb.styleAt(id, 0, 16383)).toMatchObject({ bg: '#70ad47', bold: true });
+  expect(wb.styleAt(id, 0, 16383)).toMatchObject({ bg: C_70ad47, bold: true });
   expect(wb.styleAt(id, 1048575, 16383)).toMatchObject({ bold: true });
   expect(wb.styleAt(id, 1048575, 10)?.bg).toBeUndefined();
 });
@@ -101,8 +102,8 @@ it('exports converted formatting as native cell styles without table or private 
   const back = await workbookFromFile(X.CFB.write(zip, { type: 'array', fileType: 'zip' }));
   const sid = back.activeSheetId;
   expect(back.tablesOn(sid)).toEqual([]);
-  expect(back.styleAt(sid, 0, 1)).toMatchObject({ bg: '#70ad47', bold: true });
-  expect(back.styleAt(sid, 1, 0)).toMatchObject({ bg: '#e2efda', bold: true });
-  expect(back.styleAt(sid, 4, 1)).toMatchObject({ bg: '#e2efda', bold: true });
+  expect(back.styleAt(sid, 0, 1)).toMatchObject({ bg: C_70ad47, bold: true });
+  expect(back.styleAt(sid, 1, 0)).toMatchObject({ bg: C_e2efda, bold: true });
+  expect(back.styleAt(sid, 4, 1)).toMatchObject({ bg: C_e2efda, bold: true });
   expect(back.getValue(sid, 4, 1)).toBe(11);
 });

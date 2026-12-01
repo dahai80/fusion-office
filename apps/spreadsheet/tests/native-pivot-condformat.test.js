@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { readNativePivotConditionalFormats, nativePivotConditionalRanges, planNativePivotConditionalRules } from '../src/core/native-pivot-condformat.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const pivot = (areas = '<pivotArea outline="0"><references count="1"><reference field="4294967294" count="1" selected="0"><x v="2"/></reference></references></pivotArea>', attrs = 'scope="data" priority="7"') => ({ xml: `<pivotTableDefinition xmlns="${MAIN}"><conditionalFormats count="1"><conditionalFormat ${attrs}><pivotAreas count="1">${areas}</pivotAreas></conditionalFormat></conditionalFormats></pivotTableDefinition>` });
 function layout() {
@@ -36,7 +37,7 @@ it('follows resized axes and returns no active range for an empty report body', 
   l.rows.items = []; expect(nativePivotConditionalRanges(l, bindings)).toEqual([{ priority: 7, ranges: [] }]);
 });
 it('rebases predicates and preserves source recipes for clearing an empty selection', () => {
-  const rule = { id: 'r', type: 'formula', value: 'D6<0', priority: 7, range: { r1: 5, c1: 3, r2: 8, c2: 3 }, style: { color: '#ff0000' } };
+  const rule = { id: 'r', type: 'formula', value: 'D6<0', priority: 7, range: { r1: 5, c1: 3, r2: 8, c2: 3 }, style: { color: C_ff0000 } };
   const before = structuredClone(rule), targets = [{ priority: 7, ranges: [{ r1: 10, c1: 5, r2: 11, c2: 5 }] }];
   const plan = planNativePivotConditionalRules(targets, [rule])[0];
   expect(plan.rules[0]).toMatchObject({ id: 'r', value: 'F11<0', range: targets[0].ranges[0] });
@@ -44,7 +45,7 @@ it('rebases predicates and preserves source recipes for clearing an empty select
   const empty = planNativePivotConditionalRules([{ priority: 7, ranges: [] }], [rule])[0];
   expect(empty.rules).toEqual([]); expect(empty.sourceRules).toEqual([rule]);
   expect(planNativePivotConditionalRules(targets, empty.sourceRules)[0].rules).toEqual(plan.rules);
-  empty.sourceRules[0].style.color = '#000000'; expect(rule.style.color).toBe('#ff0000');
+  empty.sourceRules[0].style.color = '#000000'; expect(rule.style.color).toBe(C_ff0000);
 });
 it('moves shared statistical domains with the target pieces and assigns new piece IDs', () => {
   const rule = { id: 'old', priority: 7, type: 'scale', range: { r1: 5, c1: 3, r2: 8, c2: 3 }, style: {}, statisticsRange: '$D$6:$D$9' };

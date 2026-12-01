@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { formatWithCode, codeColor } from '../src/core/numfmt.js';
 import { formatValue, numFmtToStyle, styleToNumFmt, ymdToSerial } from '../src/core/format.js';
+import { C_0000ff, C_00ff00, C_ff0000 } from '../src/tokens/colors.js';
 
 describe('number format codes', () => {
   it('formats numbers with digits, grouping, decimals, and scaling', () => {
@@ -89,16 +90,16 @@ describe('codeColor', () => {
   });
 
   it('finds actual color directives after literal text', () => {
-    expect(codeColor(5, '"[Blue]"[Red]0')).toBe('#ff0000');
-    expect(codeColor(-5, '0;"[Blue]"[Green](0)')).toBe('#00ff00');
+    expect(codeColor(5, '"[Blue]"[Red]0')).toBe(C_ff0000);
+    expect(codeColor(-5, '0;"[Blue]"[Green](0)')).toBe(C_00ff00);
     expect(codeColor('hello', '0;0;0;"[Red]"@')).toBeNull();
-    expect(codeColor('hello', '0;0;0;"[Red]"[Blue]@')).toBe('#0000ff');
+    expect(codeColor('hello', '0;0;0;"[Red]"[Blue]@')).toBe(C_0000ff);
   });
 
   it('returns the section color a value lands in', () => {
-    expect(codeColor(-5, '#,##0;[Red](#,##0)')).toBe('#ff0000');
+    expect(codeColor(-5, '#,##0;[Red](#,##0)')).toBe(C_ff0000);
     expect(codeColor(5, '#,##0;[Red](#,##0)')).toBeNull();
-    expect(codeColor(0, '[Blue]0;[Red]-0;[Green]0')).toBe('#00ff00');
+    expect(codeColor(0, '[Blue]0;[Red]-0;[Green]0')).toBe(C_00ff00);
     expect(codeColor(-1, '0.00')).toBeNull();
     expect(codeColor(null, '[Red]0')).toBeNull();
   });

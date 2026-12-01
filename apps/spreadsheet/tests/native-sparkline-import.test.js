@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { placeImport } from '../src/ui/importdialog.js';
 import { nativeSparklineData } from '../src/core/native-sparkline-data.js';
+import { C_ff0000, C_ffffff } from '../src/tokens/colors.js';
 const source = () => new Workbook({ sheets: [{ id: 'src', name: 'Source', cells: { '1,1': { v: 4 }, '1,2': { v: 9 }, '2,1': { v: 45000 }, '2,2': { v: 45001 } }, sparklineGroups: [{ dateAxis: true, dateFormula: 'Source!B3:C3', high: true, sparklines: [{ ref: 'E2', formula: 'Source!B2:C2' }, { ref: 'A1', formula: 'B2:C2' }] }] }] });
 it('imports blank anchors, local data and a shared date axis in one undo step', () => {
   const other = source(), original = other.toJSON(), wb = new Workbook(), id = wb.activeSheetId, before = wb.toJSON();
@@ -29,7 +30,7 @@ it('preserves native colors across different palettes and unchanged themes acros
   const other=source();other.sheet('src').sparklineGroups[0].colorSeries={theme:5,tint:.3};
   const wb=new Workbook(),id=wb.activeSheetId;wb.placeSheetAt(id,other,'src',0,0);
   expect(wb.sheet(id).sparklineGroups[0].colorSeries).toEqual({theme:5,tint:.3});
-  other.colorPalette={theme:['#ffffff','#000000','#ffffff','#000000','#222222','#ff0000','#222222','#222222','#222222','#222222','#222222','#222222']};
+  other.colorPalette={theme:[C_ffffff,'#000000',C_ffffff,'#000000','#222222',C_ff0000,'#222222','#222222','#222222','#222222','#222222','#222222']};
   const expected=nativeSparklineData(other,'src',1,4).colors.series;
   wb.placeSheetAt(id,other,'src',5,0);
   expect(nativeSparklineData(wb,id,6,4).colors.series).toBe(expected);

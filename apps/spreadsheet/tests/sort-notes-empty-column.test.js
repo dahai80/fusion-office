@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { MAX_ROW } from '../src/core/refs.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 // A sort moved only the columns and rows the used range covered, and the used range counts values alone: the
 // notes of an otherwise empty column inside the sorted range stayed put while their rows moved, and so did a
@@ -22,12 +23,12 @@ it('moves a fill on an empty cell, and notes below the last value, in a whole-co
   const wb = new Workbook();
   const id = wb.activeSheetId;
   [3, 1, 2].forEach((v, r) => wb.setInput(id, r, 0, String(v)));
-  wb.setCells(id, [{ r: 1, c: 1, cell: { v: null, f: null, s: { bg: '#ff0000' } } }]);
+  wb.setCells(id, [{ r: 1, c: 1, cell: { v: null, f: null, s: { bg: C_ff0000 } } }]);
   wb.setNote(id, 4, 2, 'below the values');
   expect(wb.sortRangeBy(id, { r1: 0, c1: 0, r2: MAX_ROW, c2: 2 }, [{ col: 0, ascending: false }])).toBe(true);
   expect([0, 1, 2].map((r) => wb.getValue(id, r, 0))).toEqual([3, 2, 1]);
   // The fill sat beside the 1 and still does; the note's blank row sorts last and keeps its note.
-  expect(wb.getCell(id, 2, 1)?.s?.bg).toBe('#ff0000');
+  expect(wb.getCell(id, 2, 1)?.s?.bg).toBe(C_ff0000);
   expect(wb.getCell(id, 1, 1)?.s?.bg ?? null).toBeNull();
   expect([0, 1, 2, 3, 4].map((r) => wb.getNote(id, r, 2))).toEqual([null, null, null, null, 'below the values']);
 });

@@ -5,12 +5,13 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { xlsxAttr, xlsxElements } from '../src/core/xlsx-styles.js';
 import { FONT_KEYS, xlsxFontProjection } from '../src/core/xlsx-style-projection.js';
 import { createXlsxStyleReconciler } from '../src/core/xlsx-style-reconcile.js';
+import { C_0000cc, C_00aa00, C_cc3300 } from '../src/tokens/colors.js';
 
 const pick = s => Object.fromEntries(Object.entries(s || {}).filter(([k]) => FONT_KEYS.includes(k)));
 const source = () => new Workbook({ sheets: [{ name: 'Data',
-  colStyles: { 0: { font: 'arial', size: 24, bold: true, color: '#cc3300', fmt: 'number', dec: 3 }, 2: { font: 'courier' } },
+  colStyles: { 0: { font: 'arial', size: 24, bold: true, color: C_cc3300, fmt: 'number', dec: 3 }, 2: { font: 'courier' } },
   rowStyles: { 4: { font: 'times', italic: true } },
-  cells: { '0,0': { v: 'Own', s: { font: 'calibri', size: 17, color: '#0000cc', bold: null } },
+  cells: { '0,0': { v: 'Own', s: { font: 'calibri', size: 17, color: C_0000cc, bold: null } },
     '1,0': { v: 12 }, '2,0': { v: 'Reset', s: { font: null } }, '4,3': { v: 'Row' } },
 }] });
 const bytes = async wb => new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer());
@@ -75,12 +76,12 @@ it.each(['cell', 'column', 'row'])('accepts native %s font changes instead of re
 it('keeps stored complete cell fonts when only an unallocated column default changes', async () => {
   const wb = source(), back = await read(editFont(await bytes(wb), h => /^<col\b/.test(h) && xlsxAttr(h, 'min') === '1', font));
   expect(effective(back, 80, 0)).toMatchObject(changed);
-  expect(effective(back, 1, 0)).toMatchObject({ font: 'arial', size: 24, bold: true, color: '#cc3300' });
-  expect(effective(back, 0, 0)).toMatchObject({ font: 'calibri', size: 17, color: '#0000cc' });
+  expect(effective(back, 1, 0)).toMatchObject({ font: 'arial', size: 24, bold: true, color: C_cc3300 });
+  expect(effective(back, 0, 0)).toMatchObject({ font: 'calibri', size: 17, color: C_0000cc });
 });
 
 it('accepts cleared flags, automatic black and the Normal face over stale explicit formatting', async () => {
-  const wb = source(); wb.activeSheet.cells.get('0,0').s = { font: 'arial', size: 32, color: '#00aa00', bold: true, italic: true, underline: true, strike: true };
+  const wb = source(); wb.activeSheet.cells.get('0,0').s = { font: 'arial', size: 32, color: C_00aa00, bold: true, italic: true, underline: true, strike: true };
   const back = await read(editFont(await bytes(wb), h => /^<c\b/.test(h) && xlsxAttr(h, 'r') === 'A1', '<font><sz val="12"/><color auto="1"/><name val="Calibri"/></font>'));
   expect(pick(effective(back, 0, 0))).toEqual({ font: 'calibri', size: 16, color: 'windowtext', bold: false, italic: false, underline: false, strike: false });
 });
@@ -91,7 +92,7 @@ it('accepts an externally changed Normal font while stored XFs retain their own 
   const back = await read(z.finish());
   expect(back.normalFont).toMatchObject({ name: 'Verdana', sz: 15, italic: true, color: '#008800' });
   expect(xlsxFontProjection(effective(back, 80, 20))).toMatchObject(changed);
-  expect(effective(back, 1, 0)).toMatchObject({ font: 'arial', size: 24, bold: true, color: '#cc3300' });
+  expect(effective(back, 1, 0)).toMatchObject({ font: 'arial', size: 24, bold: true, color: C_cc3300 });
 });
 
 it('compares the exporter’s clamped sizes without freezing an unchanged private size', async () => {

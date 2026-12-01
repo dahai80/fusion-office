@@ -5,6 +5,7 @@ import { readNativePivotPaint, nativePivotPaintLayers, nativePivotPaintAt } from
 import { writeNativePivotPaint } from '../src/core/native-pivot-paint-xml.js';
 import { nativePivotPaintDelta } from '../src/core/native-pivot-paint-delta.js';
 import { nativeRoundTrip } from './helpers/linked-model-workbook.js';
+import { C_abcdef } from '../src/tokens/colors.js';
 const dxf = value => `<dxf xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><alignment textRotation="${value}"/></dxf>`;
 it.each([[0, 0], [1, 1], [45, 45], [90, 90], [91, -1], [135, -45], [180, -90], [' +0091 ', -1]])('reads native angle %s as editor angle %s', (raw, expected) => {
   expect(xlsxAlignment({ textRotation: raw }).rot).toBe(expected);
@@ -35,11 +36,11 @@ it('distinguishes omitted rotation from an explicit reset across differential la
 });
 it('retains ordinary cell rotation through native-only XLSX export and sheet extraction', async () => {
   const angles = [-90, -45, -1, 0, 1, 45, 90];
-  let wb = new Workbook({ sheets: [{ name: 'Angles', cells: Object.fromEntries(angles.map((rot, r) => [`${r},0`, { v: `Angle ${rot}`, s: { rot, bg: '#abcdef' } }])) }] });
+  let wb = new Workbook({ sheets: [{ name: 'Angles', cells: Object.fromEntries(angles.map((rot, r) => [`${r},0`, { v: `Angle ${rot}`, s: { rot, bg: C_abcdef } }])) }] });
   const verify = w => angles.forEach((rot, r) => {
     expect(w.getValue(w.sheets[0].id, r, 0)).toBe(`Angle ${rot}`);
     expect(w.styleAt(w.sheets[0].id, r, 0).rot || 0).toBe(rot);
-    expect(w.styleAt(w.sheets[0].id, r, 0).bg).toBe('#abcdef');
+    expect(w.styleAt(w.sheets[0].id, r, 0).bg).toBe(C_abcdef);
   });
   for (let i = 0; i < 2; i++) { wb = await nativeRoundTrip(wb); verify(wb); }
   verify(await nativeRoundTrip(wb.sheetToWorkbook(wb.sheets[0].id, { sourceWorkbook: '/Angles.xlsx' })));

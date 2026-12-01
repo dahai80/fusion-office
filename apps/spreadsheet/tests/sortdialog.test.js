@@ -4,6 +4,7 @@ import { looksLikeHeader, openSortDialog } from '../src/ui/sortdialog.js';
 import { closeAllModals } from '../src/ui/modal.js';
 import { Workbook } from '../src/core/workbook.js';
 import { parseCellRef, parseRange } from '../src/core/cell.js';
+import { C_0000ff, C_ff0000 } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -52,7 +53,7 @@ it('refreshes available fill colors when the header enters or leaves the sorted 
   const wb = new Workbook();
   const id = wb.activeSheetId;
   ['Header', '1', '2'].forEach((value, r) => wb.setInput(id, r, 0, value));
-  wb.applyStyle(id, parseRange('A1'), { bg: '#ff0000' });
+  wb.applyStyle(id, parseRange('A1'), { bg: C_ff0000 });
   wb.clearHistory();
   const { panel } = openSortDialog({ wb, sheetId: () => id, active: () => ({ r: 0, c: 0 }), grid: { focus() {} } }, parseRange('A1:A3'));
   const order = panel.querySelector('[aria-label="Order"]');
@@ -67,13 +68,13 @@ it('refreshes available fill colors when the header enters or leaves the sorted 
   expect(color.disabled).toBe(true);
   header.click();
   expect(color.disabled).toBe(false);
-  expect(color.value).toBe('#ff0000');
+  expect(color.value).toBe(C_ff0000);
   header.click();
   expect(color.disabled).toBe(true);
   header.click();
   panel.querySelector('form').requestSubmit();
   expect([0, 1, 2].map((r) => wb.getValue(id, r, 0))).toEqual([1, 2, 'Header']);
-  expect(wb.getCell(id, 2, 0).s.bg).toBe('#ff0000');
+  expect(wb.getCell(id, 2, 0).s.bg).toBe(C_ff0000);
   wb.undo();
   expect([0, 1, 2].map((r) => wb.getValue(id, r, 0))).toEqual(['Header', 1, 2]);
 });
@@ -82,8 +83,8 @@ it('keeps a selected fill and updates its count when the header option changes',
   const wb = new Workbook();
   const id = wb.activeSheetId;
   ['Header', '1', '2'].forEach((value, r) => wb.setInput(id, r, 0, value));
-  wb.applyStyle(id, parseRange('A1:A2'), { bg: '#ff0000' });
-  wb.applyStyle(id, parseRange('A3'), { bg: '#0000ff' });
+  wb.applyStyle(id, parseRange('A1:A2'), { bg: C_ff0000 });
+  wb.applyStyle(id, parseRange('A3'), { bg: C_0000ff });
   const { panel } = openSortDialog({ wb, sheetId: () => id, active: () => ({ r: 0, c: 0 }), grid: { focus() {} } }, parseRange('A1:A3'));
   const order = panel.querySelector('[aria-label="Order"]');
   const mode = panel.querySelector('[aria-label="Sort on"]');
@@ -92,17 +93,17 @@ it('keeps a selected fill and updates its count when the header option changes',
   order.value = 'colorTop';
   order.dispatchEvent(new Event('change'));
   const color = panel.querySelector('[aria-label="Fill color"]');
-  color.value = '#ff0000';
+  color.value = C_ff0000;
   panel.querySelector('input[type="checkbox"]').click();
-  expect(color.value).toBe('#ff0000');
-  expect(color.selectedOptions[0].textContent).toBe('#ff0000 (2 rows)');
+  expect(color.value).toBe(C_ff0000);
+  expect(color.selectedOptions[0].textContent).toBe('' + C_ff0000 + ' (2 rows)');
 });
 
 it('offers no fill colors when the only selected row is a header', () => {
   const wb = new Workbook();
   const id = wb.activeSheetId;
   wb.setInput(id, 0, 0, 'Header');
-  wb.applyStyle(id, parseRange('A1:A2'), { bg: '#ff0000' });
+  wb.applyStyle(id, parseRange('A1:A2'), { bg: C_ff0000 });
   const { panel } = openSortDialog({ wb, sheetId: () => id, active: () => ({ r: 0, c: 0 }), grid: { focus() {} } }, parseRange('A1'));
   panel.querySelector('input[type="checkbox"]').click();
   const order = panel.querySelector('[aria-label="Order"]');

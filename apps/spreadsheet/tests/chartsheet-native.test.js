@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { chartData } from '../src/core/charts.js';
 import { workbookFromFile, workbookToXlsx, workbookToOds } from '../src/core/io.js';
 import { chartXlsx } from './helpers/xlsx-chart-fixture.js';
+import { C_ffddaf } from '../src/tokens/colors.js';
 
 const read = (zip, path) => new TextDecoder().decode(X.CFB.find(zip, path)?.content);
 function patch(zip, path, transform) {
@@ -24,7 +25,7 @@ it.each([true, false])('preserves native chartsheet identity, fit=%s, page setup
   let wb = await workbookFromFile(fixture(fit), 'external.xlsx');
   for (let pass = 0; pass < 2; pass++) {
     const sheet = wb.sheets[1];
-    expect(sheet).toMatchObject({ kind: 'chart', zoomToFit: fit, viewZoom: 1.75, color: '#ffddaf' });
+    expect(sheet).toMatchObject({ kind: 'chart', zoomToFit: fit, viewZoom: 1.75, color: C_ffddaf });
     expect(sheet.cells.size).toBe(0); // chart caches are not worksheet cells
     expect(sheet.printSettings).toMatchObject({ orientation: 'landscape', paperSize: 9, margins: { left: .2, right: .3 } });
     const { zip, back } = await native(wb);

@@ -4,6 +4,7 @@ import { createGrid } from '../src/ui/grid.js';
 import { Workbook } from '../src/core/workbook.js';
 import * as S from '../src/core/selection.js';
 import { stylesheet, declared } from './helpers/css.js';
+import { C_ff0000, C_ffff00 } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return 800; } });
@@ -18,7 +19,7 @@ afterEach(() => { document.body.replaceChildren(); });
 
 const flush = () => new Promise((r) => setTimeout(r, 5));
 const LONG = 'x'.repeat(32); // 224px of text in a 100px column: over two neighbours
-const THICK = { color: '#ff0000', style: 'thick' };
+const THICK = { color: C_ff0000, style: 'thick' };
 const SIDES = ['bt', 'bl', 'bb', 'br'];
 
 async function mount(prepare) {
@@ -62,7 +63,7 @@ describe('the borders of a label whose text overflows', () => {
   it('sit at the right end of the box when right-aligned text runs leftwards, beside the cell\'s own fill', async () => {
     const { node, sides, prop } = await mount((wb, id) => {
       wb.setInput(id, 2, 2, LONG);
-      wb.applyStyle(id, { r1: 2, c1: 2, r2: 2, c2: 2 }, { align: 'right', bg: '#ffff00' });
+      wb.applyStyle(id, { r1: 2, c1: 2, r2: 2, c2: 2 }, { align: 'right', bg: C_ffff00 });
       wb.applyBorders(id, { r1: 2, c1: 2, r2: 2, c2: 2 }, 'outer', THICK);
     });
     const label = node(2, 2);

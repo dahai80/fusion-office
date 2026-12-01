@@ -9,6 +9,7 @@ import { cellsToHtml, parseHtmlClipboard } from '../src/core/clipboard.js';
 import { measureRows } from '../src/core/row-height.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_abcdef } from '../src/tokens/colors.js';
 let grid;
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 800 });
@@ -34,7 +35,7 @@ it.each([['<u/>', true], ['<u val="single"/>', true], ['<u val="none"/>', false]
   expect(readXlsxDifferentialStyle(`<dxf><font>${xml}</font></dxf>`).underline).toBe(underline);
 });
 it('composes flags without mutating inputs or changing fill/border precedence', () => {
-  const base = { ...flags(true), bg: '#123456', size: 15 }, conditional = { ...flags(false), bg: '#abcdef' };
+  const base = { ...flags(true), bg: '#123456', size: 15 }, conditional = { ...flags(false), bg: C_abcdef };
   expect(conditionalFontStyle(base, conditional)).toEqual({ ...base, ...flags(false) });
   expect(base.bold).toBe(true); expect(conditionalFontStyle(base, null)).toBe(base);
 });

@@ -7,6 +7,7 @@
 import { rangeName } from './cell.js';
 import { fontColorCss } from './font-color.js';
 import { fillColorCss } from './fill-color.js';
+import { C_ffffff } from '../tokens/colors.js';
 
 /** The rules, the tier each belongs to, and why and how to fix it (the pane's Additional Information). */
 export const ACCESSIBILITY_RULES = {
@@ -116,7 +117,7 @@ export function checkAccessibility(wb) {
       let poor = verdicts.get(pairing);
       if (poor === undefined) {
         const ink = hex6(style.color === 'windowtext' ? '#000000' : fontColorCss(style.color)) || '#000000';
-        const paper = hex6(fillColorCss(style.bg)) || '#ffffff';
+        const paper = hex6(fillColorCss(style.bg)) || C_ffffff;
         const ratio = contrastRatio(ink, paper);
         poor = ratio != null && ratio < minimum;
         verdicts.set(pairing, poor);

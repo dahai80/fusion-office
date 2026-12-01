@@ -5,6 +5,7 @@ import { parseRange } from '../src/core/cell.js';
 import { openSortDialog } from '../src/ui/sortdialog.js';
 import { openConditionalFormatting } from '../src/ui/condformat.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 beforeEach(() => {
@@ -29,7 +30,7 @@ it('paints a Sort range fill option only from a hex color, never from a url()', 
   const id = wb.activeSheetId;
   ['1', '2', '3'].forEach((v, r) => wb.setInput(id, r, 0, v));
   wb.applyStyle(id, parseRange('A2'), { bg: EVIL });
-  wb.applyStyle(id, parseRange('A3'), { bg: '#ff0000' });
+  wb.applyStyle(id, parseRange('A3'), { bg: C_ff0000 });
   openSortDialog({ wb, sheetId: () => id, active: () => ({ r: 0, c: 0 }), grid: { focus() {} } }, parseRange('A1:A3'));
   const order = panel().querySelector('[aria-label="Order"]');
   const mode = panel().querySelector('[aria-label="Sort on"]');
@@ -40,7 +41,7 @@ it('paints a Sort range fill option only from a hex color, never from a url()', 
   const select = panel().querySelector('[aria-label="Fill color"]');
   expect(styles(select.options)).not.toMatch(/url\(/);
   // The hex colour still paints its option, and the select follows the choice.
-  expect(styles(select.options)).toMatch(/rgb\(255, 0, 0\)|#ff0000/);
+  expect(styles(select.options)).toMatch(new RegExp('rgb\\(255, 0, 0\\)|' + C_ff0000));
   select.value = EVIL;
   select.dispatchEvent(new Event('change'));
   expect(select.getAttribute('style') || '').not.toMatch(/url\(/);

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 const range = { r1: 0, c1: 0, r2: 0, c2: 1 };
 
@@ -7,7 +8,7 @@ it.each([
   ['column width', (wb, id) => wb.setColWidth(id, 0, 150)],
   ['row height', (wb, id) => wb.setRowHeight(id, 0, 50)],
   ['protected range', (wb, id) => wb.protectRange(id, range, 'Keep locked')],
-  ['sheet color', (wb, id) => wb.setSheetColor(id, '#ff0000')],
+  ['sheet color', (wb, id) => wb.setSheetColor(id, C_ff0000)],
   ['frozen panes', (wb, id) => wb.setFrozen(id, 2, 1)],
   ['note', (wb, id) => wb.setNote(id, 0, 0, 'Remember this')],
   ['merged cells', (wb, id) => wb.mergeCells(id, range)],

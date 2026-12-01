@@ -6,6 +6,7 @@ import { slicerTableReference } from '../src/core/slicer.js';
 import { resolveSlicerPaint } from '../src/core/slicer-paint.js';
 import { builtInSlicerStyle } from '../src/core/slicer-builtin-styles.js';
 import { importNativePivotSlicerCaches } from '../src/core/native-pivot-slicer-storage.js';
+import { C_4472c4, C_5b9bd5, C_f8e162, C_fcf7e0, C_ffffff } from '../src/tokens/colors.js';
 
 // The default theme: lt1, dk1, lt2, dk2, then Accent 1–6.
 const scheme = 'FFFFFF 000000 E7E6E6 44546A 4472C4 ED7D31 A5A5A5 FFC000 5B9BD5 70AD47'.split(' ');
@@ -24,12 +25,12 @@ it.each(NAMES)('draws the built-in style %s with every frame part and item state
 
 it('marks a Light selection with a pale accent and a Dark one with the full accent, from the workbook theme', () => {
   const light = builtIn('SlicerStyleLight1').items, dark = builtIn('SlicerStyleDark5').items;
-  expect(light.selectedItemWithData.bg).toMatchObject({ theme: 4, tint: 0.6, base: '#4472c4' });
-  expect(light.unselectedItemWithData.bg).toBe('#ffffff');
+  expect(light.selectedItemWithData.bg).toMatchObject({ theme: 4, tint: 0.6, base: C_4472c4 });
+  expect(light.unselectedItemWithData.bg).toBe(C_ffffff);
   expect(light.unselectedItemWithNoData.color).toBe('#828282');
-  expect(dark.selectedItemWithData).toMatchObject({ bg: { theme: 8, base: '#5b9bd5', rgb: '#5b9bd5' }, color: { theme: 0 }, bold: true });
+  expect(dark.selectedItemWithData).toMatchObject({ bg: { theme: 8, base: C_5b9bd5, rgb: C_5b9bd5 }, color: { theme: 0 }, bold: true });
   expect(builtIn('SlicerStyleLight6').items.selectedItemWithData.bg).toMatchObject({ theme: 9 });
-  expect(light.hoveredSelectedItemWithData.gradient.stops.map(s => s.color)).toEqual(['#f8e162', '#fcf7e0']);
+  expect(light.hoveredSelectedItemWithData.gradient.stops.map(s => s.color)).toEqual([C_f8e162, C_fcf7e0]);
   expect(builtInSlicerStyle('SlicerStyleLight7')).toBeNull();
 });
 

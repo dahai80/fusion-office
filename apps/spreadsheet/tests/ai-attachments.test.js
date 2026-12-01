@@ -9,6 +9,7 @@ import * as P from '../src/lib/puter.js';
 import { memoryStorage } from './helpers/memory-storage.js';
 import { toast } from '../src/ui/toast.js';
 import { deflateSync } from 'node:zlib';
+import { C_fff } from '../src/tokens/colors.js';
 
 Object.defineProperty(globalThis, 'localStorage', { value: memoryStorage(), configurable: true });
 vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
@@ -201,7 +202,7 @@ describe('reading a file to send', () => {
     // The PNG round keeps its transparency; the JPEG round fills white under the picture.
     const rounds = canvases.flatMap((c) => c.rounds);
     expect(rounds[0]).toEqual(['draw']);
-    expect(rounds.at(-1)).toEqual(['fill #fff', 'draw']);
+    expect(rounds.at(-1)).toEqual(['fill ' + C_fff + '', 'draw']);
   });
 
   it('fits an image on one canvas, and lets it go when done', async () => {

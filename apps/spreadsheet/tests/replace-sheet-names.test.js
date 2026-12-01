@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToOds, workbookToXlsx } from '../src/core/io.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 function source(formula = 'Charge(100)') {
   return new Workbook({ sheets: [{ name: 'Data', cells: { '0,0': { f: formula }, '1,1': { v: 5 } } }, { name: 'External' }], names: [
@@ -8,7 +9,7 @@ function source(formula = 'Charge(100)') {
     { name: 'Unused', ref: '999' }, { name: 'OtherLocal', ref: '8', sheet: 'External' },
   ] });
 }
-const destination = () => new Workbook({ sheets: [{ name: "Plan's data", color: '#ff0000' }, { name: 'Existing' }], names: [
+const destination = () => new Workbook({ sheets: [{ name: "Plan's data", color: C_ff0000 }, { name: 'Existing' }], names: [
   { name: 'Rate', ref: '0.9' }, { name: 'Keep', ref: '7', sheet: "Plan's data" },
 ] });
 const value = (wb, id = wb.sheets[0].id, r = 0, c = 0) => wb.getValue(id, r, c);

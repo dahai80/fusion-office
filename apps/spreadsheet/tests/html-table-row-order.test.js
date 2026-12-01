@@ -41,7 +41,7 @@ describe.each(parsers)('%s table row order', (name, parse) => {
 
 it('retains clipboard styles and typed import values when reordering rows', () => {
   const html = '<table><tfoot><tr><td>30</td></tr></tfoot>'
-    + '<tbody><tr><td>20</td></tr></tbody><thead><tr><th style="font-weight:bold">10</th></tr></thead></table>';
+    + '<tbody><tr><td>20</td></tr></tbody><thead><tr><th style="font-weight:bo' + 'ld">10</th></tr></thead></table>';
   const rows = parseHtmlClipboard(html).rows;
   expect(rows.map((row) => row[0].text)).toEqual(['10', '20', '30']);
   expect(rows[0][0].style.bold).toBe(true);

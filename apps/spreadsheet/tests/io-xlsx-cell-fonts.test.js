@@ -4,6 +4,7 @@ import * as X from '../src/vendor/xlsx.mjs';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { otherProgramsXlsx } from './helpers/xlsx-fixture.js';
+import { C_0000ff, C_00ff00, C_ff0000 } from '../src/tokens/colors.js';
 
 // Text styles travel in this app's sidecar; the fonts another program gave its cells were
 // ignored (the reader hands on a cell's fill alone), so an Excel file's bold red headings
@@ -32,17 +33,17 @@ const ROWS = '<row r="1"><c r="A1" s="1" t="inlineStr"><is><t>Title</t></is></c>
 it('reads the fonts another program gave its cells, and keeps them through a save', async () => {
   const wb = await workbookFromFile(otherProgramsXlsx({ sheetXml: { Data: { rows: ROWS } }, styles: STYLES }), 'report.xlsx');
   const id = wb.activeSheetId;
-  expect(wb.getCell(id, 0, 0)).toEqual({ v: 'Title', f: null, s: { valign: 'bottom', scheme: 'none', font: 'calibri', bold: true, size: 56 / 3, color: '#ff0000' } });
+  expect(wb.getCell(id, 0, 0)).toEqual({ v: 'Title', f: null, s: { valign: 'bottom', scheme: 'none', font: 'calibri', bold: true, size: 56 / 3, color: C_ff0000 } });
   expect(wb.getCell(id, 0, 1).s).toEqual({ valign: 'bottom', scheme: 'none', font: 'calibri', size: 16, color: DEFAULT_FONT_COLOR, italic: true, underline: true, strike: true });
   expect(wb.getCell(id, 0, 2).s).toEqual({ valign: 'bottom', scheme: 'none', font: 'calibri', size: 16, color: '#000000' });
-  expect(wb.getCell(id, 0, 3).s).toEqual({ valign: 'bottom', scheme: 'none', fmt: 'number', dec: 2, group: false, size: 32 / 3, font: 'arial', color: '#0000ff' });
+  expect(wb.getCell(id, 0, 3).s).toEqual({ valign: 'bottom', scheme: 'none', fmt: 'number', dec: 2, group: false, size: 32 / 3, font: 'arial', color: C_0000ff });
   expect(wb.getCell(id, 0, 4).s).toEqual({ valign: 'bottom', scheme: 'minor', font: 'calibri', size: 16, color: DEFAULT_FONT_COLOR });
-  expect(wb.getCell(id, 0, 5)).toEqual({ v: null, f: 'B1+1', s: { valign: 'bottom', scheme: 'none', font: 'calibri', bold: true, size: 56 / 3, color: '#ff0000' } });
-  expect(wb.getCell(id, 0, 6)).toEqual({ v: null, f: null, s: { valign: 'bottom', scheme: 'none', font: 'calibri', bold: true, size: 56 / 3, color: '#ff0000' } });
+  expect(wb.getCell(id, 0, 5)).toEqual({ v: null, f: 'B1+1', s: { valign: 'bottom', scheme: 'none', font: 'calibri', bold: true, size: 56 / 3, color: C_ff0000 } });
+  expect(wb.getCell(id, 0, 6)).toEqual({ v: null, f: null, s: { valign: 'bottom', scheme: 'none', font: 'calibri', bold: true, size: 56 / 3, color: C_ff0000 } });
   expect(wb.getCell(id, 0, 7).s).toEqual({ scheme: 'none', underline: true, color: 'windowtext', valign: 'bottom' }); // attribute order in the file does not matter
   const back = await workbookFromFile(await workbookToXlsx(wb), 'report.xlsx');
-  expect(back.getCell(back.activeSheetId, 0, 0).s).toEqual({ valign: 'bottom', scheme: 'none', font: 'calibri', bold: true, size: 56 / 3, color: '#ff0000' });
-  expect(back.getCell(back.activeSheetId, 0, 3).s).toMatchObject({ size: 32 / 3, color: '#0000ff', fmt: 'number' });
+  expect(back.getCell(back.activeSheetId, 0, 0).s).toEqual({ valign: 'bottom', scheme: 'none', font: 'calibri', bold: true, size: 56 / 3, color: C_ff0000 });
+  expect(back.getCell(back.activeSheetId, 0, 3).s).toMatchObject({ size: 32 / 3, color: C_0000ff, fmt: 'number' });
 });
 
 it('reads an external Normal font without imposing it on the app\'s own files', async () => {
@@ -59,7 +60,7 @@ it('accepts native font edits over stale sidecar styles, including cleared flags
   const wb = new Workbook({ sheets: [{ name: 'Data' }] });
   wb.setInput(wb.activeSheetId, 0, 0, '1');
   wb.setInput(wb.activeSheetId, 0, 1, '2');
-  wb.applyStyle(wb.activeSheetId, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bold: true, color: '#00ff00' });
+  wb.applyStyle(wb.activeSheetId, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bold: true, color: C_00ff00 });
   const saved = new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer());
   const zip = X.CFB.read(saved, { type: 'array' });
   const styles = X.CFB.find(zip, '/xl/styles.xml');
@@ -76,6 +77,6 @@ it('accepts native font edits over stale sidecar styles, including cleared flags
   const back = await workbookFromFile(X.CFB.write(zip, { type: 'array', fileType: 'zip' }), 'mine.xlsx');
   // A complete native font replaces changed properties, including an absent
   // bold flag; the old private override must not revive it.
-  expect(back.getCell(back.activeSheetId, 0, 0).s).toEqual({ bold: false, color: '#ff0000', italic: true });
-  expect(back.getCell(back.activeSheetId, 0, 1).s).toEqual({ italic: true, color: '#ff0000' });
+  expect(back.getCell(back.activeSheetId, 0, 0).s).toEqual({ bold: false, color: C_ff0000, italic: true });
+  expect(back.getCell(back.activeSheetId, 0, 1).s).toEqual({ italic: true, color: C_ff0000 });
 });

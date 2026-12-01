@@ -7,6 +7,7 @@ import { Doc } from '../src/lib/doc.js';
 import { parseRange } from '../src/core/cell.js';
 import { closeAllModals } from '../src/ui/modal.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
+import { C_ccddee } from '../src/tokens/colors.js';
 
 let view;
 beforeEach(() => {
@@ -161,7 +162,7 @@ it('disables contextual mutations while a cell entry is pending and leaves it un
 
 it('preserves imported table themes for option edits and replaces them on an explicit gallery choice', async () => {
   const { wb, id } = await mount();
-  const customStyle = { headerRow: { bg: '#224466', bold: true }, firstRowStripe: { bg: '#ccddee', stripeSize: 2 } };
+  const customStyle = { headerRow: { bg: '#224466', bold: true }, firstRowStripe: { bg: C_ccddee, stripeSize: 2 } };
   const [sheet] = wb.importSheets(new Workbook({ sheets: [{ name: 'Imported', tables: [{ id: 'themeTable', name: 'ImportedTable', range: parseRange('A1:D4'), style: 'blue', banded: true, totalsRow: false, customStyle }] }] }));
   wb.setActiveSheet(sheet.id); await flush();
   const table = () => wb.tableAt(sheet.id, 1, 1);

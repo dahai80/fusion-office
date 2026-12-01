@@ -4,10 +4,11 @@ import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { cellsToHtml, parseHtmlClipboard } from '../src/core/clipboard.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_bbffaa, C_cc1122, C_ff0000, C_ffee99 } from '../src/tokens/colors.js';
 
 const range = (r1, c1, r2 = r1, c2 = c1) => ({ r1, c1, r2, c2 });
-const line = { bold: true, bg: '#ffee99', fmt: 'currency', cur: 'USD', dec: 2,
-  code: '$0.00', bt: true, bb: true, bl: true, br: true, bs: 'double', bc: '#cc1122',
+const line = { bold: true, bg: C_ffee99, fmt: 'currency', cur: 'USD', dec: 2,
+  code: '$0.00', bt: true, bb: true, bl: true, br: true, bs: 'double', bc: C_cc1122,
   brBorder: { bs: 'dashed', bc: '#663399' } };
 function book(extra = {}) {
   return new Workbook({ sheets: [{ name: 'Formats', colStyles: { 3: line },
@@ -54,14 +55,14 @@ it.each([null, { v: null, f: null }, { s: {} }])('pastes a blank source format o
 
 it('tiles complete formats over sparse range overrides and retains neighboring overrides', () => {
   const wb = book({ styleResets: [{ range: range(10, 1, 30, 8),
-    keys: ['bg', 'italic', 'bt', 'btBorder'], values: { bg: '#bbffaa', italic: true, bt: true, btBorder: { bs: 'thick', bc: '#007799' } } }] });
+    keys: ['bg', 'italic', 'bt', 'btBorder'], values: { bg: C_bbffaa, italic: true, bt: true, btBorder: { bs: 'thick', bc: '#007799' } } }] });
   wb.pasteStyles(wb.activeSheetId, [[null, { s: { bold: true } }]], 11, 2, range(11, 2, 13, 5));
   for (let r = 11; r <= 13; r++) for (let c = 2; c <= 5; c++) {
     const s = wb.styleAt(wb.activeSheetId, r, c);
     expect(!!s.bold).toBe(c % 2 === 1);
     for (const key of ['bg', 'italic', 'bt', 'btBorder', 'br', 'brBorder', 'code']) expect(s[key]).toBeFalsy();
   }
-  expect(wb.styleAt(wb.activeSheetId, 14, 2)).toMatchObject({ bg: '#bbffaa', italic: true, bt: true });
+  expect(wb.styleAt(wb.activeSheetId, 14, 2)).toMatchObject({ bg: C_bbffaa, italic: true, bt: true });
 });
 
 it('preserves copied per-side pens when masking inherited shared pens', () => {
@@ -70,7 +71,7 @@ it('preserves copied per-side pens when masking inherited shared pens', () => {
   wb.pasteStyles(id, [[{ s: source }]], 4, 3);
   expect(wb.styleAt(id, 4, 3)).toMatchObject(source);
   expect(wb.styleAt(id, 4, 3)).toMatchObject({ bc: null, bs: null, bt: null, br: null, brBorder: null });
-  wb.getCell(id, 4, 3).s.blBorder.bc = '#ff0000';
+  wb.getCell(id, 4, 3).s.blBorder.bc = C_ff0000;
   expect(source.blBorder.bc).toBe('#118877');
 });
 
@@ -110,7 +111,7 @@ it.each([false, true])('preserves replacement formatting through two XLSX saves,
     wb = await workbookFromFile(X.CFB.write(zip, { type: 'array', fileType: 'zip' }), 'formats.xlsx');
     plainTarget(wb, 4, 3); plainTarget(wb, 10, 3, false);
     expect(wb.getValue(wb.activeSheetId, 4, 3)).toBe(14);
-    expect(wb.styleAt(wb.activeSheetId, 12, 3)).toMatchObject({ bold: true, bg: '#ffee99', br: true });
+    expect(wb.styleAt(wb.activeSheetId, 12, 3)).toMatchObject({ bold: true, bg: C_ffee99, br: true });
   }
 });
 

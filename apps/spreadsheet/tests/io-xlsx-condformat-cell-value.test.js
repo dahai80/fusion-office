@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import * as X from '../src/vendor/xlsx.mjs';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
+import { C_ffeeaa } from '../src/tokens/colors.js';
 
 // Excel's "Format only cells with: Cell Value greater than 10" rule (cellIs) opens as the formula rule
 // A1>(10), which means the same; saving wrote that back as a "Use a formula" rule, so after one trip
@@ -45,9 +46,9 @@ it.each([
 
 it('keeps other formula rules as formulas', async () => {
   const wb = new Workbook({ sheets: [{ name: 'Data', rules: [
-    { range: { r1: 0, c1: 0, r2: 4, c2: 0 }, type: 'formula', value: '=A1>(1)*(2)', style: { bg: '#ffeeaa' } },
-    { range: { r1: 0, c1: 0, r2: 4, c2: 0 }, type: 'formula', value: '=B1>(10)', style: { bg: '#ffeeaa' } },
-    { range: { r1: 0, c1: 0, r2: 4, c2: 0 }, type: 'formula', value: '=AND(A1>=(1),B1<=(2))', style: { bg: '#ffeeaa' } },
+    { range: { r1: 0, c1: 0, r2: 4, c2: 0 }, type: 'formula', value: '=A1>(1)*(2)', style: { bg: C_ffeeaa } },
+    { range: { r1: 0, c1: 0, r2: 4, c2: 0 }, type: 'formula', value: '=B1>(10)', style: { bg: C_ffeeaa } },
+    { range: { r1: 0, c1: 0, r2: 4, c2: 0 }, type: 'formula', value: '=AND(A1>=(1),B1<=(2))', style: { bg: C_ffeeaa } },
   ] }] });
   expect((await cfRules(wb)).map((r) => r.type)).toEqual(['expression', 'expression', 'expression']);
 });

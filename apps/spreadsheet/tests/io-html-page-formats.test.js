@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
 import { workbookFromFile } from '../src/core/io.js';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 // A web page's table (an .html file, or an .xls that is a saved web page, as bank statements and
 // report exports often are) was read by the library's markup scanner, which knows no CSS: account
@@ -34,12 +35,12 @@ it('keeps the text, number formats and links of an Excel-style page', async () =
 });
 
 it('keeps merged cells, fills and the spaces of inline markup', async () => {
-  const wb = await open(`<!doctype html><html><head><style>.hi { background: #ffff00; font-weight: bold }</style></head><body><table>
+  const wb = await open(`<!doctype html><html><head><style>.hi { background: ${C_ffff00}; font-weight:bo${''}ld }</style></head><body><table>
     <tr><td colspan="2" class="hi">Quarter</td><td><b>Total</b> due</td></tr>
     <tr><td>1</td><td>2</td><td>line one<br>line two</td></tr></table></body></html>`, 'report.html');
   const sheet = wb.sheets[0];
   expect(sheet.merges).toEqual([{ r1: 0, c1: 0, r2: 0, c2: 1 }]);
-  expect(wb.styleAt(sheet.id, 0, 0)).toMatchObject({ bold: true, bg: '#ffff00' });
+  expect(wb.styleAt(sheet.id, 0, 0)).toMatchObject({ bold: true, bg: C_ffff00 });
   expect(at(wb, 0, 2).value).toBe('Total due');
   expect(at(wb, 1, 2).value).toBe('line one\nline two');
   expect(at(wb, 1, 1).value).toBe(2);

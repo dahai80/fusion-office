@@ -5,13 +5,14 @@ import { fillColorCss } from '../src/core/fill-color.js';
 import { pivotDisplayBook, xml } from './helpers/native-pivot-display.js';
 import { workbookToXlsx, workbookFromFile } from '../src/core/io.js';
 import { nativeRoundTrip } from './helpers/linked-model-workbook.js';
+import { C_aabbcc, C_aaccee, C_fafafa, C_ffffff } from '../src/tokens/colors.js';
 
 it.each([[3, 2, 'C4:D7'], [17, 7, 'H18:I21'], [0, 0, 'A1:B4']])('paints saved headers and totals at origin %s,%s without querying or modifying the report', (r, c, ref) => {
   const { wb, id } = pivotDisplayBook({ r, c, ref }), before = wb.toJSON();
   const read = vi.spyOn(wb, 'getValue');
   expect(wb.hasNativePivotDisplay(id)).toBe(true);
   expect(wb.nativePivotDisplayIssues()).toEqual([]);
-  expect(wb.displayStyleAt(id, r, c)).toMatchObject({ bold: true, bg: '#aaccee', bb: true, bbBorder: { bs: 'medium', bc: '#345678' } });
+  expect(wb.displayStyleAt(id, r, c)).toMatchObject({ bold: true, bg: C_aaccee, bb: true, bbBorder: { bs: 'medium', bc: '#345678' } });
   expect(wb.displayStyleAt(id, r + 3, c + 1)).toMatchObject({ bold: true, bt: true, btBorder: { bs: 'double', bc: '#987654' } });
   expect(wb.displayStyleAt(id, r + 1, c)).not.toHaveProperty('bg');
   expect(wb.displayStyleAt('other', r, c)).not.toHaveProperty('bg');
@@ -34,30 +35,30 @@ it('compares font properties individually with Normal, including explicit false 
   expect(nativePivotDirectStyle({ color: { theme: 1, base: '#000000', rgb: '#000000' } }, normal)).not.toHaveProperty('color');
 });
 
-const fill = (key, paint = '#fafafa', none = false) => normalizeNativeFill({ key,
+const fill = (key, paint = C_fafafa, none = false) => normalizeNativeFill({ key,
   xml: xml('fill', none ? '<patternFill patternType="none"/>' : '<patternFill patternType="solid"><fgColor rgb="FFFAFAFA"/></patternFill>'), palette: {}, paint: none ? null : paint });
 it.each([false, true])('distinguishes shared Normal fills from duplicate native records, including no-fill=%s', none => {
-  const { wb, id, r, c } = pivotDisplayBook(), normal = fill('normal', '#fafafa', none), duplicate = fill('duplicate', '#fafafa', none);
+  const { wb, id, r, c } = pivotDisplayBook(), normal = fill('normal', C_fafafa, none), duplicate = fill('duplicate', C_fafafa, none);
   wb.nativeNormalFill = normal;
   wb.applyStyle(id, { r1: r, c1: c, r2: r, c2: c }, { bg: normal.paint, nativeFill: normal });
   wb.applyStyle(id, { r1: r, c1: c + 1, r2: r, c2: c + 1 }, { bg: duplicate.paint, nativeFill: duplicate });
-  expect(wb.displayStyleAt(id, r, c).bg).toBe('#aaccee');
-  expect(wb.displayStyleAt(id, r, c + 1).bg).toBe(none ? 'transparent' : '#fafafa');
+  expect(wb.displayStyleAt(id, r, c).bg).toBe(C_aaccee);
+  expect(wb.displayStyleAt(id, r, c + 1).bg).toBe(none ? 'transparent' : C_fafafa);
   expect(wb.styleAt(id, r, c).nativeFill).toBe(normal);
 });
 
 it('keeps a literal user fill over a PivotTable style even when it equals the Normal fill paint', () => {
   const { wb, id, r, c } = pivotDisplayBook(); wb.nativeNormalFill = fill('normal');
-  wb.applyStyle(id, { r1: r, c1: c, r2: r, c2: c }, { bg: '#fafafa' });
-  expect(wb.displayStyleAt(id, r, c).bg).toBe('#fafafa');
-  wb.undo(); expect(wb.displayStyleAt(id, r, c).bg).toBe('#aaccee');
-  wb.redo(); expect(wb.displayStyleAt(id, r, c).bg).toBe('#fafafa');
+  wb.applyStyle(id, { r1: r, c1: c, r2: r, c2: c }, { bg: C_fafafa });
+  expect(wb.displayStyleAt(id, r, c).bg).toBe(C_fafafa);
+  wb.undo(); expect(wb.displayStyleAt(id, r, c).bg).toBe(C_aaccee);
+  wb.redo(); expect(wb.displayStyleAt(id, r, c).bg).toBe(C_fafafa);
 });
 
 it('retains direct edge pens without altering the style on other sides', () => {
   const { wb, id, r, c } = pivotDisplayBook();
-  wb.applyStyle(id, { r1: r, c1: c, r2: r, c2: c }, { bt: true, bs: 'dashed', bc: '#aabbcc' });
-  expect(wb.displayStyleAt(id, r, c)).toMatchObject({ btBorder: { bs: 'dashed', bc: '#aabbcc' }, bbBorder: { bs: 'medium', bc: '#345678' } });
+  wb.applyStyle(id, { r1: r, c1: c, r2: r, c2: c }, { bt: true, bs: 'dashed', bc: C_aabbcc });
+  expect(wb.displayStyleAt(id, r, c)).toMatchObject({ btBorder: { bs: 'dashed', bc: C_aabbcc }, bbBorder: { bs: 'medium', bc: '#345678' } });
   expect(nativePivotDirectStyle({ bb: true, bs: 'medium', bc: '#345678' }, { bb: true, bbBorder: { bs: 'medium', bc: '#345678' } })).not.toHaveProperty('bb');
 });
 
@@ -73,7 +74,7 @@ it('reads Normal alignment and number formats as the reference for differential 
 
 it('recompiles a replaced native style and returns independent style objects', () => {
   const { wb, id, r, c } = pivotDisplayBook();
-  const first = wb.displayStyleAt(id, r, c); first.bbBorder.bc = '#ffffff';
+  const first = wb.displayStyleAt(id, r, c); first.bbBorder.bc = C_ffffff;
   expect(wb.displayStyleAt(id, r, c).bbBorder.bc).toBe('#345678');
   wb.nativePivots = { ...wb.nativePivots, dxfs: [xml('dxf', '<font><i/></font>'), wb.nativePivots.dxfs[1]] };
   expect(wb.displayStyleAt(id, r, c)).toMatchObject({ italic: true });
@@ -114,7 +115,7 @@ it('preserves source styles and saved definitions across XLSX export without pri
   wb.displayStyleAt(id, r, c);
   const back = await nativeRoundTrip(wb), target = back.sheets[0].id;
   expect(back.nativePivotDisplayIssues()).toEqual([]);
-  expect(back.displayStyleAt(target, r, c)).toMatchObject({ bold: true, bg: '#aaccee', bb: true });
+  expect(back.displayStyleAt(target, r, c)).toMatchObject({ bold: true, bg: C_aaccee, bb: true });
   expect(back.styleAt(target, r, c)).not.toHaveProperty('bg');
   expect(wb.toJSON()).toEqual(before);
   const privateBack = await workbookFromFile(new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer()));

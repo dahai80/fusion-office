@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { matchesRule } from '../src/core/condformat.js';
 import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 // matchesRule opened by passing every error cell over, so a cell holding #DIV/0! was neither empty nor
 // not empty: "Is not empty" skipped it in the conditional-format dialog and hid it in the column filter,
@@ -49,16 +50,16 @@ describe('the rules an error cell answers, through the sheet', () => {
   it('paints an error cell with Is not empty, Does not contain and Is not equal to', () => {
     const { wb, id } = sheet();
     const paint = (rule) => {
-      const rid = wb.addRule(id, { ...rule, range: parseRange('A1:A3'), style: { bg: '#ff0000' } });
+      const rid = wb.addRule(id, { ...rule, range: parseRange('A1:A3'), style: { bg: C_ff0000 } });
       const out = [0, 1, 2].map((r) => wb.conditionalStyle(id, r, 0, wb.getValue(id, r, 0))?.bg ?? null);
       wb.deleteRule(id, rid);
       return out;
     };
-    const red = ['#ff0000', '#ff0000', '#ff0000'];
+    const red = [C_ff0000, C_ff0000, C_ff0000];
     expect(paint({ type: 'notEmpty' })).toEqual(red);
     expect(paint({ type: 'notContains', value: 'zz' })).toEqual(red);
     expect(paint({ type: 'neq', value: 'zz' })).toEqual(red);
-    expect(paint({ type: 'contains', value: 'div' })).toEqual([null, null, '#ff0000']);
+    expect(paint({ type: 'contains', value: 'div' })).toEqual([null, null, C_ff0000]);
     expect(paint({ type: 'empty' })).toEqual([null, null, null]);
   });
 
@@ -79,8 +80,8 @@ it('lets custom formulas decide whether an error cell matches', () => {
   expect(matchesRule({ type: 'formula' }, ERR, { formulaResult: ERR })).toBe(false);
   const wb = new Workbook(), id = wb.activeSheetId;
   wb.setInput(id, 1, 1, '=1/0');
-  wb.addRule(id, { type: 'formula', range: parseRange('B2:B3'), value: 'ISERROR(B2)', style: { bg: '#ff0000' } });
-  expect(wb.conditionalStyle(id, 1, 1, wb.getValue(id, 1, 1))).toEqual({ bg: '#ff0000' });
+  wb.addRule(id, { type: 'formula', range: parseRange('B2:B3'), value: 'ISERROR(B2)', style: { bg: C_ff0000 } });
+  expect(wb.conditionalStyle(id, 1, 1, wb.getValue(id, 1, 1))).toEqual({ bg: C_ff0000 });
   wb.setInput(id, 1, 1, '1');
   expect(wb.conditionalStyle(id, 1, 1, 1)).toBeNull();
 });

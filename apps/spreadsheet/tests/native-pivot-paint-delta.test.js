@@ -5,6 +5,7 @@ import { styleToNumFmt, AUTOMATIC_FORMAT } from '../src/core/format.js';
 import { writeNativePivotPaint } from '../src/core/native-pivot-paint-xml.js';
 import { readNativePivotPaint } from '../src/core/native-pivot-paint.js';
 import { normalizeNativeFill } from '../src/core/native-fill.js';
+import { C_abc, C_abcdef, C_ffffff } from '../src/tokens/colors.js';
 const fill = body => normalizeNativeFill({ key: 'test-fill', xml: `<fill xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${body}</fill>` });
 
 it('keeps XF fill ownership out of differential color and no-fill edits', () => {
@@ -20,7 +21,7 @@ it.each([
   expect(() => delta({ nativeFill: fill(body) }, ['nativeFill'])).toThrow(/pattern\/gradient/);
 });
 it('retains edit provenance rather than persisting the flattened effective cell style', () => {
-  const after = { bold: true, font: 'arial', size: 20, color: '#112233', bg: '#abcdef', fmt: 'currency', cur: 'EUR', dec: 3, wrap: true };
+  const after = { bold: true, font: 'arial', size: 20, color: '#112233', bg: C_abcdef, fmt: 'currency', cur: 'EUR', dec: 3, wrap: true };
   expect(delta(after, ['bold'])).toEqual({ bold: true });
   expect(delta(after, ['bold', 'bold'])).toEqual({ bold: true });
   expect(delta(after, [])).toEqual({});
@@ -64,13 +65,13 @@ it('captures only affected border edges and resolves shared/per-edge pens', () =
   expect(delta(after, ['btBorder'])).toEqual({ bt: true, btBorder: { bs: 'double', bc: null } });
 });
 it('owns its nested style values without modifying inputs', () => {
-  const after = { color: { theme: 0, base: '#123456', rgb: '#123456' }, bl: true, blBorder: { bs: 'thin', bc: '#abcdef' } }, before = structuredClone(after);
-  const out = delta(after, ['color', 'bl']); out.blBorder.bc = '#ffffff';
+  const after = { color: { theme: 0, base: '#123456', rgb: '#123456' }, bl: true, blBorder: { bs: 'thin', bc: C_abcdef } }, before = structuredClone(after);
+  const out = delta(after, ['color', 'bl']); out.blBorder.bc = C_ffffff;
   expect(after).toEqual(before); expect(out.color).not.toBe(after.color);
 });
 it.each([
   [{ rot: 91 }, ['rot']], [{ clip: true }, ['clip']], [{}, ['unknown']], [{ bold: 'true' }, ['bold']],
-  [{ size: 0 }, ['size']], [{ bg: '#abc' }, ['bg']], [{ indent: 251 }, ['indent']], [{ fmt: 'unknown' }, ['fmt']],
+  [{ size: 0 }, ['size']], [{ bg: C_abc }, ['bg']], [{ indent: 251 }, ['indent']], [{ fmt: 'unknown' }, ['fmt']],
   [{ align: 'justify' }, ['align']], [{ bl: 1 }, ['bl']], [{ bl: true, bs: 'dashDot' }, ['bl']],
   [{ bl: true, blBorder: { bad: true } }, ['bl']], [{ fmt: 'custom', code: '0'.repeat(256) }, ['fmt']],
 ])('rejects unsupported or unresolved edits %j', (after, keys) => {

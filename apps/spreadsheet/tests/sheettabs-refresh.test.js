@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { createSheetTabs } from '../src/ui/sheettabs.js';
 import { closeMenu } from '../src/ui/menu.js';
+import { C_c22a2a } from '../src/tokens/colors.js';
 
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 
@@ -33,7 +34,7 @@ it('leaves the tabs alone while cells are edited, and still rebuilds them for ev
   expect(names()).toEqual(['Renamed', 'Second']);
   wb.undo();
   expect(names()).toEqual(['First', 'Second']);
-  wb.setSheetColor(id, '#c22a2a');
+  wb.setSheetColor(id, C_c22a2a);
   expect(strip.querySelector('.tab.colored')).toBeTruthy();
   wb.setSheetProtected(id, true);
   expect(strip.querySelector('.tab-lock')).toBeTruthy();

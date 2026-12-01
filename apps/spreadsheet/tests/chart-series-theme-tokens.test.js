@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderChartSvg, renderSparklineSvg, standaloneSvg, seriesColor, seriesPaint, SERIES_COLORS } from '../src/ui/chartsvg.js';
 import { stylesheet, parseRules, declarations, themeTokens } from './helpers/css.js';
+import { C_337bfc, C_4a8dff, C_eb6834 } from '../src/tokens/colors.js';
 
 // A chart's axes, gridlines and ink have always been CSS variables, and sparklines draw in --series-1,
 // but the series fills were a literal light-theme list: on a dark sheet a chart kept the light palette
@@ -11,13 +12,13 @@ const chart = { type: 'column', legend: true };
 describe('series colours follow the theme', () => {
   it('paints each series with its token, keeping the light colour as the fallback', () => {
     const svg = renderChartSvg(data, chart, 480, 300);
-    expect(svg).toContain('fill="var(--series-1, #337bfc)"');
-    expect(svg).toContain('fill="var(--series-2, #eb6834)"');
+    expect(svg).toContain('fill="var(--series-1, ' + C_337bfc + ')"');
+    expect(svg).toContain('fill="var(--series-2, ' + C_eb6834 + ')"');
     // A colour the chart was given itself is used as it stands, and so is one past the tokens.
     expect(seriesPaint({ colors: ['#123456'] }, 0)).toBe('#123456');
     expect(seriesPaint(null, 6)).toBe(SERIES_COLORS[6]);
     // The dialog's colour input needs a real colour, so seriesColor still answers with one.
-    expect(seriesColor(null, 0)).toBe('#337bfc');
+    expect(seriesColor(null, 0)).toBe(C_337bfc);
   });
 
   it('names tokens the stylesheet defines, and each theme gives them its own colours', () => {
@@ -44,15 +45,15 @@ describe('series colours follow the theme', () => {
 
   it('leaves a chart that goes out as a file with real colours, never a variable', () => {
     const svg = renderChartSvg(data, chart, 480, 300);
-    const theme = { '--series-1': '#4a8dff', '--series-2': '#ff7a45', '--surface': '#1b1b19', '--ink': '#f5f4f0', '--ink-2': '#c9c7c0', '--ink-3': '#95938c', '--grid': '#33322e' };
+    const theme = { '--series-1': C_4a8dff, '--series-2': '#ff7a45', '--surface': '#1b1b19', '--ink': '#f5f4f0', '--ink-2': '#c9c7c0', '--ink-3': '#95938c', '--grid': '#33322e' };
     const out = standaloneSvg(svg, (n) => theme[n] || '');
     expect(out).not.toContain('var(');
-    expect(out).toContain('fill="#4a8dff"');
+    expect(out).toContain('fill="' + C_4a8dff + '"');
     // A page that answers for nothing gives the series the palette's own colours rather than the grey
     // of last resort that a variable with no fallback comes to.
     const bare = standaloneSvg(svg, () => '');
     const bars = [...bare.matchAll(/<rect [^>]*fill="([^"]*)" rx="1"/g)].map((m) => m[1]);
-    expect(new Set(bars)).toEqual(new Set(['#337bfc', '#eb6834']));
+    expect(new Set(bars)).toEqual(new Set([C_337bfc, C_eb6834]));
   });
 
   it('keeps its colours in forced-colors mode, as the cell-style swatches do', () => {

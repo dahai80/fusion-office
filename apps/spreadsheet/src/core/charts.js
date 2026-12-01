@@ -67,6 +67,7 @@ import { formatValue, dateTimeKind, numFmtToStyle, styleToNumFmt, fontKeyFor, fo
 import { isError, isRange } from './formula/functions.js';
 import { parseFormula } from './formula/parser.js';
 import { evaluate, withArrayBudget } from './formula/evaluator.js';
+import { C_ffffff } from '../tokens/colors.js';
 
 const CHART_MARKER_SYMBOLS = ['auto', 'circle', 'dash', 'diamond', 'dot', 'none', 'plus', 'square', 'star', 'triangle', 'x'];
 // DrawingML preset dash/gap lengths, in multiples of the line width.
@@ -496,7 +497,7 @@ function normalizeAppearance(raw) {
       .filter(([k, e]) => /^(chartArea|plotArea|title|legend|series:\d{1,2})$/.test(k) && e && typeof e === 'object')
       .map(([k, e]) => [k, { shadow: e.shadow === true, glow: color(e.glow) }])
       .filter(([, e]) => e.shadow || e.glow)) } : {}),
-    background: raw.background === 'none' ? 'none' : color(raw.background) || '#ffffff', border: raw.border !== false, plot: layout(raw.plot), title: layout(raw.title), legend: layout(raw.legend),
+    background: raw.background === 'none' ? 'none' : color(raw.background) || C_ffffff, border: raw.border !== false, plot: layout(raw.plot), title: layout(raw.title), legend: layout(raw.legend),
     ...Object.fromEntries(['xUnits', 'yUnits', 'y2Units'].flatMap(key => {
       const u = raw[key], builtIn = Object.hasOwn(CHART_DISPLAY_UNITS, u?.builtIn) ? u.builtIn : null;
       const divisor = builtIn ? CHART_DISPLAY_UNITS[builtIn] : u?.divisor;

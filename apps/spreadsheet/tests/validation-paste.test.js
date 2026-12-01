@@ -2,6 +2,7 @@
 import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { cellsToHtml, parseHtmlClipboard } from '../src/core/clipboard.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 const g = (r1,c1,r2=r1,c2=c1) => ({r1,c1,r2,c2});
 const at = (wb,r,c) => wb.validationAt(wb.activeSheetId,r,c);
 it('carries alert styles, enabled state and titles through HTML clipboard records',()=>{
@@ -35,9 +36,9 @@ it('replaces destination validation, rebases split pieces, and undoes cells and 
 });
 it('keeps snapshots independent and fixed list sources fixed',()=>{
  const wb=setup(),id=wb.activeSheetId;
- wb.addValidation(id,{type:'list',source:['Red','Blue'],colors:{Red:'#ff0000'},range:g(1,0,3,0)});
+ wb.addValidation(id,{type:'list',source:['Red','Blue'],colors:{Red:C_ff0000},range:g(1,0,3,0)});
  const data=copy(wb);paste(wb,data);at(wb,5,2).source.push('Green');at(wb,5,2).colors.Red='#000000';
- expect(data.validations.at(-1).rule.source).toEqual(['Red','Blue']);expect(data.validations.at(-1).rule.colors.Red).toBe('#ff0000');
+ expect(data.validations.at(-1).rule.source).toEqual(['Red','Blue']);expect(data.validations.at(-1).rule.colors.Red).toBe(C_ff0000);
  wb.addValidation(id,{type:'list',source:'A1:A3',range:g(1,0,3,0)});paste(wb,copy(wb));expect(at(wb,5,2).source).toBe('A1:A3');
  wb.updateValidation(id,at(wb,1,0).id,{relativeSource:true});paste(wb,copy(wb));expect(at(wb,5,2).source).toBe('C5:C7');
 });

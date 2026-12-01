@@ -89,6 +89,7 @@ import { serializeQueries } from './queries.js';
 import { serializeScripts } from './scripts.js';
 import { readXlsxScripts } from './xlsx-scripts.js';
 import { serializeChangeHistory } from './change-history.js';
+import { C_1a1a1a, C_ddd } from '../tokens/colors.js';
 
 export const META_SHEET = '_puter_meta';
 const META_CHUNK = 30000;
@@ -1028,7 +1029,7 @@ export function sheetToHtml(wb, sheetId, { title = '' } = {}) {
   const sheet = wb.sheet(sheetId);
   const used = wb.usedRange(sheetId);
   const head = `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(title || sheet?.name || 'Sheet')}</title>`
-    + '<style>body{font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1a1a1a;margin:24px}h1{font-size:18px;margin:0 0 12px}table{border-collapse:collapse;table-layout:fixed}td{border:1px solid #ddd;padding:3px 6px;vertical-align:middle;white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body>'
+    + '<style>body{font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:' + C_1a1a1a + ';margin:24px}h1{font-size:18px;margin:0 0 12px}table{border-collapse:collapse;table-layout:fixed}td{border:1px solid ' + C_ddd + ';padding:3px 6px;vertical-align:middle;white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body>'
     + (title ? `<h1>${escapeHtml(title)}</h1>` : '');
   if (!sheet || !used) return `${head}<p>This sheet is empty.</p></body></html>`;
   const rows = [];

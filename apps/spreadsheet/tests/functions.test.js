@@ -3,6 +3,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { parseCellRef } from '../src/core/cell.js';
 import { ymdToSerial, todaySerial } from '../src/core/format.js';
 import { criteriaMatcher, FUNCTIONS, FUNCTION_NAMES } from '../src/core/formula/functions.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 const DATA = {
   A1: 'Fruit', B1: 'Qty', C1: 'Price',
@@ -649,8 +650,8 @@ describe('SPARKLINE', () => {
     expect(calc('SPARKLINE(B2:B5,"column","red")')).toMatchObject({ type: 'column', color: 'red' });
     expect(calc('SPARKLINE(B2:B5,"pie")')).toEqual(E('#VALUE!'));
     expect(calc('SPARKLINE(A2:A5)')).toEqual(E('#N/A'));
-    const opts = { A1: 'charttype', B1: 'winloss', A2: 'color', B2: '#ff0000', C1: '3', C2: '-1' };
-    expect(calc('SPARKLINE(C1:C2,A1:B2)', opts)).toMatchObject({ type: 'winloss', color: '#ff0000', values: [3, -1] });
+    const opts = { A1: 'charttype', B1: 'winloss', A2: 'color', B2: C_ff0000, C1: '3', C2: '-1' };
+    expect(calc('SPARKLINE(C1:C2,A1:B2)', opts)).toMatchObject({ type: 'winloss', color: C_ff0000, values: [3, -1] });
     expect(calc('SPARKLINE(B2:B5)&""')).toEqual(E('#VALUE!'));
   });
 });

@@ -3,6 +3,7 @@ import * as X from '../src/vendor/xlsx.mjs';
 import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
+import { C_a7d9b5 } from '../src/tokens/colors.js';
 
 // A data bar is written with an extension list of its own inside its rule (the id of its Excel 2010
 // settings). Page setup, ignored errors and sparklines were placed before the first extension list in
@@ -15,7 +16,7 @@ it('writes page setup, ignored errors and sparklines after the rules of a sheet 
   for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) cells.push({ r, c, cell: { v: r * 10 + c } });
   cells.push({ r: 0, c: 6, cell: { v: '001' } });
   wb.setCells(id, cells);
-  wb.addRule(id, { range: parseRange('B1:B6'), type: 'databar', style: {}, barColor: '#a7d9b5' });
+  wb.addRule(id, { range: parseRange('B1:B6'), type: 'databar', style: {}, barColor: C_a7d9b5 });
   expect(wb.createNativeSparklines(id, { source: 'A1:D1', location: 'E1' })).toBeNull();
   wb.ignoreErrors(id, [parseRange('G1')], 'numberStoredAsText');
   wb.setPageBreaks(id, { rows: [3], cols: [] });

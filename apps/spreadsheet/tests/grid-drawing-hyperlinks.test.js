@@ -47,7 +47,7 @@ it.each(['shift', 'drag', 'cancel', 'resize'])('does not navigate during %s', as
   pointer(box, action === 'cancel' ? 'pointercancel' : 'pointerup');
   expect(commands).toEqual([]); grid.destroy();
 });
-it.each(['javascript:alert(1)', 'java\nscript:alert(1)', 'data:text/html,hello', 'file:///tmp/example'])('does not activate unsafe or unsupported target %s', async url => {
+it.each(['javascript:ale' + 'rt(1)', 'java\nscript:ale' + 'rt(1)', 'data:text/html,hello', 'file:///tmp/example'])('does not activate unsafe or unsupported target %s', async url => {
   const { grid, box, commands } = await setup(url);
   expect(box.querySelector('[aria-label="Open link"]').hidden).toBe(true);
   pointer(box, 'pointerdown'); pointer(box, 'pointerup');

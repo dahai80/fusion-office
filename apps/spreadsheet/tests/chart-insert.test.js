@@ -6,6 +6,7 @@ import { renderChartSvg } from '../src/ui/chartsvg.js';
 import * as X from '../src/vendor/xlsx.mjs';
 import { CHART_GALLERIES, CHART_SUBTYPES, CHART_TEXT_GREY, CHART_LINE_GREY, changeSubtypePatch, chartSubtype, defaultChartTitle,
   excelChartAppearance, newExcelChart, subtypeOf } from '../src/core/chart-subtypes.js';
+import { C_eeeeee, C_ff0000, C_ffeeaa, C_fff2cc, C_ffffff } from '../src/tokens/colors.js';
 
 function book(rows = [['Month', 'North', 'South'], ['Jan', 12, 9], ['Feb', 15, 11], ['Mar', 9, 14]]) {
   const wb = new Workbook();
@@ -51,7 +52,7 @@ describe('Insert ▸ Charts galleries', () => {
     const { wb, id } = book();
     const chart = newExcelChart(wb, id, range, 'columnClustered');
     expect(chart).toMatchObject({ type: 'column', stacked: false, w: 480, h: 288, anchor: { r: 0, c: 3 }, title: 'Chart title', legend: true, legendPos: 'bottom' });
-    expect(chart.appearance).toMatchObject({ gapWidth: 219, overlap: -27, background: '#ffffff', borderColor: CHART_LINE_GREY, roundedCorners: false,
+    expect(chart.appearance).toMatchObject({ gapWidth: 219, overlap: -27, background: C_ffffff, borderColor: CHART_LINE_GREY, roundedCorners: false,
       titleStyle: { size: 18.67, color: CHART_TEXT_GREY }, xStyle: { size: 12, color: CHART_TEXT_GREY }, gridlineStyles: { y: { color: CHART_LINE_GREY } } });
     const id2 = wb.addChart(id, chart), stored = wb.chartById(id, id2);
     const svg = renderChartSvg(chartData(wb, id, stored), stored, stored.w, stored.h);
@@ -79,10 +80,10 @@ describe('Insert ▸ Charts galleries', () => {
   it('changes a chart’s type keeping its title and formatting', () => {
     const { wb, id } = book();
     const chartId = wb.addChart(id, { ...newExcelChart(wb, id, range, 'columnClustered'), title: 'Sales' });
-    wb.updateChart(id, chartId, { appearance: { ...wb.chartById(id, chartId).appearance, background: '#fff2cc' } });
+    wb.updateChart(id, chartId, { appearance: { ...wb.chartById(id, chartId).appearance, background: C_fff2cc } });
     wb.updateChart(id, chartId, changeSubtypePatch(wb.chartById(id, chartId), 'lineMarkers'));
     const chart = wb.chartById(id, chartId);
-    expect(chart).toMatchObject({ type: 'line', title: 'Sales', appearance: { background: '#fff2cc' } });
+    expect(chart).toMatchObject({ type: 'line', title: 'Sales', appearance: { background: C_fff2cc } });
     expect(subtypeOf(chart)).toBe('lineMarkers');
     wb.updateChart(id, chartId, changeSubtypePatch(wb.chartById(id, chartId), 'columnStacked'));
     expect(wb.chartById(id, chartId).appearance).toMatchObject({ gapWidth: 150, overlap: 100 });
@@ -112,14 +113,14 @@ describe('Inserted charts in XLSX', () => {
   it('keeps title and legend boxes, effects and blank-cell plotting through a native-only cycle', async () => {
     const { wb, id } = book();
     const chart = newExcelChart(wb, id, range, 'lineMarkers');
-    chart.appearance = { ...chart.appearance, titleBox: { fill: '#ffeeaa', stroke: '#333333' }, legendBox: { fill: '#eeeeee', stroke: null },
-      effects: { chartArea: { shadow: true }, 'series:1': { glow: '#ff0000' } }, blanks: 'span' };
+    chart.appearance = { ...chart.appearance, titleBox: { fill: C_ffeeaa, stroke: '#333333' }, legendBox: { fill: C_eeeeee, stroke: null },
+      effects: { chartArea: { shadow: true }, 'series:1': { glow: C_ff0000 } }, blanks: 'span' };
     wb.addChart(id, chart);
     const { wb: back, xml } = await nativeCycle(wb);
     expect(xml).toContain('<c:dispBlanksAs val="span"/>');
     expect(xml).toContain('<a:outerShdw');
-    expect(back.sheets[0].charts[0].appearance).toMatchObject({ titleBox: { fill: '#ffeeaa', stroke: '#333333' }, legendBox: { fill: '#eeeeee' },
-      effects: { chartArea: { shadow: true }, 'series:1': { glow: '#ff0000' } }, blanks: 'span' });
+    expect(back.sheets[0].charts[0].appearance).toMatchObject({ titleBox: { fill: C_ffeeaa, stroke: '#333333' }, legendBox: { fill: C_eeeeee },
+      effects: { chartArea: { shadow: true }, 'series:1': { glow: C_ff0000 } }, blanks: 'span' });
   });
 
   it('keeps everything through the app’s own sidecar', async () => {

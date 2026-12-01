@@ -7,6 +7,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { openAltTextDialog } from '../src/ui/alttext.js';
 import { closeAllModals } from '../src/ui/modal.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_bbbbbb, C_ffffff } from '../src/tokens/colors.js';
 
 vi.stubGlobal('Blob', NodeBlob);
 vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
@@ -26,8 +27,8 @@ describe('Check Accessibility', () => {
   it('finds objects without alt text, merged cells, low contrast text and default sheet names, errors first', () => {
     const wb = new Workbook();
     const id = wb.activeSheetId;
-    wb.setInput(id, 0, 0, 'Light'); wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { color: '#bbbbbb' });
-    wb.setInput(id, 1, 0, 'Readable'); wb.applyStyle(id, { r1: 1, c1: 0, r2: 1, c2: 0 }, { color: '#333333', bg: '#ffffff' });
+    wb.setInput(id, 0, 0, 'Light'); wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { color: C_bbbbbb });
+    wb.setInput(id, 1, 0, 'Readable'); wb.applyStyle(id, { r1: 1, c1: 0, r2: 1, c2: 0 }, { color: '#333333', bg: C_ffffff });
     wb.setInput(id, 2, 0, 'Merged'); wb.mergeCells(id, { r1: 2, c1: 0, r2: 2, c2: 2 });
     const chart = wb.addChart(id, { type: 'text', text: 'Callout', anchor: { r: 5, c: 5 }, w: 120, h: 40 });
     wb.addChart(id, { type: 'text', text: 'Flourish', anchor: { r: 8, c: 5 }, w: 120, h: 40, decorative: true });
@@ -49,8 +50,8 @@ describe('Check Accessibility', () => {
   });
 
   it('measures contrast as WCAG does and lets large text pass at 3:1', () => {
-    expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 5);
-    expect(contrastRatio('#777777', '#ffffff')).toBeCloseTo(4.48, 2);
+    expect(contrastRatio('#000000', C_ffffff)).toBeCloseTo(21, 5);
+    expect(contrastRatio('#777777', C_ffffff)).toBeCloseTo(4.48, 2);
     const wb = new Workbook();
     const id = wb.activeSheetId;
     wb.setInput(id, 0, 0, 'Heading');

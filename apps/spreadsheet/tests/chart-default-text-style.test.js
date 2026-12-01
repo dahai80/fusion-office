@@ -5,6 +5,7 @@ import { chartData } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { pieXlsx } from './helpers/xlsx-pie-fixture.js';
+import { C_375a7f } from '../src/tokens/colors.js';
 
 const props = '<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="1500" b="1" i="true"><a:solidFill><a:srgbClr val="375A7F"/></a:solidFill><a:latin typeface="Georgia"/></a:defRPr></a:pPr></a:p></c:txPr>';
 const get = (zip, path) => new TextDecoder().decode(X.CFB.find(zip, path).content);
@@ -27,14 +28,14 @@ it.each(['column', 'line', 'pie', 'donut'])('retains %s chart-space defaults, in
     .replace(/<c:txPr>[\s\S]*?<\/c:txPr>/g, '<c:txPr><a:p><a:pPr><a:defRPr b="false" i="0"/></a:pPr></a:p></c:txPr>')
     .replace('</c:chartSpace>', props + '</c:chartSpace>'));
   let wb = await open(zip);
-  const expected = { font: 'georgia', size: 20, color: '#375a7f', bold: true, italic: true };
+  const expected = { font: 'georgia', size: 20, color: C_375a7f, bold: true, italic: true };
   for (let pass = 0; pass < 2; pass++) {
     const ch = wb.sheets[0].charts[0], ap = ch.appearance;
     expect(ap.textStyle).toEqual(expected);
     expect(ap.legendStyle).toEqual(expected);
     expect(ap.titleStyle).toEqual({ ...expected, size: 24 });
     if (type === 'column' || type === 'line') {
-      expect(ap.xStyle).toMatchObject({ font: 'georgia', size: 20, color: '#375a7f' });
+      expect(ap.xStyle).toMatchObject({ font: 'georgia', size: 20, color: C_375a7f });
       expect(ap.xStyle.bold).toBeUndefined(); expect(ap.xStyle.italic).toBeUndefined();
     } else {
       expect(ap.pie.labels.style.bold).toBeUndefined(); expect(ap.pie.labels.style.italic).toBeUndefined();

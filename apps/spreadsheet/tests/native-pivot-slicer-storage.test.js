@@ -15,6 +15,7 @@ import { chartData } from '../src/core/charts.js';
 import { parseModelXml } from '../src/core/data-model-metadata.js';
 import { setNativePivotSlicerSelection } from '../src/core/native-pivot-slicer-edit.js';
 import { nativePivotSlicerParts } from '../src/core/xlsx-export-slicers.js';
+import { C_bbdddd, C_ddeeff, C_ff0000, C_ffffff } from '../src/tokens/colors.js';
 
 // These tests cover the PivotTable slicer part writer, which is switched off by default until Excel accepts its parts.
 beforeAll(() => { nativePivotSlicerParts.enabled = true; });
@@ -168,7 +169,7 @@ it('exports native pivot caches alongside table slicers with separate identities
   const tableId = wb.addTable(source.id, { r1: 0, c1: 0, r2: 2, c2: 1 });
   const table = source.tables.find(t => t.id === tableId);
   wb.addChart(owner.id, { type: 'slicer', anchor: { r: 10, c: 4 }, tableRef: slicerTableReference(table.name, 'Region'),
-    nativeCacheName: 'Regions', paint: { frame: { wholeTable: { bg: '#ddeeff' } }, items: {} } });
+    nativeCacheName: 'Regions', paint: { frame: { wholeTable: { bg: C_ddeeff } }, items: {} } });
   const zip = await archive(wb), bytes = nativeBytes(zip), native = readXlsxSlicers(X.read(bytes, { type: 'array', bookFiles: true }));
   expect(native.caches.map(c => c.kind)).toEqual(['table', 'pivot']);
   expect(new Set(native.caches.map(c => c.name)).size).toBe(2);
@@ -217,7 +218,7 @@ function withConditionalRules(wb) {
     const token = `pivot-rule-${index}`, sheet = wb.sheet(pivot.owner);
     pivot.conditionalRules = [{ priority: 7, id: token }];
     pivot.xml = pivot.xml.replace('</pivotTableDefinition>', '<conditionalFormats count="1"><conditionalFormat scope="data" priority="7"><pivotAreas count="1"><pivotArea type="data"/></pivotAreas></conditionalFormat></conditionalFormats></pivotTableDefinition>');
-    const base = { type: 'gt', value: 0, range: { r1: 3, c1: 2, r2: 5, c2: 2 }, style: { color: '#ff0000' } };
+    const base = { type: 'gt', value: 0, range: { r1: 3, c1: 2, r2: 5, c2: 2 }, style: { color: C_ff0000 } };
     sheet.rules = [{ ...base, id: 'before', range: { r1: 0, c1: 9, r2: 5, c2: 9 } },
       { ...base, id: 'managed', pivot: true, pivotRuleIds: [token] },
       { ...base, id: 'after', range: { r1: 0, c1: 10, r2: 5, c2: 10 } }];
@@ -320,7 +321,7 @@ it('retains effective built-in pivot formats across JSON persistence and unrelat
   } finally { X.SSF.load(old, 2); }
 });
 
-const viewPaint = { frame: { wholeTable: { bg: '#ddeeff' }, headerRow: { bold: true } }, items: { selectedItemWithData: { bg: '#bbdddd' } } };
+const viewPaint = { frame: { wholeTable: { bg: C_ddeeff }, headerRow: { bold: true } }, items: { selectedItemWithData: { bg: C_bbdddd } } };
 function addPivotView(wb, owner = wb.sheets[1].id) {
   const id = wb.addChart(owner, { type: 'slicer', pivotCache: wb.nativePivots.slicers[0].name, anchor: { r: 9, c: 3 }, title: 'Regions',
     w: 240, h: 190, columnCount: 2, rowHeight: 200000, paint: viewPaint });
@@ -502,7 +503,7 @@ it('rebases pivot formats and custom style colors against a different destinatio
   source.nativePivots.styles = [{ name: 'Custom', xml: `<tableStyle xmlns="${M}" name="Custom" count="1"><tableStyleElement type="wholeTable" dxfId="0"/></tableStyle>` }];
   destination.nativePivots.dxfs = [`<dxf xmlns="${M}"><font><color rgb="FFabcdef"/></font></dxf>`];
   destination.nativePivots.styles = [...source.nativePivots.styles];
-  source.colorPalette = { theme: ['#ffffff', '#000000', '#ffffff', '#000000', '#123456'] };
+  source.colorPalette = { theme: [C_ffffff, '#000000', C_ffffff, '#000000', '#123456'] };
   addPivotView(source);
   const added = destination.importSheets(source), p = destination.nativePivots.tables.find(p => p.owner === added[1].id);
   const id = Number(parseModelXml(p.xml).getElementsByTagNameNS(M, 'dataField')[0].getAttribute('numFmtId'));

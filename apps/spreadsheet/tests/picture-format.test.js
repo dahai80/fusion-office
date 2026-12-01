@@ -8,6 +8,7 @@ import {
   pictureFrameCss, pictureIsPlain, pictureStyleOf, resetPictureAndSize, sizePatch, toneCurve, uncroppedSize,
 } from '../src/core/picture-format.js';
 import { pictureFormatXml } from '../src/core/xlsx-export-drawings.js';
+import { C_FFAA00, C_ff0000, C_ffaa00, C_ffffff } from '../src/tokens/colors.js';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 const close = (a, b) => expect(a).toBeCloseTo(b, 6);
@@ -80,8 +81,8 @@ describe('corrections, color and transparency', () => {
 
   it('normalizes what the picture keeps, dropping what is out of range', () => {
     expect(normalizePictureFormat({ adjust: { brightness: 3, contrast: -0.2 }, transparency: 0.25, recolor: 'grayscale', shadow: true, shape: 'ellipse', lockAspect: false,
-      outline: { width: 4, color: '#FFAA00' } })).toEqual({ adjust: { brightness: 1, contrast: -0.2 }, transparency: 0.25, recolor: 'grayscale', shadow: true, shape: 'ellipse',
-      lockAspect: false, outline: { width: 4, color: '#ffaa00' } });
+      outline: { width: 4, color: C_FFAA00 } })).toEqual({ adjust: { brightness: 1, contrast: -0.2 }, transparency: 0.25, recolor: 'grayscale', shadow: true, shape: 'ellipse',
+      lockAspect: false, outline: { width: 4, color: C_ffaa00 } });
     expect(normalizePictureFormat({ adjust: { brightness: 0, contrast: 0 }, transparency: 0, outline: { width: 2, color: 'red' }, shape: 'star' })).toEqual({});
     const obj = normalizeChart(picture({ adjust: { brightness: 0.4, contrast: 0.2 }, pictureRef: '=Sheet1!$A$1:$B$2' }));
     expect(obj).toMatchObject({ adjust: { brightness: 0.4, contrast: 0.2 }, pictureRef: 'Sheet1!$A$1:$B$2' });
@@ -92,8 +93,8 @@ describe('styles, size and reset', () => {
   it('recognizes the gallery style a picture wears and draws its frame', () => {
     for (const style of PICTURE_STYLES) expect(pictureStyleOf(picture(normalizePictureFormat(style.patch)))).toBe(style.id);
     expect(pictureStyleOf(picture({ shadow: true, shape: 'ellipse' }))).toBeNull();
-    const css = pictureFrameCss(picture({ outline: { width: 6, color: '#ffffff' }, shape: 'roundRect', shadow: true }), 2);
-    expect(css.border).toBe('12px solid #ffffff');
+    const css = pictureFrameCss(picture({ outline: { width: 6, color: C_ffffff }, shape: 'roundRect', shadow: true }), 2);
+    expect(css.border).toBe('12px solid ' + C_ffffff + '');
     expect(css.borderRadius).toBe('24px');
     expect(css.boxShadow).toMatch(/rgba/);
     expect(pictureFrameCss(picture({ shape: 'ellipse' })).borderRadius).toBe('50%');
@@ -134,11 +135,11 @@ describe('Picture Format in the file', () => {
 
   it('round trips through .xlsx, natively and with the app record', async () => {
     const wb = new Workbook(), id = wb.activeSheetId;
-    wb.addChart(id, picture({ adjust: { brightness: 0.2, contrast: 0.4 }, transparency: 0.3, recolor: 'grayscale', shape: 'ellipse', outline: { width: 3, color: '#ff0000' }, shadow: true,
+    wb.addChart(id, picture({ adjust: { brightness: 0.2, contrast: 0.4 }, transparency: 0.3, recolor: 'grayscale', shape: 'ellipse', outline: { width: 3, color: C_ff0000 }, shadow: true,
       srcRect: { l: 0.1, r: 0.1 }, description: 'A logo' }));
     const bytes = new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer());
     const back = await workbookFromFile(bytes, 'pictures.xlsx');
-    const expected = { adjust: { brightness: 0.2, contrast: 0.4 }, transparency: 0.3, recolor: 'grayscale', shape: 'ellipse', outline: { width: 3, color: '#ff0000' }, shadow: true, srcRect: { l: 0.1, r: 0.1 } };
+    const expected = { adjust: { brightness: 0.2, contrast: 0.4 }, transparency: 0.3, recolor: 'grayscale', shape: 'ellipse', outline: { width: 3, color: C_ff0000 }, shadow: true, srcRect: { l: 0.1, r: 0.1 } };
     expect(back.sheets[0].charts[0]).toMatchObject(expected);
     // Without this app's own record the drawing alone carries the same picture.
     const z = X.CFB.read(bytes, { type: 'array' });
@@ -147,6 +148,6 @@ describe('Picture Format in the file', () => {
     const obj = native.sheets[0].charts[0];
     expect(obj.adjust.brightness).toBeCloseTo(0.2, 6); expect(obj.adjust.contrast).toBeCloseTo(0.4, 6);
     expect(obj.transparency).toBeCloseTo(0.3, 6);
-    expect(obj).toMatchObject({ recolor: 'grayscale', shape: 'ellipse', outline: { width: 3, color: '#ff0000' }, shadow: true });
+    expect(obj).toMatchObject({ recolor: 'grayscale', shape: 'ellipse', outline: { width: 3, color: C_ff0000 }, shadow: true });
   });
 });

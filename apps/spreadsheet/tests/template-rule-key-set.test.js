@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TEMPLATES } from '../src/core/templates.js';
+import { C_f7f7f5, C_ffffff } from '../src/tokens/colors.js';
 
 // The templates built their validation and conditional-format rules with a smaller key set than the
 // dialogs write: no allowBlank on a validation, no headerColor on an alternating-colours rule. Opening
@@ -35,6 +36,6 @@ describe('built-in templates write the keys their dialogs write', () => {
     expect(validationsOf(todo).map(({ v }) => v.type)).toEqual(['checkbox', 'list', 'date']);
     expect(rulesOf(todo).map(({ r }) => r.type)).toEqual(['formula', 'formula', 'eq']);
     const schedule = built.find((t) => t.id === 'schedule').wb;
-    expect(rulesOf(schedule).map(({ r }) => [r.type, r.header, r.color1, r.color2])).toEqual([['bands', false, '#f7f7f5', '#ffffff']]);
+    expect(rulesOf(schedule).map(({ r }) => [r.type, r.header, r.color1, r.color2])).toEqual([['bands', false, C_f7f7f5, C_ffffff]]);
   });
 });

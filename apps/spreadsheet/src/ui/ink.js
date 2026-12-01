@@ -12,6 +12,7 @@ import {
   buildStroke, buildShape, recognizeShape, isInk, inkLines, touchesLines, sweep, insideLasso, nextName, penLabel, normalizePen, penStyle,
   DEFAULT_PENS, MAX_PENS, PEN_WIDTHS, HIGHLIGHTER_WIDTHS, PEN_COLORS, HIGHLIGHTER_COLORS, PEN_KINDS, SHAPE_NAMES, MM_PX,
 } from '../core/ink.js';
+import { C_0063b1, C_00ff00 } from '../tokens/colors.js';
 
 const STORE = 'spreadsheet:pens';
 const SVG = 'http://www.w3.org/2000/svg';
@@ -351,7 +352,7 @@ export function createInk({ wb, grid, notify = () => {}, subscribe = null, refus
     if (!PEN_KINDS.includes(kind) || pens.length >= MAX_PENS) return null;
     let n = pens.length + 1;
     while (pens.some(p => p.id === `pen-${n}`)) n++;
-    const p = { id: `pen-${n}`, kind, color: kind === 'highlighter' ? '#00ff00' : kind === 'pencil' ? '#000000' : '#0063b1', width: kind === 'highlighter' ? 6 : kind === 'pencil' ? 1 : 0.5 };
+    const p = { id: `pen-${n}`, kind, color: kind === 'highlighter' ? C_00ff00 : kind === 'pencil' ? '#000000' : C_0063b1, width: kind === 'highlighter' ? 6 : kind === 'pencil' ? 1 : 0.5 };
     pens.push(p);
     save();
     setTool(p.id);

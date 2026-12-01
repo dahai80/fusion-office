@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { openConditionalFormatting } from '../src/ui/condformat.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_fde8e8, C_fef3c7 } from '../src/tokens/colors.js';
 
 vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 
@@ -24,8 +25,8 @@ afterEach(() => {
 it('lists a rule of an unknown kind as a row to delete or move, and keeps the form working', () => {
   const json = new Workbook().toJSON();
   json.sheets[0].rules = [
-    { id: 'x1', type: 'aboveAverage', range: { r1: 0, c1: 0, r2: 4, c2: 0 }, style: { bg: '#fef3c7' } },
-    { id: 'x2', type: 'gt', value: 5, range: { r1: 0, c1: 1, r2: 4, c2: 1 }, style: { bg: '#fde8e8' } },
+    { id: 'x1', type: 'aboveAverage', range: { r1: 0, c1: 0, r2: 4, c2: 0 }, style: { bg: C_fef3c7 } },
+    { id: 'x2', type: 'gt', value: 5, range: { r1: 0, c1: 1, r2: 4, c2: 1 }, style: { bg: C_fde8e8 } },
   ];
   const wb = new Workbook(json);
   const id = wb.activeSheetId;

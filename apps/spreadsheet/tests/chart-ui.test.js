@@ -6,6 +6,7 @@ import { Doc } from '../src/lib/doc.js';
 import { closeAllModals } from '../src/ui/modal.js';
 import { closeMenu } from '../src/ui/menu.js';
 import { chartData } from '../src/core/charts.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 let view;
 beforeEach(() => {
@@ -127,8 +128,8 @@ it('opens the Format pane on a double-click and formats the selected series from
   expect(chart().appearance.gapWidth).toBe(50);
   tab('Format').click(); await flush();
   button('Shape Fill').click(); await flush();
-  document.querySelector('.menu .swatch[aria-label="#ff0000"]').click(); await flush();
-  expect(chart().colors[0]).toBe('#ff0000');
+  document.querySelector('.menu .swatch[aria-label="' + C_ff0000 + '"]').click(); await flush();
+  expect(chart().colors[0]).toBe(C_ff0000);
   const height = view.el.querySelector('input[aria-label="Shape Height"]');
   height.value = '4'; height.dispatchEvent(new Event('change')); await flush();
   expect(chart().h).toBe(384);

@@ -4,6 +4,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { readXlsxConditionalFormats } from '../src/core/xlsx-condformat.js';
 import { conditionalFormatSignature } from '../src/core/xlsx-condformat-reconcile.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_c0c0c0 } from '../src/tokens/colors.js';
 
 const kinds = ['legacy bar', 'extended bar', 'scale', 'legacy icons', 'extended icons'];
 const keyOf = kind => kind === 'scale' ? 'scaleMax' : kind.endsWith('icons') ? 'iconThreshold2' : 'barMaxFormula';
@@ -42,7 +43,7 @@ it.each(kinds)('resolves %s malformed relative thresholds once at the sheet orig
   const wb = make(kind), key = keyOf(kind), id = wb.activeSheetId;
   expect(wb.activeSheet.rules[0][key]).toBe('$E$4');
   if (kind.endsWith('bar')) expect(look(wb, 4).bar).toBeCloseTo(.25);
-  else if (kind === 'scale') expect(look(wb, 4).bg).toBe('#c0c0c0');
+  else if (kind === 'scale') expect(look(wb, 4).bg).toBe(C_c0c0c0);
   else expect([4, 5, 6, 7, 8].map(r => look(wb, r).iconIndex)).toEqual([0, 1, 1, 2, 2]);
   const rows = [4, 5, 6, 7, 8];
   wb.pasteCells(id, wb.copyCells(id, rows, [3]), 10, 9, { r: 4, c: 3 }, null, { conditionalFormats: wb.copyConditionalFormats(id, rows, [3]) });

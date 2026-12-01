@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { createSheetTabs } from '../src/ui/sheettabs.js';
 import { closeMenu } from '../src/ui/menu.js';
 import { stylesheet, declared } from './helpers/css.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 let tabs;
 beforeEach(() => { Element.prototype.scrollIntoView = vi.fn(); });
@@ -44,12 +45,12 @@ describe('the sheet tablist and the options button', () => {
 
   it('keeps the active tab’s chip with room for the button laid over its end', () => {
     const wb = setup();
-    wb.setSheetColor(wb.sheets[0].id, '#ff0000');
+    wb.setSheetColor(wb.sheets[0].id, C_ff0000);
     const chip = tabs.el.querySelector('.tab-item.active');
     expect(chip.querySelector('[role="tab"]').textContent).toBe('First');
     expect(chip.querySelector('.tab-menu-btn')).toBeNull();
     expect(chip.classList.contains('colored')).toBe(true);
-    expect(chip.style.getPropertyValue('--tab-color')).toBe('#ff0000');
+    expect(chip.style.getPropertyValue('--tab-color')).toBe(C_ff0000);
     const css = stylesheet('editor.css');
     const px = (v) => parseFloat(v);
     const buttonWidth = px(declared(css, '.tab-menu-btn').width);

@@ -5,6 +5,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { chartData } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { chartXlsx } from './helpers/xlsx-chart-fixture.js';
+import { C_ddccaa66, C_ff723a } from '../src/tokens/colors.js';
 
 const parser = new (new JSDOM('', { url: 'https://test.invalid' }).window.DOMParser)();
 const get = (node, name) => [...node.children].find(n => n.localName === name);
@@ -31,12 +32,12 @@ it.each([0, .5, 3.25])('preserves %s pixel plot outlines, transparency and dashe
   const expectedWidth = Math.round(width * 9525) / 9525;
   for (let pass = 0; pass < 2; pass++) {
     const ch = wb.sheets[0].charts[0];
-    expect(ch.appearance).toMatchObject({ plotFill: '#ddccaa66', plotStroke: '#22558899', plotStrokeWidth: expectedWidth, plotStrokeDash: 'lgDashDot' });
+    expect(ch.appearance).toMatchObject({ plotFill: C_ddccaa66, plotStroke: '#22558899', plotStrokeWidth: expectedWidth, plotStrokeDash: 'lgDashDot' });
     const svg = draw(wb), border = svg.querySelector('.chart-plot-border');
     expect(border.getAttribute('stroke')).toBe('#22558899');
     expect(+border.getAttribute('stroke-width')).toBe(expectedWidth || 1);
     expect(border.getAttribute('vector-effect')).toBe(width === 0 ? 'non-scaling-stroke' : null);
-    expect(svg.querySelector('rect[fill="#ddccaa66"]')).toBeTruthy();
+    expect(svg.querySelector('rect[fill="' + C_ddccaa66 + '"]')).toBeTruthy();
     expect(svg.querySelector('.chart-plot-border, .chart-axis-line, .chart-series')).toBe(border); // Axes and data paint over the plot outline.
     const { properties, back } = await save(wb), line = get(properties, 'ln');
     expect(+line.getAttribute('w')).toBe(Math.round(width * 9525));
@@ -66,8 +67,8 @@ it('retains a width-only automatic-color outline and resolves theme colors', asy
   const { properties } = await save(widthOnly);
   expect(get(get(properties, 'ln'), 'solidFill')).toBeUndefined();
   const themed = await source('<a:ln><a:solidFill><a:schemeClr val="accent2"/></a:solidFill></a:ln>');
-  expect(themed.sheets[0].charts[0].appearance.plotStroke).toBe('#ff723a');
-  expect((await save(themed)).back.sheets[0].charts[0].appearance.plotStroke).toBe('#ff723a');
+  expect(themed.sheets[0].charts[0].appearance.plotStroke).toBe(C_ff723a);
+  expect((await save(themed)).back.sheets[0].charts[0].appearance.plotStroke).toBe(C_ff723a);
 });
 
 it('exports the edited outline and retains formatting on chart duplication', async () => {

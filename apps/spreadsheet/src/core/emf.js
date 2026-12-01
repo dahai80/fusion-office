@@ -1,3 +1,4 @@
+import { C_c0c0c0, C_ffffff } from '../tokens/colors.js';
 /** Bounded EMF vector reader. Implements the GDI polygon/path subset used by
  * embedded Office artwork, following MS-EMF. Unsupported drawing/state records
  * reject the whole preview rather than silently producing an incomplete image.
@@ -17,7 +18,7 @@ export function emfSvg(bytes) {
     const handles = data.getUint16(56, true);
     if (!handles || handles > 4096) return null;
     const objects = new Map(), shapes = [];
-    let brush = { kind: 'brush', color: '#ffffff' }, pen = { kind: 'pen', color: '#000000', width: 1 };
+    let brush = { kind: 'brush', color: C_ffffff }, pen = { kind: 'pen', color: '#000000', width: 1 };
     let mode = 1, windowOrigin = [0, 0], viewportOrigin = [0, 0], windowSize = [1, 1], viewportSize = [1, 1], winding = 'evenodd';
     let current = [0, 0], figure = current, path = null, building = false, pointCount = 0, outputSize = 0, records = 0, ended = false;
     const scale = () => mode === 1 ? [1, 1] : viewportSize.map((v, j) => v / windowSize[j]);
@@ -40,8 +41,8 @@ export function emfSvg(bytes) {
       shapes.push(svg);
     };
     const store = (id, object) => { if (!id || id >= handles || objects.has(id)) fail(); objects.set(id, object); };
-    const stock = id => id <= 5 ? { kind: 'brush', color: ['#ffffff', '#c0c0c0', '#808080', '#404040', '#000000', 'none'][id] }
-      : id <= 8 ? { kind: 'pen', color: ['#ffffff', '#000000', 'none'][id - 6], width: 1 } : null;
+    const stock = id => id <= 5 ? { kind: 'brush', color: [C_ffffff, C_c0c0c0, '#808080', '#404040', '#000000', 'none'][id] }
+      : id <= 8 ? { kind: 'pen', color: [C_ffffff, '#000000', 'none'][id - 6], width: 1 } : null;
     for (let pos = 0; pos < bytes.length;) {
       if (pos + 8 > bytes.length || ++records > 50000) fail();
       const type = u(pos), size = u(pos + 4), end = pos + size;

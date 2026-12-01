@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createGrid } from '../src/ui/grid.js';
 import { Workbook } from '../src/core/workbook.js';
+import { C_0000ff, C_ff0000 } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return 800; } });
@@ -35,7 +36,7 @@ async function mount(prepare) {
 // separated the block from the row under it.
 describe('an outline border on a merged block', () => {
   it('draws all four sides on the anchor, in the outline\'s colour and weight', async () => {
-    const { node, classes } = await mount((wb, id) => { wb.applyBorders(id, { r1: 1, c1: 1, r2: 2, c2: 2 }, 'outer', { color: '#ff0000', style: 'thick' }); });
+    const { node, classes } = await mount((wb, id) => { wb.applyBorders(id, { r1: 1, c1: 1, r2: 2, c2: 2 }, 'outer', { color: C_ff0000, style: 'thick' }); });
     expect(classes(1, 1)).toEqual(['bt', 'bl', 'bb', 'br']);
     const anchor = node(1, 1);
     expect(anchor.style.borderBottomWidth).toBe('3px');
@@ -56,7 +57,7 @@ describe('an outline border on a merged block', () => {
   it('draws the far edges of an empty merged range, whose anchor holds nothing at all', async () => {
     const { node, classes } = await mount((wb, id) => {
       wb.setInput(id, 1, 1, '');
-      wb.applyBorders(id, { r1: 1, c1: 1, r2: 2, c2: 2 }, 'bottom', { color: '#0000ff' });
+      wb.applyBorders(id, { r1: 1, c1: 1, r2: 2, c2: 2 }, 'bottom', { color: C_0000ff });
     });
     expect(classes(1, 1)).toEqual(['bb']);
     expect(node(1, 1).style.borderBottomColor).toBe('rgb(0, 0, 255)');

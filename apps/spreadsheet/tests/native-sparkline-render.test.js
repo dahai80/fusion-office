@@ -3,6 +3,7 @@ import { expect, it, beforeEach } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { createGrid } from '../src/ui/grid.js';
 import { buildPrintTable } from '../src/ui/print.js';
+import { C_ffdd00 } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return 800; } });
@@ -24,7 +25,7 @@ const setup = (text = false) => {
 it.each([false, true])('draws native metadata on a cell, preserving text=%s, fills, borders and accessibility', async text => {
   const { wb, grid } = setup(text);
   try {
-    wb.applyStyle('s', { r1: 0, c1: 3, r2: 0, c2: 3 }, { bg: '#ffdd00' });
+    wb.applyStyle('s', { r1: 0, c1: 3, r2: 0, c2: 3 }, { bg: C_ffdd00 });
     await flush();
     const cell = grid.el.querySelector('#gc-0-3'), graph = cell.querySelector('.native-sparkline');
     expect(graph).not.toBeNull(); expect(graph.getAttribute('role')).toBe('img');

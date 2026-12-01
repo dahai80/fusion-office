@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { formatWithCode, codeColor } from '../src/core/numfmt.js';
 import { Workbook } from '../src/core/workbook.js';
+import { C_0000ff, C_ff0000 } from '../src/tokens/colors.js';
 
 it.each([
   ['0_;', '5 ', '-5 '],
@@ -27,11 +28,11 @@ it('uses actual numeric and text section boundaries for colors and conditions', 
   expect(formatWithCode(0, code)).toBe('0');
   expect(formatWithCode('hello', code)).toBe('hello');
   expect(codeColor(5, code)).toBeNull();
-  expect(codeColor(-5, code)).toBe('#ff0000');
-  expect(codeColor('hello', code)).toBe('#0000ff');
+  expect(codeColor(-5, code)).toBe(C_ff0000);
+  expect(codeColor('hello', code)).toBe(C_0000ff);
   expect(codeColor(5, '0_";[Red](0)')).toBeNull();
   expect(formatWithCode(-5, '[Green][>0]0_;;[Red]0')).toBe('5');
-  expect(codeColor(-5, '[Green][>0]0_;;[Red]0')).toBe('#ff0000');
+  expect(codeColor(-5, '[Green][>0]0_;;[Red]0')).toBe(C_ff0000);
 });
 
 it('keeps cell display and TEXT results consistent for padding semicolons', () => {

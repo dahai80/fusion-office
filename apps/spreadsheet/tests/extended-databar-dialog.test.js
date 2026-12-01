@@ -6,12 +6,13 @@ import {closeAllModals} from '../src/ui/modal.js';
 import {paintDataBar} from '../src/ui/data-bar.js';
 import {buildPrintTable} from '../src/ui/print.js';
 import {cellsToHtml,parseHtmlClipboard,cellsFromHtmlRows} from '../src/core/clipboard.js';
+import { C_00aa00, C_638ec6, C_aabbcc, C_cc0000 } from '../src/tokens/colors.js';
 beforeEach(()=>vi.stubGlobal('matchMedia',()=>({matches:false,addEventListener(){},removeEventListener(){}})));
 afterEach(()=>{closeAllModals();vi.unstubAllGlobals();document.body.replaceChildren();});
 function open(extra={}){
  const wb=new Workbook(),id=wb.activeSheetId,range={r1:0,c1:0,r2:0,c2:0};
  wb.setInput(id,0,0,'-10');
- wb.addRule(id,{type:'databar',barMode:'extended',range,barMinFormula:'-20',barMaxFormula:'40',barMinLength:0,barMaxLength:100,barColor:'#638ec6',style:{},...extra});
+ wb.addRule(id,{type:'databar',barMode:'extended',range,barMinFormula:'-20',barMaxFormula:'40',barMinLength:0,barMaxLength:100,barColor:C_638ec6,style:{},...extra});
  wb.markClean();wb.clearHistory();
  openConditionalFormatting({wb,sheetId:()=>id,range:()=>range,grid:{focus(){}}});
  document.querySelector('.names-main').click();
@@ -20,7 +21,7 @@ function open(extra={}){
 it('shows native options without changing an untouched minimal rule',()=>{
  const {wb,field,submit}=open(),before=JSON.stringify(wb.activeSheet.rules);
  expect(field('Zero axis').value).toBe('automatic');expect(field('Bar direction').value).toBe('context');
- expect(field('Bar border color').value).toBe('#638ec6');expect(field('Gradient fill').checked).toBe(true);
+ expect(field('Bar border color').value).toBe(C_638ec6);expect(field('Gradient fill').checked).toBe(true);
  expect(field('Minimum bar value').closest('div').hidden).toBe(false);
  submit();expect(JSON.stringify(wb.activeSheet.rules)).toBe(before);expect(wb.canUndo()).toBe(false);
 });
@@ -28,22 +29,22 @@ it('edits every extended appearance option and restores it with undo',()=>{
  const {wb,field,submit}=open();field('Zero axis').value='middle';field('Bar direction').value='rightToLeft';
  field('Gradient fill').checked=false;field('Bar border').checked=true;
  field('Bar border color').value='#112233';field('Negative bar color').value='#445566';field('Zero axis color').value='#778899';
- field('Use positive border color for negative values').checked=false;field('Negative border color').value='#aabbcc';
+ field('Use positive border color for negative values').checked=false;field('Negative border color').value=C_aabbcc;
  field('Maximum bar value').value='100';submit();
- expect(wb.activeSheet.rules[0]).toMatchObject({barAxisPosition:'middle',barDirection:'rightToLeft',barGradient:false,barBorder:true,barBorderColor:'#112233',barNegativeColor:'#445566',barNegativeBorderColorSame:false,barNegativeBorderColor:'#aabbcc',barAxisColor:'#778899',barMaxFormula:'100'});
+ expect(wb.activeSheet.rules[0]).toMatchObject({barAxisPosition:'middle',barDirection:'rightToLeft',barGradient:false,barBorder:true,barBorderColor:'#112233',barNegativeColor:'#445566',barNegativeBorderColorSame:false,barNegativeBorderColor:C_aabbcc,barAxisColor:'#778899',barMaxFormula:'100'});
  wb.undo();expect(wb.activeSheet.rules[0].barMaxFormula).toBe('40');expect(wb.activeSheet.rules[0].barDirection).toBeUndefined();
 });
 it('removes all native options when changing the condition type',()=>{
- const {wb,field,submit}=open({barDirection:'rightToLeft',barBorder:true,barNegativeColor:'#cc0000'});
+ const {wb,field,submit}=open({barDirection:'rightToLeft',barBorder:true,barNegativeColor:C_cc0000});
  field('Condition').value='empty';field('Condition').dispatchEvent(new Event('change'));submit();
  for(const key of ['barMode','barMinFormula','barMaxLength','barDirection','barBorder','barNegativeColor'])expect(wb.activeSheet.rules[0][key]).toBeUndefined();
 });
 it('uses the same responsive SVG in grid and print with independent border, fill and dashed axis',()=>{
- const {wb,id}=open({barBorder:true,barOnly:true,barGradient:false,barNegativeColor:'#cc0000',barNegativeBorderColorSame:false,barNegativeBorderColor:'#880088',barAxisColor:'#00aa00'});
+ const {wb,id}=open({barBorder:true,barOnly:true,barGradient:false,barNegativeColor:C_cc0000,barNegativeBorderColorSame:false,barNegativeBorderColor:'#880088',barAxisColor:C_00aa00});
  const cell=document.createElement('div');paintDataBar(cell,wb.conditionalStyle(id,0,0,-10));
  const svg=decodeURIComponent(cell.style.backgroundImage);
- expect(svg).toContain('fill="#cc0000"');expect(svg).toContain('stroke="#880088" stroke-width="2"');
- expect(svg).toContain('stroke="#00aa00" stroke-dasharray="1 1"');expect(svg).not.toContain('viewBox');
+ expect(svg).toContain('fill="' + C_cc0000 + '"');expect(svg).toContain('stroke="#880088" stroke-width="2"');
+ expect(svg).toContain('stroke="' + C_00aa00 + '" stroke-dasharray="1 1"');expect(svg).not.toContain('viewBox');
  const td=buildPrintTable(wb,id).querySelector('tbody td');
  expect(td.style.backgroundImage).toBe(cell.style.backgroundImage);expect(td.style.backgroundSize).toBe(cell.style.backgroundSize);expect(td.textContent).toBe('');
 });

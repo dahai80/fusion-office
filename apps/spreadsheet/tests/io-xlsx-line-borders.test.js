@@ -3,10 +3,11 @@ import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
 import { otherProgramsXlsx } from './helpers/xlsx-fixture.js';
+import { C_2468ac, C_7823ab, C_cd4321 } from '../src/tokens/colors.js';
 
-const columns = { bl: { bs: 'thick', bc: '#2468ac' }, br: { bs: 'thick', bc: '#2468ac' } };
-const mixed = { bt: { bs: 'medium', bc: '#7823ab' }, bb: { bs: 'double', bc: '#438912' }, bl: { bs: 'dotted', bc: '#912456' } };
-const row = { bt: { bs: 'dashed', bc: '#cd4321' }, bb: { bs: 'dashed', bc: '#cd4321' } };
+const columns = { bl: { bs: 'thick', bc: C_2468ac }, br: { bs: 'thick', bc: C_2468ac } };
+const mixed = { bt: { bs: 'medium', bc: C_7823ab }, bb: { bs: 'double', bc: '#438912' }, bl: { bs: 'dotted', bc: '#912456' } };
+const row = { bt: { bs: 'dashed', bc: C_cd4321 }, bb: { bs: 'dashed', bc: C_cd4321 } };
 const xmlSides = { bt: 'top', bb: 'bottom', bl: 'left', br: 'right' };
 const border = sides => '<border>' + Object.entries(xmlSides).map(([key, tag]) => sides[key]
   ? `<${tag} style="${sides[key].bs}"><color rgb="FF${sides[key].bc.slice(1).toUpperCase()}"/></${tag}>` : `<${tag}/>`).join('') + '<diagonal/></border>';

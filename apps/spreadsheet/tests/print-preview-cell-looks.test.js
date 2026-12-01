@@ -6,6 +6,7 @@ import { openPrintDialog } from '../src/ui/printdialog.js';
 import { closeAllModals } from '../src/ui/modal.js';
 import { fillColorCss } from '../src/core/fill-color.js';
 import * as S from '../src/core/selection.js';
+import { C_356d49, C_c00000, C_ffeeaa } from '../src/tokens/colors.js';
 
 // The preview drew each cell from its own style and its text alone, where the print paints a table's colours (its
 // header, its banded rows), the fills and colours of conditional formatting, and a tick box for a checkbox cell:
@@ -39,16 +40,16 @@ it('paints a table\'s header and banded rows, and a rule\'s fill and font colour
   const wb = new Workbook(), id = wb.activeSheetId;
   wb.setCells(id, [['Task', 'Priority'], ['Brief', 'High'], ['Venue', 'Low'], ['Badges', 'Low']].flatMap((row, r) => row.map((v, c) => ({ r, c, cell: { v } }))));
   expect(wb.addTable(id, parseRange('A1:B4'))).toBeTruthy();
-  wb.addRule(id, { range: parseRange('B2:B4'), type: 'eq', value: 'High', style: { bg: '#ffeeaa', color: '#c00000' } });
+  wb.addRule(id, { range: parseRange('B2:B4'), type: 'eq', value: 'High', style: { bg: C_ffeeaa, color: C_c00000 } });
   const header = fillColorCss(wb.conditionalStyle(id, 0, 0, 'Task').bg);
   const band = fillColorCss(wb.conditionalStyle(id, 1, 0, 'Brief').bg);
   expect(header).toBeTruthy();
   const { fills } = await preview(wb, id);
   expect(fills).toContain(header);
   expect(fills).toContain(band);
-  expect(fills).toContain(fillColorCss('#ffeeaa'));
+  expect(fills).toContain(fillColorCss(C_ffeeaa));
   const high = ops.find((o) => o.op === 'fillText' && o.args[0] === 'High');
-  expect(high.fill).toBe('#c00000');
+  expect(high.fill).toBe(C_c00000);
 });
 
 it('draws a checkbox cell as a tick box, not as TRUE or FALSE', async () => {
@@ -61,5 +62,5 @@ it('draws a checkbox cell as a tick box, not as TRUE or FALSE', async () => {
   expect(texts).not.toContain('FALSE');
   // Two boxes, one of them filled and ticked.
   expect(ops.filter((o) => o.op === 'roundRect' || o.op === 'rect').length).toBeGreaterThanOrEqual(2);
-  expect(ops.filter((o) => o.op === 'fill' && o.fill === '#356d49')).toHaveLength(1);
+  expect(ops.filter((o) => o.op === 'fill' && o.fill === C_356d49)).toHaveLength(1);
 });

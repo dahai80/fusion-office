@@ -8,6 +8,7 @@ import { cellsToHtml, parseHtmlClipboard, cellsFromHtmlRows } from '../src/core/
 import * as X from '../src/vendor/xlsx.mjs';
 import { calc } from './helpers/calc.js';
 import native from './fixtures/reference-text-sections.json';
+import { C_00ff00 } from '../src/tokens/colors.js';
 
 it('matches native TEXT results for text-section grammar and Boolean evaluation', () => {
   for (const [value, code, expected] of native.cases) {
@@ -32,7 +33,7 @@ it('keeps Boolean types, editing and alignment while using the text section and 
   const code = '[Blue]0;[Green]"state: "@';
   for (const value of [true,false]) {
     expect(formatValue(value,{fmt:'custom',code})).toBe(`state: ${value ? 'TRUE' : 'FALSE'}`);
-    expect(codeColor(value,code)).toBe('#00ff00');
+    expect(codeColor(value,code)).toBe(C_00ff00);
     expect(editText({v:value,s:{fmt:'custom',code}})).toBe(value ? 'TRUE' : 'FALSE');
     expect(defaultAlign(value)).toBe('center');
     expect(codeColor(value,'[Red]0')).toBe(null);

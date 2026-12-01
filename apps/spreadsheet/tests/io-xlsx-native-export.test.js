@@ -6,6 +6,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { chartData, defaultChart } from '../src/core/charts.js';
 import { chartXlsx } from './helpers/xlsx-chart-fixture.js';
 import { exportStyles } from '../src/core/xlsx-export-styles.js';
+import { C_90cf47, C_abcdef, C_d9d9d9, C_ffeeee, C_ffffff } from '../src/tokens/colors.js';
 
 const parser = new (new JSDOM('').window.DOMParser)();
 
@@ -35,7 +36,7 @@ it('orders every combination of normal and differential font properties for Exce
 it.each([undefined, false, true].flatMap(bv => [undefined, false, true].map(bh => ({ bv, bh }))))('orders border children and retains inner-border overrides: %j', ({ bv, bh }) => {
   const source = '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="0"/><fills count="0"/><borders count="0"/><cellXfs count="0"/><dxfs count="0"/></styleSheet>';
   const writer = exportStyles(source), style = { bl: true, br: false, bt: false, bb: true, bbBorder: { bs: 'double', bc: '#684219' },
-    bvBorder: { bs: 'dashed', bc: '#123456' }, bhBorder: { bs: 'medium', bc: '#abcdef' } };
+    bvBorder: { bs: 'dashed', bc: '#123456' }, bhBorder: { bs: 'medium', bc: C_abcdef } };
   if (bv !== undefined) style.bv = bv;
   if (bh !== undefined) style.bh = bh;
   writer.cell(style); writer.differential(style);
@@ -88,8 +89,8 @@ async function exported(wb) {
 }
 
 it('writes real font, fill, border and alignment records for values and blank formatted cells', async () => {
-  const s = { font: 'arial-black', size: 32, color: '#ffffff', bg: '#176371', bold: true, italic: true, underline: true,
-    align: 'center', valign: 'top', wrap: true, indent: 2, bt: true, br: true, bs: 'thin', bc: '#90cf47', brBorder: { bs: 'double', bc: '#404040' } };
+  const s = { font: 'arial-black', size: 32, color: C_ffffff, bg: '#176371', bold: true, italic: true, underline: true,
+    align: 'center', valign: 'top', wrap: true, indent: 2, bt: true, br: true, bs: 'thin', bc: C_90cf47, brBorder: { bs: 'double', bc: '#404040' } };
   const wb = new Workbook({ sheets: [{ name: 'Report', cells: { '0,0': { v: 'A & B', s }, '0,1': { s }, '1,0': { v: 0.25, s: { ...s, fmt: 'percent', dec: 1 } } } }] });
   const file = await exported(wb), style = file.style('A1');
   expect(style.font.querySelector('name').getAttribute('val')).toBe('Arial Black');
@@ -128,7 +129,7 @@ it('writes Excel units and sheet views and reopens with the same pixel geometry'
 });
 
 it('keeps inherited native styles out of the original cell overrides on reopening', async () => {
-  const wb = new Workbook({ sheets: [{ name: 'Data', colStyles: { 1: { bg: '#ffeeee', color: '#123456', bold: true } },
+  const wb = new Workbook({ sheets: [{ name: 'Data', colStyles: { 1: { bg: C_ffeeee, color: '#123456', bold: true } },
     rowStyles: { 6: { italic: true } }, cells: { '0,1': { v: 10 }, '1,1': { v: 20, s: { bg: null, bold: false } } } }] });
   const file = await exported(wb);
   expect(file.style('B1').fill.querySelector('fgColor').getAttribute('rgb')).toBe('FFFFEEEE');
@@ -138,14 +139,14 @@ it('keeps inherited native styles out of the original cell overrides on reopenin
   const back = await workbookFromFile(file.bytes, 'own.xlsx');
   expect(back.getCell(back.activeSheetId, 0, 1).s).toBeUndefined();
   expect(back.getCell(back.activeSheetId, 1, 1).s).toEqual({ bg: null, bold: false });
-  back.applyStyle(back.activeSheetId, { r1: 0, r2: back.activeSheet.rows - 1, c1: 1, c2: 1 }, { color: '#abcdef' });
-  expect(back.styleAt(back.activeSheetId, 0, 1).color).toBe('#abcdef');
+  back.applyStyle(back.activeSheetId, { r1: 0, r2: back.activeSheet.rows - 1, c1: 1, c2: 1 }, { color: C_abcdef });
+  expect(back.styleAt(back.activeSheetId, 0, 1).color).toBe(C_abcdef);
 });
 
 it.each([26, 43.5, 71])('retains fixed %spx default heights on materialized rows without expanding sparse sheets', async defaultRowHeight => {
   const wb = new Workbook({ sheets: [{ name: 'Heights', rows: 1048576, defaultRowHeight,
     rowHeights: { 4: 87 }, hiddenRows: [6], rowStyles: { 8: { italic: true } },
-    cells: { '0,0': { v: 'Ordinary' }, '2,1': { s: { bg: '#abcdef' } },
+    cells: { '0,0': { v: 'Ordinary' }, '2,1': { s: { bg: C_abcdef } },
       '10,2': { v: 'Large\nwrapped text', s: { size: 64, wrap: true } }, '900000,0': { v: 'Far away' } },
   }] });
   const file = await exported(wb);
@@ -166,14 +167,14 @@ it.each([26, 43.5, 71])('retains fixed %spx default heights on materialized rows
 it('exports native tables with custom stripes and escaped headers', async () => {
   const wb = new Workbook({ sheets: [{ name: 'Data', cells: { '0,0': { v: 'Item & type' }, '0,1': { v: 'Price' }, '1,0': { v: 'A' }, '1,1': { v: 5 } },
     tables: [{ name: 'Sales', range: { r1: 0, c1: 0, r2: 4, c2: 1 }, style: 'custom', banded: true,
-      customStyle: { headerRow: { bg: '#000000', color: '#ffffff', bold: true }, firstRowStripe: { bg: '#d9d9d9' } } }] }] });
+      customStyle: { headerRow: { bg: '#000000', color: C_ffffff, bold: true }, firstRowStripe: { bg: C_d9d9d9 } } }] }] });
   const file = await exported(wb), table = file.xml('/xl/tables/table1.xml');
   expect(table.querySelector('tableColumn').getAttribute('name')).toBe('Item & type');
   expect(table.querySelector('table').getAttribute('ref')).toBe('A1:B5');
   expect(file.styles.querySelector('tableStyleElement[type="firstRowStripe"]')).not.toBeNull();
   const back = await file.external(), t = back.activeSheet.tables[0];
   expect(t.name).toBe('Sales');
-  expect(t.customStyle.firstRowStripe.bg).toBe('#d9d9d9');
+  expect(t.customStyle.firstRowStripe.bg).toBe(C_d9d9d9);
 });
 
 it('exports imported charts as native DrawingML with live sources and updated values', async () => {
@@ -186,7 +187,7 @@ it('exports imported charts as native DrawingML with live sources and updated va
   const back = await file.external(), ch = back.activeSheet.charts[0];
   expect(ch.type).toBe('line');
   expect(ch.title).toBe('Daily average & sample mean');
-  expect(ch.appearance.lines[0].markerFill).toBe('#ffffff');
+  expect(ch.appearance.lines[0].markerFill).toBe(C_ffffff);
   expect(chartData(back, back.activeSheetId, ch).series[0].values).toEqual([5.8, 4.2, 2]);
 });
 
@@ -215,7 +216,7 @@ it('embeds pictures with their placement and keeps existing hyperlink and commen
 
 it('keeps number-format literals intact when extending the native style table', async () => {
   const code = '0.0" $& $` $\' <tag>"';
-  const wb = new Workbook({ sheets: [{ name: 'Data', cells: { '0,0': { v: 12, s: { fmt: 'custom', code, bg: '#ffeeee' } } } }] });
+  const wb = new Workbook({ sheets: [{ name: 'Data', cells: { '0,0': { v: 12, s: { fmt: 'custom', code, bg: C_ffeeee } } } }] });
   const file = await exported(wb);
   const xf = file.style('A1').xf;
   expect(file.styles.querySelector(`numFmt[numFmtId="${xf.getAttribute('numFmtId')}"]`).getAttribute('formatCode')).toBe(code);

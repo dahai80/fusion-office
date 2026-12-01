@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { editorView } from '../src/views/editor.js';
 import { Doc } from '../src/lib/doc.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 // Text entered with Alt+Enter turns wrapping on so the row can show every
 // line; text pasted with line breaks arrives the same way instead of clipped.
@@ -70,10 +71,10 @@ describe('pasting text with line breaks', () => {
   });
 
   it('wraps a multi-line cell of a pasted web table, with formatting or values only', async () => {
-    const html = '<table><tr><td style="color:#ff0000">a<br>b</td><td>c</td></tr></table>';
+    const html = '<table><tr><td style="color:' + C_ff0000 + '">a<br>b</td><td>c</td></tr></table>';
     const { wb, id, paste, pasteSpecial } = await mount({ read: async () => [{ types: ['text/html'], getType: async () => ({ text: async () => html }) }] });
     paste('A1', { 'text/html': html });
-    expect(wb.getCell(id, 0, 0)).toEqual({ v: 'a\nb', f: null, s: { color: '#ff0000', wrap: true } });
+    expect(wb.getCell(id, 0, 0)).toEqual({ v: 'a\nb', f: null, s: { color: C_ff0000, wrap: true } });
     await pasteSpecial('A3', 'Values only');
     expect(wb.getCell(id, 2, 0)).toEqual({ v: 'a\nb', f: null, s: { wrap: true } });
     expect(wb.getCell(id, 2, 1)).toEqual({ v: 'c', f: null, s: undefined });

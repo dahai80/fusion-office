@@ -8,6 +8,7 @@ import { colName } from './cell.js';
 import { chartData } from './charts.js';
 import { quoteSheet } from './refs.js';
 import { CHART_LINE_GREY, CHART_TEXT_GREY, excelChartAppearance, subtypeOf } from './chart-subtypes.js';
+import { C_7f7f7f, C_a6a6a6, C_d9d9d9, C_f2f2f2, C_f7f7f7, C_ffffff } from '../tokens/colors.js';
 
 const PIE = new Set(['pie', 'donut']);
 const BARS = new Set(['column', 'bar', 'combo', 'histogram', 'waterfall']);
@@ -221,22 +222,22 @@ export function chartStylePatch(chart, id, { seriesCount = 1 } = {}) {
     patch.labels = true;
     if (a.pie) a.pie = { ...a.pie, labels: { ...a.pie.labels, value: true, position: position === 'inEnd' ? 'inEnd' : 'bestFit' } };
     a.valueLabels = Array.from({ length: seriesCount }, (_, i) => ({ hidden: [], ...(old.valueLabels?.[i] || {}), show: true,
-      style: { ...a.xStyle, color: position === 'inEnd' && BARS.has(chart.type) ? '#ffffff' : a.xStyle.color }, position: BARS.has(chart.type) ? position : null }));
+      style: { ...a.xStyle, color: position === 'inEnd' && BARS.has(chart.type) ? C_ffffff : a.xStyle.color }, position: BARS.has(chart.type) ? position : null }));
   };
   switch (id) {
     case 1: patch.gridlines = true; patch.labels = false; a.valueLabels = (old.valueLabels || []).map(l => ({ ...l, show: false })); break;
     case 2: patch.gridlines = false; a.hideYAxis = true; labels('inEnd'); if (a.gapWidth != null && !chart.stacked) a.gapWidth = 80; break;
     case 3: patch.gridlines = true; a.gridlineStyles = { y: { color: CHART_LINE_GREY, width: 1 } }; if (a.gapWidth != null) Object.assign(a, { gapWidth: 60, overlap: chart.stacked ? 100 : 0 });
       a.titleStyle = { ...a.titleStyle, bold: true }; break;
-    case 4: patch.gridlines = true; a.plotFill = '#f2f2f2'; a.gridlineStyles = { y: { color: '#ffffff', width: 1.5 } }; break;
-    case 5: patch.gridlines = true; a.borderColor = '#a6a6a6'; a.plotStroke = '#d9d9d9'; a.bars = Array.from({ length: seriesCount }, () => ({ stroke: '#ffffff', strokeWidth: 1, points: [] }));
-      if (a.pie) a.pie = { ...a.pie, stroke: '#ffffff', strokeWidth: 2 }; break;
+    case 4: patch.gridlines = true; a.plotFill = C_f2f2f2; a.gridlineStyles = { y: { color: C_ffffff, width: 1.5 } }; break;
+    case 5: patch.gridlines = true; a.borderColor = C_a6a6a6; a.plotStroke = C_d9d9d9; a.bars = Array.from({ length: seriesCount }, () => ({ stroke: C_ffffff, strokeWidth: 1, points: [] }));
+      if (a.pie) a.pie = { ...a.pie, stroke: C_ffffff, strokeWidth: 2 }; break;
     case 6: patch.gridlines = true; a.background = '#404040'; a.borderColor = '#404040'; a.gridlineStyles = { y: { color: '#595959', width: 1 } };
-      a.axisStyles = { ...a.axisStyles, x: { ...(a.axisStyles?.x || {}), color: '#7f7f7f' } }; text('#d9d9d9');
+      a.axisStyles = { ...a.axisStyles, x: { ...(a.axisStyles?.x || {}), color: C_7f7f7f } }; text(C_d9d9d9);
       if (a.pie) a.pie = { ...a.pie, stroke: '#404040' }; break;
-    case 7: patch.gridlines = true; a.plotFill = '#f7f7f7'; a.xGridlines = true; a.gridlineStyles = { x: { color: CHART_LINE_GREY, width: 1 }, y: { color: CHART_LINE_GREY, width: 1 } };
+    case 7: patch.gridlines = true; a.plotFill = C_f7f7f7; a.xGridlines = true; a.gridlineStyles = { x: { color: CHART_LINE_GREY, width: 1 }, y: { color: CHART_LINE_GREY, width: 1 } };
       a.titleStyle = { ...a.titleStyle, size: Math.round(a.titleStyle.size * 1.15 * 100) / 100 }; break;
-    case 8: patch.gridlines = false; a.border = true; a.borderColor = 'none'; a.axisStyles = { ...a.axisStyles, x: { ...(a.axisStyles?.x || {}), color: '#7f7f7f' } };
+    case 8: patch.gridlines = false; a.border = true; a.borderColor = 'none'; a.axisStyles = { ...a.axisStyles, x: { ...(a.axisStyles?.x || {}), color: C_7f7f7f } };
       labels('outEnd'); text('#404040'); break;
     default: break;
   }

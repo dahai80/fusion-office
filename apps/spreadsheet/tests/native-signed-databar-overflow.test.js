@@ -3,14 +3,15 @@ import {dataBar} from '../src/core/condformat.js';
 import {Workbook} from '../src/core/workbook.js';
 import {workbookFromFile,workbookToXlsx} from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
-const base={type:'databar',barMode:'extended',barMinLength:0,barMaxLength:100,barColor:'#638ec6'};
+import { C_638ec6, C_ff0000 } from '../src/tokens/colors.js';
+const base={type:'databar',barMode:'extended',barMinLength:0,barMaxLength:100,barColor:C_638ec6};
 // Excel controls: symmetric/asymmetric, numeric/reference,
 // reversed bounds, custom lengths, candidates near and beyond the high stop.
 it.each([[-1.5e308,5e307],[-1e308,1e308],[-1.7e308,1e307],[-Number.MAX_VALUE,Number.MAX_VALUE]])('automatic overflowing domain %s/%s collapses at the upper stop',(lo,hi)=>{
  for(const [min,max]of [[lo,hi],[hi,lo]])for(const [value,fraction]of [[lo,0],[-1,0],[0,0],[hi/2,0],[hi*(1-1e-12),0],[hi,.5],...(hi<Number.MAX_VALUE?[[hi*(1+1e-12),1]]:[])]){
   const paint=dataBar({...base,barAxisPosition:'automatic'},value,min,max);
   expect(paint.bar).toBe(fraction);expect(paint.barStart).toBe(0);expect(paint.barAxis).toBeUndefined();
-  expect(paint.barColor).toBe(value<0?'#ff0000':'#638ec6');
+  expect(paint.barColor).toBe(value<0?C_ff0000:C_638ec6);
  }
 });
 it('keeps the automatic axis margin, minimum lengths and mirrored direction during overflow',()=>{

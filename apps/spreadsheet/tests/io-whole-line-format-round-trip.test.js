@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx, workbookToOds } from '../src/core/io.js';
+import { C_ffeeee } from '../src/tokens/colors.js';
 
 /**
  * Whole-line defaults remain on their lines rather than narrowing to stored
@@ -15,7 +16,7 @@ function book() {
   const id = wb.sheets[0].id;
   wb.setInput(id, 0, 0, 'Item');
   wb.setInput(id, 0, 1, 'Price');
-  wb.applyStyle(id, wholeCol(wb, id, 1), { fmt: 'currency', cur: 'USD', dec: 2, bg: '#ffeeee' });
+  wb.applyStyle(id, wholeCol(wb, id, 1), { fmt: 'currency', cur: 'USD', dec: 2, bg: C_ffeeee });
   wb.applyStyle(id, wholeRow(wb, id, 7), { bold: true });
   wb.ensureSize(id, 400, 26);
   wb.setInput(id, 200, 1, '7');
@@ -32,7 +33,7 @@ describe.each(['xlsx', 'ods'])('a whole-line format through a .%s round trip', (
   it('comes back on the line, so a value typed below the stored cells still takes it', async () => {
     const { wb } = book();
     const again = await reopen(wb, kind);
-    expect(again.wb.sheet(again.id).colStyles.get(1)).toMatchObject({ fmt: 'currency', cur: 'USD', dec: 2, bg: '#ffeeee' });
+    expect(again.wb.sheet(again.id).colStyles.get(1)).toMatchObject({ fmt: 'currency', cur: 'USD', dec: 2, bg: C_ffeeee });
     expect(again.wb.sheet(again.id).rowStyles.get(7)).toEqual({ bold: true });
     expect(again.wb.getDisplay(again.id, 200, 1)).toBe('$7.00');
     again.wb.ensureSize(again.id, 400, 26);

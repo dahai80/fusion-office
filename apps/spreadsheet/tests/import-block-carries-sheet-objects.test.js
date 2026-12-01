@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
 import { openImportPlacementDialog, placeImport } from '../src/ui/importdialog.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_ffeeaa } from '../src/tokens/colors.js';
 
 vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 
@@ -25,7 +26,7 @@ function source() {
   other.addValidation(id, { range: parseRange('B4'), type: 'formula', source: '=B4>B3', strict: true });
   other.setInput(id, 3, 1, '7');
   other.setInput(id, 3, 3, '9');
-  other.addRule(id, { range: parseRange('D4'), type: 'gt', value: 5, style: { bg: '#ffeeaa' } });
+  other.addRule(id, { range: parseRange('D4'), type: 'gt', value: 5, style: { bg: C_ffeeaa } });
   other.addRule(id, { range: parseRange('B3:B4'), type: 'formula', value: '=B3>$D$4', style: { bold: true } });
   other.mergeCells(id, parseRange('E9:F9')); // outside the block: stays behind
   other.setRowHeight(id, 2, 48);
@@ -52,10 +53,10 @@ it.each([['append', 1, 0], ['cell', 4, 2]])('carries merges, notes, validations 
     { range: { r1: 3 + dr, c1: 1 + dc, r2: 3 + dr, c2: 1 + dc }, type: 'formula', source: `=${cellAt(3 + dr, 1 + dc)}>${cellAt(2 + dr, 1 + dc)}`, strict: true },
   ]);
   expect(sheet.rules.map(({ id: _, ...rule }) => rule)).toEqual([
-    { range: { r1: 3 + dr, c1: 3 + dc, r2: 3 + dr, c2: 3 + dc }, type: 'gt', value: 5, style: { bg: '#ffeeaa' } },
+    { range: { r1: 3 + dr, c1: 3 + dc, r2: 3 + dr, c2: 3 + dc }, type: 'gt', value: 5, style: { bg: C_ffeeaa } },
     { range: { r1: 2 + dr, c1: 1 + dc, r2: 3 + dr, c2: 1 + dc }, type: 'formula', value: `=${cellAt(2 + dr, 1 + dc)}>$D$4`, style: { bold: true } },
   ]);
-  expect(wb.conditionalStyle(id, 3 + dr, 3 + dc, 9)).toMatchObject({ bg: '#ffeeaa' });
+  expect(wb.conditionalStyle(id, 3 + dr, 3 + dc, 9)).toMatchObject({ bg: C_ffeeaa });
   expect(wb.listOptionsFor(id, sheet.validations[0])).toEqual(['x', 'y']);
   expect(new Set(sheet.validations.map((v) => v.id)).size).toBe(2);
   expect(new Set(sheet.rules.map((v) => v.id)).size).toBe(2);

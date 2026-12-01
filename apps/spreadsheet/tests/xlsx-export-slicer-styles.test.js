@@ -3,11 +3,12 @@ import { appendSlicerStyles, slicerPaintXml } from '../src/core/xlsx-export-slic
 import { readSlicerPaint, resolveSlicerPaint } from '../src/core/slicer-paint.js';
 import { readSlicerStyles } from '../src/core/slicer-styles.js';
 import { modelChildren, parseModelXml } from '../src/core/data-model-metadata.js';
+import { C_abcdef } from '../src/tokens/colors.js';
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const X14 = 'http://schemas.microsoft.com/office/spreadsheetml/2009/9/main';
 const sheet = body => `<styleSheet xmlns="${MAIN}">${body}</styleSheet>`;
 const children = (node, name, ns = MAIN) => modelChildren(node, name, ns);
-const gradient = { type: 'linear', degree: -90, stops: [{ position: 0, color: '#123456' }, { position: .5, color: '#abcdef' }, { position: .5, color: '#654321' }] };
+const gradient = { type: 'linear', degree: -90, stops: [{ position: 0, color: '#123456' }, { position: .5, color: C_abcdef }, { position: .5, color: '#654321' }] };
 
 it('preserves a themed solid slicer fill while resolving its display paint', () => {
   const paint = { bg: { theme: 4, base: '#286844', rgb: '#286844' } };
@@ -38,14 +39,14 @@ it('keeps compatible theme font identity and projects foreign palettes to RGB', 
   expect(slicerPaintXml({ color: 'windowtext' })).toContain('auto="1"');
 });
 it('escapes font names and serializes all six edges in schema order', () => {
-  const xml = slicerPaintXml({ font: 'A & B', bl: true, br: true, bt: true, bb: true, bv: true, bh: false, bs: 'dotted', bc: '#abcdef' });
+  const xml = slicerPaintXml({ font: 'A & B', bl: true, br: true, bt: true, bb: true, bv: true, bh: false, bs: 'dotted', bc: C_abcdef });
   expect(xml).toContain('A &amp; B');
   const root = parseModelXml(xml), border = children(root, 'border')[0];
   expect(Array.from(border.childNodes).map(n => n.localName)).toEqual(['left', 'right', 'top', 'bottom', 'vertical', 'horizontal']);
 });
 it('appends both DXF collections without changing existing indexes, style names or extensions', () => {
   const source = sheet(`<dxfs count="1"><dxf><font><b/></font></dxf></dxfs><tableStyles count="1" defaultTableStyle="TableStyleMedium2"><tableStyle name="puterslicerstyle1" table="1"/></tableStyles><colors/><extLst><ext uri="other"><other xmlns="urn:other"/></ext></extLst>`);
-  const paint = { frame: { wholeTable: { bg: '#abcdef' }, headerRow: { bold: true } }, items: { selectedItemWithData: { gradient }, hoveredSelectedItemWithData: { bold: false } } };
+  const paint = { frame: { wholeTable: { bg: C_abcdef }, headerRow: { bold: true } }, items: { selectedItemWithData: { gradient }, hoveredSelectedItemWithData: { bold: false } } };
   const result = appendSlicerStyles(source, [paint, paint, { frame: {}, items: { selectedItemWithData: { gradient } } }]);
   expect(result.names).toEqual(['PuterSlicerStyle2', 'PuterSlicerStyle2', 'PuterSlicerStyle3']);
   const root = parseModelXml(result.xml), parsed = readSlicerStyles(root, result.names);

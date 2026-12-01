@@ -30,6 +30,7 @@ import { upperName } from './formula/tokenizer.js';
 import { dataBounds } from './aiformula.js';
 import { cellFromInput } from './workbook.js';
 import { getThread } from './comments.js';
+import { C_1f6feb, C_4a8dff, C_8fb8ff, C_fef3c7, C_ffffff } from '../tokens/colors.js';
 
 /** A request the workbook refused, in words the model can act on. */
 export class ToolError extends Error {}
@@ -777,7 +778,7 @@ function colorArg(value, what) {
   if (value == null) return undefined;
   const v = String(value).trim();
   if (v === 'none' || v === '') return null;
-  if (!HEX.test(v)) throw new ToolError(`${what} must be a color like "#1f6feb", or "none".`);
+  if (!HEX.test(v)) throw new ToolError(`${what} must be a color like "${C_1f6feb}", or "none".`);
   return v.toLowerCase();
 }
 
@@ -1000,12 +1001,12 @@ function addConditionalFormat(wb, args, env) {
     return n;
   };
   if (type === 'scale') {
-    rule.from = colorArg(args.min_color, 'min_color') || '#ffffff';
-    rule.to = colorArg(args.max_color, 'max_color') || '#4a8dff';
+    rule.from = colorArg(args.min_color, 'min_color') || C_ffffff;
+    rule.to = colorArg(args.max_color, 'max_color') || C_4a8dff;
     const mid = colorArg(args.mid_color, 'mid_color');
     if (mid) rule.mid = mid;
   } else if (type === 'databar') {
-    rule.barColor = colorArg(args.bar_color, 'bar_color') || '#8fb8ff';
+    rule.barColor = colorArg(args.bar_color, 'bar_color') || C_8fb8ff;
   } else {
     if (NUMERIC_RULES.has(type)) rule.value = numeric(args.value, 'value');
     else if (type === 'formula') {
@@ -1022,7 +1023,7 @@ function addConditionalFormat(wb, args, env) {
     const fill = colorArg(args.fill_color, 'fill_color');
     const color = colorArg(args.font_color, 'font_color');
     rule.style = { ...(fill ? { bg: fill } : {}), ...(color ? { color } : {}), ...(args.bold ? { bold: true } : {}) };
-    if (!rule.style.bg && !rule.style.color && !rule.style.bold) rule.style.bg = '#fef3c7';
+    if (!rule.style.bg && !rule.style.color && !rule.style.bold) rule.style.bg = C_fef3c7;
   }
   let id;
   wb.transaction('AI edit', () => { id = wb.addRule(sheetId, rule); });

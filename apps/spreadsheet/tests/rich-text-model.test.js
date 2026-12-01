@@ -5,6 +5,7 @@ import { readXlsxRichText, richTextXml } from '../src/core/xlsx-rich-text.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
 import { MAX_TEXT } from '../src/core/cell.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 const cell = () => ({ v: 'Code — description', f: null, richText: [
   { text: 'Code', s: { bold: true, font: 'trebuchet', size: 16 } },
@@ -64,7 +65,7 @@ it('cell-wide font edits override only those character properties', () => {
 it('rejects stale/malformed text and arbitrary non-font properties', () => {
   expect(normalizeRichText(cell().richText, 'different')).toBeNull();
   expect(normalizeRichText([{ text: 3 }], '3')).toBeNull();
-  expect(normalizeRichText([{ text: 'a', s: { bg: '#ff0000', size: Infinity, font: 'font:Safe', bold: true } }], 'a'))
+  expect(normalizeRichText([{ text: 'a', s: { bg: C_ff0000, size: Infinity, font: 'font:Safe', bold: true } }], 'a'))
     .toEqual([{ text: 'a', s: { font: 'font:Safe', bold: true } }]);
   expect(editRichText([{ text: '😀', s: { bold: true } }, { text: 'x', s: { italic: true } }], '😀x', '😃x'))
     .toEqual([{ text: '😃', s: { bold: true } }, { text: 'x', s: { italic: true } }]);

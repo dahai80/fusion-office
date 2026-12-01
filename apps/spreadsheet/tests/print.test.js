@@ -4,6 +4,7 @@ import { buildPrintTable, buildPrintSheet, buildPrintRoot, printTextParts, split
 import { Workbook, DEFAULT_ROW_HEIGHT } from '../src/core/workbook.js';
 import { parseCellRef, parseRange } from '../src/core/cell.js';
 import { getLocale, setLocale } from '../src/core/format.js';
+import { C_eeeeee, C_ff0000, C_ffffff } from '../src/tokens/colors.js';
 
 describe('print table', () => {
   it('renders the used range with displayed values and styles, skipping hidden lines', () => {
@@ -12,7 +13,7 @@ describe('print table', () => {
     const set = (a1, v) => { const { r, c } = parseCellRef(a1); wb.setInput(id, r, c, v); };
     set('A1', 'Item'); set('B1', 'Amount'); set('C1', 'Note');
     set('A2', 'Rent'); set('B2', '1500'); set('B3', '=B2*2'); set('B4', '=1/0');
-    wb.applyStyle(id, parseRange('A1:C1'), { bold: true, bg: '#eeeeee' });
+    wb.applyStyle(id, parseRange('A1:C1'), { bold: true, bg: C_eeeeee });
     wb.applyStyle(id, parseRange('B2:B3'), { fmt: 'currency', dec: 0 });
     wb.applyBorders(id, parseRange('A1:C4'), 'outer');
     wb.setHidden(id, 'col', [2], true);
@@ -68,7 +69,7 @@ describe('print table', () => {
     wb.setInput(id, 0, 0, 'Item'); wb.setInput(id, 0, 1, 'Qty');
     wb.setInput(id, 1, 0, 'a'); wb.setInput(id, 1, 1, '10');
     wb.setInput(id, 2, 0, 'b'); wb.setInput(id, 2, 1, '2');
-    wb.addRule(id, { range: parseRange('B2:B3'), type: 'gt', value: 5, style: { bg: '#ff0000', color: '#ffffff' } });
+    wb.addRule(id, { range: parseRange('B2:B3'), type: 'gt', value: 5, style: { bg: C_ff0000, color: C_ffffff } });
     wb.addTable(id, parseRange('A1:B3'), { name: 'T', style: 'blue' });
     const table = buildPrintTable(wb, id);
     const rows = [...table.querySelectorAll('tr')];

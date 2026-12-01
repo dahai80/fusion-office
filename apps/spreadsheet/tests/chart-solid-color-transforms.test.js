@@ -4,15 +4,16 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { chartData } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { chartXlsx } from './helpers/xlsx-chart-fixture.js';
+import { C_0a2b3d, C_8898a0, C_90b0c0, C_c0c0c0 } from '../src/tokens/colors.js';
 const get = (zip, path) => new TextDecoder().decode(X.CFB.find(zip, path).content);
 const set = (zip, path, xml) => X.CFB.utils.cfb_add(zip, path, new TextEncoder().encode(xml));
 const bytes = zip => X.CFB.write(zip, { type: 'array', fileType: 'zip' });
 it.each([
-  ['theme shade', '<a:schemeClr val="tx2"><a:shade val="50000"/></a:schemeClr>', '#0a2b3d'],
-  ['RGB tint', '<a:srgbClr val="206080"><a:tint val="50000"/></a:srgbClr>', '#90b0c0'],
+  ['theme shade', '<a:schemeClr val="tx2"><a:shade val="50000"/></a:schemeClr>', C_0a2b3d],
+  ['RGB tint', '<a:srgbClr val="206080"><a:tint val="50000"/></a:srgbClr>', C_90b0c0],
   ['preset shade', '<a:prstClr val="blue"><a:shade val="50000"/></a:prstClr>', '#000080'],
-  ['system luminance offset', '<a:sysClr val="window" lastClr="808080"><a:lumOff val="25000"/></a:sysClr>', '#c0c0c0'],
-  ['ordered shade then tint', '<a:srgbClr val="206080"><a:shade val="50000"/><a:tint val="50000"/></a:srgbClr>', '#8898a0'],
+  ['system luminance offset', '<a:sysClr val="window" lastClr="808080"><a:lumOff val="25000"/></a:sysClr>', C_c0c0c0],
+  ['ordered shade then tint', '<a:srgbClr val="206080"><a:shade val="50000"/><a:tint val="50000"/></a:srgbClr>', C_8898a0],
   ['ordered tint then shade', '<a:srgbClr val="206080"><a:tint val="50000"/><a:shade val="50000"/></a:srgbClr>', '#485860'],
   ['saturation', '<a:srgbClr val="206080"><a:sat val="0"/></a:srgbClr>', '#505050'],
 ])('applies %s to chart solid colors and preserves rendering, native export and duplication', async (_name, color, expected) => {

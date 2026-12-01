@@ -10,6 +10,7 @@ import { parseXlsxMetadata } from '../src/core/xlsx-metadata-codec.js';
 import { writeExportMetadata } from '../src/core/xlsx-export-meta.js';
 import { MAX_COL } from '../src/core/refs.js';
 import { sameBook } from '../src/lib/drafts.js';
+import { C_4f81bd, C_abcdef } from '../src/tokens/colors.js';
 
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const kinds = [
@@ -94,10 +95,10 @@ it('retains a blank cell’s nonempty XF-zero fill instead of the vendor’s res
     patch: { '/xl/styles.xml': xml => xml.replace(/<cellXfs\b[^>]*>[\s\S]*?<\/cellXfs>/,
       '<cellXfs count="1"><xf fontId="0" fillId="2" borderId="0" numFmtId="0"/></cellXfs>') } });
   const wb = await workbookFromFile(src), cell = wb.getCell(wb.activeSheetId, 5, 5);
-  expect(cell.s.bg).toMatchObject({ theme: 4, rgb: '#4f81bd' });
+  expect(cell.s.bg).toMatchObject({ theme: 4, rgb: C_4f81bd });
   expect(cell.s.nativeFill.paint).toBe(cell.s.bg);
   const back = await workbookFromFile((await output(wb, true)).finish());
-  expect(back.styleAt(back.activeSheetId, 5, 5).bg).toMatchObject({ theme: 4, rgb: '#4f81bd' });
+  expect(back.styleAt(back.activeSheetId, 5, 5).bg).toMatchObject({ theme: 4, rgb: C_4f81bd });
 });
 
 it('replaces same-color bindings on user edits and restores the exact resource on undo', async () => {
@@ -176,11 +177,11 @@ it('adopts resources from older private metadata without freezing partial row or
   expect(back.getCell(id, 4, 2).s).toBeUndefined();
   expect(back.getCell(id, 2, 2).s).toEqual({ italic: true });
   expect(back.activeSheet.colStyles.get(2).nativeFill.paint).toBe('#345678');
-  back.applyStyle(id, { r1: 0, c1: 2, r2: 1048575, c2: 2 }, { bg: '#abcdef' });
-  expect(back.styleAt(id, 4, 2)).toMatchObject({ bold: true, bg: '#abcdef' });
-  expect(back.styleAt(id, 2, 2)).toMatchObject({ italic: true, bg: '#abcdef' });
+  back.applyStyle(id, { r1: 0, c1: 2, r2: 1048575, c2: 2 }, { bg: C_abcdef });
+  expect(back.styleAt(id, 4, 2)).toMatchObject({ bold: true, bg: C_abcdef });
+  expect(back.styleAt(id, 2, 2)).toMatchObject({ italic: true, bg: C_abcdef });
   const again = await workbookFromFile((await output(back)).finish());
-  expect(again.styleAt(again.activeSheetId, 4, 2)).toMatchObject({ bold: true, bg: '#abcdef' });
+  expect(again.styleAt(again.activeSheetId, 4, 2)).toMatchObject({ bold: true, bg: C_abcdef });
 });
 
 it.each(kinds.slice(3))('rebases all palette colors in a copied %s without changing geometry or source ownership', async (_name, body) => {
@@ -190,7 +191,7 @@ it.each(kinds.slice(3))('rebases all palette colors in a copied %s without chang
   const out = await output(target, true), xml = xlsxElements(xlsxElements(out.styles, 'fills')[0], 'fill')[out.cell('C3')];
   expect(xml).not.toContain('theme="4"'); expect(xml).toContain('rgb="FF4F81BD"');
   expect(xml).toContain(_name === 'pattern' ? 'patternType="darkTrellis"' : 'left="0.2"');
-  expect(wb.getCell(id, 2, 2).s.nativeFill.palette.theme[4]).toBe('#4f81bd');
+  expect(wb.getCell(id, 2, 2).s.nativeFill.palette.theme[4]).toBe(C_4f81bd);
   const back = await workbookFromFile(out.finish()); expect(back.getCell(back.activeSheetId, 2, 2).s.nativeFill.xml).toContain('rgb="FF4F81BD"');
 });
 

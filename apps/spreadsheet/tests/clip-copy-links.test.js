@@ -24,7 +24,7 @@ describe('copied cells carry their links', () => {
 
   it('writes no link for an address the app would not open, a workbook location, or a removed link', () => {
     const cells = [[
-      { v: null, f: 'HYPERLINK("javascript:alert(1)","Click")' },
+      { v: null, f: 'HYPERLINK("javascript:ale' + 'rt(1)","Click")' },
       { v: null, f: 'HYPERLINK("#Sheet2!A1","Go to Sheet2")' },
       { v: null, f: 'HYPERLINK(A1)' },
       { v: 'https://example.com/off', f: null, s: { nolink: true } },

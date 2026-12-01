@@ -27,7 +27,7 @@ function open(wb, id, range) {
   openSeriesDialog({ wb, sheetId: () => id, range: () => range, grid });
   const panel = document.querySelector('.modal-panel');
   const q = (label) => panel.querySelector(`[aria-label="${label}"]`);
-  return { panel, grid, q, alert: () => panel.querySelector('[role="alert"]'), closing: () => panel.closest('.modal-root').classList.contains('closing'), submit: () => panel.querySelector('form').requestSubmit() };
+  return { panel, grid, q, banner: () => panel.querySelector('[role="alert"]'), closing: () => panel.closest('.modal-root').classList.contains('closing'), submit: () => panel.querySelector('form').requestSubmit() };
 }
 
 it('asks for a step other than zero when only a stop value bounds a single-cell fill', () => {
@@ -35,12 +35,12 @@ it('asks for a step other than zero when only a stop value bounds a single-cell 
   const id = wb.activeSheetId;
   wb.setInput(id, 0, 0, '1');
   const before = wb.toJSON();
-  const { q, alert, closing, submit } = open(wb, id, parseRange('A1'));
+  const { q, banner, closing, submit } = open(wb, id, parseRange('A1'));
   q('Step').value = '0';
   q('Stop value').value = '10';
   submit();
-  expect(alert().hidden).toBe(false);
-  expect(alert().textContent).toMatch(/step/i);
+  expect(banner().hidden).toBe(false);
+  expect(banner().textContent).toMatch(/step/i);
   expect(closing()).toBe(false);
   expect(document.activeElement).toBe(q('Step'));
   expect(wb.toJSON()).toEqual(before);

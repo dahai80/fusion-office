@@ -5,6 +5,7 @@ import { openConditionalFormatting } from '../src/ui/condformat.js';
 import { openValidationManager } from '../src/ui/validation.js';
 import { openProtectedRanges } from '../src/ui/protect.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_fef3c7 } from '../src/tokens/colors.js';
 
 vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 beforeEach(() => {
@@ -28,7 +29,7 @@ function workbook() {
 }
 
 it.each([
-  ['Conditional formatting', 'Apply to range', (wb, id) => { wb.addRule(id, { range: dataRange, type: 'gt', value: 10, style: { bg: '#fef3c7' } }); openConditionalFormatting({ wb, sheetId: () => id, range: () => dataRange, grid: grid() }); }],
+  ['Conditional formatting', 'Apply to range', (wb, id) => { wb.addRule(id, { range: dataRange, type: 'gt', value: 10, style: { bg: C_fef3c7 } }); openConditionalFormatting({ wb, sheetId: () => id, range: () => dataRange, grid: grid() }); }],
   ['Data validation', 'Apply to range', (wb, id) => { wb.addValidation(id, { range: dataRange, type: 'list', source: 'a, b' }); openValidationManager({ wb, sheetId: () => id, range: () => dataRange, grid: grid() }); }],
   ['Protected ranges', 'Range', (wb, id) => { wb.protectRange(id, { r1: 0, c1: 3, r2: 4, c2: 3 }, ''); openProtectedRanges({ wb, sheetId: () => id, range: () => dataRange, grid: grid() }); }],
 ])('%s: Cancel edit hands the focus to the range field', (_, label, open) => {

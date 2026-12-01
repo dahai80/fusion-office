@@ -13,6 +13,7 @@ import { parseRange, rangeName } from '../core/cell.js';
 import { changeSubtypePatch } from '../core/chart-subtypes.js';
 import { describeRange } from '../core/aiformula.js';
 import * as P from '../lib/puter.js';
+import { C_918f88, C_c22a2a } from '../tokens/colors.js';
 
 // The sample of the data range a chart suggestion quotes: 10 rows by 5 columns, 50 cells at most.
 const SUGGEST_ROWS = 10;
@@ -154,7 +155,7 @@ export function openChartDialog(ctx, { chart = null, range = null, type = null }
     // The row is rebuilt only when the series change. A colour being picked keeps its own
     // input, or the browser's colour popup would close after every step of the drag.
     const key = `${pieLike}|${names.join('\u0000')}`;
-    const fallbackFor = (i) => (draft.type === 'waterfall' && i === 1 ? '#c22a2a' : draft.type === 'waterfall' && i === 2 ? '#918f88' : null);
+    const fallbackFor = (i) => (draft.type === 'waterfall' && i === 1 ? C_c22a2a : draft.type === 'waterfall' && i === 2 ? C_918f88 : null);
     const syncValues = () => {
       colorsRow.querySelectorAll('input.chart-color-input').forEach((input, i) => {
         const value = draft.colors?.[i] || fallbackFor(i) || seriesColor(draft, i);

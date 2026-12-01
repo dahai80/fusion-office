@@ -4,14 +4,15 @@ import { Workbook } from '../src/core/workbook.js';
 import { openConditionalFormatting } from '../src/ui/condformat.js';
 import { closeAllModals } from '../src/ui/modal.js';
 import { cellsToHtml, parseHtmlClipboard } from '../src/core/clipboard.js';
+import { C_638ec6, C_ffffff } from '../src/tokens/colors.js';
 vi.mock('../src/ui/toast.js',()=>({toast:vi.fn()}));
 beforeEach(()=>{vi.stubGlobal('matchMedia',()=>({matches:true}));document.body.innerHTML='<div id="app"></div>';});
 afterEach(()=>{closeAllModals();vi.unstubAllGlobals();document.body.replaceChildren();});
 function open(type='scale'){
  const wb=new Workbook(),id=wb.activeSheetId,range={r1:0,c1:0,r2:2,c2:0};
  [1,5,10].forEach((v,r)=>wb.setInput(id,r,0,String(v)));
- wb.addRule(id,type==='scale'?{type,range,from:'#000000',to:'#ffffff',scaleMinType:'min',scaleMaxType:'percentile',scaleMax:'90',statisticsRange:'$A$1:$A$3'}
- :{type,range,barMode:'extended',barMinFormulaType:'autoMin',barMaxFormulaType:'autoMax',barColor:'#638ec6',statisticsRange:'$A$1:$A$3'});
+ wb.addRule(id,type==='scale'?{type,range,from:'#000000',to:C_ffffff,scaleMinType:'min',scaleMaxType:'percentile',scaleMax:'90',statisticsRange:'$A$1:$A$3'}
+ :{type,range,barMode:'extended',barMinFormulaType:'autoMin',barMaxFormulaType:'autoMax',barColor:C_638ec6,statisticsRange:'$A$1:$A$3'});
  const {panel}=openConditionalFormatting({wb,sheetId:()=>id,range:()=>range,grid:{focus(){}}});panel.querySelector('.names-main').click();
  return {wb,id,panel,field:label=>panel.querySelector(`[aria-label="${label}"]`),submit:()=>panel.querySelector('form').requestSubmit()};
 }
@@ -46,7 +47,7 @@ it('carries scalar native threshold types in app-to-app HTML and keeps them live
  const html=cellsToHtml([['1'],['5']],cells,null,null,{r:0,c:0},{conditionalFormats});const copied=parseHtmlClipboard(html,'1\n5');
  wb.pasteCells(id,copied.cells,0,3,copied.origin,null,{conditionalFormats:copied.conditionalFormats});
  expect(wb.activeSheet.rules[0].scaleMinType).toBe('min');expect(wb.conditionalStyle(id,0,3,1)?.bg).toBe('#000000');
- wb.setInput(id,1,3,'9');expect(wb.conditionalStyle(id,1,3,9)?.bg).toBe('#ffffff');
+ wb.setInput(id,1,3,'9');expect(wb.conditionalStyle(id,1,3,9)?.bg).toBe(C_ffffff);
 });
 
 it.each(['num','percent','percentile'])('edits and reopens a live %s threshold parameter without converting its type',type=>{

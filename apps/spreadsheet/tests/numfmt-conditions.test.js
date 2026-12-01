@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { formatWithCode, codeColor } from '../src/core/numfmt.js';
 import { Workbook } from '../src/core/workbook.js';
+import { C_00ff00, C_00ffff, C_ffff00 } from '../src/tokens/colors.js';
 
 it.each([
   ['>', [false, false, true]], ['>=', [false, true, true]],
@@ -19,9 +20,9 @@ it('uses the matching condition for both displayed text and color', () => {
   expect(formatWithCode(-50, code)).toBe('-50.000');
   expect(formatWithCode(0, code)).toBe('0.000');
   expect(formatWithCode('hello', code)).toBe('Text: hello');
-  expect(codeColor(150, code)).toBe('#00ff00');
-  expect(codeColor(-150, code)).toBe('#ffff00');
-  expect(codeColor(50, code)).toBe('#00ffff');
+  expect(codeColor(150, code)).toBe(C_00ff00);
+  expect(codeColor(-150, code)).toBe(C_ffff00);
+  expect(codeColor(50, code)).toBe(C_00ffff);
 });
 
 it.each([

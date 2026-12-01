@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { AUTOMATIC_FORMAT } from '../src/core/format.js';
 import { workbookFromFile, workbookToXlsx, workbookToOds } from '../src/core/io.js';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 const cell = (r, c = 0) => ({ r1: r, c1: c, r2: r, c2: c });
 function book(formula = 'SEQUENCE(4)', style = { fmt: 'currency', cur: 'USD', dec: 4 }) {
@@ -66,7 +67,7 @@ it('does not discover spills for font or fill changes', () => {
   const { wb, id } = book();
   const read = vi.spyOn(wb, 'spillAt');
   const entries = vi.spyOn(wb, 'spillEntries');
-  wb.applyStyle(id, cell(1), { bold: null, bg: '#ffff00' });
+  wb.applyStyle(id, cell(1), { bold: null, bg: C_ffff00 });
   wb.patchedCellStyle(id, 1, 0, { size: null });
   expect(read).not.toHaveBeenCalled();
   expect(entries).not.toHaveBeenCalled();

@@ -2,12 +2,13 @@ import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx, workbookToOds } from '../src/core/io.js';
 import { MAX_ROW } from '../src/core/refs.js';
+import { C_00ff00, C_ffff00 } from '../src/tokens/colors.js';
 
 const cell = (r, c = 1) => ({ r1: r, c1: c, r2: r, c2: c });
 const area = { r1: 4, c1: 1, r2: 6, c2: 2 };
 function book() {
   const wb = new Workbook({ sheets: [{ name: 'Sheet1', rows: 400, cols: 26,
-    colStyles: { 1: { fmt: 'currency', cur: 'USD', bold: true, bg: '#ffff00' } },
+    colStyles: { 1: { fmt: 'currency', cur: 'USD', bold: true, bg: C_ffff00 } },
     rowStyles: { 5: { italic: true, indent: 2 } },
     cells: { '4,1': { v: 12 }, '5,1': { f: 'B5*2' } },
   }] });
@@ -24,7 +25,7 @@ it.each([false, true])('clears inherited formatting on values, formulas and empt
   expect(wb.getValue(id, 4, 1)).toBe(contents ? null : 12);
   expect(wb.getValue(id, 5, 1)).toBe(contents ? null : 24);
   expect(wb.getDisplay(id, 4, 1)).toBe(contents ? '' : '12');
-  expect(wb.styleAt(id, 3, 1)?.bg).toBe('#ffff00');
+  expect(wb.styleAt(id, 3, 1)?.bg).toBe(C_ffff00);
   expect(wb.styleAt(id, 5, 3)?.italic).toBe(true);
   wb.undo();
   expect(wb.getDisplay(id, 4, 1)).toBe('$12.00');
@@ -63,8 +64,8 @@ it('clears a whole column through a formatted row without clearing the rest of t
 it('allows later cell, row and column formatting to replace only the chosen cleared properties', () => {
   const { wb, id } = book();
   wb.clearRange(id, area, { contents: false, styles: true });
-  wb.applyStyle(id, cell(4), { bg: '#00ff00' });
-  expect(wb.styleAt(id, 4, 1)?.bg).toBe('#00ff00');
+  wb.applyStyle(id, cell(4), { bg: C_00ff00 });
+  expect(wb.styleAt(id, 4, 1)?.bg).toBe(C_00ff00);
   wb.applyStyle(id, { r1: 0, c1: 1, r2: 399, c2: 1 }, { bold: true });
   expect(wb.styleAt(id, 6, 1)?.bold).toBe(true);
   expect(wb.styleAt(id, 6, 1)?.bg).toBeFalsy();
@@ -78,19 +79,19 @@ it.each(['xlsx', 'ods'])('preserves the cleared block through %s save and reopen
   const back = await workbookFromFile(await blob.arrayBuffer(), `Plain.${ext}`);
   expect(back.getDisplay(back.activeSheetId, 4, 1)).toBe('12');
   plain(back, back.activeSheetId, 6, 1);
-  expect(back.styleAt(back.activeSheetId, 7, 1)?.bg).toBe('#ffff00');
+  expect(back.styleAt(back.activeSheetId, 7, 1)?.bg).toBe(C_ffff00);
 });
 
 it('keeps a million-cell cleared rectangle sparse, including its far edge', () => {
   const wb = new Workbook({ sheets: [{ name: 'Large', rows: 20000, cols: 120,
-    colStyles: Object.fromEntries(Array.from({ length: 100 }, (_, c) => [c, { bg: '#ffff00' }])),
+    colStyles: Object.fromEntries(Array.from({ length: 100 }, (_, c) => [c, { bg: C_ffff00 }])),
     cells: { '9999,99': { v: 'kept' } },
   }] });
   const id = wb.activeSheetId;
   wb.clearRange(id, { r1: 1, c1: 0, r2: 10000, c2: 99 }, { contents: false, styles: true });
   expect(wb.styleAt(id, 10000, 99)?.bg).toBeFalsy();
-  expect(wb.styleAt(id, 0, 99)?.bg).toBe('#ffff00');
-  expect(wb.styleAt(id, 10001, 99)?.bg).toBe('#ffff00');
+  expect(wb.styleAt(id, 0, 99)?.bg).toBe(C_ffff00);
+  expect(wb.styleAt(id, 10001, 99)?.bg).toBe(C_ffff00);
   expect(wb.sheet(id).cells.size).toBe(1);
   expect(JSON.stringify(wb.toJSON()).length).toBeLessThan(12000);
 });
@@ -126,7 +127,7 @@ it('removes all sparse exceptions when the whole sheet is cleared', () => {
   expect(wb.styleAt(id, 5, 1)).toBeUndefined();
   wb.undo();
   plain(wb, id, 5, 1);
-  expect(wb.styleAt(id, 7, 1)?.bg).toBe('#ffff00');
+  expect(wb.styleAt(id, 7, 1)?.bg).toBe(C_ffff00);
 });
 
 it.each([
@@ -185,7 +186,7 @@ it('moves the cleared formatting with kept rows when removing duplicates', () =>
   expect(wb.getValue(id, 5, 0)).toBe('B');
   expect(wb.styleAt(id, 5, 1)?.bg).toBeFalsy();
   expect(wb.getValue(id, 6, 0)).toBe('C');
-  expect(wb.styleAt(id, 6, 1)?.bg).toBe('#ffff00');
+  expect(wb.styleAt(id, 6, 1)?.bg).toBe(C_ffff00);
   wb.undo();
   expect(wb.styleAt(id, 6, 1)?.bg).toBeFalsy();
   expect(wb.getValue(id, 5, 0)).toBe('A');
@@ -196,8 +197,8 @@ it('copies the cleared appearance with a sheet and keeps the two sheets independ
   wb.clearRange(id, area, { contents: false, styles: true });
   const duplicate = wb.duplicateSheet(id);
   plain(wb, duplicate.id, 5, 1);
-  wb.applyStyle(duplicate.id, { r1: 0, c1: 1, r2: 399, c2: 1 }, { bg: '#00ff00' });
-  expect(wb.styleAt(duplicate.id, 5, 1)?.bg).toBe('#00ff00');
+  wb.applyStyle(duplicate.id, { r1: 0, c1: 1, r2: 399, c2: 1 }, { bg: C_00ff00 });
+  expect(wb.styleAt(duplicate.id, 5, 1)?.bg).toBe(C_00ff00);
   plain(wb, id, 5, 1);
 });
 
@@ -240,14 +241,14 @@ it('moves sparse exceptions with a table footer during a resize', () => {
   wb.resizeTable(id, table, { r1: 0, c1: 0, r2: 6, c2: 1 });
   expect(wb.getCell(id, 6, 1).f).toMatch(/SUBTOTAL/);
   expect(wb.styleAt(id, 6, 1)?.bg).toBeFalsy();
-  expect(wb.styleAt(id, 3, 1)?.bg).toBe('#ffff00');
+  expect(wb.styleAt(id, 3, 1)?.bg).toBe(C_ffff00);
   wb.undo();
   expect(wb.getCell(id, 3, 1).f).toMatch(/SUBTOTAL/);
   expect(wb.styleAt(id, 3, 1)?.bg).toBeFalsy();
 });
 
 it.each(['rows', 'cells'])('refuses inserting %s that would discard a finite cleared block at the grid edge', (kind) => {
-  const wb = new Workbook({ sheets: [{ name: 'Edge', rows: MAX_ROW + 1, cols: 26, colStyles: { 1: { bg: '#ffff00' } } }] });
+  const wb = new Workbook({ sheets: [{ name: 'Edge', rows: MAX_ROW + 1, cols: 26, colStyles: { 1: { bg: C_ffff00 } } }] });
   const id = wb.activeSheetId, r = kind === 'rows' ? MAX_ROW - 1 : MAX_ROW;
   wb.clearRange(id, cell(r), { contents: false, styles: true });
   wb.clearHistory();

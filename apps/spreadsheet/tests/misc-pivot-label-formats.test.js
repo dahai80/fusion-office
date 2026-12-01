@@ -3,6 +3,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
 import { formatValue } from '../src/core/format.js';
 import { buildPivot, pivotFieldValues, PIVOT_ALL } from '../src/core/pivot.js';
+import { C_0a63f0 } from '../src/tokens/colors.js';
 
 const day = (y, m, d) => Date.UTC(y, m - 1, d) / 86400000 + 25569;
 
@@ -72,7 +73,7 @@ it('shows a date filter as a date, before and after a value is picked from its l
   expect(chosen.built.filterCells[0].values).toEqual([PIVOT_ALL, d1, d2]);
   const all = place(wb, id, range, { rowField: 2, filters: [{ field: 0, value: null }] });
   expect(all.display(0, 1)).toBe(PIVOT_ALL);
-  expect(all.built.cells.find(({ r, c }) => r === 0 && c === 1).cell.s).toMatchObject({ color: '#0a63f0', fmt: 'date' });
+  expect(all.built.cells.find(({ r, c }) => r === 0 && c === 1).cell.s).toMatchObject({ color: C_0a63f0, fmt: 'date' });
   wb.setInput(all.sheet.id, 0, 1, String(d1));
   expect(all.display(0, 1)).toBe('2024-01-05');
   expect(all.display(totalRow, 1)).toBe('10');
@@ -82,5 +83,5 @@ it('shows a date filter as a date, before and after a value is picked from its l
   expect(styles.get(d1)).toEqual({ fmt: 'date' });
   // A field whose numbers carry no format leaves the filter cell unformatted.
   const plain = place(wb, id, range, { rowField: 0, filters: [{ field: 1, value: null }] });
-  expect(plain.built.cells.find(({ r, c }) => r === 0 && c === 1).cell.s).toEqual({ color: '#0a63f0' });
+  expect(plain.built.cells.find(({ r, c }) => r === 0 && c === 1).cell.s).toEqual({ color: C_0a63f0 });
 });

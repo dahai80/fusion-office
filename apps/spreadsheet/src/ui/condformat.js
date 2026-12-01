@@ -22,6 +22,7 @@ import { parseInput, formatGeneral, formatValue, dateTimeKind } from '../core/fo
 import { codeDateKind } from '../core/numfmt.js';
 import { FILL_COLORS, TEXT_COLORS, swatchColor } from './toolbar.js';
 import { customFormulaProblem } from './validation.js';
+import { C_0b0b0b, C_1baf7a, C_4a3aa7, C_4a8dff, C_638ec6, C_8fb8ff, C_9fdcb4, C_c22a2a, C_c3c2b7, C_c9b8f5, C_dff3f6, C_e0ecff, C_e3f5e1, C_e7e6e1, C_ebe6fb, C_eda100, C_f2f1ee, C_f6a6a6, C_fbe4ef, C_fde8e8, C_fdebd3, C_fef3c7, C_ff0000, C_ffd58a, C_ffffff } from '../tokens/colors.js';
 
 // A condition's number, read and shown as the grid reads and shows one: 1,5
 // is one and a half where the decimal mark is a comma, 1,234.5 where it is not.
@@ -76,16 +77,16 @@ export function openConditionalFormatting(ctx) {
   // A refusal names the field it is about; one the workbook makes (a protected sheet) names none.
   const { alert: error, refuse, clear: clearError } = fieldAlert('cf');
 
-  let fill = '#fef3c7';
+  let fill = C_fef3c7;
   let color = null;
-  let from = '#ffffff';
-  let mid = '#fef3c7';
-  let to = '#4a8dff';
+  let from = C_ffffff;
+  let mid = C_fef3c7;
+  let to = C_4a8dff;
   const threeId = fieldId('cf');
   const threeInput = el('input', { type: 'checkbox', id: threeId });
-  let band1 = '#f2f1ee';
-  let band2 = '#ffffff';
-  let bandHeader = '#e0ecff';
+  let band1 = C_f2f1ee;
+  let band2 = C_ffffff;
+  let bandHeader = C_e0ecff;
   const headerId = fieldId('cf');
   const headerInput = el('input', { type: 'checkbox', id: headerId, checked: true });
 
@@ -132,15 +133,15 @@ export function openConditionalFormatting(ctx) {
   };
   const fillSwatches = swatches('Fill color', FILL_COLORS, () => fill, (v) => { fill = v; }, true, value => swatchColor(fillColorCss(value)));
   const colorSwatches = swatches('Text color', TEXT_COLORS, () => color, (v) => { color = v; }, true, fontColorCss);
-  const fromSwatches = swatches('Low color', ['#ffffff', '#fde8e8', '#fef3c7', '#e3f5e1', '#e0ecff', '#f2f1ee'], () => from, (v) => { from = v; }, false);
-  const midSwatches = swatches('Midpoint color', ['#fef3c7', '#ffffff', '#fde8e8', '#e3f5e1', '#e0ecff', '#eda100'], () => mid, (v) => { mid = v; }, false);
-  const toSwatches = swatches('High color', ['#4a8dff', '#c22a2a', '#eda100', '#1baf7a', '#4a3aa7', '#0b0b0b'], () => to, (v) => { to = v; }, false);
-  const BAND_PALETTE = ['#ffffff', '#f2f1ee', '#e7e6e1', '#fde8e8', '#fdebd3', '#fef3c7', '#e3f5e1', '#dff3f6', '#e0ecff', '#ebe6fb', '#fbe4ef'];
+  const fromSwatches = swatches('Low color', [C_ffffff, C_fde8e8, C_fef3c7, C_e3f5e1, C_e0ecff, C_f2f1ee], () => from, (v) => { from = v; }, false);
+  const midSwatches = swatches('Midpoint color', [C_fef3c7, C_ffffff, C_fde8e8, C_e3f5e1, C_e0ecff, C_eda100], () => mid, (v) => { mid = v; }, false);
+  const toSwatches = swatches('High color', [C_4a8dff, C_c22a2a, C_eda100, C_1baf7a, C_4a3aa7, C_0b0b0b], () => to, (v) => { to = v; }, false);
+  const BAND_PALETTE = [C_ffffff, C_f2f1ee, C_e7e6e1, C_fde8e8, C_fdebd3, C_fef3c7, C_e3f5e1, C_dff3f6, C_e0ecff, C_ebe6fb, C_fbe4ef];
   const band1Swatches = swatches('First color', BAND_PALETTE, () => band1, (v) => { band1 = v; }, false);
   const band2Swatches = swatches('Second color', BAND_PALETTE, () => band2, (v) => { band2 = v; }, false);
-  const bandHeaderSwatches = swatches('Header color', ['#e0ecff', '#c3c2b7', '#fdebd3', '#e3f5e1', '#ebe6fb', '#0b0b0b'], () => bandHeader, (v) => { bandHeader = v; }, false);
-  let barColor = '#8fb8ff';
-  const barSwatches = swatches('Bar color', ['#8fb8ff', '#9fdcb4', '#ffd58a', '#f6a6a6', '#c9b8f5', '#c3c2b7'], () => barColor, (v) => { barColor = v; }, false);
+  const bandHeaderSwatches = swatches('Header color', [C_e0ecff, C_c3c2b7, C_fdebd3, C_e3f5e1, C_ebe6fb, C_0b0b0b], () => bandHeader, (v) => { bandHeader = v; }, false);
+  let barColor = C_8fb8ff;
+  const barSwatches = swatches('Bar color', [C_8fb8ff, C_9fdcb4, C_ffd58a, C_f6a6a6, C_c9b8f5, C_c3c2b7], () => barColor, (v) => { barColor = v; }, false);
 
   const iconSelect = el('select.select', { 'aria-label': 'Icon set' }, Object.entries(ICON_SETS).map(([k, set]) => el('option', { value: k }, `${set.glyphs.join(' ')}  ${set.label}`)));
   const loInput = el('input.input', { type: 'number', min: 0, max: 100, step: 1, 'aria-label': 'Low threshold percent', value: '33' });
@@ -265,11 +266,11 @@ export function openConditionalFormatting(ctx) {
       barOption('barDirection', 'Bar direction', 'context', [['context', 'Follow sheet direction'], ['leftToRight', 'Left to right'], ['rightToLeft', 'Right to left']])),
     barOption('barGradient', 'Gradient fill', true),
     barOption('barBorder', 'Bar border', false),
-    barOption('barBorderColor', 'Bar border color', '#638ec6'),
+    barOption('barBorderColor', 'Bar border color', C_638ec6),
     barOption('barNegativeColorSame', 'Use positive fill color for negative values', false),
-    barOption('barNegativeColor', 'Negative bar color', '#ff0000'),
+    barOption('barNegativeColor', 'Negative bar color', C_ff0000),
     barOption('barNegativeBorderColorSame', 'Use positive border color for negative values', true),
-    barOption('barNegativeBorderColor', 'Negative border color', '#ff0000'),
+    barOption('barNegativeBorderColor', 'Negative border color', C_ff0000),
     barOption('barAxisColor', 'Zero axis color', '#000000'));
   function syncBarOptions() {
     const border = barControls.barBorder.input.checked;
@@ -324,13 +325,13 @@ export function openConditionalFormatting(ctx) {
     barLengths.forEach((input, i) => { input.value = String(i ? 90 : 10); });
     barOnlyInput.checked = false;
     implied = {};
-    barColor = '#8fb8ff';
+    barColor = C_8fb8ff;
     rangeInput.value = rangeName(ctx.range());
     typeSelect.value = 'gt';
     value1.value = '';
     value2.value = '';
-    fill = '#fef3c7'; color = null; from = '#ffffff'; mid = '#fef3c7'; to = '#4a8dff';
-    band1 = '#f2f1ee'; band2 = '#ffffff'; bandHeader = '#e0ecff';
+    fill = C_fef3c7; color = null; from = C_ffffff; mid = C_fef3c7; to = C_4a8dff;
+    band1 = C_f2f1ee; band2 = C_ffffff; bandHeader = C_e0ecff;
     boldInput.checked = false;
     headerInput.checked = true;
     threeInput.checked = false;
@@ -346,7 +347,7 @@ export function openConditionalFormatting(ctx) {
   function loadRule(rule, areas = [rule.range]) {
     // The form no longer holds the refused value: the message and the mark go with it.
     clearError();
-    if (rule.type === 'databar') barColor = rule.barColor || '#8fb8ff';
+    if (rule.type === 'databar') barColor = rule.barColor || C_8fb8ff;
     editingId = rule.id;
     nativeIcons = rule.type === 'icons' && !!NATIVE_ICON_SETS[rule.iconSet];
     nativeIconSelect.value = rule.iconSet || '3TrafficLights1';
@@ -382,9 +383,9 @@ export function openConditionalFormatting(ctx) {
     fill = rule.style?.bg ?? null;
     color = rule.style?.color ?? null;
     boldInput.checked = !!rule.style?.bold;
-    from = rule.from || '#ffffff';
-    mid = rule.mid || '#fef3c7';
-    to = rule.to || '#4a8dff';
+    from = rule.from || C_ffffff;
+    mid = rule.mid || C_fef3c7;
+    to = rule.to || C_4a8dff;
     threeInput.checked = !!rule.mid;
     midField.hidden = scaleFields[1].hidden = !rule.mid;
     loadThresholds(scaleInputs, scaleTypes, SCALE_FORMULAS, rule);
@@ -392,11 +393,11 @@ export function openConditionalFormatting(ctx) {
     loInput.value = String(rule.lo ?? 33);
     hiInput.value = String(rule.hi ?? 67);
     iconOnlyInput.checked = !!rule.iconOnly;
-    band1 = rule.color1 || '#f2f1ee';
-    band2 = rule.color2 || '#ffffff';
+    band1 = rule.color1 || C_f2f1ee;
+    band2 = rule.color2 || C_ffffff;
     // A rule with no header colour of its own paints its header in its first colour (bandColor in
     // core/condformat.js), so that is the colour the swatch shows — not the default the form starts from.
-    bandHeader = rule.headerColor || rule.color1 || '#e0ecff';
+    bandHeader = rule.headerColor || rule.color1 || C_e0ecff;
     headerInput.checked = rule.header !== false;
     for (const g of [fillSwatches, colorSwatches, fromSwatches, midSwatches, toSwatches, band1Swatches, band2Swatches, bandHeaderSwatches, barSwatches]) g.refresh();
     saveBtn.textContent = 'Save rule';
@@ -520,7 +521,7 @@ export function openConditionalFormatting(ctx) {
     // A header the rule leaves out follows the rule's first colour, so what "unchanged" means for it
     // moves with the First color the form now holds: changing that writes the header out rather than
     // letting it follow the band away from the colour the swatch shows.
-    if ('headerColor' in implied) implied.headerColor = band1 || '#e0ecff';
+    if ('headerColor' in implied) implied.headerColor = band1 || C_e0ecff;
     if ('barBorderColor' in implied) implied.barBorderColor = barColor;
     for (const [key, shown] of Object.entries(implied)) if (key in rule && rule[key] === shown) rule[key] = undefined;
     const result = ctx.wb.setRuleAreas(sheetId, editingId, rule, areas);
@@ -547,11 +548,11 @@ export function openConditionalFormatting(ctx) {
       const hex = (value, fallback) => swatchColor(value) || fallback;
       const ruleBg = swatchColor(fillColorCss(rule.style?.bg));
       const preview = el('span.cf-preview', { style: rule.type === 'scale'
-        ? { background: `linear-gradient(90deg, ${hex(rule.from, '#ffffff')}, ${rule.mid ? `${hex(rule.mid, '#fef3c7')}, ` : ''}${hex(rule.to, '#4a8dff')})` }
+        ? { background: `linear-gradient(90deg, ${hex(rule.from, '' + C_ffffff + '')}, ${rule.mid ? `${hex(rule.mid, '` + C_fef3c7 + `')}, ` : ''}${hex(rule.to, '' + C_4a8dff + '')})` }
         : rule.type === 'databar'
           ? { background: `linear-gradient(90deg, ${barColorOf(rule)} 60%, transparent 60%)`, border: '1px solid var(--hairline-strong)' }
         : rule.type === 'bands'
-          ? { background: `repeating-linear-gradient(180deg, ${hex(rule.color1, '#f2f1ee')} 0 25%, ${hex(rule.color2, '#ffffff')} 25% 50%)`, border: '1px solid var(--hairline-strong)' }
+          ? { background: `repeating-linear-gradient(180deg, ${hex(rule.color1, '' + C_f2f1ee + '')} 0 25%, ${hex(rule.color2, '' + C_ffffff + '')} 25% 50%)`, border: '1px solid var(--hairline-strong)' }
           : rule.type === 'icons'
             ? { border: '1px solid var(--hairline-strong)', color: (ICON_SETS[rule.set] || ICON_SETS.arrows).colors[0], fontSize: '11px' }
           : { background: ruleBg || 'transparent', color: fontColorCss(rule.style?.color) || 'inherit', fontWeight: rule.style?.bold ? '700' : '500', border: ruleBg ? 0 : '1px solid var(--hairline-strong)' } },

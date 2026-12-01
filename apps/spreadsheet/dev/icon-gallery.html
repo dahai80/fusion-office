@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <title>Command icons</title>
 <!-- Every command icon at ribbon sizes, light and dark, for review: npm run dev, then open /dev/icon-gallery.html -->
+<link rel="stylesheet" href="../src/tokens/theme.css">
 <style>
   body { margin: 0; font: 11px system-ui, sans-serif; }
   .app { display: grid; grid-template-columns: 1fr 1fr; }
   .sheet { padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
-  .sheet.dark { background: #1f1f1f; color: #ddd; }
+  .sheet.dark { background: var(--dev-ink); color: var(--dev-line); }
   .cell { display: flex; align-items: center; gap: 6px; padding: 4px; border-radius: 4px; }
   .cell span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

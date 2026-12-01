@@ -5,6 +5,7 @@ import { openCustomFormatDialog } from '../src/ui/numfmtdialog.js';
 import { openTemplatePicker } from '../src/ui/templates.js';
 import { customColorRows } from '../src/ui/colorpicker.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_1a73e8 } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -53,14 +54,14 @@ describe('the hex color field', () => {
     const hint = document.getElementById(hex.getAttribute('aria-describedby'));
     expect(hint).not.toBeNull();
     expect(hint.hidden).toBe(false);
-    expect(hint.textContent).toBe('Enter a color like #1a73e8');
+    expect(hint.textContent).toBe('Enter a color like ' + C_1a73e8 + '');
     expect(picked).toEqual([]);
     hex.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true, cancelable: true }));
     expect(hex.hasAttribute('aria-invalid')).toBe(false);
     expect(hint.hidden).toBe(true);
-    hex.value = '#1a73e8';
+    hex.value = C_1a73e8;
     hex.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-    expect(picked).toEqual(['#1a73e8']);
+    expect(picked).toEqual([C_1a73e8]);
     expect(hex.hasAttribute('aria-invalid')).toBe(false);
   });
 });

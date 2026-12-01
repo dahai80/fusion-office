@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 it('inserts space for totals instead of overwriting the next row and keeps references and undo intact', () => {
   const wb = new Workbook();
@@ -41,12 +42,12 @@ it.each(['note', 'format', 'table'])('keeps %s-only content below a table when a
   const tid = wb.addTable(id, { r1: 0, c1: 0, r2: 1, c2: 1 });
   let otherTable;
   if (kind === 'note') wb.setNote(id, 2, 0, 'Reserved');
-  else if (kind === 'format') wb.applyStyle(id, { r1: 2, c1: 0, r2: 2, c2: 0 }, { bg: '#ff0000' });
+  else if (kind === 'format') wb.applyStyle(id, { r1: 2, c1: 0, r2: 2, c2: 0 }, { bg: C_ff0000 });
   else otherTable = wb.addTable(id, { r1: 2, c1: 0, r2: 3, c2: 1 });
   wb.setTableTotals(id, tid, true);
   expect(wb.getValue(id, 2, 1)).toBe(10);
   if (kind === 'note') expect(wb.getNote(id, 3, 0)).toBe('Reserved');
-  else if (kind === 'format') expect(wb.getCell(id, 3, 0).s.bg).toBe('#ff0000');
+  else if (kind === 'format') expect(wb.getCell(id, 3, 0).s.bg).toBe(C_ff0000);
   else expect(wb.tableById(id, otherTable).range).toEqual({ r1: 3, c1: 0, r2: 4, c2: 1 });
 });
 

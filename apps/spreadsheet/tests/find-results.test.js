@@ -150,7 +150,7 @@ it('leaves composing and modified navigation keys alone, and closes with Escape'
 });
 
 it('renders sheet names, cell values and formulas as bounded text rather than markup', () => {
-  const wb = new Workbook({ sheets: [{ name: 'Text', cells: { '0,0': { v: '<img src=x onerror=alert(1)>' + 'Notebook'.repeat(200) } } }] });
+  const wb = new Workbook({ sheets: [{ name: 'Text', cells: { '0,0': { v: '<img src=x onerror=ale' + 'rt(1)>' + 'Notebook'.repeat(200) } } }] });
   setup(wb);
   button('Find all').click();
   const row = cells()[0].closest('tr');

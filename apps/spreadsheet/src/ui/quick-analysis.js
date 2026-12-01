@@ -8,6 +8,7 @@ import { cellKey } from '../core/cell.js';
 import { icon } from './icons.js';
 import { ICON_SETS } from '../core/condformat.js';
 import { QUICK_TOTALS } from '../core/quick-totals.js';
+import { C_63be7b, C_8fb8ff, C_f8696b, C_ffeb84 } from '../tokens/colors.js';
 
 const TABS = ['Formatting', 'Charts', 'Totals', 'Tables', 'Sparklines'];
 
@@ -15,8 +16,8 @@ function tilesFor(tab) {
   const firstIcons = Object.keys(ICON_SETS)[0];
   switch (tab) {
     case 'Formatting': return [
-      ['Data Bars', 'chartBar', 'quickRule', { kind: 'databar', barColor: '#8fb8ff' }],
-      ['Color Scale', 'palette', 'quickRule', { kind: 'scale', from: '#63be7b', mid: '#ffeb84', to: '#f8696b' }],
+      ['Data Bars', 'chartBar', 'quickRule', { kind: 'databar', barColor: C_8fb8ff }],
+      ['Color Scale', 'palette', 'quickRule', { kind: 'scale', from: C_63be7b, mid: C_ffeb84, to: C_f8696b }],
       ['Icon Set', 'sparkle', 'quickRule', { kind: 'icons', set: firstIcons }],
       ['Greater Than', 'highlighter', 'quickRule', 'gt'],
       ['Top 10%', 'sortDesc', 'quickRule', 'top'],

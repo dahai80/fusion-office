@@ -5,6 +5,7 @@ import { chartData, normalizeChart } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_aabbcc99 } from '../src/tokens/colors.js';
 
 const decode = part => new TextDecoder().decode(part.content);
 function fixture(type) {
@@ -61,11 +62,11 @@ it.each(['line','combo'])('uses retained %s marker shapes in chart data-table ke
 });
 it('keeps marker shape and paint live through editing, copying and JSON',async()=>{
   let {wb}=await cycle(fixture('scatter'),xml=>xml.replaceAll('<c:symbol val="circle"/>','<c:symbol val="diamond"/>'));
-  ch(wb).appearance.lines.forEach(line=>{line.markerFill='#22334466';line.markerStroke='#aabbcc99';});
+  ch(wb).appearance.lines.forEach(line=>{line.markerFill='#22334466';line.markerStroke=C_aabbcc99;});
   wb.setInput(wb.activeSheetId,1,1,'11');wb=new Workbook(wb.sheetToWorkbook(wb.activeSheetId).toJSON());
   wb=(await cycle(wb)).wb;assertShape(wb,'diamond');
   expect(chartData(wb,wb.activeSheetId,ch(wb)).series[0].values).toEqual([3,11,4]);
-  const mark=draw(wb).querySelector('.chart-marker');expect(mark.getAttribute('fill')).toBe('#22334466');expect(mark.getAttribute('stroke')).toBe('#aabbcc99');
+  const mark=draw(wb).querySelector('.chart-marker');expect(mark.getAttribute('fill')).toBe('#22334466');expect(mark.getAttribute('stroke')).toBe(C_aabbcc99);
 });
 it('distinguishes short and long horizontal bar markers at the same size',async()=>{
   const widths=[];

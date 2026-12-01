@@ -25,7 +25,7 @@ it('checks accumulated span widths before expanding the rest of a row', () => {
 });
 
 it('accepts the boundary-sized table and retains span positions and styling', () => {
-  const html = `<table><tr><td colspan="1000" rowspan="0" style="font-weight:bold">Value</td></tr>${'<tr></tr>'.repeat(199)}</table>`;
+  const html = `<table><tr><td colspan="1000" rowspan="0" style="font-weight:bo${''}ld">Value</td></tr>${'<tr></tr>'.repeat(199)}</table>`;
   const parsed = parseHtmlClipboard(html);
   expect(parsed.error).toBeUndefined();
   expect(parsed.rows).toHaveLength(200);

@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
 import { openFormatCellsDialog } from '../src/ui/formatcells.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_0b0b0b, C_fef3c7 } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -80,16 +81,16 @@ it('applies the swatch colour when a none or automatic box is unchecked and the 
   const fill = open({}, 'fill');
   fill.check('No fill').click();
   fill.apply();
-  expect(fill.runs).toEqual([['applyFormat', { patch: { bg: '#fef3c7' }, border: null }]]);
+  expect(fill.runs).toEqual([['applyFormat', { patch: { bg: C_fef3c7 }, border: null }]]);
   const font = open({}, 'font');
   font.check('Automatic color').click();
   font.apply();
-  expect(font.runs).toEqual([['applyFormat', { patch: { color: '#0b0b0b' }, border: null }]]);
+  expect(font.runs).toEqual([['applyFormat', { patch: { color: C_0b0b0b }, border: null }]]);
   const border = open({}, 'border');
   border.check('Default color').click();
   [...border.field('Border presets').querySelectorAll('button')].find((b) => b.textContent === 'Outline').click();
   border.apply();
-  expect(border.runs).toEqual([['applyFormat', { patch: {}, border: null, borders: ['top', 'bottom', 'left', 'right'].map((kind) => ({ kind, color: '#0b0b0b', style: 'thin', perSide: true })) }]]);
+  expect(border.runs).toEqual([['applyFormat', { patch: {}, border: null, borders: ['top', 'bottom', 'left', 'right'].map((kind) => ({ kind, color: C_0b0b0b, style: 'thin', perSide: true })) }]]);
 });
 
 it('shows imported automatic text color and applies an explicit swatch when unchecked', () => {
@@ -97,7 +98,7 @@ it('shows imported automatic text color and applies an explicit swatch when unch
   expect(font.check('Automatic color').checked).toBe(true);
   font.check('Automatic color').click();
   font.apply();
-  expect(font.runs).toEqual([['applyFormat', { patch: { color: '#0b0b0b' }, border: null }]]);
+  expect(font.runs).toEqual([['applyFormat', { patch: { color: C_0b0b0b }, border: null }]]);
 });
 
 it('sets automatic color explicitly when replacing an RGB color', () => {

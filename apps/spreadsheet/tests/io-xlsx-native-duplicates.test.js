@@ -3,8 +3,9 @@ import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { readXlsxConditionalFormats } from '../src/core/xlsx-condformat.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_b6e6ad } from '../src/tokens/colors.js';
 
-const paint={bg:'#b6e6ad'},dec=new TextDecoder();
+const paint={bg:C_b6e6ad},dec=new TextDecoder();
 function book(sqref='A1:A2 C1:C2',type='duplicateValues'){
  const wb=new Workbook(),id=wb.activeSheetId;
  wb.setCells(id,[{r:0,c:0,cell:{v:'a'}},{r:1,c:0,cell:{v:'b'}},{r:0,c:2,cell:{v:'a'}},{r:1,c:2,cell:{v:'c'}}]);

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { chartData } from '../src/core/charts.js';
 import { runTool, describeCall, callTarget, TOOLS, changesWorkbook, resolveRange, ToolError, MAX_READ_CHARS } from '../src/core/aitools.js';
+import { C_1f6feb, C_e0ecff, C_fef3c7 } from '../src/tokens/colors.js';
 
 function setup() {
   const wb = new Workbook();
@@ -463,8 +464,8 @@ describe('AI tools', () => {
     const { wb, id, run } = setup();
     expect(JSON.parse(run('sort_range', { range: 'A1:C4', keys: [{ column: 'B', ascending: false }] }).content).header_kept).toBe(true);
     expect(wb.getValue(id, 1, 0)).toBe('Pears');
-    run('format_cells', { range: 'A1:C1', bold: true, fill_color: '#e0ecff', number_format: 'currency', currency: 'EUR' });
-    expect(wb.styleAt(id, 0, 0)).toMatchObject({ bold: true, bg: '#e0ecff', fmt: 'currency', cur: 'EUR' });
+    run('format_cells', { range: 'A1:C1', bold: true, fill_color: C_e0ecff, number_format: 'currency', currency: 'EUR' });
+    expect(wb.styleAt(id, 0, 0)).toMatchObject({ bold: true, bg: C_e0ecff, fmt: 'currency', cur: 'EUR' });
     const chart = JSON.parse(run('create_chart', { data_range: 'A1:B4', type: 'bar' }).content);
     expect(chart.placed_at).toBe('E1');
     expect(JSON.parse(run('create_table', { range: 'A1:C4', name: 'Fruit' }).content).columns).toEqual(['Item', 'Qty', 'Price']);
@@ -542,8 +543,8 @@ describe('AI tools', () => {
     const { wb, id, run } = setup();
     expect(run('format_cells', { range: 'B:B', bold: true }).ok).toBe(true);
     expect(wb.styleAt(id, 5000, 1)?.bold).toBe(true);
-    expect(run('format_cells', { range: '1:1', fill_color: '#e0ecff' }).ok).toBe(true);
-    expect(wb.styleAt(id, 0, 200)?.bg).toBe('#e0ecff');
+    expect(run('format_cells', { range: '1:1', fill_color: C_e0ecff }).ok).toBe(true);
+    expect(wb.styleAt(id, 0, 200)?.bg).toBe(C_e0ecff);
     expect(wb.undoLabels(2)).toHaveLength(2);
   });
 
@@ -565,10 +566,10 @@ describe('AI tools', () => {
   it('adds conditional formats and dropdowns, and says what is wrong with bad arguments', () => {
     const { wb, id, run } = setup();
     expect(run('add_conditional_format', { range: 'B2:B4', rule: 'gt', value: '2' }).ok).toBe(true);
-    expect(wb.sheet(id).rules.at(-1)).toMatchObject({ type: 'gt', value: 2, style: { bg: '#fef3c7' } });
+    expect(wb.sheet(id).rules.at(-1)).toMatchObject({ type: 'gt', value: 2, style: { bg: C_fef3c7 } });
     expect(run('add_conditional_format', { range: 'B2:B4', rule: 'gt', value: 'lots' }).content).toMatch(/must be a number/);
     expect(run('add_dropdown', { range: 'D2:D4', options: ['Yes', 'No'] }).ok).toBe(true);
-    expect(run('format_cells', { range: 'A1', fill_color: 'red' }).content).toMatch(/#1f6feb/);
+    expect(run('format_cells', { range: 'A1', fill_color: 'red' }).content).toMatch(new RegExp(C_1f6feb));
     expect(run('read_range', { range: 'Nowhere!A1' }).content).toMatch(/no sheet named "Nowhere"/);
     expect(run('no_such_tool', {}).ok).toBe(false);
   });

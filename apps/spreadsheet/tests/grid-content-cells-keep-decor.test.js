@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createGrid } from '../src/ui/grid.js';
 import { Workbook } from '../src/core/workbook.js';
 import * as S from '../src/core/selection.js';
+import { C_ff0000, C_ffff00 } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return 800; } });
@@ -17,7 +18,7 @@ afterEach(() => { document.body.replaceChildren(); });
 
 const flush = () => new Promise((r) => setTimeout(r, 5));
 const YELLOW = 'rgb(255, 255, 0)';
-const THICK = { color: '#ff0000', style: 'thick' };
+const THICK = { color: C_ff0000, style: 'thick' };
 
 async function mount(prepare) {
   const wb = new Workbook();
@@ -39,7 +40,7 @@ describe('a cell whose content is a checkbox, a picture or a sparkline', () => {
     const { node, sides } = await mount((wb, id) => {
       wb.setInput(id, 0, 0, 'TRUE');
       wb.setInput(id, 0, 1, 'x');
-      wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 1 }, { bg: '#ffff00' });
+      wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 1 }, { bg: C_ffff00 });
       wb.applyBorders(id, { r1: 0, c1: 0, r2: 0, c2: 1 }, 'outer', THICK);
       wb.addValidation(id, { range: { r1: 0, c1: 0, r2: 0, c2: 0 }, type: 'checkbox' });
     });
@@ -63,7 +64,7 @@ describe('a cell whose content is a checkbox, a picture or a sparkline', () => {
       wb.addValidation(id, { range: { r1: 1, c1: 1, r2: 3, c2: 1 }, type: 'checkbox' });
       wb.setInput(id, 6, 0, 'TRUE');
       wb.addValidation(id, { range: { r1: 6, c1: 0, r2: 6, c2: 0 }, type: 'checkbox' });
-      wb.addRule(id, { range: { r1: 6, c1: 0, r2: 6, c2: 0 }, type: 'notEmpty', style: { bg: '#ff0000' } });
+      wb.addRule(id, { range: { r1: 6, c1: 0, r2: 6, c2: 0 }, type: 'notEmpty', style: { bg: C_ff0000 } });
     });
     const band = node(1, 0).style.backgroundColor;
     expect(band).not.toBe('');
@@ -79,7 +80,7 @@ describe('a cell whose content is a checkbox, a picture or a sparkline', () => {
       wb.setInput(id, 2, 0, '=SPARKLINE({1,2,3})');
       wb.setInput(id, 4, 0, '=IMAGE("data:image/png;base64,iVBORw0KGgo=")');
       for (const r of [2, 4]) {
-        wb.applyStyle(id, { r1: r, c1: 0, r2: r, c2: 0 }, { bg: '#ffff00', wrap: true });
+        wb.applyStyle(id, { r1: r, c1: 0, r2: r, c2: 0 }, { bg: C_ffff00, wrap: true });
         wb.applyBorders(id, { r1: r, c1: 0, r2: r, c2: 0 }, 'outer', THICK);
       }
     });

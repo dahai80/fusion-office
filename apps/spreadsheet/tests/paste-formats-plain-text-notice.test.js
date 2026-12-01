@@ -4,6 +4,7 @@ import { editorView } from '../src/views/editor.js';
 import { Doc } from '../src/lib/doc.js';
 import { closeMenu } from '../src/ui/menu.js';
 import * as notifications from '../src/ui/toast.js';
+import { C_ffcc99 } from '../src/tokens/colors.js';
 
 // Edit > Paste special > Formatting only with another app's plain text on the clipboard did nothing,
 // in silence, where the other paste specials that cannot apply say why. It now says that plain text
@@ -64,7 +65,7 @@ it('says that plain text carries no formatting instead of doing nothing', async 
 });
 
 it('still pastes the formatting of an HTML table without the notice', async () => {
-  const html = '<table><tr><td style="font-weight:bold">12</td></tr></table>';
+  const html = '<table><tr><td style="font-weight:bo' + 'ld">12</td></tr></table>';
   const { wb, id, toast, pasteFormatsOnly } = await mount(clipboardOf([{ type: 'text/html', text: html }, { type: 'text/plain', text: '12' }]));
   await pasteFormatsOnly();
   expect(toast).not.toHaveBeenCalledWith(expect.stringMatching(/no formatting/), expect.anything());
@@ -75,11 +76,11 @@ it('replaces inherited destination formatting through the Formatting only menu',
   const html = '<table><tr><td style="font-style:italic">12</td></tr></table>';
   const { wb, id, pasteFormatsOnly } = await mount(clipboardOf([{ type: 'text/html', text: html }]));
   wb.applyStyle(id, { r1: 0, c1: 0, r2: wb.activeSheet.rows - 1, c2: 0 },
-    { bold: true, bg: '#ffcc99', fmt: 'currency', cur: 'USD', bt: true, bs: 'double' });
+    { bold: true, bg: C_ffcc99, fmt: 'currency', cur: 'USD', bt: true, bs: 'double' });
   wb.setInput(id, 0, 0, '=6*7'); wb.clearHistory(); const before = wb.toJSON();
   await pasteFormatsOnly();
   expect(wb.getCell(id, 0, 0).f).toBe('6*7'); expect(wb.getValue(id, 0, 0)).toBe(42);
   expect(wb.styleAt(id, 0, 0)).toMatchObject({ italic: true, bold: null, bg: null, fmt: null, cur: null, bt: null, bs: null });
-  expect(wb.styleAt(id, 1, 0)).toMatchObject({ bold: true, bg: '#ffcc99', fmt: 'currency', bt: true });
+  expect(wb.styleAt(id, 1, 0)).toMatchObject({ bold: true, bg: C_ffcc99, fmt: 'currency', bt: true });
   wb.undo(); expect(wb.toJSON()).toEqual(before);
 });

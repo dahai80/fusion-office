@@ -11,6 +11,7 @@ import { normalizeCellStyles, edgesOfStyle, presetByLabel } from './custom-cell-
 import { readFontTheme, resolveThemeFont } from './font-theme.js';
 import { normalizeNormalFont } from './normal-font.js';
 import { readThemeInfo } from './workbook-theme.js';
+import { C_ffffff } from '../tokens/colors.js';
 
 const entities = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 export const xlsxText = xml => xml?.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (match, entity) => {
@@ -105,7 +106,7 @@ export function readXlsxDifferentialStyle(dxf, themes) {
     // whereas the differential background's automatic color is paper.
     const color = element(pattern, 'bgColor'), indexed = attr(color, 'indexed');
     const index = /^\d+$/.test(indexed || '') ? Number(indexed) : null;
-    const bg = ['1', 'true'].includes(attr(color, 'auto')) || index === 65 ? '#ffffff'
+    const bg = ['1', 'true'].includes(attr(color, 'auto')) || index === 65 ? C_ffffff
       : index === 64 ? '#000000' : normalizeFillColor(fontColor(color, themes));
     if (bg) out.bg = bg;
   }

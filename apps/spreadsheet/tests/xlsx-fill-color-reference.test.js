@@ -6,8 +6,9 @@ import { otherProgramsXlsx } from './helpers/xlsx-fixture.js';
 import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
 import { fillColorCss, normalizeFillColor } from '../src/core/fill-color.js';
+import { C_00ff00, C_4f81bd, C_aabbcc } from '../src/tokens/colors.js';
 
-const theme = { theme: 4, base: '#4f81bd', rgb: '#4f81bd' };
+const theme = { theme: 4, base: C_4f81bd, rgb: C_4f81bd };
 async function saved(wb) {
   const data = new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer());
   const zip = X.CFB.read(data, { type: 'array' });
@@ -58,11 +59,11 @@ it.each(['cell', 'column', 'row'])('accepts an externally replaced %s fill ident
   const wb = new Workbook({ sheets: [sheet] }), out = await saved(wb);
   out.set('/xl/styles.xml', out.text('/xl/styles.xml').replace(/<fgColor theme="4"\/>/g, '<fgColor rgb="FF4F81BD"/>'));
   const back = await workbookFromFile(out.finish()), point = target === 'cell' ? [2, 2] : target === 'column' ? [90, 2] : [2, 50];
-  expect(back.styleAt(back.activeSheetId, ...point).bg).toBe('#4f81bd');
+  expect(back.styleAt(back.activeSheetId, ...point).bg).toBe(C_4f81bd);
   const next = await saved(back);
   for (const bytes of [next.data, next.native()]) {
     const again = await workbookFromFile(bytes);
-    expect(again.styleAt(again.activeSheetId, ...point).bg).toBe('#4f81bd');
+    expect(again.styleAt(again.activeSheetId, ...point).bg).toBe(C_4f81bd);
   }
 });
 
@@ -77,7 +78,7 @@ it('keeps cell, row and column theme bindings through an external theme edit', a
 it.each(['theme', 'indexed'])('copies a %s fill into a different palette using its source paint', async key => {
   const ref = { [key]: 4, base: '#286844', rgb: '#286844' };
   const source = new Workbook({ colorPalette: { [key]: [null, null, null, null, '#286844'] }, sheets: [{ cells: { '1,2': { v: 'Copied', s: { bg: ref } } } }] });
-  const target = new Workbook({ colorPalette: { [key]: [null, null, null, null, '#aabbcc'] } });
+  const target = new Workbook({ colorPalette: { [key]: [null, null, null, null, C_aabbcc] } });
   target.pasteCells(target.activeSheetId, source.copyRange(source.activeSheetId, parseRange('C2')), 3, 4);
   expect(fillColorCss(target.styleAt(target.activeSheetId, 3, 4).bg)).toBe('#286844');
   const out = await saved(target);
@@ -85,7 +86,7 @@ it.each(['theme', 'indexed'])('copies a %s fill into a different palette using i
     const back = await workbookFromFile(bytes);
     expect(back.styleAt(back.activeSheetId, 3, 4).bg).toBe('#286844');
   }
-  expect(source.colorPalette[key][4]).toBe('#286844'); expect(target.colorPalette[key][4]).toBe('#aabbcc');
+  expect(source.colorPalette[key][4]).toBe('#286844'); expect(target.colorPalette[key][4]).toBe(C_aabbcc);
 });
 
 it('detaches reference fills, keeps edits atomic, and restores binding on undo and draft/sheet copies', async () => {
@@ -111,14 +112,14 @@ it('preserves conditional and custom table differential fill references in nativ
     tables: [{ name: 'Items', style: 'custom', customStyle: { headerRow: { bg: theme } }, range: parseRange('A1:A3') }],
   }] });
   wb.addRule(wb.activeSheetId, { range: parseRange('A2:A3'), type: 'gt', value: 5,
-    style: { bg: { indexed: 3, base: '#00ff00', rgb: '#00ff00' } } });
+    style: { bg: { indexed: 3, base: C_00ff00, rgb: C_00ff00 } } });
   const out = await saved(wb);
   expect(out.text('/xl/styles.xml')).toContain('<bgColor theme="4"/>');
   expect(out.text('/xl/styles.xml')).toContain('<bgColor indexed="3"/>');
   for (const bytes of [out.data, out.native()]) {
     const back = await workbookFromFile(bytes), id = back.activeSheetId;
     expect(back.conditionalStyle(id, 0, 0, 'Header').bg).toEqual(theme);
-    expect(back.conditionalStyle(id, 1, 0, 9).bg).toEqual({ indexed: 3, base: '#00ff00', rgb: '#00ff00' });
+    expect(back.conditionalStyle(id, 1, 0, 9).bg).toEqual({ indexed: 3, base: C_00ff00, rgb: C_00ff00 });
   }
 });
 

@@ -7,6 +7,7 @@ import { closeAllModals } from '../src/ui/modal.js';
 import { closeMenu } from '../src/ui/menu.js';
 import { buildPrintSheet } from '../src/ui/print.js';
 import { newSmartArt } from '../src/core/smartart.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 let view;
 beforeEach(() => {
@@ -133,14 +134,14 @@ it('runs the SmartArt Design and Format commands on the shape picked', async () 
   await tab('Format');
   expect(ribbonButton('Larger').disabled).toBe(false);
   ribbonButton('Larger').click(); await flush();
-  view.run('smartArt', { action: 'format', fill: '#ff0000' }); await flush();
+  view.run('smartArt', { action: 'format', fill: C_ff0000 }); await flush();
   view.run('smartArt', { action: 'shape', shape: 'ellipse' }); await flush();
-  expect(wb.chartById(id, d).items[0].fmt).toEqual({ fill: '#ff0000', scale: 1.1, shape: 'ellipse' });
+  expect(wb.chartById(id, d).items[0].fmt).toEqual({ fill: C_ff0000, scale: 1.1, shape: 'ellipse' });
   view.run('smartArt', { action: 'reset' }); await flush();
   expect(wb.chartById(id, d).items[0].fmt).toBeUndefined();
   expect(wb.chartById(id, d).style).toBe('flat');
   // Every one of those was its own step.
-  wb.undo(); expect(wb.chartById(id, d).items[0].fmt).toEqual({ fill: '#ff0000', scale: 1.1, shape: 'ellipse' });
+  wb.undo(); expect(wb.chartById(id, d).items[0].fmt).toEqual({ fill: C_ff0000, scale: 1.1, shape: 'ellipse' });
 });
 
 it('converts a diagram to a group of ordinary shapes, as one step', async () => {

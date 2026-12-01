@@ -5,6 +5,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { chartData, textBoxText } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { dashboardXlsx, dashboardImage } from './helpers/xlsx-dashboard-fixture.js';
+import { C_ffffff } from '../src/tokens/colors.js';
 
 async function nativeCopy(wb) {
   const data = new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer());
@@ -25,7 +26,7 @@ it('opens the saved dashboard and imports every nested chart at its own bounds w
     expect(sheet.charts[1]).toMatchObject({ anchor: { r: 2, c: 3 }, dx: 10, dy: 50, w: 280, h: 300 });
     expect(sheet.charts[2]).toMatchObject({ anchor: { r: 2, c: 3 }, dx: 310, dy: 50, w: 280, h: 300 });
     const label = sheet.charts[0];
-    expect(label).toMatchObject({ textRef: 'Data!$B$1', textSuffix: ' calls', style: { color: '#ffffff' } });
+    expect(label).toMatchObject({ textRef: 'Data!$B$1', textSuffix: ' calls', style: { color: C_ffffff } });
     expect(textBoxText(wb, sheet.id, label)).toBe('10 calls');
     wb.setInput(data.id, 0, 1, '15');
     expect(textBoxText(wb, sheet.id, label)).toBe('15 calls');

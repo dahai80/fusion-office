@@ -5,11 +5,12 @@ import { Workbook } from '../src/core/workbook.js';
 import { normalizeChart, chartData } from '../src/core/charts.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { renderChartSvg, standaloneSvg, chartCornerRadius } from '../src/ui/chartsvg.js';
+import { C_f5d5bb } from '../src/tokens/colors.js';
 
 const xml = text => new (new JSDOM('').window.DOMParser)().parseFromString(text, 'application/xml');
 const chart = (type, roundedCorners) => ({ type, title: 'Corners', anchor: { r: 0, c: 0 }, range: { r1: 0, c1: 0, r2: 1, c2: 1 },
   sourceRefs: [{ name: 'Totals', literal: { categories: ['North', 'South'], values: [3, 7], x: [1, 2], sizes: [2, 4] } }],
-  appearance: { roundedCorners, background: '#f5d5bb', ...(['pie', 'donut'].includes(type) ? { pie: {} } : {}) } });
+  appearance: { roundedCorners, background: C_f5d5bb, ...(['pie', 'donut'].includes(type) ? { pie: {} } : {}) } });
 const nativeBytes = zip => {
   const part = X.CFB.find(zip, '/xl/workbook.xml');
   part.content = new TextEncoder().encode(new TextDecoder().decode(part.content).replace(/<sheet\b[^>]*name="_puter_meta\d*"[^>]*\/>/g, ''));

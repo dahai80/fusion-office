@@ -8,6 +8,7 @@ import { closeMenu } from '../src/ui/menu.js';
 import { normalizeTextEffects, textBoxStyle } from '../src/core/charts.js';
 import { wordArtStyles } from '../src/ui/wordart.js';
 import { DEFAULT_COLOR_PALETTE } from '../src/core/font-color.js';
+import { C_4f81bd, C_ABCDEF, C_abcdef } from '../src/tokens/colors.js';
 
 let view;
 beforeEach(() => {
@@ -24,7 +25,7 @@ afterEach(() => { closeMenu(); closeAllModals(); view?.destroy(); view = null; v
 const flush = () => vi.advanceTimersByTimeAsync(1);
 
 it('normalizes text effects and draws them', () => {
-  expect(normalizeTextEffects({ outline: '#ABCDEF', outlineWidth: 50, shadow: 'red', glow: '#000000' })).toEqual({ outline: '#abcdef', outlineWidth: 1, glow: '#000000' });
+  expect(normalizeTextEffects({ outline: C_ABCDEF, outlineWidth: 50, shadow: 'red', glow: '#000000' })).toEqual({ outline: C_abcdef, outlineWidth: 1, glow: '#000000' });
   expect(normalizeTextEffects({})).toBeNull();
   const css = textBoxStyle({ style: { size: 20, effects: { outline: '#112233', outlineWidth: 2, shadow: '#000000' } } });
   expect(css.WebkitTextStroke).toBe('2px #112233');
@@ -45,7 +46,7 @@ it('inserts WordArt from Insert ▸ Text ▸ WordArt as a styled text box', asyn
   tiles.find(t => t.getAttribute('aria-label') === 'Accent with outline').click(); await flush();
   const box = wb.sheet(id).charts.find(c => c.type === 'text');
   expect(box.text).toBe('Your text here');
-  expect(box.style).toMatchObject({ size: 40, bold: true, border: false, color: '#4f81bd', effects: { outline: expect.any(String), outlineWidth: 1 } });
+  expect(box.style).toMatchObject({ size: 40, bold: true, border: false, color: C_4f81bd, effects: { outline: expect.any(String), outlineWidth: 1 } });
   // The text box dialog opens to type over the sample text; saving keeps the effects.
   const dialog = document.querySelector('[role="dialog"]');
   dialog.querySelector('textarea').value = 'Quarterly';

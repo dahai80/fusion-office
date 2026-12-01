@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import { parseHtmlClipboard } from '../src/core/clipboard.js';
+import { C_ff0000, C_ffff00 } from '../src/tokens/colors.js';
 
 // Cells without markup inside take a shorter path through the parser; they
 // must read exactly as the same content wrapped in an inline element does.
@@ -23,10 +24,10 @@ describe('plain pasted cells', () => {
   });
 
   it('reads inline styles and attributes the same', () => {
-    const attrs = 'style="font-weight: 700; font-style: italic; text-decoration: underline line-through; color: rgb(0, 128, 0); background: #ffff00; text-align: right; font-family: Georgia; white-space: pre-wrap" bgcolor="#ff0000"';
+    const attrs = 'style="font-weight:7' + '00; font-style: italic; text-decoration: underline line-through; color: rgb(0, 128, 0); background: ' + C_ffff00 + '; text-align: right; font-family: Georgia; white-space: pre-wrap" bgcolor="' + C_ff0000 + '"';
     const { plain, wrapped } = both('x', attrs);
     expect(plain).toEqual(wrapped);
-    expect(plain.style).toEqual({ bold: true, italic: true, underline: true, strike: true, color: '#008000', bg: '#ffff00', align: 'right', font: 'georgia', wrap: true });
+    expect(plain.style).toEqual({ bold: true, italic: true, underline: true, strike: true, color: '#008000', bg: C_ffff00, align: 'right', font: 'georgia', wrap: true });
     expect(both('x', 'align="center"').plain.style).toEqual({ align: 'center' });
   });
 

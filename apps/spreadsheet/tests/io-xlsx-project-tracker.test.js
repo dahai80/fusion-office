@@ -3,6 +3,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { readXlsxConditionalFormats } from '../src/core/xlsx-condformat.js';
 import { Workbook } from '../src/core/workbook.js';
 import { projectTrackerXlsx } from './helpers/xlsx-project-tracker-fixture.js';
+import { C_00b050, C_ff0000, C_ffff00 } from '../src/tokens/colors.js';
 
 it('keeps tracker status colors, checkbox states and border weights through editing and save/reopen', async () => {
   let wb = await workbookFromFile(projectTrackerXlsx(), 'tracker.xlsx');
@@ -20,12 +21,12 @@ it('keeps tracker status colors, checkbox states and border weights through edit
     expect(wb.getDisplay(id, 6, 9)).toBe('80%');
     expect(wb.getCell(id, 3, 1).s).toMatchObject({ bs: 'medium', blBorder: { bs: 'thin' }, brBorder: { bs: 'thin' }, btBorder: { bs: 'thin' } });
     const look = (r, c) => wb.conditionalStyle(id, r, c, wb.getValue(id, r, c));
-    expect(look(5, 2)?.bg).toBe('#00b050');
-    expect(look(6, 2)?.bg).toBe('#ffff00');
-    expect(look(7, 2)?.bg).toBe('#ff0000');
-    expect(look(6, 14)?.bg).toBe('#00b050');
-    expect(look(4, 16)?.bg).toBe('#ff0000');
-    expect(look(5, 3)?.bg).toBe('#ff0000');
+    expect(look(5, 2)?.bg).toBe(C_00b050);
+    expect(look(6, 2)?.bg).toBe(C_ffff00);
+    expect(look(7, 2)?.bg).toBe(C_ff0000);
+    expect(look(6, 14)?.bg).toBe(C_00b050);
+    expect(look(4, 16)?.bg).toBe(C_ff0000);
+    expect(look(5, 3)?.bg).toBe(C_ff0000);
     if (!pass) wb = await workbookFromFile(await workbookToXlsx(wb), 'saved.xlsx');
   }
   const id = wb.activeSheetId;
@@ -34,8 +35,8 @@ it('keeps tracker status colors, checkbox states and border weights through edit
   wb.undo();
   expect(wb.getValue(id, 6, 1)).toBe(true);
   wb.setInput(id, 5, 2, 'Overdue');
-  expect(wb.conditionalStyle(id, 5, 2, wb.getValue(id, 5, 2)).bg).toBe('#ff0000');
-  expect(wb.conditionalStyle(id, 6, 14, wb.getValue(id, 6, 14)).bg).toBe('#00b050');
+  expect(wb.conditionalStyle(id, 5, 2, wb.getValue(id, 5, 2)).bg).toBe(C_ff0000);
+  expect(wb.conditionalStyle(id, 6, 14, wb.getValue(id, 6, 14)).bg).toBe(C_00b050);
   wb.applyBorders(id, { r1: 3, c1: 1, r2: 3, c2: 1 }, 'restyle', { style: 'dashed', color: '#123456' });
   expect(wb.getCell(id, 3, 1).s.blBorder).toEqual({ bs: 'dashed', bc: '#123456' });
   wb.undo();
@@ -59,7 +60,7 @@ it.each([
   ['endsWith', 'A1', 'prefix a1', true],
   ['containsText', 'say &quot;yes&quot;', 'say "yes"', true],
 ])('evaluates %s locally in disjoint ranges, preserving text and wildcards', (type, text, value, matches) => {
-  const rules = readXlsxConditionalFormats(`<conditionalFormatting sqref="O5 C5"><cfRule type="${type}" text="${text}" dxfId="0" priority="1"><formula>C5=0</formula></cfRule></conditionalFormatting>`, { dxfs: [{ bg: '#ff0000' }] });
+  const rules = readXlsxConditionalFormats(`<conditionalFormatting sqref="O5 C5"><cfRule type="${type}" text="${text}" dxfId="0" priority="1"><formula>C5=0</formula></cfRule></conditionalFormatting>`, { dxfs: [{ bg: C_ff0000 }] });
   const wb = new Workbook({ sheets: [{ rules, cells: { '4,2': { v: value }, '4,14': { v: value } } }] });
   for (const c of [2, 14]) expect(!!wb.conditionalStyle(wb.activeSheetId, 4, c, value)).toBe(matches);
 });

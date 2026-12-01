@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { checkAccessibility } from '../src/core/accessibility-check.js';
+import { C_0b0b0b, C_fde8e8, C_fef3c7, C_ffffff } from '../src/tokens/colors.js';
 
 // The status bar runs the accessibility checker after every pause in editing. On a sheet of tens of thousands
 // of coloured cells each pause froze the window for about half a second: every filled cell was put through the
@@ -10,8 +11,8 @@ it('reads plain values as stored, without the calculator or a second style looku
   const wb = new Workbook({ sheets: [{ name: 'Data' }] });
   const id = wb.activeSheetId;
   const cells = [];
-  for (let r = 0; r < 2000; r++) for (let c = 0; c < 5; c++) cells.push({ r, c, cell: { v: r + c, s: { color: '#fde8e8', bg: r % 2 ? '#ffffff' : '#fef3c7' } } });
-  cells.push({ r: 0, c: 9, cell: { f: '=1+1', s: { color: '#ffffff', bg: '#ffffff' } } });
+  for (let r = 0; r < 2000; r++) for (let c = 0; c < 5; c++) cells.push({ r, c, cell: { v: r + c, s: { color: C_fde8e8, bg: r % 2 ? C_ffffff : C_fef3c7 } } });
+  cells.push({ r: 0, c: 9, cell: { f: '=1+1', s: { color: C_ffffff, bg: C_ffffff } } });
   wb.setCells(id, cells);
   const getValue = vi.spyOn(wb, 'getValue');
   const styleAt = vi.spyOn(wb, 'styleAt');
@@ -25,8 +26,8 @@ it('reads plain values as stored, without the calculator or a second style looku
 it('still reads the row, column and sheet formats under a cell\'s own', () => {
   const wb = new Workbook({ sheets: [{ name: 'Data' }] });
   const id = wb.activeSheetId;
-  wb.setCells(id, [{ r: 0, c: 0, cell: { v: 'a' } }, { r: 1, c: 0, cell: { v: 'b', s: { bg: '#0b0b0b' } } }, { r: 2, c: 1, cell: { v: 'c' } }]);
-  wb.applyStyle(id, { r1: 0, c1: 0, r2: 1048575, c2: 0 }, { color: '#ffffff' });
+  wb.setCells(id, [{ r: 0, c: 0, cell: { v: 'a' } }, { r: 1, c: 0, cell: { v: 'b', s: { bg: C_0b0b0b } } }, { r: 2, c: 1, cell: { v: 'c' } }]);
+  wb.applyStyle(id, { r1: 0, c1: 0, r2: 1048575, c2: 0 }, { color: C_ffffff });
   // A1: white on white (column format alone); A2: white on black (its own fill); B3: no colour at all.
   expect(checkAccessibility(wb).filter((f) => f.rule === 'contrast').map((f) => f.label)).toEqual(['A1 (Data)']);
 });

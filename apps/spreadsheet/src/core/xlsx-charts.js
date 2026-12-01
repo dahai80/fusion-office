@@ -13,6 +13,7 @@ import { drawingDecorative } from './drawingml-accessibility.js';
 import { drawingIdentity, drawingBaseline } from './xlsx-drawing-reconcile.js';
 import { equationAnchor, readEquationShape } from './xlsx-equation.js';
 import { diagramOutline, diagramDrawingGroup, nearestLayout } from './xlsx-smartart.js';
+import { C_ffffff } from '../tokens/colors.js';
 
 const decode = text => text.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (all, key) => {
   if (key[0] !== '#') return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }[key.toLowerCase()];
@@ -444,7 +445,7 @@ export async function readXlsxCharts(book, sheets = [], inventory = new Map(), {
       appearance: {
         ...(child(space, 'txPr') ? { textStyle: baseStyle } : {}),
         ...roundedCorners(space), ...formatExtras(space, chart, plot, title, legend, [s]),
-        background: fill(child(space, 'spPr')) || '#ffffff', border: fill(path(space, 'spPr', 'ln')) !== 'none',
+        background: fill(child(space, 'spPr')) || C_ffffff, border: fill(path(space, 'spPr', 'ln')) !== 'none',
         plot: layout(plot), title: layout(title), legend: layout(legend), legendPos,
         titleStyle: style(title, { ...baseStyle, size: 24 }), legendStyle: style(child(legend, 'txPr'), baseStyle),
         legendHidden: children(legend, 'legendEntry').filter(e => ['1', 'true'].includes(val(e, 'delete'))).map(e => number(e, 'idx')),
@@ -515,7 +516,7 @@ export async function readXlsxCharts(book, sheets = [], inventory = new Map(), {
     const font = baseStyle.font || 'calibri';
     const subtype = type === 'boxWhisker' ? 'boxWhisker' : type;
     const appearance = { ...excelChartAppearance(subtype, { font }),
-      background: fill(child(space, 'spPr')) || '#ffffff', border: fill(path(space, 'spPr', 'ln')) !== 'none',
+      background: fill(child(space, 'spPr')) || C_ffffff, border: fill(path(space, 'spPr', 'ln')) !== 'none',
       ...(fill(path(space, 'spPr', 'ln')) && fill(path(space, 'spPr', 'ln')) !== 'none' ? { borderColor: fill(path(space, 'spPr', 'ln')) } : {}),
       ...(child(titleNode, 'txPr') ? { titleStyle: style(child(titleNode, 'txPr'), excelChartAppearance(subtype, { font }).titleStyle) } : {}),
       ...(child(legendNode, 'txPr') ? { legendStyle: style(child(legendNode, 'txPr'), baseStyle) } : {}),
@@ -581,7 +582,7 @@ export async function readXlsxCharts(book, sheets = [], inventory = new Map(), {
         ...(child(space, 'txPr') ? { textStyle: baseStyle } : {}),
         xGridlines: grids.x.visible, y2Gridlines: grids.y2.visible,
         gridlineStyles: Object.fromEntries(Object.entries(grids).filter(([, g]) => g.style).map(([k, g]) => [k, g.style])),
-        background: fill(child(space, 'spPr')) || '#ffffff', border: fill(path(space, 'spPr', 'ln')) !== 'none',
+        background: fill(child(space, 'spPr')) || C_ffffff, border: fill(path(space, 'spPr', 'ln')) !== 'none',
         titleStyle: style(child(chart, 'title'), { ...baseStyle, size: 24 }), legendStyle: baseStyle,
         xStyle: style(child(cat, 'txPr'), baseStyle), yStyle: style(child(axis, 'txPr'), baseStyle),
         y2Style: style(child(secondary, 'txPr'), baseStyle),
@@ -620,7 +621,7 @@ export async function readXlsxCharts(book, sheets = [], inventory = new Map(), {
     const axis = values[0];
     const baseStyle = style(child(space, 'txPr'), { size: 14.67 });
     const appearance = { ...excelChartAppearance(subtype, { font: baseStyle.font || 'calibri' }),
-      background: fill(child(space, 'spPr')) || '#ffffff', border: fill(path(space, 'spPr', 'ln')) !== 'none',
+      background: fill(child(space, 'spPr')) || C_ffffff, border: fill(path(space, 'spPr', 'ln')) !== 'none',
       ...formatExtras(space, chart, plot, title, legend, series),
       titleStyle: style(title, { ...baseStyle, size: 18.67 }), legendStyle: style(child(legend, 'txPr'), baseStyle),
       xStyle: style(child(cat, 'txPr'), baseStyle), yStyle: style(child(axis, 'txPr'), baseStyle),
@@ -765,7 +766,7 @@ export async function readXlsxCharts(book, sheets = [], inventory = new Map(), {
         ...(child(space, 'txPr') ? { textStyle: baseStyle } : {}),
         xGridlines: grids.x.visible, y2Gridlines: grids.y2.visible,
         gridlineStyles: Object.fromEntries(Object.entries(grids).filter(([, g]) => g.style).map(([k, g]) => [k, g.style])),
-        background: fill(child(space, 'spPr')) || '#ffffff', border: fill(path(space, 'spPr', 'ln')) !== 'none',
+        background: fill(child(space, 'spPr')) || C_ffffff, border: fill(path(space, 'spPr', 'ln')) !== 'none',
         ...roundedCorners(space), ...formatExtras(space, chart, plot, title, legend, series),
         ...(numeric && displayUnits(cat) ? { xUnits: displayUnits(cat) } : {}),
         ...(displayUnits(axis) ? { yUnits: displayUnits(axis) } : {}),

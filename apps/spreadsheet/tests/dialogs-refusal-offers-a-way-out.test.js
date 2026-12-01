@@ -7,6 +7,7 @@ import { openCopySheetDialog } from '../src/ui/copysheet.js';
 import { closeAllModals } from '../src/ui/modal.js';
 import { toast } from '../src/ui/toast.js';
 import * as P from '../src/lib/puter.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 beforeEach(() => {
@@ -48,11 +49,11 @@ describe('Sort range', () => {
     const wb = new Workbook();
     const id = wb.activeSheetId;
     ['1', '2', '3'].forEach((v, r) => wb.setInput(id, r, 0, v));
-    wb.applyStyle(id, parseRange('A3'), { bg: '#ff0000' });
+    wb.applyStyle(id, parseRange('A3'), { bg: C_ff0000 });
     wb.clearHistory();
     open(wb, id, parseRange('A1:A3'));
     orderBy('colorTop');
-    expect(field('Fill color').value).toBe('#ff0000');
+    expect(field('Fill color').value).toBe(C_ff0000);
     submit();
     expect(toast.mock.calls.map((c) => c[0])).toEqual(['Sorted A1:A3']);
     expect([0, 1, 2].map((r) => wb.getValue(id, r, 0))).toEqual([3, 1, 2]);

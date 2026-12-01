@@ -4,6 +4,7 @@ import { editorView } from '../src/views/editor.js';
 import { Doc } from '../src/lib/doc.js';
 import { Workbook } from '../src/core/workbook.js';
 import { parseHtmlClipboard } from '../src/core/clipboard.js';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 let view;
 beforeEach(() => {
@@ -27,7 +28,7 @@ const FONT_FLAGS = ['bold', 'italic', 'underline', 'strike', 'color'];
 it('pastes within the workbook without pinning a black, regular font', async () => {
   const doc = new Doc({ name: 'Excel book' });
   doc.wb = new Workbook({ normalFont: { name: 'Calibri', sz: 11 }, sheets: [{ name: 'S',
-    cells: { '0,0': { f: '1/0' }, '0,1': { v: 'x' } }, colStyles: { 1: { bg: '#ffff00' } } }] });
+    cells: { '0,0': { f: '1/0' }, '0,1': { v: 'x' } }, colStyles: { 1: { bg: C_ffff00 } } }] });
   const wb = doc.wb, id = wb.activeSheetId;
   view = editorView({ doc, goHome: vi.fn(), openPath: vi.fn(), newDoc: vi.fn(), templateDoc: vi.fn(), importFile: vi.fn() });
   document.body.append(view.el); await vi.advanceTimersByTimeAsync(1);
@@ -44,7 +45,7 @@ it('pastes within the workbook without pinning a black, regular font', async () 
   await vi.advanceTimersByTimeAsync(10);
   expect(wb.getCell(id, 2, 0).f).toBe('1/0');
   for (const c of [0, 1]) expect(FONT_FLAGS.filter((k) => k in (wb.getCell(id, 2, c).s || {}))).toEqual([]);
-  expect(wb.styleAt(id, 2, 1)).toMatchObject({ bg: '#ffff00' });
+  expect(wb.styleAt(id, 2, 1)).toMatchObject({ bg: C_ffff00 });
   // Another workbook still reads the complete font from the HTML.
   const outward = parseHtmlClipboard(copied['text/html'], copied['text/plain']);
   expect(outward.cells[0][0].s).toMatchObject({ bold: false, color: '#000000' });

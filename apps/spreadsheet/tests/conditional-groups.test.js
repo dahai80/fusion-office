@@ -6,13 +6,14 @@ import {closeAllModals} from '../src/ui/modal.js';
 import {conditionalRuleGroups,splitConditionalRanges} from '../src/core/conditional-groups.js';
 import {workbookFromFile,workbookToXlsx} from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_ff0000, C_ffffff } from '../src/tokens/colors.js';
 const g=(r1,c1,r2=r1,c2=c1)=>({r1,c1,r2,c2});
 const look=(wb,r,c=0)=>wb.conditionalStyle(wb.activeSheetId,r,c,wb.getValue(wb.activeSheetId,r,c));
 vi.mock('../src/ui/toast.js',()=>({toast:vi.fn()}));
 beforeEach(()=>{vi.stubGlobal('matchMedia',()=>({matches:true}));document.body.innerHTML='<div id="app"></div>';});
 afterEach(()=>{closeAllModals();vi.unstubAllGlobals();document.body.replaceChildren();});
 function setup(){const wb=new Workbook(),id=wb.activeSheetId;
- for(const [range,value]of[[g(1,0,3),'A2>3'],[g(6,0,8),'A7>3']])wb.addRule(id,{type:'formula',range,value,style:{bg:'#ff0000'},stopIfTrue:false});
+ for(const [range,value]of[[g(1,0,3),'A2>3'],[g(6,0,8),'A7>3']])wb.addRule(id,{type:'formula',range,value,style:{bg:C_ff0000},stopIfTrue:false});
  return {wb,id};}
 function open(wb){const {panel}=openConditionalFormatting({wb,sheetId:()=>wb.activeSheetId,range:()=>g(0,0),grid:{focus(){}}});
  return {panel,field:name=>panel.querySelector(`[aria-label="${name}"]`),submit:()=>panel.querySelector('form').requestSubmit()};}
@@ -26,7 +27,7 @@ it('edits every area with correctly rebased predicates and a single undo step',(
  const {wb,id}=setup(),before=wb.toJSON(),{panel,field,submit}=open(wb);wb.clearHistory();panel.querySelector('.names-main').click();
  field('Apply to range').value='C3:C5,E8:E10';field('Value').value='=C3>7';submit();
  expect(wb.activeSheet.rules.map(rule=>rule.value)).toEqual(['=C3>7','=E8>7']);
- wb.setInput(id,8,4,'9');expect(look(wb,8,4)).toEqual({bg:'#ff0000'});wb.undo();
+ wb.setInput(id,8,4,'9');expect(look(wb,8,4)).toEqual({bg:C_ff0000});wb.undo();
  expect(wb.undoLabels()).toEqual(['Edit rule']);wb.undo();expect(wb.toJSON()).toEqual(before);
 });
 it('moves and deletes an entire rule group without crossing an intervening priority',()=>{
@@ -41,13 +42,13 @@ it('moves and deletes an entire rule group without crossing an intervening prior
 });
 it('keeps separate statistical domains separate and updates shared domains on range edits',()=>{
  const wb=new Workbook(),id=wb.activeSheetId;
- for(const range of [g(0,0,2),g(5,0,7)])wb.addRule(id,{type:'scale',range,from:'#000000',to:'#ffffff'});
+ for(const range of [g(0,0,2),g(5,0,7)])wb.addRule(id,{type:'scale',range,from:'#000000',to:C_ffffff});
  expect(conditionalRuleGroups(wb.activeSheet.rules)).toHaveLength(2);
- wb.activeSheet.rules=[];wb.setRuleAreas(id,null,{type:'scale',from:'#000000',to:'#ffffff',scaleMinType:'min',scaleMaxType:'max'},[g(0,0,2),g(5,0,7)]);
+ wb.activeSheet.rules=[];wb.setRuleAreas(id,null,{type:'scale',from:'#000000',to:C_ffffff,scaleMinType:'min',scaleMaxType:'max'},[g(0,0,2),g(5,0,7)]);
  expect(conditionalRuleGroups(wb.activeSheet.rules)).toHaveLength(1);
  wb.setInput(id,0,0,'0');wb.setInput(id,5,0,'100');wb.setInput(id,2,2,'50');wb.setInput(id,8,4,'200');
  wb.setRuleAreas(id,wb.activeSheet.rules[0].id,{},[g(2,2),g(8,4)]);
- expect(look(wb,2,2)?.bg).toBe('#000000');expect(look(wb,8,4)?.bg).toBe('#ffffff');
+ expect(look(wb,2,2)?.bg).toBe('#000000');expect(look(wb,8,4)?.bg).toBe(C_ffffff);
  expect(wb.activeSheet.rules.every(rule=>rule.statisticsRange==='($C$3:$C$3,$E$9:$E$9)')).toBe(true);
 });
 it('updates native duplicate domains but retains explicitly different count ranges',()=>{
@@ -86,8 +87,8 @@ it.each([false,true])('exports a single native applies-to union and reopens edit
  const xml=new TextDecoder().decode(part.content);expect(xml).toContain('sqref="A2:A4 A7:A9"');expect(xml.match(/<cfRule /g)).toHaveLength(1);
  if(!privateData){const book=X.CFB.find(zip,'/xl/workbook.xml');book.content=new TextEncoder().encode(new TextDecoder().decode(book.content).replace(/<sheet\b[^>]*name="_puter_meta\d*"[^>]*\/>/g,''));book.size=book.content.length;}
  const reopened=await workbookFromFile(X.CFB.write(zip,{type:'array',fileType:'zip'}),'groups.xlsx');
- expect(conditionalRuleGroups(reopened.activeSheet.rules)).toHaveLength(1);expect(look(reopened,1)?.bg).toBe('#ff0000');expect(look(reopened,6)).toBeNull();
- reopened.setInput(reopened.activeSheetId,6,0,'9');expect(look(reopened,6)?.bg).toBe('#ff0000');
+ expect(conditionalRuleGroups(reopened.activeSheet.rules)).toHaveLength(1);expect(look(reopened,1)?.bg).toBe(C_ff0000);expect(look(reopened,6)).toBeNull();
+ reopened.setInput(reopened.activeSheetId,6,0,'9');expect(look(reopened,6)?.bg).toBe(C_ff0000);
 });
 it('retains table escape characters while splitting area lists',()=>{
  expect(splitConditionalRanges("Sales[Cost'] USD],A1:A4")).toEqual(["Sales[Cost'] USD]",'A1:A4']);

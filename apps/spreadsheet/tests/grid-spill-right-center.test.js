@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createGrid } from '../src/ui/grid.js';
 import { Workbook } from '../src/core/workbook.js';
 import * as S from '../src/core/selection.js';
+import { C_ffcc00 } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return 800; } });
@@ -86,7 +87,7 @@ describe('text too wide for its cell', () => {
     const { node } = await mount((wb, id) => {
       wb.setInput(id, 8, 2, LONG);
       wb.applyStyle(id, { r1: 8, c1: 2, r2: 8, c2: 2 }, { align: 'right' });
-      wb.applyStyle(id, { r1: 8, c1: 1, r2: 8, c2: 1 }, { bg: '#ffcc00' });
+      wb.applyStyle(id, { r1: 8, c1: 1, r2: 8, c2: 1 }, { bg: C_ffcc00 });
     });
     const label = node(8, 2);
     expect(label.style.width).toBe('300px');

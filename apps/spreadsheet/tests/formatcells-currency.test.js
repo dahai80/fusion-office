@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { CURRENCIES } from '../src/core/format.js';
 import { codeColor } from '../src/core/numfmt.js';
 import { negativeCode, negativeStyleFor, openFormatCellsDialog } from '../src/ui/formatcells.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 beforeAll(() => {
   if (!window.matchMedia) window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
@@ -15,7 +16,7 @@ it.each(CURRENCIES.map(([cur]) => ({ cur })))('keeps $cur when creating and read
       const options = { category: 'currency', cur, dec: 3, group, neg };
       const code = negativeCode(options);
       expect(negativeStyleFor(code)).toEqual(options);
-      expect(codeColor(-42.5, code)).toBe(neg.includes('red') ? '#ff0000' : null);
+      expect(codeColor(-42.5, code)).toBe(neg.includes('red') ? C_ff0000 : null);
       expect(codeColor(42.5, code)).toBeNull();
     }
   }

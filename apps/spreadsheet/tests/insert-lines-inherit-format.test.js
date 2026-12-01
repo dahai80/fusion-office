@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
+import { C_00ff00, C_eeeeee, C_ff0000, C_ffff00 } from '../src/tokens/colors.js';
 
 const range = (r1, c1, r2, c2) => ({ r1, c1, r2, c2 });
 const styleOnly = (s) => ({ v: null, f: null, s });
@@ -11,7 +12,7 @@ describe('inserting rows', () => {
   it('gives the new rows the formatting of the row above, and nothing else', () => {
     const wb = new Workbook();
     const id = wb.activeSheetId;
-    const s = { bold: true, bg: '#ffff00', fmt: 'currency', cur: 'USD' };
+    const s = { bold: true, bg: C_ffff00, fmt: 'currency', cur: 'USD' };
     wb.applyStyle(id, range(0, 0, 2, 2), s);
     wb.setInput(id, 0, 0, '10');
     wb.setInput(id, 0, 1, '=A1*2');
@@ -52,8 +53,8 @@ describe('inserting rows', () => {
     const wb = new Workbook();
     const id = wb.activeSheetId;
     wb.setCells(id, [
-      { r: 0, c: 0, cell: { v: 'Item', s: { bold: true, color: '#ff0000' } } },
-      { r: 0, c: 1, cell: { v: 'Qty', s: { bold: true, color: '#ff0000' } } },
+      { r: 0, c: 0, cell: { v: 'Item', s: { bold: true, color: C_ff0000 } } },
+      { r: 0, c: 1, cell: { v: 'Qty', s: { bold: true, color: C_ff0000 } } },
       { r: 1, c: 0, cell: { v: 'a', s: { italic: true } } },
       { r: 1, c: 1, cell: { v: 1, s: { fmt: 'number', dec: 1 } } },
       { r: 2, c: 0, cell: { v: 'b' } },
@@ -72,12 +73,12 @@ describe('inserting rows', () => {
     expect(wb.getCell(id, 3, 0)).toEqual(styleOnly({ italic: true }));
     expect(wb.getCell(id, 3, 1)).toEqual(styleOnly({ fmt: 'number', dec: 1 }));
     // A merged block: its cells lend nothing to the row inserted under it, though cells beside it do.
-    wb.applyStyle(id, range(6, 0, 7, 2), { bg: '#00ff00' });
+    wb.applyStyle(id, range(6, 0, 7, 2), { bg: C_00ff00 });
     wb.mergeCells(id, range(6, 0, 7, 1));
     wb.insertRows(id, 8, 1);
     expect(wb.getCell(id, 8, 0)).toBeUndefined();
     expect(wb.getCell(id, 8, 1)).toBeUndefined();
-    expect(wb.getCell(id, 8, 2)).toEqual(styleOnly({ bg: '#00ff00' }));
+    expect(wb.getCell(id, 8, 2)).toEqual(styleOnly({ bg: C_00ff00 }));
     // Inside the merge, the block just grows.
     wb.insertRows(id, 7, 1);
     expect(wb.mergeAt(id, 7, 0)).toEqual(range(6, 0, 8, 1));
@@ -108,7 +109,7 @@ describe('inserting columns', () => {
   it('keeps the inherited formatting on the header cell a table names for a new column', () => {
     const wb = new Workbook();
     const id = wb.activeSheetId;
-    const head = { bold: true, bg: '#eeeeee' };
+    const head = { bold: true, bg: C_eeeeee };
     wb.setCells(id, [
       { r: 0, c: 0, cell: { v: 'Item', s: head } }, { r: 0, c: 1, cell: { v: 'Qty', s: head } },
       { r: 1, c: 0, cell: { v: 'a' } }, { r: 1, c: 1, cell: { v: 1 } },

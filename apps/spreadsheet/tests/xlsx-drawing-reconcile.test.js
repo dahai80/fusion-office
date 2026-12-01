@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { drawingBaseline, reconcileDrawings, identifyDrawing } from '../src/core/xlsx-drawing-reconcile.js';
 import { shapeXlsx } from './helpers/xlsx-shape-fixture.js';
+import { C_FF0000 } from '../src/tokens/colors.js';
 
 const decode = bytes => new TextDecoder().decode(bytes);
 const encode = xml => new TextEncoder().encode(xml);
@@ -69,8 +70,8 @@ it('reconciles recursive native changes without erasing unprojected model proper
   const native = { type: 'line', title: 'Old', appearance: { axis: { color: '#000000', visible: true } }, anchor: { r: 3, c: 4 } };
   const model = { ...native, id: 'chart-id', appearance: { ...native.appearance, labelPolicy: 'rich', xTimeUnit: 'years' }, dx: 0.123456789 };
   const saved = { charts: [model], nativeDrawings: [{ id: model.id, key, baseline: await drawingBaseline(native) }] };
-  const result = await reconcileDrawings(saved, [{ ...native, title: 'New', appearance: { axis: { color: '#FF0000' }, xTimeUnit: undefined }, xlsxDrawingIdentity: { key } }]);
-  expect(result[0]).toMatchObject({ id: model.id, title: 'New', dx: model.dx, appearance: { axis: { color: '#FF0000' }, labelPolicy: 'rich', xTimeUnit: 'years' } });
+  const result = await reconcileDrawings(saved, [{ ...native, title: 'New', appearance: { axis: { color: C_FF0000 }, xTimeUnit: undefined }, xlsxDrawingIdentity: { key } }]);
+  expect(result[0]).toMatchObject({ id: model.id, title: 'New', dx: model.dx, appearance: { axis: { color: C_FF0000 }, labelPolicy: 'rich', xTimeUnit: 'years' } });
   expect(result[0].appearance.axis.visible).toBeUndefined();
   expect(await reconcileDrawings(saved, [], [{ key }])).toEqual([model]);
   expect(await reconcileDrawings(saved, [], [])).toEqual([]);

@@ -4,6 +4,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { conditionalThresholdFormula } from '../src/core/conditional-scale.js';
 import { conditionalFormatSignature, reconcileConditionalFormats } from '../src/core/xlsx-condformat-reconcile.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_ff0000, C_ffffff } from '../src/tokens/colors.js';
 const range={r1:2,c1:2,r2:9,c2:2};
 const values=[0,33.33333333333332,33.33333333333333,33.333333333333336,66.66666666666664,66.66666666666666,66.66666666666667,100];
 const look=(w,r,c=2)=>w.conditionalStyle(w.activeSheetId,r,c,w.getValue(w.activeSheetId,r,c));
@@ -43,9 +44,9 @@ it.each(['percent','percentile'])('invalidates cached %s formula constants after
 });
 it.each([1.5e308,1.0000000000000002])('preserves an implicit scale midpoint between numeric bounds ending at %s',async high=>{
  let w=new Workbook(),id=w.activeSheetId;[0,high/2,high].forEach((v,i)=>w.setInput(id,i+2,2,String(v)));
- w.addRule(id,{type:'scale',range:{...range,r2:4},from:'#000000',mid:'#ff0000',to:'#ffffff',scaleMinType:'num',scaleMin:'0',scaleMaxType:'num',scaleMax:String(high)});
+ w.addRule(id,{type:'scale',range:{...range,r2:4},from:'#000000',mid:C_ff0000,to:C_ffffff,scaleMinType:'num',scaleMin:'0',scaleMaxType:'num',scaleMax:String(high)});
  for(let pass=0;pass<3;pass++){
-  expect([2,3,4].map(r=>look(w,r)?.bg)).toEqual(['#000000','#ff0000','#ffffff']);w=await native(w);
+  expect([2,3,4].map(r=>look(w,r)?.bg)).toEqual(['#000000',C_ff0000,C_ffffff]);w=await native(w);
  }
 });
 it.each(['num','percent','percentile'])('keeps version-one signatures compatible with historical %s formula literals',async type=>{

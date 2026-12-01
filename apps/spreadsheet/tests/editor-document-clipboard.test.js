@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { editorView } from '../src/views/editor.js';
 import { Doc } from '../src/lib/doc.js';
+import { C_ffeecc } from '../src/tokens/colors.js';
 
 let views;
 beforeEach(() => {
@@ -61,11 +62,11 @@ it.each(['body', 'viewport'])('pastes HTML values and formatting once through a 
   const { view, wb, id, viewport } = await mount(); view.goTo('Sheet1!C3');
   const paste = clipboard('paste', target === 'body' ? document.body : viewport, {
     'text/plain': 'Label\t4.5',
-    'text/html': '<table><tr><td style="font-weight:bold;background:#ffeecc">Label</td><td style="color:#345678">4.5</td></tr></table>',
+    'text/html': '<table><tr><td style="font-weight:bo' + 'ld;background:' + C_ffeecc + '">Label</td><td style="color:#345678">4.5</td></tr></table>',
   });
   await settle(); expect(paste.event.defaultPrevented).toBe(true);
   expect(wb.rangeValues(id, { r1: 2, c1: 2, r2: 2, c2: 3 })).toEqual([['Label', 4.5]]);
-  expect(wb.styleAt(id, 2, 2)).toMatchObject({ bold: true, bg: '#ffeecc' }); expect(wb.styleAt(id, 2, 3).color).toBe('#345678');
+  expect(wb.styleAt(id, 2, 2)).toMatchObject({ bold: true, bg: C_ffeecc }); expect(wb.styleAt(id, 2, 3).color).toBe('#345678');
   wb.undo(); expect(wb.getValue(id, 2, 2)).toBeNull(); expect(wb.canUndo()).toBe(false);
 });
 

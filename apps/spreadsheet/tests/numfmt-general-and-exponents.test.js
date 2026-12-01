@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { formatWithCode, codeColor } from '../src/core/numfmt.js';
+import { C_0000ff, C_ff0000 } from '../src/tokens/colors.js';
 
 describe('scientific codes at a rounding boundary', () => {
   // The carry into the next power of ten used plain rounding while the digits
@@ -46,9 +47,9 @@ describe('engineering notation', () => {
 describe('sections made only of directives', () => {
   it('shows the number the General way in the section colour', () => {
     expect(formatWithCode(5, '[Blue]')).toBe('5');
-    expect(codeColor(5, '[Blue]')).toBe('#0000ff');
+    expect(codeColor(5, '[Blue]')).toBe(C_0000ff);
     expect(formatWithCode(-5, '[Blue];[Red]')).toBe('5');
-    expect(codeColor(-5, '[Blue];[Red]')).toBe('#ff0000');
+    expect(codeColor(-5, '[Blue];[Red]')).toBe(C_ff0000);
     expect(formatWithCode(0, '[Blue];[Red];[Green]')).toBe('0');
     expect(formatWithCode(-5, '0;[Red]')).toBe('5');
     expect(formatWithCode(150, '[>=100][Green];[Red]')).toBe('150');

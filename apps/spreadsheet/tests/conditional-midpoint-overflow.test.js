@@ -4,8 +4,9 @@ import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { readXlsxConditionalFormats } from '../src/core/xlsx-condformat.js';
 import * as X from '../src/vendor/xlsx.mjs';
-const colors={from:'#000000',mid:'#ff0000',to:'#ffffff'};
-const values=[-1e308,-5e307,0,5e307,1e308],expected=['#000000','#7f0000','#ff0000','#ff7f7f','#ffffff'];
+import { C_7f0000, C_ff0000, C_ff7f7f, C_ffffff } from '../src/tokens/colors.js';
+const colors={from:'#000000',mid:C_ff0000,to:C_ffffff};
+const values=[-1e308,-5e307,0,5e307,1e308],expected=['#000000',C_7f0000,C_ff0000,C_ff7f7f,C_ffffff];
 const look=(wb,r,c=0)=>wb.conditionalStyle(wb.activeSheetId,r,c,wb.getValue(wb.activeSheetId,r,c))?.bg;
 function setup(extra={}){
  const wb=new Workbook(),id=wb.activeSheetId;
@@ -19,7 +20,7 @@ it.each([
  [2,8,5],[8,2,5],[-8,-2,-5],
 ])('keeps the midpoint finite for %s and %s', (lo,hi,mid)=>{
  expect(scaleMidpoint(lo,hi)).toBe(mid);
- expect(scaleColor(colors,mid,lo,hi)).toBe(lo===hi?'#ffffff':'#ff0000');
+ expect(scaleColor(colors,mid,lo,hi)).toBe(lo===hi?C_ffffff:C_ff0000);
 });
 it('retains ordinary interpolation rounding and explicit midpoint semantics',()=>{
  for(const [lo,hi] of [[0,1],[.1,.7],[-10,25],[1e307,1.7e308],[-1.7e308,-1e307]])expect(scaleMidpoint(lo,hi)).toBe(lo+(hi-lo)/2);
@@ -28,14 +29,14 @@ it('retains ordinary interpolation rounding and explicit midpoint semantics',()=
  expect(scaleColor(colors,0,-1,1,[{error:'#NUM!'},0,1])).toBeNull();
  // A two-color range also collapses at this overflowing span;
  // this midpoint fix does not change that separately investigated behavior.
- expect(scaleColor({from:'#000000',to:'#ffffff'},0,-1e308,1e308)).toBe('#000000');
+ expect(scaleColor({from:'#000000',to:C_ffffff},0,-1e308,1e308)).toBe('#000000');
 });
 it.each([{}, {scaleMin:'$A$1',scaleMax:'$A$5'}])('evaluates automatic midpoints through edits, copy and undo (%j)', extra=>{
  const wb=setup(extra),id=wb.activeSheetId;
  expect(values.map((_,r)=>look(wb,r))).toEqual(expected);
  const rows=[0,1,2,3,4];wb.pasteCells(id,wb.copyCells(id,rows,[0]),0,2,{r:0,c:0},null,{conditionalFormats:wb.copyConditionalFormats(id,rows,[0])});
  expect(values.map((_,r)=>look(wb,r,2))).toEqual(expected);
- wb.setInput(id,4,2,'5e307');expect(look(wb,4,2)).toBe(extra.scaleMax?'#ff7f7f':'#ffffff');
+ wb.setInput(id,4,2,'5e307');expect(look(wb,4,2)).toBe(extra.scaleMax?C_ff7f7f:C_ffffff);
  wb.undo();expect(values.map((_,r)=>look(wb,r,2))).toEqual(expected);wb.undo();expect(wb.activeSheet.rules).toHaveLength(1);
 });
 it.each([false,true])('exports a stable live midpoint and reopens without changing colors (private=%s)',async privateData=>{
@@ -48,7 +49,7 @@ it.each([false,true])('exports a stable live midpoint and reopens without changi
   wb=await workbookFromFile(X.CFB.write(zip,{type:'array',fileType:'zip'}),'midpoints.xlsx');
   expect(values.map((_,r)=>look(wb,r))).toEqual(expected);
  }
- wb.setInput(wb.activeSheetId,4,0,'5e307');expect(look(wb,4)).toBe('#ffffff');
+ wb.setInput(wb.activeSheetId,4,0,'5e307');expect(look(wb,4)).toBe(C_ffffff);
  expect(values.map((_,r)=>look(original,r))).toEqual(expected);
 });
 it('keeps explicitly imported percentage thresholds distinct from automatic midpoints',async()=>{

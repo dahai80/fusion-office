@@ -2,10 +2,11 @@ import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_cc1122, C_ff0000, C_ffdd99 } from '../src/tokens/colors.js';
 
 const range = (r1, c1, r2 = r1, c2 = c1) => ({ r1, c1, r2, c2 });
-const line = { bold: true, bg: '#ffdd99', fmt: 'currency', cur: 'EUR', dec: 3, code: '€0.000',
-  bt: true, bs: 'double', bc: '#cc1122', br: true, brBorder: { bs: 'dashed', bc: '#663399' } };
+const line = { bold: true, bg: C_ffdd99, fmt: 'currency', cur: 'EUR', dec: 3, code: '€0.000',
+  bt: true, bs: 'double', bc: C_cc1122, br: true, brBorder: { bs: 'dashed', bc: '#663399' } };
 function book() {
   return new Workbook({ sheets: [{ name: 'Copies', colStyles: { 3: line },
     rowStyles: { 4: { underline: true, wrap: true, align: 'right', rot: 35 } },
@@ -55,7 +56,7 @@ it('keeps per-side border pens independent when clearing destination shared pens
   const s = { bb: true, bbBorder: { bs: 'dotted', bc: '#118877' } }, source = [[{ v: 2, s }]];
   wb.pasteCells(id, source, 4, 3, null);
   expect(wb.styleAt(id, 4, 3)).toMatchObject({ ...s, bs: null, bc: null, br: null, brBorder: null });
-  wb.getCell(id, 4, 3).s.bbBorder.bc = '#ff0000'; expect(s.bbBorder.bc).toBe('#118877');
+  wb.getCell(id, 4, 3).s.bbBorder.bc = C_ff0000; expect(s.bbBorder.bc).toBe('#118877');
 });
 
 it('replaces custom Normal defaults across workbooks', () => {
@@ -102,5 +103,5 @@ it.each([false, true])('retains replaced formats through XLSX export and reimpor
   plain(wb, 4, 3, true); plain(wb, 5, 3);
   expect(wb.getValue(wb.activeSheetId, 4, 3)).toBe(2);
   expect(wb.getValue(wb.activeSheetId, 5, 3)).toBeNull();
-  expect(wb.styleAt(wb.activeSheetId, 6, 3)).toMatchObject({ bold: true, bg: '#ffdd99', br: true });
+  expect(wb.styleAt(wb.activeSheetId, 6, 3)).toMatchObject({ bold: true, bg: C_ffdd99, br: true });
 });

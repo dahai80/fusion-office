@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { createGrid } from '../src/ui/grid.js';
 import { buildPrintTable } from '../src/ui/print.js';
 import { declared, stylesheet } from './helpers/css.js';
+import { C_aabbcc, C_abcdef, C_ff0000, C_ffff00, C_ffffff } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 1000 });
@@ -19,16 +20,16 @@ const flush = () => new Promise(resolve => setTimeout(resolve, 10));
 
 it('covers gridlines with direct, inherited, table and conditional fills while preserving explicit borders', async () => {
   const wb = new Workbook(), id = wb.activeSheetId;
-  wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bg: '#ffffff' });
-  wb.applyBorders(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, 'outer', { style: 'double', color: '#ff0000' });
+  wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bg: C_ffffff });
+  wb.applyBorders(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, 'outer', { style: 'double', color: C_ff0000 });
   wb.applyStyle(id, { r1: 1, c1: 0, r2: 1, c2: 0 }, { bg: 'transparent' });
   wb.applyStyle(id, { r1: 2, c1: 0, r2: 2, c2: 0 }, { bg: 'rgba(0,0,0,0)' });
-  wb.applyStyle(id, { r1: 0, c1: 2, r2: wb.activeSheet.rows - 1, c2: 2 }, { bg: '#aabbcc' });
-  wb.addRule(id, { range: { r1: 3, c1: 0, r2: 3, c2: 0 }, type: 'empty', style: { bg: '#ffff00' } });
+  wb.applyStyle(id, { r1: 0, c1: 2, r2: wb.activeSheet.rows - 1, c2: 2 }, { bg: C_aabbcc });
+  wb.addRule(id, { range: { r1: 3, c1: 0, r2: 3, c2: 0 }, type: 'empty', style: { bg: C_ffff00 } });
   wb.setInput(id, 5, 0, 'Name'); wb.setInput(id, 5, 1, 'Count');
   wb.addTable(id, { r1: 5, c1: 0, r2: 8, c2: 1 });
   wb.mergeCells(id, { r1: 10, c1: 0, r2: 11, c2: 1 });
-  wb.applyStyle(id, { r1: 10, c1: 0, r2: 11, c2: 1 }, { bg: '#abcdef' });
+  wb.applyStyle(id, { r1: 10, c1: 0, r2: 11, c2: 1 }, { bg: C_abcdef });
   const grid = createGrid({ wb, sheetId: id }); document.body.append(grid.el);
   try {
     await flush();
@@ -71,7 +72,7 @@ it('prints blank table bands even when the sheet has no conditional rules', () =
 it.each(['left', 'center', 'right'])('keeps gridlines under unfilled cells beside a %s-aligned overflowing filled label', async align => {
   const wb = new Workbook(), id = wb.activeSheetId;
   wb.setInput(id, 2, 3, 'An overflowing invoice description');
-  wb.applyStyle(id, { r1: 2, c1: 3, r2: 2, c2: 3 }, { bg: '#ffff00', align });
+  wb.applyStyle(id, { r1: 2, c1: 3, r2: 2, c2: 3 }, { bg: C_ffff00, align });
   const grid = createGrid({ wb, sheetId: id }); document.body.append(grid.el);
   try {
     await flush();

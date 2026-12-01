@@ -8,10 +8,11 @@ import { Workbook } from './workbook.js';
 import { parseInput, todaySerial, ymdToSerial, serialToYMD } from './format.js';
 import { parseCellRef, parseRange, cellKey } from './cell.js';
 import { sampleWorkbook } from './sample.js';
+import { C_0a63f0, C_1e3a8a, C_337bfc, C_6b6964, C_8fb8ff, C_918f88, C_92400e, C_a7d9b5, C_c22a2a, C_e0ecff, C_e3f5e1, C_e7e6e1, C_eef2ff, C_f2f1ee, C_f7f7f5, C_fde8e8, C_fef3c7, C_ffffff } from '../tokens/colors.js';
 
-const INPUT = '#0a63f0';
-const HEAD = { bold: true, bg: '#eef2ff', color: '#1e3a8a' };
-const MUTED = { color: '#6b6964' };
+const INPUT = C_0a63f0;
+const HEAD = { bold: true, bg: C_eef2ff, color: C_1e3a8a };
+const MUTED = { color: C_6b6964 };
 
 function put(sheet, a1, input, style) {
   const { r, c } = parseCellRef(a1);
@@ -120,9 +121,9 @@ function todo() {
   wb.addValidation(sh.id, { range: parseRange('A2:A200'), type: 'checkbox', strict: true, allowBlank: true });
   wb.addValidation(sh.id, { range: parseRange('D2:D200'), type: 'list', source: 'High, Medium, Low', strict: false, allowBlank: true });
   wb.addValidation(sh.id, { range: parseRange('C2:C200'), type: 'date', strict: false, allowBlank: true, message: 'Enter a date' });
-  wb.addRule(sh.id, { range: parseRange('B2:E200'), type: 'formula', value: '=$A2=TRUE', style: { color: '#918f88' } });
-  wb.addRule(sh.id, { range: parseRange('C2:C200'), type: 'formula', value: '=AND(C2<>"",C2<TODAY(),$A2<>TRUE)', style: { color: '#c22a2a', bold: true } });
-  wb.addRule(sh.id, { range: parseRange('D2:D200'), type: 'eq', value: 'High', style: { color: '#c22a2a' } });
+  wb.addRule(sh.id, { range: parseRange('B2:E200'), type: 'formula', value: '=$A2=TRUE', style: { color: C_918f88 } });
+  wb.addRule(sh.id, { range: parseRange('C2:C200'), type: 'formula', value: '=AND(C2<>"",C2<TODAY(),$A2<>TRUE)', style: { color: C_c22a2a, bold: true } });
+  wb.addRule(sh.id, { range: parseRange('D2:D200'), type: 'eq', value: 'High', style: { color: C_c22a2a } });
   wb.setFrozen(sh.id, 1, 0);
   return finish(wb, sh);
 }
@@ -177,7 +178,7 @@ function expenses() {
   put(summary, 'B13', '=MAX(Expenses[Amount])', money);
   put(summary, 'A14', 'Entries');
   put(summary, 'B14', '=COUNTA(Expenses[Amount])');
-  wb.addRule(summary.id, { range: parseRange('B2:B8'), type: 'databar', style: {}, barColor: '#8fb8ff' });
+  wb.addRule(summary.id, { range: parseRange('B2:B8'), type: 'databar', style: {}, barColor: C_8fb8ff });
   wb.addChart(summary.id, { type: 'donut', range: parseRange('A1:B8'), title: 'Where the money goes', anchor: { r: 0, c: 4 }, dx: 8, dy: 4, w: 420, h: 300, seriesIn: 'cols', headers: true, legend: true, legendPos: 'right' });
   return finish(wb, log);
 }
@@ -255,8 +256,8 @@ function gradebook() {
     put(sh, `A${last + 7 + i}`, g, { align: 'center' });
     put(sh, `B${last + 7 + i}`, `=COUNTIF($G$3:$G$${last},A${last + 7 + i})`);
   });
-  wb.addRule(sh.id, { range: parseRange(`B3:E${last}`), type: 'lt', value: 60, style: { color: '#c22a2a' } });
-  wb.addRule(sh.id, { range: parseRange(`F3:F${last}`), type: 'scale', style: {}, from: '#fde8e8', mid: '#fef3c7', to: '#e3f5e1' });
+  wb.addRule(sh.id, { range: parseRange(`B3:E${last}`), type: 'lt', value: 60, style: { color: C_c22a2a } });
+  wb.addRule(sh.id, { range: parseRange(`F3:F${last}`), type: 'scale', style: {}, from: C_fde8e8, mid: C_fef3c7, to: C_e3f5e1 });
   wb.setFrozen(sh.id, 2, 1);
   return finish(wb, sh);
 }
@@ -273,8 +274,8 @@ function schedule() {
   ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach((d, i) => put(sh, `${'BCDEFGH'[i]}2`, `="${d} "&TEXT($B$1+${i},"d")`, { ...HEAD, align: 'center' }));
   for (let h = 7; h <= 20; h++) put(sh, `A${h - 4}`, `${String(h).padStart(2, '0')}:00`, { fmt: 'time', align: 'right', ...MUTED });
   const events = [['B5', 'Team stand-up'], ['B7', 'Deep work'], ['C6', 'Design review'], ['D5', 'Team stand-up'], ['D9', 'Dentist'], ['E8', 'Lunch with Sam'], ['F5', 'Team stand-up'], ['F10', 'Weekly retro'], ['G6', 'Farmers market'], ['H8', 'Family call']];
-  for (const [a1, text] of events) put(sh, a1, text, { bg: '#e0ecff', color: '#1e3a8a' });
-  wb.addRule(sh.id, { range: parseRange('A3:H16'), type: 'bands', style: {}, header: false, color1: '#f7f7f5', color2: '#ffffff', headerColor: '#e0ecff' });
+  for (const [a1, text] of events) put(sh, a1, text, { bg: C_e0ecff, color: C_1e3a8a });
+  wb.addRule(sh.id, { range: parseRange('A3:H16'), type: 'bands', style: {}, header: false, color1: C_f7f7f5, color2: C_ffffff, headerColor: C_e0ecff });
   wb.setFrozen(sh.id, 2, 1);
   for (let r = 2; r <= 15; r++) wb.setRowHeight(sh.id, r, 34);
   return finish(wb, sh);
@@ -313,9 +314,9 @@ function timeline() {
   });
   const lastRow = 3 + tasks.length;
   const grid = parseRange(`F4:${col(4 + days)}${lastRow}`);
-  wb.addRule(sh.id, { range: grid, type: 'formula', value: '=AND(F$3>=$C4,F$3<=$D4)', style: { bg: '#337bfc', color: '#337bfc' } });
-  wb.addRule(sh.id, { range: parseRange(`F2:${col(4 + days)}${lastRow}`), type: 'formula', value: '=F$3=TODAY()', style: { bg: '#fef3c7' } });
-  wb.addRule(sh.id, { range: parseRange(`F4:${col(4 + days)}${lastRow}`), type: 'formula', value: '=WEEKDAY(F$3,2)>5', style: { bg: '#f2f1ee' } });
+  wb.addRule(sh.id, { range: grid, type: 'formula', value: '=AND(F$3>=$C4,F$3<=$D4)', style: { bg: C_337bfc, color: C_337bfc } });
+  wb.addRule(sh.id, { range: parseRange(`F2:${col(4 + days)}${lastRow}`), type: 'formula', value: '=F$3=TODAY()', style: { bg: C_fef3c7 } });
+  wb.addRule(sh.id, { range: parseRange(`F4:${col(4 + days)}${lastRow}`), type: 'formula', value: '=WEEKDAY(F$3,2)>5', style: { bg: C_f2f1ee } });
   put(sh, `A${lastRow + 2}`, 'Bars follow the start and end dates; change the project start in D1 to shift everything.', MUTED);
   wb.setFrozen(sh.id, 3, 5);
   return finish(wb, sh);
@@ -351,9 +352,9 @@ function calendar() {
     wb.setRowHeight(sh.id, r, 22);
     wb.setRowHeight(sh.id, r + 1, 44);
   }
-  wb.addRule(sh.id, { range: parseRange('A5:G15'), type: 'formula', value: '=A5=TODAY()', style: { bg: '#fef3c7', color: '#92400e' } });
-  wb.addRule(sh.id, { range: parseRange('F5:G16'), type: 'formula', value: '=TRUE', style: { bg: '#f7f7f5' } });
-  wb.applyBorders(sh.id, parseRange('A4:G16'), 'all', { color: '#e7e6e1' });
+  wb.addRule(sh.id, { range: parseRange('A5:G15'), type: 'formula', value: '=A5=TODAY()', style: { bg: C_fef3c7, color: C_92400e } });
+  wb.addRule(sh.id, { range: parseRange('F5:G16'), type: 'formula', value: '=TRUE', style: { bg: C_f7f7f5 } });
+  wb.applyBorders(sh.id, parseRange('A4:G16'), 'all', { color: C_e7e6e1 });
   put(sh, 'A18', 'Type notes into the space under each date; weekends are shaded and today is highlighted.', MUTED);
   return finish(wb, sh);
 }
@@ -393,8 +394,8 @@ function habits() {
   put(sh, `A${last + 3}`, 'Habits done per day', MUTED);
   for (let d = 0; d < days; d++) put(sh, `${col(1 + d)}${last + 3}`, `=IF(${col(1 + d)}3="","",COUNTIF(${col(1 + d)}4:${col(1 + d)}${last},TRUE))`, { align: 'center', size: 10, ...MUTED });
   wb.addValidation(sh.id, { range: parseRange(`B4:${col(days)}${last}`), type: 'checkbox', strict: true, allowBlank: true });
-  wb.addRule(sh.id, { range: parseRange(`${col(2 + days)}4:${col(2 + days)}${last}`), type: 'databar', style: {}, barColor: '#a7d9b5' });
-  wb.addRule(sh.id, { range: parseRange(`B2:${col(days)}${last}`), type: 'formula', value: '=$A$2+COLUMN()-2=TODAY()', style: { bg: '#fef3c7' } });
+  wb.addRule(sh.id, { range: parseRange(`${col(2 + days)}4:${col(2 + days)}${last}`), type: 'databar', style: {}, barColor: C_a7d9b5 });
+  wb.addRule(sh.id, { range: parseRange(`B2:${col(days)}${last}`), type: 'formula', value: '=$A$2+COLUMN()-2=TODAY()', style: { bg: C_fef3c7 } });
   wb.setFrozen(sh.id, 3, 1);
   return finish(wb, sh);
 }

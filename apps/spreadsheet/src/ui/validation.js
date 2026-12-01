@@ -11,6 +11,7 @@ import { VALIDATION_TYPES, VALIDATION_OPERATORS, describeValidation, CHIP_PALETT
 import { cellName, rangeName } from '../core/cell.js';
 import { formatDate, formatTime, parseTime, ymdToSerial, ERROR_HELP } from '../core/format.js';
 import { parseFormula } from '../core/formula/parser.js';
+import { C_1a1a1a } from '../tokens/colors.js';
 
 /**
  * Why `text`, a custom formula written for the top-left cell of `range`, cannot
@@ -135,7 +136,7 @@ export function openValidationManager(ctx, { type = null } = {}) {
       const sel = el('select.select.select-sm', { 'aria-label': `Color for ${option}` },
         el('option', { value: '' }, 'Automatic'),
         ...CHIP_PALETTE.map(([hex, name]) => el('option', { value: hex, selected: typeof colors[option] === 'string' && colors[option].toLowerCase() === hex }, name)));
-      const chipEl = el('span.chip', { style: { backgroundColor: chipFor(preview, option, options).bg, color: '#1a1a1a' } }, option);
+      const chipEl = el('span.chip', { style: { backgroundColor: chipFor(preview, option, options).bg, color: C_1a1a1a } }, option);
       sel.addEventListener('change', () => {
         if (sel.value) colors[option] = sel.value; else delete colors[option];
         chipEl.style.backgroundColor = chipFor({ ...preview, colors }, option, options).bg;

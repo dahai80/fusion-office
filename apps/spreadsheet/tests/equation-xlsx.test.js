@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { workbookToXlsx, workbookFromFile } from '../src/core/io.js';
 import { builtinEquation, equationText, equationOmml } from '../src/core/equation.js';
 import { otherProgramsXlsx } from './helpers/xlsx-fixture.js';
+import { C_1f4e79 } from '../src/tokens/colors.js';
 
 const decode = bytes => new TextDecoder().decode(bytes);
 async function exported(wb) {
@@ -78,10 +79,10 @@ it('opens an equation as Excel saves it, with no app metadata', async () => {
 });
 
 it('keeps an equation and its size through a save and a second save', async () => {
-  const { wb } = withEquation('\\sum_{k=0}^{n}{\\binom{n}{k}x^k}', { size: 20, color: '#1f4e79' });
+  const { wb } = withEquation('\\sum_{k=0}^{n}{\\binom{n}{k}x^k}', { size: 20, color: C_1f4e79 });
   let back = await (await exported(wb)).open();
   back = await (await exported(back)).open();
   const box = back.activeSheet.charts[0];
   expect(box.equation).toBe('\\sum_{k=0}^{n}{\\binom{n}{k}x^k}');
-  expect(box.style).toMatchObject({ size: 20, color: '#1f4e79', align: 'center' });
+  expect(box.style).toMatchObject({ size: 20, color: C_1f4e79, align: 'center' });
 });

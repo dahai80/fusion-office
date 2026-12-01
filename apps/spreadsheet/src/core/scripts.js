@@ -8,6 +8,7 @@
  * query, it marks the workbook changed so it saves, and announces 'scripts'.
  */
 import { sha256 } from '@noble/hashes/sha2.js';
+import { C_dbeafe, C_e2e8f0, C_fde68a } from '../tokens/colors.js';
 
 export const MAX_SCRIPTS = 200;
 export const MAX_SCRIPT_CODE = 512 * 1024;
@@ -166,7 +167,7 @@ async function main(workbook) {
   for (const cells of seen.values()) {
     if (cells.length < 2) continue;
     for (const [r, c] of cells) {
-      range.getCell(r, c).getFormat().getFill().setColor('#fde68a');
+      range.getCell(r, c).getFormat().getFill().setColor('${C_fde68a}');
       count++;
     }
   }
@@ -237,7 +238,7 @@ async function main(workbook) {
   const range = contents.getRange('A1').getResizedRange(rows.length - 1, 1);
   range.setFormulas(rows);
   contents.getRange('A1:B1').getFormat().getFont().setBold(true);
-  contents.getRange('A1:B1').getFormat().getFill().setColor('#dbeafe');
+  contents.getRange('A1:B1').getFormat().getFill().setColor('${C_dbeafe}');
   contents.getRange('A:A').getFormat().setColumnWidth(220);
   contents.activate();
   console.log(\`Listed \${rows.length - 1} sheet(s).\`);
@@ -256,7 +257,7 @@ async function main(workbook) {
   const header = used.getRow(0);
   const format = header.getFormat();
   format.getFont().setBold(true);
-  format.getFill().setColor('#e2e8f0');
+  format.getFill().setColor('${C_e2e8f0}');
   format.setBorder('bottom', { style: 'medium' });
   sheet.freezeRows(used.getRowIndex() + 1);
   console.log(\`Styled \${header.getAddress()} and froze it.\`);

@@ -5,8 +5,9 @@ import { CELL_STYLES } from '../src/core/cellstyles.js';
 import { editorView } from '../src/views/editor.js';
 import { Doc } from '../src/lib/doc.js';
 import { closeMenu } from '../src/ui/menu.js';
+import { C_0b6b3a, C_d8f3dc, C_fff2cc } from '../src/tokens/colors.js';
 
-// The Cell styles gallery painted every sample #0b0b0b on #ffffff, the light theme's ink and surface, so in
+// The Cell styles gallery painted every sample 0b0b0b on ffffff, the light theme's ink and surface, so in
 // dark mode the menu showed white cards for styles that render light-on-dark on the sheet: the preview said
 // the opposite of the result. A preset that names no ink or fill of its own now shows the sheet's tokens,
 // and one that names its own keeps it, as the cell does.
@@ -29,10 +30,10 @@ describe('the Format menu gallery', () => {
   it('keeps the ink and fill a preset names for itself, so the sample still shows what it does', () => {
     const items = gallery();
     const good = items.find((it) => it.arg === 'good');
-    expect([good.style.color, good.style.background]).toEqual(['#0b6b3a', '#d8f3dc']);
+    expect([good.style.color, good.style.background]).toEqual([C_0b6b3a, C_d8f3dc]);
     // Note names a fill but no ink: the ink is the sheet's, exactly as the cell will be drawn.
     const note = items.find((it) => it.arg === 'note');
-    expect([note.style.color, note.style.background]).toEqual(['var(--ink)', '#fff2cc']);
+    expect([note.style.color, note.style.background]).toEqual(['var(--ink)', C_fff2cc]);
   });
 });
 

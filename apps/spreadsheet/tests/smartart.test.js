@@ -7,6 +7,7 @@ import {
   smartArtItemsFromText, smartArtOutlineText, smartArtShapes, smartArtSvg, smartArtAltText, smartArtPaint, themePalette, setText, textWidth,
 } from '../src/core/smartart.js';
 import { layoutById } from '../src/core/smartart-layouts.js';
+import { C_0000ee, C_0000ff, C_00ff00, C_00ffff, C_551a8b, C_FF0000, C_abcdef, C_eeeeee, C_ff0000, C_ff00ff, C_ffffff } from '../src/tokens/colors.js';
 
 const items = (spec) => spec.map(([text, level = 0]) => ({ text, level }));
 const model = (layout, list, extra = {}) => ({ ...newSmartArt(layout, list && items(list)), ...extra });
@@ -15,8 +16,8 @@ const center = (s) => [s.x + s.w / 2, s.y + s.h / 2];
 
 describe('the outline', () => {
   it('normalizes levels, text and formatting', () => {
-    const out = normalizeSmartArtItems([{ text: 'A', level: 2 }, { text: 'B\nC', level: 5 }, { text: 'D', level: 1, fmt: { fill: '#FF0000', scale: 9, shape: 'nope' } }, null]);
-    expect(out).toEqual([{ text: 'A', level: 0 }, { text: 'B C', level: 1 }, { text: 'D', level: 1, fmt: { fill: '#ff0000', scale: 2.5 } }]);
+    const out = normalizeSmartArtItems([{ text: 'A', level: 2 }, { text: 'B\nC', level: 5 }, { text: 'D', level: 1, fmt: { fill: C_FF0000, scale: 9, shape: 'nope' } }, null]);
+    expect(out).toEqual([{ text: 'A', level: 0 }, { text: 'B C', level: 1 }, { text: 'D', level: 1, fmt: { fill: C_ff0000, scale: 2.5 } }]);
     expect(normalizeSmartArt({ layout: 'unknown', colors: 'zzz', style: 'zzz' })).toMatchObject({ layout: 'basicProcess', colors: 'accent1', style: 'flat', items: [] });
   });
 
@@ -238,8 +239,8 @@ describe('colours, styles and a shape\'s own formatting', () => {
     const m = model('basicProcess', [['A'], ['B']], { colors: 'accent2' });
     const node = nodesOf(smartArtShapes(m, 400, 200).shapes)[0];
     expect(smartArtPaint(node, m, P, 1).fill).toBe(P.accents[1]);
-    const other = themePalette(['#ffffff', '#000000', '#eeeeee', '#222222', '#112233', '#abcdef', '#00ff00', '#0000ff', '#ff00ff', '#00ffff', '#0000ee', '#551a8b']);
-    expect(smartArtPaint(node, m, other, 1).fill).toBe('#abcdef');
+    const other = themePalette([C_ffffff, '#000000', C_eeeeee, '#222222', '#112233', C_abcdef, C_00ff00, C_0000ff, C_ff00ff, C_00ffff, C_0000ee, C_551a8b]);
+    expect(smartArtPaint(node, m, other, 1).fill).toBe(C_abcdef);
   });
 
   it('gives each item its own accent in a colourful scheme, and shades a range', () => {
@@ -261,14 +262,14 @@ describe('colours, styles and a shape\'s own formatting', () => {
   });
 
   it('lets one shape take its own fill, size and outline', () => {
-    const list = [{ text: 'A', level: 0 }, { text: 'B', level: 0, fmt: { fill: '#ff0000', color: '#00ff00', scale: 1.5, shape: 'ellipse' } }];
+    const list = [{ text: 'A', level: 0 }, { text: 'B', level: 0, fmt: { fill: C_ff0000, color: C_00ff00, scale: 1.5, shape: 'ellipse' } }];
     const m = { ...newSmartArt('basicProcess', list) };
     const plain = nodesOf(smartArtShapes({ ...m, items: normalizeSmartArtItems([list[0], { text: 'B', level: 0 }]) }, 600, 200).shapes)[1];
     const own = nodesOf(smartArtShapes(m, 600, 200).shapes)[1];
     expect(own.kind).toBe('ellipse');
     expect(own.w).toBeCloseTo(plain.w * 1.5, 6);
     expect(center(own)[0]).toBeCloseTo(center(plain)[0], 6);
-    expect(smartArtPaint(own, m, P, 2)).toMatchObject({ fill: '#ff0000', text: '#00ff00' });
+    expect(smartArtPaint(own, m, P, 2)).toMatchObject({ fill: C_ff0000, text: C_00ff00 });
   });
 });
 

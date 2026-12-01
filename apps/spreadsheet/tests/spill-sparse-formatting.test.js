@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { AUTOMATIC_FORMAT } from '../src/core/format.js';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 function book(axis) {
   const wb = new Workbook({ sheets: [{ name: 'Array',
@@ -54,8 +55,8 @@ it('refuses the entire format when a protected spill result lies beyond the near
 it('applies font and fill changes to visible spilled data in a large finite selection', () => {
   const { wb, id } = book('col');
   wb.ensureSize(id, 20000, 100);
-  wb.applyStyle(id, { r1: 1, c1: 0, r2: 10000, c2: 50 }, { bold: true, bg: '#ffff00' });
-  expect(wb.styleAt(id, 1999, 1)).toMatchObject({ bold: true, bg: '#ffff00' });
+  wb.applyStyle(id, { r1: 1, c1: 0, r2: 10000, c2: 50 }, { bold: true, bg: C_ffff00 });
+  expect(wb.styleAt(id, 1999, 1)).toMatchObject({ bold: true, bg: C_ffff00 });
   expect(wb.styleAt(id, 0, 0)?.bold).toBeUndefined();
   expect(wb.sheet(id).cells.size).toBeLessThan(10000);
 });

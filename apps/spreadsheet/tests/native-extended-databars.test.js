@@ -5,8 +5,9 @@ import {dataBar} from '../src/core/condformat.js';
 import {readXlsxConditionalFormats} from '../src/core/xlsx-condformat.js';
 import {workbookFromFile,workbookToXlsx} from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_00aa00, C_638ec6, C_ee5555, C_ff0000 } from '../src/tokens/colors.js';
 
-const rule={type:'databar',barMode:'extended',barColor:'#638ec6',barMinLength:0,barMaxLength:100};
+const rule={type:'databar',barMode:'extended',barColor:C_638ec6,barMinLength:0,barMaxLength:100};
 // Excel 16.113 for Mac, four independent matrices, 2026-09-22. Extended bars
 // with signed axes sort reversed bounds; centered axes scale by the larger absolute bound.
 it.each([
@@ -28,7 +29,7 @@ it.each([
  const paint=dataBar({...rule,barAxisPosition:axis},value,min,max);
  expect(paint.barStart).toBeCloseTo(start,12);expect(paint.bar).toBeCloseTo(length,12);
  if(position==null)expect(paint.barAxis).toBeUndefined();else expect(paint.barAxis).toBeCloseTo(position,12);
- expect(paint.barColor).toBe(value<0?'#ff0000':'#638ec6');
+ expect(paint.barColor).toBe(value<0?C_ff0000:C_638ec6);
 });
 it.each([
  ['automatic',-20,-20,40,5/12,7/24],['automatic',0,-20,40,5/12,1/8],['automatic',40,-20,40,5/12,11/24],
@@ -46,13 +47,13 @@ it('mirrors context and explicit directions while keeping fill sign independent 
  expect(right.barStart).toBeCloseTo(1-base.barStart-base.bar);expect(right.barReverse).toBe(false);
  expect(dataBar(rule,-10,-20,40,true)).toEqual(right);
  expect(dataBar({...rule,barDirection:'leftToRight'},-10,-20,40,true)).toEqual(base);
- expect(dataBar({...rule,barAxisPosition:'middle'},10,-100,-10)).toMatchObject({barColor:'#638ec6',barReverse:true});
+ expect(dataBar({...rule,barAxisPosition:'middle'},10,-100,-10)).toMatchObject({barColor:C_638ec6,barReverse:true});
 });
 it('keeps colors safe, respects distinct border flags, and rejects nonnumeric values',()=>{
- const r={...rule,barBorder:true,barNegativeColor:'#ee5555',barBorderColor:'#123456',barNegativeBorderColor:'#880088',barNegativeBorderColorSame:false,barAxisColor:'#00aa00',barGradient:false,barOnly:true};
- expect(dataBar(r,-10,-20,40)).toMatchObject({barColor:'#ee5555',barBorderColor:'#880088',barAxisColor:'#00aa00',barGradient:false,barOnly:true});
- expect(dataBar({...r,barNegativeColorSame:true,barNegativeBorderColorSame:true},-10,-20,40)).toMatchObject({barColor:'#638ec6',barBorderColor:'#123456'});
- expect(dataBar({...r,barNegativeColor:'url(evil)',barNegativeBorderColor:'url(evil)'},-10,-20,40)).toMatchObject({barColor:'#ff0000',barBorderColor:'#ff0000'});
+ const r={...rule,barBorder:true,barNegativeColor:C_ee5555,barBorderColor:'#123456',barNegativeBorderColor:'#880088',barNegativeBorderColorSame:false,barAxisColor:C_00aa00,barGradient:false,barOnly:true};
+ expect(dataBar(r,-10,-20,40)).toMatchObject({barColor:C_ee5555,barBorderColor:'#880088',barAxisColor:C_00aa00,barGradient:false,barOnly:true});
+ expect(dataBar({...r,barNegativeColorSame:true,barNegativeBorderColorSame:true},-10,-20,40)).toMatchObject({barColor:C_638ec6,barBorderColor:'#123456'});
+ expect(dataBar({...r,barNegativeColor:'url(evil)',barNegativeBorderColor:'url(evil)'},-10,-20,40)).toMatchObject({barColor:C_ff0000,barBorderColor:C_ff0000});
  for(const bad of [null,true,'10',NaN,Infinity,{error:'#N/A'}]){
   expect(dataBar(rule,bad,0,10)).toBeNull();expect(dataBar(rule,5,bad,10)).toBeNull();
  }

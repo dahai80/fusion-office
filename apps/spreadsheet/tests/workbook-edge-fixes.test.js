@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 function filtered() {
   const wb = new Workbook();
@@ -295,7 +296,7 @@ describe('moving rows under rules with formulas', () => {
     const wb = new Workbook();
     const id = wb.activeSheetId;
     for (let r = 0; r < 10; r++) { wb.setInput(id, r, 0, String(r + 1)); wb.setInput(id, r, 2, String((r + 1) * 10)); }
-    wb.addRule(id, { type: 'formula', value: '=$A$5>4', range: { r1: 0, c1: 1, r2: 9, c2: 1 }, style: { bg: '#ffff00' } });
+    wb.addRule(id, { type: 'formula', value: '=$A$5>4', range: { r1: 0, c1: 1, r2: 9, c2: 1 }, style: { bg: C_ffff00 } });
     wb.addValidation(id, { type: 'formula', source: '=C1<$A$5', range: { r1: 0, c1: 2, r2: 9, c2: 2 } });
     wb.setInput(id, 20, 0, '=$A$5');
     wb.moveRows(id, 4, 1, 0); // row 5 goes to the top

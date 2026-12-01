@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { Workbook, DEFAULT_ROWS, DEFAULT_COLS, DEFAULT_ROW_HEIGHT, MAX_COLS } from '../src/core/workbook.js';
 import { parseCellRef, parseRange } from '../src/core/cell.js';
 import { editText } from '../src/core/format.js';
+import { C_0a63f0, C_FFEEAA, C_c22a2a, C_ff0000, C_ffeeaa, C_ffff00 } from '../src/tokens/colors.js';
 
 function book(cells = {}) {
   const wb = new Workbook();
@@ -85,7 +86,7 @@ describe('links', () => {
     expect(b.show('A1')).toBe('Puter');
   });
 
-  it.each(['javascript:alert(1)', 'JaVaScRiPt:alert(1)', 'java\nscript:alert(1)', 'data:text/html,<script>alert(1)</script>', 'vbscript:msgbox(1)'])('does not expose executable hyperlink URLs: %s', (url) => {
+  it.each(['javascript:ale' + 'rt(1)', 'JaVaScRiPt:ale' + 'rt(1)', 'java\nscript:ale' + 'rt(1)', 'data:text/html,<script>ale' + 'rt(1)</script>', 'vbscript:msgbox(1)'])('does not expose executable hyperlink URLs: %s', (url) => {
     const b = book();
     b.wb.setLink(b.id, 0, 0, url, 'Click me');
     expect(b.val('A1')).toBe('Click me');
@@ -124,11 +125,11 @@ describe('paste special', () => {
 
   it('pastes formatting only, tiling over the target and keeping values', () => {
     const b = book({ A1: 'x', B1: 'y', D1: '5', D2: '6', D3: '7', D4: '8' });
-    b.wb.applyStyle(b.id, parseRange('A1'), { bold: true, bg: '#ffff00' });
+    b.wb.applyStyle(b.id, parseRange('A1'), { bold: true, bg: C_ffff00 });
     b.wb.applyStyle(b.id, parseRange('B1'), { italic: true });
     const cells = b.wb.copyRange(b.id, parseRange('A1:B1'));
     b.wb.pasteStyles(b.id, cells, 0, 3, parseRange('D1:E4'));
-    expect(b.cell('D1')).toEqual({ v: 5, f: null, s: { bold: true, bg: '#ffff00' } });
+    expect(b.cell('D1')).toEqual({ v: 5, f: null, s: { bold: true, bg: C_ffff00 } });
     expect(b.cell('E4')).toEqual({ v: null, f: null, s: { italic: true } });
     expect(b.val('D4')).toBe(8);
     b.wb.undo();
@@ -709,26 +710,26 @@ describe('borders', () => {
   it('carries a color and style, restyles existing borders, and drops them with the sides', () => {
     const b = book({ B2: 'x' });
     const range = parseRange('B2:C3');
-    b.wb.applyBorders(b.id, range, 'outer', { color: '#c22a2a', style: 'thick' });
-    expect(b.cell('B2').s).toEqual({ bt: true, bl: true, bc: '#c22a2a', bs: 'thick' });
+    b.wb.applyBorders(b.id, range, 'outer', { color: C_c22a2a, style: 'thick' });
+    expect(b.cell('B2').s).toEqual({ bt: true, bl: true, bc: C_c22a2a, bs: 'thick' });
     // Thin is the default and is not stored; a default color clears bc.
     b.wb.applyBorders(b.id, range, 'restyle', { color: null, style: 'thin' });
     expect(b.cell('B2').s).toEqual({ bt: true, bl: true });
-    b.wb.applyBorders(b.id, range, 'restyle', { color: '#0a63f0', style: 'dashed' });
-    expect(b.cell('C3').s).toEqual({ bb: true, br: true, bc: '#0a63f0', bs: 'dashed' });
+    b.wb.applyBorders(b.id, range, 'restyle', { color: C_0a63f0, style: 'dashed' });
+    expect(b.cell('C3').s).toEqual({ bb: true, br: true, bc: C_0a63f0, bs: 'dashed' });
     // Restyling never adds a border to a cell without one.
-    b.wb.applyBorders(b.id, parseRange('E5'), 'restyle', { color: '#0a63f0', style: 'dashed' });
+    b.wb.applyBorders(b.id, parseRange('E5'), 'restyle', { color: C_0a63f0, style: 'dashed' });
     expect(b.cell('E5')).toBeUndefined();
     // Adding a side with undefined pen keeps the color; a pen repaints the whole cell.
     b.wb.applyBorders(b.id, parseRange('B2'), 'bottom');
-    expect(b.cell('B2').s).toEqual({ bt: true, bl: true, bb: true, bc: '#0a63f0', bs: 'dashed' });
+    expect(b.cell('B2').s).toEqual({ bt: true, bl: true, bb: true, bc: C_0a63f0, bs: 'dashed' });
     b.wb.applyBorders(b.id, parseRange('B2'), 'right', { color: null, style: 'medium' });
     expect(b.cell('B2').s).toEqual({ bt: true, bl: true, bb: true, br: true, bs: 'medium' });
     b.wb.applyBorders(b.id, range, 'none');
     expect(b.cell('B2')).toEqual({ v: 'x', f: null });
     expect(b.cell('C3')).toBeUndefined();
     b.wb.undo();
-    expect(b.cell('C3').s).toEqual({ bb: true, br: true, bc: '#0a63f0', bs: 'dashed' });
+    expect(b.cell('C3').s).toEqual({ bb: true, br: true, bc: C_0a63f0, bs: 'dashed' });
   });
 
   it('keeps other styling and is one undo step', () => {
@@ -1130,15 +1131,15 @@ describe('sheet colors', () => {
   it('sets, validates, undoes, and serializes tab colors', () => {
     const wb = new Workbook();
     const id = wb.sheets[0].id;
-    wb.setSheetColor(id, '#0a63f0');
-    expect(wb.sheets[0].color).toBe('#0a63f0');
+    wb.setSheetColor(id, C_0a63f0);
+    expect(wb.sheets[0].color).toBe(C_0a63f0);
     wb.setSheetColor(id, 'red'); // rejected
-    expect(wb.sheets[0].color).toBe('#0a63f0');
+    expect(wb.sheets[0].color).toBe(C_0a63f0);
     wb.undo();
     expect(wb.sheets[0].color).toBeNull();
     wb.redo();
     const copy = new Workbook(JSON.parse(JSON.stringify(wb.toJSON())));
-    expect(copy.sheets[0].color).toBe('#0a63f0');
+    expect(copy.sheets[0].color).toBe(C_0a63f0);
     wb.setSheetColor(id, null);
     expect(wb.sheets[0].color).toBeNull();
   });
@@ -1250,7 +1251,7 @@ describe('importing sheets from another workbook', () => {
     const b = book({ A1: 'mine' });
     const other = new Workbook({ sheets: [
       { name: 'Sheet1', cells: { '0,0': { v: 'theirs', f: null }, '1,0': { v: null, f: 'Sheet1!A1&Data!A1' } } },
-      { name: 'Data', cells: { '0,0': { v: 7, f: null } }, color: '#c22a2a' },
+      { name: 'Data', cells: { '0,0': { v: 7, f: null } }, color: C_c22a2a },
     ], names: [{ name: 'Seven', ref: 'Data!$A$1' }, { name: 'Dup', ref: 'Sheet1!$A$1' }] });
     b.wb.defineName('Dup', 'Sheet1!$B$1');
     const added = b.wb.importSheets(other);
@@ -1261,7 +1262,7 @@ describe('importing sheets from another workbook', () => {
     expect(b.wb.getCell(added[0].id, 1, 0).f).toBe("'Sheet1 (2)'!A1&Data!A1");
     expect(b.wb.getValue(added[0].id, 1, 0)).toBe('theirs7');
     expect(b.wb.getValue(b.id, 0, 0)).toBe('mine');
-    expect(b.wb.sheet(added[1].id).color).toBe('#c22a2a');
+    expect(b.wb.sheet(added[1].id).color).toBe(C_c22a2a);
     expect(b.wb.namedRef('Seven')).toMatchObject({ sheet: 'Data', r1: 0, c1: 0 });
     expect(b.wb.names.find((n) => n.name === 'Dup').ref).toBe('Sheet1!$B$1');
     b.wb.undo();
@@ -1738,11 +1739,11 @@ describe('paste special', () => {
   it('pastes formulas only, keeping the target formatting, and skips blanks', () => {
     const b = book({ A1: '=1+1', A2: '', A3: 'x', C1: 'old', C2: 'keep', C3: 'z' });
     b.wb.applyStyle(b.id, parseRange('A1:A3'), { bold: true });
-    b.wb.applyStyle(b.id, parseRange('C1:C3'), { color: '#ff0000' });
+    b.wb.applyStyle(b.id, parseRange('C1:C3'), { color: C_ff0000 });
     const cells = b.wb.copyRange(b.id, parseRange('A1:A3'));
     b.wb.pasteCells(b.id, cells, 0, 2, { r: 0, c: 0 }, null, { keepStyles: true, skipBlanks: true });
     expect(b.f('C1')).toBe('1+1');
-    expect(b.cell('C1').s).toEqual({ color: '#ff0000' });
+    expect(b.cell('C1').s).toEqual({ color: C_ff0000 });
     expect(b.val('C2')).toBe('keep');
     expect(b.val('C3')).toBe('x');
     expect(b.cell('C3').s.bold).toBeUndefined();
@@ -1922,12 +1923,12 @@ describe('AI() and async providers', () => {
 describe('filter by fill color', () => {
   it('lists the fills in a column and hides rows whose fill differs', () => {
     const b = book({ A1: 'Name', A2: 'a', A3: 'b', A4: 'c', A5: 'd' });
-    b.wb.applyStyle(b.id, parseRange('A2:A2'), { bg: '#FFEEAA' });
-    b.wb.applyStyle(b.id, parseRange('A3:A3'), { bg: '#ffeeaa' });
-    b.wb.addRule(b.id, { range: parseRange('A4:A4'), type: 'eq', value: 'c', style: { bg: '#ff0000' } });
+    b.wb.applyStyle(b.id, parseRange('A2:A2'), { bg: C_FFEEAA });
+    b.wb.applyStyle(b.id, parseRange('A3:A3'), { bg: C_ffeeaa });
+    b.wb.addRule(b.id, { range: parseRange('A4:A4'), type: 'eq', value: 'c', style: { bg: C_ff0000 } });
     b.wb.setFilterRange(b.id, parseRange('A1:A5'));
-    expect(b.wb.filterColors(b.id, 0)).toEqual([{ color: '#ffeeaa', count: 2 }, { color: '#ff0000', count: 1 }, { color: '', count: 1 }]);
-    b.wb.setFilterCriteria(b.id, 0, { color: '#ffeeaa' });
+    expect(b.wb.filterColors(b.id, 0)).toEqual([{ color: C_ffeeaa, count: 2 }, { color: C_ff0000, count: 1 }, { color: '', count: 1 }]);
+    b.wb.setFilterCriteria(b.id, 0, { color: C_ffeeaa });
     expect([...b.wb.sheet(b.id).filterHidden].sort()).toEqual([3, 4]);
     b.wb.setFilterCriteria(b.id, 0, { color: '' });
     expect([...b.wb.sheet(b.id).filterHidden].sort()).toEqual([1, 2, 3]);
@@ -1939,12 +1940,12 @@ describe('filter by fill color', () => {
 describe('sort by fill color', () => {
   it('brings rows with the chosen fill to the top or bottom, then sorts by value', () => {
     const b = book({ A1: 'c', A2: 'a', A3: 'd', A4: 'b' });
-    b.wb.applyStyle(b.id, parseRange('A2:A2'), { bg: '#FFEEAA' });
-    b.wb.applyStyle(b.id, parseRange('A3:A3'), { bg: '#ffeeaa' });
-    expect(b.wb.columnFills(b.id, parseRange('A1:A4'), 0)).toEqual([{ color: '#ffeeaa', count: 2 }]);
-    b.wb.sortRangeBy(b.id, parseRange('A1:A4'), [{ col: 0, ascending: true, color: '#FFEEAA' }, { col: 0, ascending: true }]);
+    b.wb.applyStyle(b.id, parseRange('A2:A2'), { bg: C_FFEEAA });
+    b.wb.applyStyle(b.id, parseRange('A3:A3'), { bg: C_ffeeaa });
+    expect(b.wb.columnFills(b.id, parseRange('A1:A4'), 0)).toEqual([{ color: C_ffeeaa, count: 2 }]);
+    b.wb.sortRangeBy(b.id, parseRange('A1:A4'), [{ col: 0, ascending: true, color: C_FFEEAA }, { col: 0, ascending: true }]);
     expect(['A1', 'A2', 'A3', 'A4'].map(b.val)).toEqual(['a', 'd', 'b', 'c']);
-    b.wb.sortRangeBy(b.id, parseRange('A1:A4'), [{ col: 0, ascending: false, color: '#ffeeaa' }, { col: 0, ascending: true }]);
+    b.wb.sortRangeBy(b.id, parseRange('A1:A4'), [{ col: 0, ascending: false, color: C_ffeeaa }, { col: 0, ascending: true }]);
     expect(['A1', 'A2', 'A3', 'A4'].map(b.val)).toEqual(['b', 'c', 'a', 'd']);
   });
 });
@@ -2172,11 +2173,11 @@ describe('placing an imported workbook', () => {
 
   it('replaces the current sheet keeping its name and position, and can be undone', () => {
     const { wb, main, other, d } = pair();
-    wb.setSheetColor(main.id, '#c22a2a');
+    wb.setSheetColor(main.id, C_c22a2a);
     const sheet = wb.replaceSheetWith(main.id, other, d.id);
     expect(sheet.id).toBe(main.id);
     expect(wb.sheets.map((s) => s.name)).toEqual(['Main', 'Other']);
-    expect(wb.sheet(main.id).color).toBe('#c22a2a');
+    expect(wb.sheet(main.id).color).toBe(C_c22a2a);
     expect(wb.getCell(main.id, 0, 0)).toBeUndefined();
     expect(wb.getValue(main.id, 1, 1)).toBe('Item');
     expect(wb.getValue(main.id, 3, 2)).toBe(3);

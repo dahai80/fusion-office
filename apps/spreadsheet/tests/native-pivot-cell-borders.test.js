@@ -7,6 +7,7 @@ import { formatNativePivotSelection, clearNativePivotSelection, pasteNativePivot
 import { nativePivotPaintAt, nativePivotPaintLayers } from '../src/core/native-pivot-paint.js';
 import { readNativePivotFormats, nativePivotFormatLayers } from '../src/core/native-pivot-formats.js';
 import { nativeRoundTrip } from './helpers/linked-model-workbook.js';
+import { C_0000bb, C_0000ff, C_789abc, C_aa0000, C_abcdef, C_ff0000, C_ffeeaa, C_ffeecc, C_ffff00 } from '../src/tokens/colors.js';
 const main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const xml = (tag, body, attrs = '') => `<${tag} xmlns="${main}" ${attrs}>${body}</${tag}>`;
 const data = { r1: 5, r2: 6, c1: 4, c2: 5 };
@@ -47,26 +48,26 @@ it('applies independent edge pens and removals to native report rules and ordina
   const wb = fixture(), before = wb.toJSON(), range = { ...data, c2: 6 };
   formatNativePivotStyleAndBorders(wb, new Map([['report', [range]]]), { bold: true }, [
     { kind: 'all', perSide: true, color: '#112233', style: 'dotted' },
-    { kind: 'top', perSide: true, color: '#ff0000', style: 'thin' },
-    { kind: 'bottom', perSide: true, color: '#0000ff', style: 'double' },
+    { kind: 'top', perSide: true, color: C_ff0000, style: 'thin' },
+    { kind: 'bottom', perSide: true, color: C_0000ff, style: 'double' },
     { kind: 'left', perSide: true, remove: true },
   ]);
-  expect(paint(wb, 5, 4)).toMatchObject({ bt: true, btBorder: { bs: 'thin', bc: '#ff0000' }, bl: false,
+  expect(paint(wb, 5, 4)).toMatchObject({ bt: true, btBorder: { bs: 'thin', bc: C_ff0000 }, bl: false,
     bbBorder: { bs: 'dotted', bc: '#112233' } });
-  expect(paint(wb, 6, 4)).toMatchObject({ bb: true, bbBorder: { bs: 'double', bc: '#0000ff' }, bl: false });
-  expect(borderSnapshot(wb.styleAt('report', 5, 6))).toMatchObject({ btBorder: { bs: 'thin', bc: '#ff0000' }, brBorder: { bs: 'dotted', bc: '#112233' } });
+  expect(paint(wb, 6, 4)).toMatchObject({ bb: true, bbBorder: { bs: 'double', bc: C_0000ff }, bl: false });
+  expect(borderSnapshot(wb.styleAt('report', 5, 6))).toMatchObject({ btBorder: { bs: 'thin', bc: C_ff0000 }, brBorder: { bs: 'dotted', bc: '#112233' } });
   expect(wb.getValue('report', 5, 4)).toBe(3);
   expect(wb.undoLabels()).toHaveLength(1);
   const restored = await nativeRoundTrip(wb);
-  expect(paint(restored, 5, 4)).toMatchObject({ btBorder: { bs: 'thin', bc: '#ff0000' }, bl: false });
-  expect(paint(restored, 6, 4)).toMatchObject({ bbBorder: { bs: 'double', bc: '#0000ff' }, bl: false });
+  expect(paint(restored, 5, 4)).toMatchObject({ btBorder: { bs: 'thin', bc: C_ff0000 }, bl: false });
+  expect(paint(restored, 6, 4)).toMatchObject({ bbBorder: { bs: 'double', bc: C_0000ff }, bl: false });
   wb.undo(); expect(wb.toJSON()).toEqual(before);
 });
 it.each([
   [{ bt: true, bb: true, bl: true, br: true, bs: 'double', bc: '#123456' }, 1],
   [{ bt: true }, 1], [{ bb: true }, 1], [{ bl: true }, 1], [{ br: true }, 1],
   [{ bt: true, br: true }, 1],
-  [{ bt: true, bb: true, btBorder: { bs: 'thin', bc: '#ff0000' }, bbBorder: { bs: 'double', bc: '#0000ff' } }, 1],
+  [{ bt: true, bb: true, btBorder: { bs: 'thin', bc: C_ff0000 }, bbBorder: { bs: 'double', bc: C_0000ff } }, 1],
   [{ bl: true, br: true, blBorder: { bs: 'dotted' }, brBorder: { bs: 'thick' } }, 1],
   [{ bt: false, bb: false, bl: false, br: false }, 1],
 ])('preserves every cell edge when grouping native paint %j', (patch, count) => {
@@ -107,12 +108,12 @@ it('enforces the area limit before any border writes', () => {
 });
 
 it('keeps unedited inherited edges outside the authored native delta', () => {
-  const wb = fixture(); wb.sheet('report').colStyles.set(4, { bb: true, bbBorder: { bs: 'thick', bc: '#0000ff' } });
-  const patch = { bt: true, btBorder: { bs: 'thin', bc: '#ff0000' } };
+  const wb = fixture(); wb.sheet('report').colStyles.set(4, { bb: true, bbBorder: { bs: 'thick', bc: C_0000ff } });
+  const patch = { bt: true, btBorder: { bs: 'thin', bc: C_ff0000 } };
   formatNativePivotSelection(wb, new Map([['report', [data]]]), patch);
   for (const r of [5, 6]) {
     expect(paint(wb, r, 4)).toEqual(expected(patch));
-    expect(wb.styleAt('report', r, 4)).toMatchObject({ bb: true, bbBorder: { bs: 'thick', bc: '#0000ff' } });
+    expect(wb.styleAt('report', r, 4)).toMatchObject({ bb: true, bbBorder: { bs: 'thick', bc: C_0000ff } });
   }
 });
 it('restyles existing per-cell edges without losing interior borders', () => {
@@ -178,8 +179,8 @@ it.each(['scope', 'bounds', 'cells', 'work', 'grand', 'merge', 'protected', 'kin
 
 it.each([5, 6])('composes style and multiple border actions without intermediate writes (last row %s)', last => {
   const wb = fixture(), range = { ...data, r2: last, c2: 6 }, selections = new Map([['report', [range, range]]]);
-  const patch = { fmt: 'percent', dec: 3, italic: true, size: 18.5, bc: '#789abc' };
-  const borders = [{ kind: 'all', style: 'thin', color: '#aa0000' }, { kind: 'bottom', style: 'double', color: '#0000bb' }];
+  const patch = { fmt: 'percent', dec: 3, italic: true, size: 18.5, bc: C_789abc };
+  const borders = [{ kind: 'all', style: 'thin', color: C_aa0000 }, { kind: 'bottom', style: 'double', color: C_0000bb }];
   const before = wb.toJSON(), reference = new Workbook(before);
   for (const g of [range, range]) { reference.applyStyle('report', g, patch); for (const b of borders) reference.applyBorders('report', g, b.kind, b); }
   formatNativePivotStyleAndBorders(wb, selections, patch, borders);
@@ -212,13 +213,13 @@ function clearFixture() {
   const original = fixture().toJSON();
   original.normalFont = { name: 'Arial', sz: 12, color: '#123456' };
   const wb = new Workbook(original), sheet = wb.sheet('report');
-  sheet.colStyles.set(4, { bold: true, bg: '#ffff00', fmt: 'currency' });
+  sheet.colStyles.set(4, { bold: true, bg: C_ffff00, fmt: 'currency' });
   sheet.rowStyles.set(6, { italic: true, indent: 3 });
   return wb;
 }
 it('clears native rules, rich text and line inheritance with ordinary Clear formats semantics', () => {
   const wb = clearFixture(), range = { ...data, c1: 3, c2: 6 };
-  formatNativePivotStyleAndBorders(wb, new Map([['report', [range]]]), { italic: true, bg: '#ffeecc', fmt: 'percent' }, [{ kind: 'all', color: '#abcdef' }]);
+  formatNativePivotStyleAndBorders(wb, new Map([['report', [range]]]), { italic: true, bg: C_ffeecc, fmt: 'percent' }, [{ kind: 'all', color: C_abcdef }]);
   wb.setCells('report', [{ r: 5, c: 6, cell: { v: 'Link', richText: [{ text: 'Link', bold: true }], s: { nolink: true, bold: true } } }]);
   wb.clearHistory(); const before = wb.toJSON(), reference = new Workbook(before);
   reference.clearRange('report', range, { contents: false, styles: true });
@@ -237,7 +238,7 @@ it('clears native rules, rich text and line inheritance with ordinary Clear form
   expect(wb.styleAt('report', 5, 4)).toEqual(reference.styleAt('report', 5, 4));
 });
 it('retains clear-format native paint through export and sheet extraction', async () => {
-  let wb = clearFixture(); formatNativePivotSelection(wb, new Map([['report', [data]]]), { italic: true, bg: '#ffff00' });
+  let wb = clearFixture(); formatNativePivotSelection(wb, new Map([['report', [data]]]), { italic: true, bg: C_ffff00 });
   clearNativePivotSelection(wb, new Map([['report', [data]]]));
   for (let cycle = 0; cycle < 3; cycle++) {
     wb = await nativeRoundTrip(cycle === 2 ? wb.sheetToWorkbook(wb.sheetByName('Report').id, { sourceWorkbook: '/Source.xlsx' }) : wb);
@@ -274,14 +275,14 @@ it('accepts explicitly resolved rendered defaults for an otherwise unstyled work
 });
 
 const paintedSource = () => [
-  [{ s: { font: 'arial', size: 16, bold: true, bg: '#ffeeaa', bt: true, btBorder: { bs: 'double', bc: '#123456' } } },
+  [{ s: { font: 'arial', size: 16, bold: true, bg: C_ffeeaa, bt: true, btBorder: { bs: 'double', bc: '#123456' } } },
    { s: { font: 'arial', size: 16, fmt: 'percent', dec: 2, italic: true, br: true, bc: '#654321' } }],
-  [{ s: { font: 'arial', size: 16, color: '#0000ff', align: 'center', nolink: true } },
+  [{ s: { font: 'arial', size: 16, color: C_0000ff, align: 'center', nolink: true } },
    { s: { font: 'arial', size: 16, wrap: true, rot: -45 } }],
 ];
 it.each([5, 6, 7])('matches ordinary complete style paste for tiled and non-multiple targets ending at column %s', end => {
   const wb = clearFixture(), target = { ...data, c2: end }, source = paintedSource();
-  wb.applyStyle('report', { ...data, c2: 7 }, { underline: true, italic: true, bg: '#ff0000', bl: true });
+  wb.applyStyle('report', { ...data, c2: 7 }, { underline: true, italic: true, bg: C_ff0000, bl: true });
   wb.setCells('report', [{ r: 5, c: 4, cell: { v: 3, s: { nolink: true }, richText: [{ text: '3', bold: true }] } }]);
   wb.clearHistory(); const before = wb.toJSON(), reference = new Workbook(before);
   reference.pasteStyles('report', source, 5, 4, target);
@@ -290,7 +291,7 @@ it.each([5, 6, 7])('matches ordinary complete style paste for tiled and non-mult
     expect(wb.getCell('report', r, c)).toEqual(reference.getCell('report', r, c));
     expect(wb.styleAt('report', r, c)).toEqual(reference.styleAt('report', r, c));
   }
-  expect(paint(wb, 5, 4)).toMatchObject({ bold: true, italic: false, underline: false, bg: '#ffeeaa', bt: true, bl: false });
+  expect(paint(wb, 5, 4)).toMatchObject({ bold: true, italic: false, underline: false, bg: C_ffeeaa, bt: true, bl: false });
   expect(paint(wb, 5, 5)).toMatchObject({ italic: true, code: '#,##0.00%', br: true });
   expect(wb.getCell('report', 6, 4).s.nolink).toBeUndefined();
   expect(wb.getCell('report', 5, 4).s.nolink).toBe(true);
@@ -298,7 +299,7 @@ it.each([5, 6, 7])('matches ordinary complete style paste for tiled and non-mult
   wb.undo(); expect(wb.toJSON()).toEqual(before); wb.redo(); expect(wb.toJSON()).toEqual(after);
 });
 it('replaces a native cell with a blank source format using resolved app defaults', () => {
-  const wb = clearFixture(); wb.applyStyle('report', data, { italic: true, bg: '#ff0000' });
+  const wb = clearFixture(); wb.applyStyle('report', data, { italic: true, bg: C_ff0000 });
   const reference = new Workbook(wb.toJSON()); reference.pasteStyles('report', [[null]], 5, 4, data);
   pasteNativePivotStyles(wb, 'report', [[null]], 5, 4, data, { defaultFont: 'Arial', defaultSize: 13 });
   for (let r = 5; r <= 6; r++) for (let c = 4; c <= 5; c++) expect(wb.styleAt('report', r, c)).toEqual(reference.styleAt('report', r, c));
@@ -327,10 +328,10 @@ it.each(['ragged', 'pen', 'clip', 'font', 'grand', 'protected', 'limit'])('refus
 });
 
 const withoutRuleIds = rules => rules.map(({ id, ...rule }) => rule);
-const clipboardSource = () => Array.from({ length: 2 }, () => Array.from({ length: 5 }, () => ({ s: { font: 'arial', size: 16, bold: true, bg: '#ffeecc' } })));
+const clipboardSource = () => Array.from({ length: 2 }, () => Array.from({ length: 5 }, () => ({ s: { font: 'arial', size: 16, bold: true, bg: C_ffeecc } })));
 const clipboardRange = { r1: 5, r2: 6, c1: 3, c2: 7 };
 const copiedRule = value => [{ range: { r1: 0, r2: 1, c1: 0, c2: 4 }, source: { r: 0, c: 0 },
-  rule: { type: 'formula', range: { r1: 0, r2: 1, c1: 0, c2: 4 }, value, style: { color: '#ff0000' } } }];
+  rule: { type: 'formula', range: { r1: 0, r2: 1, c1: 0, c2: 4 }, value, style: { color: C_ff0000 } } }];
 it('commits native paint, ordinary merge geometry and conditional rules in one clipboard edit', () => {
   const wb = clearFixture(), cells = clipboardSource();
   wb.addRule('report', { range: { r1: 4, r2: 8, c1: 3, c2: 7 }, type: 'formula', value: 'D5>2', style: { italic: true } });
@@ -398,7 +399,7 @@ it('retains clipboard rules, ordinary merges and native paint through export and
     const sheet = wb.sheetByName('Report');
     expect(sheet.merges).toEqual([{ r1: 5, r2: 6, c1: 6, c2: 7 }]);
     expect(sheet.rules.some(rule => rule.type === 'formula' && rule.value === 'D6>1')).toBe(true);
-    expect(paint(wb, 5, 4)).toMatchObject({ bold: true, font: 'arial', bg: '#ffeecc' });
+    expect(paint(wb, 5, 4)).toMatchObject({ bold: true, font: 'arial', bg: C_ffeecc });
     expect(wb.getValue(sheet.id, 5, 4)).toBe(3);
   }
 });

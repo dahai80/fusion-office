@@ -5,6 +5,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { chartData } from '../src/core/charts.js';
 import { renderChartSvg } from '../src/ui/chartsvg.js';
 import { JSDOM } from 'jsdom';
+import { C_cc2255 } from '../src/tokens/colors.js';
 
 const read = (zip, path) => new TextDecoder().decode(X.CFB.find(zip, path).content);
 const edit = (zip, path, fn) => {
@@ -59,14 +60,14 @@ it.each([1, -1])('recomputes the transferred range after native round trips and 
     anchor: { r: 0, c: 3 }, range: { r1: 0, c1: 0, r2: 1, c2: 2 },
     sourceRefs: [{ name: 'Columns', categories: 'Data!A1:A2', values: 'Data!B1:B2' },
       { name: 'Line', literal: { categories: ['A', 'B'], values: [sign * 91, sign * 99] } }],
-    appearance: { hideYAxis: true, yStep: 1, y2Step: 1, y2Style: { color: '#cc2255' } },
+    appearance: { hideYAxis: true, yStep: 1, y2Step: 1, y2Style: { color: C_cc2255 } },
   }] }] });
   wb.setInput(wb.activeSheet.id, 0, 0, 'A'); wb.setInput(wb.activeSheet.id, 1, 0, 'B');
   wb.setInput(wb.activeSheet.id, 0, 1, String(sign * 90)); wb.setInput(wb.activeSheet.id, 1, 1, String(sign * 100));
   const limits = book => {
     const sheet = book.activeSheet, chart = sheet.charts[0];
     const root = parser.parseFromString(renderChartSvg(chartData(book, sheet.id, chart), chart, 600, 400), 'image/svg+xml');
-    const labels = [...root.querySelectorAll('text[fill="#cc2255"]')].map(e => Number(e.textContent));
+    const labels = [...root.querySelectorAll('text[fill="' + C_cc2255 + '"]')].map(e => Number(e.textContent));
     return [labels[0], labels.at(-1)];
   };
   const before = sign > 0 ? [84, 102] : [-102, -84];
@@ -95,14 +96,14 @@ it.each([[null, false], [0, false], [null, true], [0, true]])('preserves empty/z
     anchor: { r: 0, c: 3 }, range: { r1: 0, c1: 0, r2: 1, c2: 2 },
     sourceRefs: [{ name: 'Columns', literal: { categories: ['A', 'B'], values: [value, value] } },
       { name: 'Line', literal: { categories: ['A', 'B'], values: [.02, .08] } }],
-    appearance: { hideYAxis: true, yStep: .01, y2Step: .01, y2Style: { color: '#cc2255' } },
+    appearance: { hideYAxis: true, yStep: .01, y2Step: .01, y2Style: { color: C_cc2255 } },
   }] }] });
   for (let pass = 0; pass < 2; pass++) {
     wb = await native(wb, [false, true, false]);
     const sheet = wb.activeSheet, chart = sheet.charts[0], data = chartData(wb, sheet.id, chart);
     expect(data.series[0].values).toEqual([value, value]);
     const root = parser.parseFromString(renderChartSvg(data, chart, 600, 400), 'image/svg+xml');
-    const labels = [...root.querySelectorAll('text[fill="#cc2255"]')].map(e => Number(e.textContent));
+    const labels = [...root.querySelectorAll('text[fill="' + C_cc2255 + '"]')].map(e => Number(e.textContent));
     expect([labels[0], labels.at(-1)]).toEqual(percent ? [0, .09] : value == null ? [0, 1.11] : [-1.11, .14]);
   }
 });

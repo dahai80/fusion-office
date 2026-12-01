@@ -25,16 +25,17 @@ import { tokenize } from './formula/tokenizer.js';
 import { freeNameTokens, tableReferenceTokens } from './formula/names.js';
 import { colName } from './cell.js';
 import { fontStack } from './format.js';
+import { C_0b0b0b, C_4472c4, C_4a3aa7, C_70ad47, C_991b1b, C_a5a5a5, C_d9d1f5, C_d9e1f2, C_e2efda, C_e7e6e1, C_ebe6fb, C_ed7d31, C_ededed, C_f7f7f5, C_f8cfcf, C_fce4d6, C_fde8e8, C_ffffff } from '../tokens/colors.js';
 
 // The default looks are medium-weight styles in the default theme's accents (header in the accent, rows banded in its tint).
 export const TABLE_STYLES = [
-  ['blue', 'Blue', { header: '#4472c4', headerText: '#ffffff', band: '#d9e1f2', total: '#d9e1f2' }],
-  ['gray', 'Gray', { header: '#a5a5a5', headerText: '#ffffff', band: '#ededed', total: '#ededed' }],
-  ['green', 'Green', { header: '#70ad47', headerText: '#ffffff', band: '#e2efda', total: '#e2efda' }],
-  ['orange', 'Orange', { header: '#ed7d31', headerText: '#ffffff', band: '#fce4d6', total: '#fce4d6' }],
-  ['purple', 'Purple', { header: '#4a3aa7', headerText: '#ffffff', band: '#ebe6fb', total: '#d9d1f5' }],
-  ['red', 'Red', { header: '#991b1b', headerText: '#ffffff', band: '#fde8e8', total: '#f8cfcf' }],
-  ['light', 'Light', { header: '#e7e6e1', headerText: '#0b0b0b', band: '#f7f7f5', total: '#e7e6e1' }],
+  ['blue', 'Blue', { header: C_4472c4, headerText: C_ffffff, band: C_d9e1f2, total: C_d9e1f2 }],
+  ['gray', 'Gray', { header: C_a5a5a5, headerText: C_ffffff, band: C_ededed, total: C_ededed }],
+  ['green', 'Green', { header: C_70ad47, headerText: C_ffffff, band: C_e2efda, total: C_e2efda }],
+  ['orange', 'Orange', { header: C_ed7d31, headerText: C_ffffff, band: C_fce4d6, total: C_fce4d6 }],
+  ['purple', 'Purple', { header: C_4a3aa7, headerText: C_ffffff, band: C_ebe6fb, total: C_d9d1f5 }],
+  ['red', 'Red', { header: C_991b1b, headerText: C_ffffff, band: C_fde8e8, total: C_f8cfcf }],
+  ['light', 'Light', { header: C_e7e6e1, headerText: C_0b0b0b, band: C_f7f7f5, total: C_e7e6e1 }],
   ['none', 'None', { header: 'transparent', headerText: 'inherit', band: 'transparent', total: 'transparent' }],
 ];
 

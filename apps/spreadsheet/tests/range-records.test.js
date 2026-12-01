@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { GRID_RANGE, compactRangeRecords, mapRangeRecords, removeRangeRecords, shiftRangeRecords,
   permuteRangeRecords, moveLineRangeRecords, moveRangeRecords, clearRangeRecordsAtCells,
   forEachRangeRecordAt } from '../src/core/range-records.js';
+import { C_3355aa, C_aa3344 } from '../src/tokens/colors.js';
 
 const box = (r1, c1, r2 = r1, c2 = c1) => ({ r1, c1, r2, c2 });
 const inside = (g, r, c) => r >= g.r1 && r <= g.r2 && c >= g.c1 && c <= g.c2;
@@ -9,8 +10,8 @@ const freeze = value => {
   if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); }
   return value;
 };
-const red = freeze({ br: true, brBorder: { bs: 'double', bc: '#aa3344' } });
-const blue = freeze({ br: true, brBorder: { bs: 'thin', bc: '#3355aa' } });
+const red = freeze({ br: true, brBorder: { bs: 'double', bc: C_aa3344 } });
+const blue = freeze({ br: true, brBorder: { bs: 'thin', bc: C_3355aa } });
 const record = (range, style = red) => ({ range, style });
 const identity = rec => JSON.stringify(rec.style);
 const compact = records => compactRangeRecords(records, identity);

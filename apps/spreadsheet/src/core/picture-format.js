@@ -15,6 +15,7 @@
  *   lockAspect  false  when resizing may change the picture's proportions
  */
 import { pictureRect } from './picture-geometry.js';
+import { C_1f1f1f, C_7f7f7f, C_ffffff } from '../tokens/colors.js';
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 const round = (n, places = 4) => Math.round(n * 10 ** places) / 10 ** places;
@@ -176,12 +177,12 @@ export function applyPictureFilter(data, obj) {
 /** The Picture Styles gallery: each a patch of outline, shape and shadow. */
 export const PICTURE_STYLES = [
   { id: 'none', label: 'No Style', patch: { outline: null, shape: null, shadow: false } },
-  { id: 'whiteFrame', label: 'White Frame', patch: { outline: { width: 6, color: '#ffffff' }, shape: null, shadow: true } },
-  { id: 'blackFrame', label: 'Black Frame', patch: { outline: { width: 6, color: '#1f1f1f' }, shape: null, shadow: false } },
-  { id: 'thinBorder', label: 'Thin Border', patch: { outline: { width: 1.5, color: '#7f7f7f' }, shape: null, shadow: false } },
+  { id: 'whiteFrame', label: 'White Frame', patch: { outline: { width: 6, color: C_ffffff }, shape: null, shadow: true } },
+  { id: 'blackFrame', label: 'Black Frame', patch: { outline: { width: 6, color: C_1f1f1f }, shape: null, shadow: false } },
+  { id: 'thinBorder', label: 'Thin Border', patch: { outline: { width: 1.5, color: C_7f7f7f }, shape: null, shadow: false } },
   { id: 'dropShadow', label: 'Drop Shadow', patch: { outline: null, shape: null, shadow: true } },
   { id: 'rounded', label: 'Rounded Corners', patch: { outline: null, shape: 'roundRect', shadow: false } },
-  { id: 'roundedFrame', label: 'Rounded Frame', patch: { outline: { width: 4, color: '#ffffff' }, shape: 'roundRect', shadow: true } },
+  { id: 'roundedFrame', label: 'Rounded Frame', patch: { outline: { width: 4, color: C_ffffff }, shape: 'roundRect', shadow: true } },
   { id: 'oval', label: 'Oval', patch: { outline: null, shape: 'ellipse', shadow: false } },
 ];
 

@@ -14,6 +14,7 @@ import { SMARTART_LAYOUTS, layoutById, DEFAULT_LAYOUT } from './smartart-layouts
 import { shapePath, pathData, connectorHead, DIRECTED, CHANGEABLE_SHAPES } from './smartart-geometry.js';
 import { DEFAULT_COLOR_PALETTE } from './font-color.js';
 import { normalizeNativeDrawing } from './drawingml-native.js';
+import { C_1a73e8, C_ffffff } from '../tokens/colors.js';
 
 export { SMARTART_LAYOUTS, layoutById, DEFAULT_LAYOUT, CHANGEABLE_SHAPES };
 export { SMARTART_CATEGORIES } from './smartart-layouts.js';
@@ -221,7 +222,7 @@ const toRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const toHex = (rgb) => `#${rgb.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('')}`;
 /** `a` moved the fraction `t` of the way to `b`. */
 export const mix = (a, b, t) => toHex(toRgb(a).map((v, i) => v + (toRgb(b)[i] - v) * t));
-const lighten = (c, t) => mix(c, '#ffffff', t);
+const lighten = (c, t) => mix(c, C_ffffff, t);
 const darken = (c, t) => mix(c, '#000000', t);
 function luminance(hex) {
   const [r, g, b] = toRgb(hex).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
@@ -565,7 +566,7 @@ export function smartArtSvg(model, w, h, opts = {}) {
       if (texts.length) parts.push(`<g font-family="${fontFamily}"${tr}>${texts.join('')}</g>`);
     }
     if (opts.selected?.has?.(s.item) && s.item != null && s.role !== 'line') {
-      parts.push(`<rect class="sa-sel" x="${num(s.x - 2)}" y="${num(s.y - 2)}" width="${num(s.w + 4)}" height="${num(s.h + 4)}" fill="none" stroke="#1a73e8" stroke-width="1.25" stroke-dasharray="4 3"${s.rot ? ` transform="rotate(${num(s.rot)} ${num(cx)} ${num(cy)})"` : ''}/>`);
+      parts.push(`<rect class="sa-sel" x="${num(s.x - 2)}" y="${num(s.y - 2)}" width="${num(s.w + 4)}" height="${num(s.h + 4)}" fill="none" stroke="${C_1a73e8}" stroke-width="1.25" stroke-dasharray="4 3"${s.rot ? ` transform="rotate(${num(s.rot)} ${num(cx)} ${num(cy)})"` : ''}/>`);
     }
     if (parts.length) body.push(`<g class="sa-shape"${s.item != null ? ` data-item="${s.item}"` : ''} data-role="${s.role}">${parts.join('')}</g>`);
   }

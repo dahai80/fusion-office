@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 // In a workbook from Excel (one with its own Normal font) whose columns carry a format, the fill handle and Ctrl+D
 // wrote the complete font a copy to another workbook pins on (bold, italic, underline and strike off, black ink)
@@ -9,7 +10,7 @@ import { parseRange } from '../src/core/cell.js';
 // the source shows here; a copy for another workbook still takes the complete font.
 function book() {
   const wb = new Workbook({ normalFont: { name: 'Calibri', sz: 11 }, sheets: [{ name: 'S',
-    cells: { '0,0': { f: '1/0' }, '0,1': { v: 'x' } }, colStyles: { 0: { fmt: 'number', dec: 2 }, 1: { bg: '#ffff00' } } }] });
+    cells: { '0,0': { f: '1/0' }, '0,1': { v: 'x' } }, colStyles: { 0: { fmt: 'number', dec: 2 }, 1: { bg: C_ffff00 } } }] });
   return { wb, id: wb.activeSheetId };
 }
 const FONT_FLAGS = ['bold', 'italic', 'underline', 'strike', 'color'];
@@ -23,7 +24,7 @@ it('fills down without pinning a black, regular font on the filled cells', () =>
   }
   expect(wb.getCell(id, 2, 0).f).toBe('1/0');
   expect(wb.styleAt(id, 2, 0)).toMatchObject({ fmt: 'number', dec: 2 });
-  expect(wb.styleAt(id, 2, 1)).toMatchObject({ bg: '#ffff00' });
+  expect(wb.styleAt(id, 2, 1)).toMatchObject({ bg: C_ffff00 });
   wb.fillDirection(id, parseRange('A1:B5'), 'down');
   expect(FONT_FLAGS.filter((k) => k in (wb.getCell(id, 4, 0).s || {}))).toEqual([]);
 });

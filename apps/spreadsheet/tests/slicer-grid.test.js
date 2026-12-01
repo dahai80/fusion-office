@@ -7,6 +7,7 @@ import { slicerClipboard, readSlicerClipboard } from '../src/ui/slicer.js';
 import { slicerItems } from '../src/core/slicer.js';
 import { normalizeSlicerFormat } from '../src/core/slicer-format.js';
 import { openSlicerDialog } from '../src/ui/slicerdialog.js';
+import { C_cccccc, C_ff0000, C_ffffff } from '../src/tokens/colors.js';
 let grid;
 const flush = () => new Promise(resolve => setTimeout(resolve, 10));
 beforeEach(() => {
@@ -18,7 +19,7 @@ beforeEach(() => {
   vi.stubGlobal('requestAnimationFrame', fn => setTimeout(fn, 0)); vi.stubGlobal('cancelAnimationFrame', clearTimeout);
 });
 afterEach(() => { grid?.destroy(); grid = null; document.body.replaceChildren(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
-const paint = { frame: { headerRow: { bold: true } }, items: { selectedItemWithData: { bg: '#ff0000', color: '#ffffff' }, unselectedItemWithData: { bg: '#cccccc' } } };
+const paint = { frame: { headerRow: { bold: true } }, items: { selectedItemWithData: { bg: C_ff0000, color: C_ffffff }, unselectedItemWithData: { bg: C_cccccc } } };
 function make() {
  const wb = new Workbook(), id = wb.activeSheetId;
  ['Category','Alpha','Beta'].forEach((v,r)=>wb.setInput(id,r,0,v)); wb.addTable(id,{r1:0,c1:0,r2:2,c2:0},{name:'Orders'});
@@ -50,7 +51,7 @@ it('preserves paint and binding through duplication, snapshots and HTML clipboar
 });
 it('rejects unsafe stored paint, clones valid gradients, and never imports arbitrary CSS', () => {
  expect(()=>normalizeSlicerFormat({items:{selectedItemWithData:{bg:'url(https://example.com/track)'}}})).toThrow(/Invalid stored/);
- const g={type:'linear',degree:90,stops:[{position:0,color:'#112233'},{position:1,color:'#ffffff'}]};
+ const g={type:'linear',degree:90,stops:[{position:0,color:'#112233'},{position:1,color:C_ffffff}]};
  const format=normalizeSlicerFormat({items:{selectedItemWithData:{gradient:g}}});g.stops[0].color='#000000';expect(format.items.selectedItemWithData.gradient.stops[0].color).toBe('#112233');
  expect(()=>normalizeSlicerFormat({frame:{wholeTable:{gradient:{...g,stops:[{position:0,color:'red'}]}}}})).toThrow();
  expect(readSlicerClipboard(document,'<div data-sheet-slicer="invalid">')).toBeNull();

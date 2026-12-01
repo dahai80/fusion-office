@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SERIES_COLORS, inkOn } from '../src/ui/chartsvg.js';
 import { themeTokens, parseColor, contrast } from './helpers/css.js';
+import { C_0b0b0b, C_2dc48f, C_f0b429, C_f28cb5, C_ffffff } from '../src/tokens/colors.js';
 
 // Chart fills, and the reference highlights in the grid that borrow the same tokens, are
 // graphics that carry meaning, so they need 3:1 against the sheet (WCAG 1.4.11). In the light
@@ -22,9 +23,9 @@ describe('the light series palette', () => {
 
   it('keeps the dark theme’s lighter fills, which already read on the dark sheet', () => {
     for (const hex of tokenSeries(dark)) expect(contrast(parseColor(hex), parseColor(dark.surface)), hex).toBeGreaterThanOrEqual(3);
-    expect(dark['series-3']).toBe('#2dc48f');
-    expect(dark['series-4']).toBe('#f0b429');
-    expect(dark['series-5']).toBe('#f28cb5');
+    expect(dark['series-3']).toBe(C_2dc48f);
+    expect(dark['series-4']).toBe(C_f0b429);
+    expect(dark['series-5']).toBe(C_f28cb5);
   });
 
   it('still gets a readable label ink on every fill, with room to spare at the threshold', () => {
@@ -33,8 +34,8 @@ describe('the light series palette', () => {
       expect(contrast(parseColor(ink), parseColor(hex)), `${ink} on ${hex}`).toBeGreaterThanOrEqual(4.6);
     }
     // The darkened green and amber keep dark labels; the pink is deep enough for white ones.
-    expect(inkOn(SERIES_COLORS[2])).toBe('#0b0b0b');
-    expect(inkOn(SERIES_COLORS[3])).toBe('#0b0b0b');
-    expect(inkOn(SERIES_COLORS[4])).toBe('#ffffff');
+    expect(inkOn(SERIES_COLORS[2])).toBe(C_0b0b0b);
+    expect(inkOn(SERIES_COLORS[3])).toBe(C_0b0b0b);
+    expect(inkOn(SERIES_COLORS[4])).toBe(C_ffffff);
   });
 });

@@ -8,6 +8,7 @@ import { cellsToHtml, parseHtmlClipboard, cellsFromHtmlRows } from '../src/core/
 import * as X from '../src/vendor/xlsx.mjs';
 import { calc } from './helpers/calc.js';
 import native from './fixtures/reference-system-date.json';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 afterEach(() => setLocale('en-US'));
 
@@ -28,7 +29,7 @@ it('uses the selected system pattern when classifying values for input, editing 
   expect(codeScalesPercent(45000, '[$-F800]0%')).toBe(false);
   expect(codeIsFraction(45000, '[$-F800]# ?/?')).toBe(false);
   expect(codeScalesPercent(-1, '[$-F800];0%')).toBe(true);
-  expect(codeColor(45000, '[Red][$-F800]0')).toBe('#ff0000');
+  expect(codeColor(45000, '[Red][$-F800]0')).toBe(C_ff0000);
 });
 
 it.each([

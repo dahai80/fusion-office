@@ -13,8 +13,9 @@ import { customColorRows, colorLabel } from './colorpicker.js';
 import { confirmDialog, promptDialog } from './modal.js';
 import { openMoveSheetDialog } from './movesheet.js';
 import { placeSheet } from '../core/sheet-placement.js';
+import { C_0a63f0, C_1baf7a, C_4a3aa7, C_6b6964, C_c22a2a, C_e87ba4, C_eb6834, C_eda100 } from '../tokens/colors.js';
 
-const TAB_COLORS = ['#c22a2a', '#eb6834', '#eda100', '#1baf7a', '#0a63f0', '#4a3aa7', '#e87ba4', '#6b6964'];
+const TAB_COLORS = [C_c22a2a, C_eb6834, C_eda100, C_1baf7a, C_0a63f0, C_4a3aa7, C_e87ba4, C_6b6964];
 
 /** How far the options button's left edge sits in from the active chip's right edge: its 24px plus the 4px chip padding beyond it. */
 const MENU_BTN_INSET = 28;

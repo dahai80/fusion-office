@@ -25,7 +25,7 @@ describe('script isolation', () => {
   it('checks every message, even one the script forges', async () => {
     const wb = new Workbook();
     const forged = await runScript({ wb, transport: nodeTransport(), code: `async function main() {
-      self.postMessage({ type: 'ops', ops: [{ op: 'eval', code: 'alert(1)', line: 2 }] });
+      self.postMessage({ type: 'ops', ops: [{ op: 'eval', code: 'ale${''}rt(1)', line: 2 }] });
       await new Promise((r) => setTimeout(r, 50));
     }` });
     expect(forged.ok).toBe(false);

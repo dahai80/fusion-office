@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
+import { C_00ff00, C_eeeeee, C_ffff00 } from '../src/tokens/colors.js';
 
 /**
  * A format applied to a whole column used to be materialised as one stored cell per row the sheet
@@ -24,12 +25,12 @@ describe('a format on a whole column', () => {
   it('reaches a value pasted, filled or split into a row past the old extent', () => {
     const wb = new Workbook();
     const id = wb.sheets[0].id;
-    wb.applyStyle(id, wholeCol(wb, id, 2), { bg: '#ffff00' });
+    wb.applyStyle(id, wholeCol(wb, id, 2), { bg: C_ffff00 });
     wb.ensureSize(id, 400, 26);
     wb.pasteValues(id, [['7']], 300, 2);
-    expect(wb.getCell(id, 300, 2).s).toMatchObject({ bg: '#ffff00' });
+    expect(wb.getCell(id, 300, 2).s).toMatchObject({ bg: C_ffff00 });
     wb.fillInput(id, { r1: 310, c1: 2, r2: 311, c2: 2 }, 'z', { r: 310, c: 2 });
-    expect(wb.getCell(id, 311, 2).s).toMatchObject({ bg: '#ffff00' });
+    expect(wb.getCell(id, 311, 2).s).toMatchObject({ bg: C_ffff00 });
   });
 
   it('stores no blank cell per row of a sheet scrolled to the bottom', () => {
@@ -46,8 +47,8 @@ describe('a format on a whole column', () => {
   it('still formats every empty cell of a fresh sheet\'s column, as before', () => {
     const wb = new Workbook();
     const id = wb.sheets[0].id;
-    wb.applyStyle(id, wholeCol(wb, id, 1), { bg: '#ffff00' });
-    expect(wb.getCell(id, 99, 1).s).toEqual({ bg: '#ffff00' });
+    wb.applyStyle(id, wholeCol(wb, id, 1), { bg: C_ffff00 });
+    expect(wb.getCell(id, 99, 1).s).toEqual({ bg: C_ffff00 });
   });
 
   it('is undone and redone in one step, line and cells together', () => {
@@ -160,12 +161,12 @@ describe('styleAt', () => {
     const id = wb.sheets[0].id;
     const sheet = wb.sheet(id);
     expect(wb.styleAt(id, 0, 0)).toBeUndefined();
-    sheet.colStyles.set(1, { bold: true, bg: '#eeeeee' });
-    sheet.rowStyles.set(2, { bg: '#ffff00', italic: true });
-    expect(wb.styleAt(id, 2, 1)).toEqual({ bold: true, bg: '#ffff00', italic: true });
-    wb.setCells(id, [{ r: 2, c: 1, cell: { v: 1, f: null, s: { bg: '#00ff00' } } }]);
-    expect(wb.styleAt(id, 2, 1)).toEqual({ bold: true, bg: '#00ff00', italic: true });
-    expect(wb.getCell(id, 2, 1).s).toEqual({ bg: '#00ff00' });
+    sheet.colStyles.set(1, { bold: true, bg: C_eeeeee });
+    sheet.rowStyles.set(2, { bg: C_ffff00, italic: true });
+    expect(wb.styleAt(id, 2, 1)).toEqual({ bold: true, bg: C_ffff00, italic: true });
+    wb.setCells(id, [{ r: 2, c: 1, cell: { v: 1, f: null, s: { bg: C_00ff00 } } }]);
+    expect(wb.styleAt(id, 2, 1)).toEqual({ bold: true, bg: C_00ff00, italic: true });
+    expect(wb.getCell(id, 2, 1).s).toEqual({ bg: C_00ff00 });
     expect(wb.styleAt('nosuch', 0, 0)).toBeUndefined();
   });
 });

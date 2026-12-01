@@ -15,6 +15,7 @@ import { MIN_NORMAL } from './numeric.js';
 
 import { formatNumberText, parseInput, dateTimeKind } from './format.js';
 import { extendedDataBar, nativeDataBarFraction } from './data-bar.js';
+import { C_1baf7a, C_4a8dff, C_8fb8ff, C_c22a2a, C_e0ecff, C_eda100, C_fef3c7, C_ffffff } from '../tokens/colors.js';
 
 export const RULE_TYPES = [
   { value: 'gt', label: 'Greater than', args: 1, numeric: true },
@@ -69,11 +70,11 @@ export function todaySerialUTC(now = new Date()) {
 
 /** Icon sets: three glyphs for the high, middle, and low thirds of a range. */
 export const ICON_SETS = Object.assign(Object.create(null), {
-  arrows: { label: 'Arrows', glyphs: ['▲', '▶', '▼'], colors: ['#1baf7a', '#eda100', '#c22a2a'] },
-  traffic: { label: 'Traffic lights', glyphs: ['●', '●', '●'], colors: ['#1baf7a', '#eda100', '#c22a2a'] },
-  flags: { label: 'Flags', glyphs: ['⚑', '⚑', '⚑'], colors: ['#1baf7a', '#eda100', '#c22a2a'] },
-  stars: { label: 'Stars', glyphs: ['★★★', '★★☆', '★☆☆'], colors: ['#eda100', '#eda100', '#eda100'] },
-  checks: { label: 'Checks', glyphs: ['✔', '!', '✖'], colors: ['#1baf7a', '#eda100', '#c22a2a'] },
+  arrows: { label: 'Arrows', glyphs: ['▲', '▶', '▼'], colors: [C_1baf7a, C_eda100, C_c22a2a] },
+  traffic: { label: 'Traffic lights', glyphs: ['●', '●', '●'], colors: [C_1baf7a, C_eda100, C_c22a2a] },
+  flags: { label: 'Flags', glyphs: ['⚑', '⚑', '⚑'], colors: [C_1baf7a, C_eda100, C_c22a2a] },
+  stars: { label: 'Stars', glyphs: ['★★★', '★★☆', '★☆☆'], colors: [C_eda100, C_eda100, C_eda100] },
+  checks: { label: 'Checks', glyphs: ['✔', '!', '✖'], colors: [C_1baf7a, C_eda100, C_c22a2a] },
 });
 
 /**
@@ -102,7 +103,7 @@ export function iconFor(rule, value, min, max) {
   return { icon: set.glyphs[i], iconColor: set.colors[i], iconOnly: !!rule.iconOnly };
 }
 
-export const DEFAULT_BAR_COLOR = '#8fb8ff';
+export const DEFAULT_BAR_COLOR = C_8fb8ff;
 
 /** A data bar's color as a plain hex color; anything else (including text from a file) falls back to the default. */
 export function barColorOf(rule) {
@@ -150,7 +151,7 @@ export function bandColor(rule, r, ordinal = null) {
   const i = ordinal ?? r - rule.range.r1;
   if (i < 0) return null;
   const header = rule.header !== false;
-  if (header && i === 0) return { bg: rule.headerColor || rule.color1 || '#e0ecff', bold: true };
+  if (header && i === 0) return { bg: rule.headerColor || rule.color1 || C_e0ecff, bold: true };
   const k = i - (header ? 1 : 0);
   const bg = k % 2 === 0 ? rule.color1 : rule.color2;
   return bg ? { bg } : null;
@@ -314,7 +315,7 @@ export function mixColors(from, to, t) {
 export function scaleColors(rule) {
   const normalize = (value, fallback) => /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value || '')
     ? `#${hexToRgb(value).map(v => v.toString(16).padStart(2, '0')).join('')}` : fallback;
-  return [normalize(rule.from, '#ffffff'), ...(rule.mid ? [normalize(rule.mid, '#fef3c7')] : []), normalize(rule.to, '#4a8dff')];
+  return [normalize(rule.from, C_ffffff), ...(rule.mid ? [normalize(rule.mid, C_fef3c7)] : []), normalize(rule.to, C_4a8dff)];
 }
 
 /** Halfway between finite bounds, preserving ordinary subtraction rounding. */

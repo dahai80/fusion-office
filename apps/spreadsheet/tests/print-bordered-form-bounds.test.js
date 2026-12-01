@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { buildPrintTable } from '../src/ui/print.js';
 import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
+import { C_00ff00, C_eeeeee, C_ffff00 } from '../src/tokens/colors.js';
 
 // Paint in the sheet's last row made its whole column a "column format" whose painted-only cells were
 // left out of the printed block, and the default sheet is 100 rows: the most natural way to draw a
@@ -49,9 +50,9 @@ describe('a bordered form that fills the sheet', () => {
     const id = wb.sheets[0].id;
     const sheet = wb.sheet(id);
     for (let r = 0; r < 10; r++) for (let c = 0; c < 3; c++) wb.setInput(id, r, c, String(r + c));
-    wb.applyStyle(id, { r1: 0, c1: 1, r2: sheet.rows - 1, c2: 1 }, { bg: '#ffff00' }); // column B, through the data
-    wb.applyStyle(id, { r1: 0, c1: 5, r2: sheet.rows - 1, c2: 5 }, { bg: '#ffff00' }); // column F, beside it
-    wb.applyStyle(id, { r1: 20, c1: 0, r2: 20, c2: sheet.cols - 1 }, { bg: '#00ff00' }); // row 21, below it
+    wb.applyStyle(id, { r1: 0, c1: 1, r2: sheet.rows - 1, c2: 1 }, { bg: C_ffff00 }); // column B, through the data
+    wb.applyStyle(id, { r1: 0, c1: 5, r2: sheet.rows - 1, c2: 5 }, { bg: C_ffff00 }); // column F, beside it
+    wb.applyStyle(id, { r1: 20, c1: 0, r2: 20, c2: sheet.cols - 1 }, { bg: C_00ff00 }); // row 21, below it
     const table = buildPrintTable(wb, id);
     expect(rows(table)).toBe(10);
     expect(cols(table)).toBe(3);
@@ -59,7 +60,7 @@ describe('a bordered form that fills the sheet', () => {
     const filled = new Workbook();
     const fid = filled.sheets[0].id;
     filled.setInput(fid, 0, 0, 'a'); filled.setInput(fid, 1, 1, 'b');
-    filled.applyStyle(fid, whole(filled, fid, filled.sheet(fid).cols - 1), { bg: '#eeeeee' });
+    filled.applyStyle(fid, whole(filled, fid, filled.sheet(fid).cols - 1), { bg: C_eeeeee });
     expect(rows(buildPrintTable(filled, fid))).toBe(2);
     expect(cols(buildPrintTable(filled, fid))).toBe(2);
   });
@@ -94,7 +95,7 @@ describe('a bordered form that fills the sheet', () => {
     const id = wb.sheets[0].id;
     const sheet = wb.sheet(id);
     wb.setInput(id, 0, 0, 'a');
-    wb.applyStyle(id, { r1: 0, c1: 3, r2: sheet.rows - 1, c2: 3 }, { bg: '#ffff00' }); // column D filled to the bottom
+    wb.applyStyle(id, { r1: 0, c1: 3, r2: sheet.rows - 1, c2: 3 }, { bg: C_ffff00 }); // column D filled to the bottom
     wb.applyBorders(id, parseRange('D5:D5'), 'outer'); // one bordered cell in it
     const table = buildPrintTable(wb, id);
     expect(rows(table)).toBe(5);
@@ -102,7 +103,7 @@ describe('a bordered form that fills the sheet', () => {
     const short = new Workbook();
     const sid = short.sheets[0].id;
     short.setInput(sid, 0, 0, 'a');
-    short.applyStyle(sid, parseRange('C3:C8'), { bg: '#ffff00' });
+    short.applyStyle(sid, parseRange('C3:C8'), { bg: C_ffff00 });
     expect(rows(buildPrintTable(short, sid))).toBe(8);
     expect(cols(buildPrintTable(short, sid))).toBe(3);
   });

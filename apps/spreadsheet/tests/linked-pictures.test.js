@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { linkedPictureFormula, linkedPictureTarget, rangePicture, rangePictureSize, svgDataUrl, RANGE_PICTURE_MAX_CELLS } from '../src/core/range-picture.js';
 import { cellPicture } from '../src/core/cell-picture.js';
+import { C_ffeeaa } from '../src/tokens/colors.js';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 const xml = (z, p) => new TextDecoder().decode(X.CFB.find(z, p)?.content);
@@ -12,7 +13,7 @@ function book() {
   wb.setInput(id, 0, 0, 'Item'); wb.setInput(id, 0, 1, 'Qty');
   wb.setInput(id, 1, 0, 'Pens & <ink>'); wb.setInput(id, 1, 1, '12');
   wb.setInput(id, 2, 0, 'Total'); wb.setInput(id, 2, 1, '=B2*2');
-  wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 1 }, { bold: true, bg: '#ffeeaa', bb: true });
+  wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 1 }, { bold: true, bg: C_ffeeaa, bb: true });
   return { wb, id };
 }
 const linked = (wb, id, ref = 'Sheet1!$A$1:$B$3') => {
@@ -28,7 +29,7 @@ describe('a picture of a range', () => {
     expect(svg).toContain('>Item</tspan>');
     expect(svg).toContain('>Pens &amp; &lt;ink&gt;</tspan>');
     expect(svg).toContain('>24</tspan>');
-    expect(svg).toContain('fill="#ffeeaa"');
+    expect(svg).toContain('fill="' + C_ffeeaa + '"');
     expect(svg).toContain('font-weight="bold"');
     expect(svg).toMatch(/<line [^>]*stroke="#000000"/);
     expect(svg.match(/<line /g)).toHaveLength(2); // the two bottom borders, and no gridlines

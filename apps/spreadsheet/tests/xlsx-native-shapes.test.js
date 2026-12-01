@@ -4,6 +4,7 @@ import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { normalizeNativeDrawing } from '../src/core/drawingml-native.js';
 import { drawingGeometry } from '../src/core/drawingml-geometry.js';
 import { shapeXlsx } from './helpers/xlsx-shape-fixture.js';
+import { C_fff25455 } from '../src/tokens/colors.js';
 
 async function external(wb) {
   const zip = X.CFB.read(new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer()), { type: 'array' });
@@ -40,7 +41,7 @@ it.each([{ width: 73, height: 29, rotate: 31 }, { width: 184, height: 271, rotat
     ]);
     for (const k of ['w', 'h', 'dx', 'dy', 'rotation']) expect(back[k]).toBeCloseTo(original[k], 3);
     expect(svg(back)).toContain('stroke="#000000"');
-    expect(svg(back)).toContain('fill="#fff25455"');
+    expect(svg(back)).toContain('fill="' + C_fff25455 + '"');
   }
 });
 

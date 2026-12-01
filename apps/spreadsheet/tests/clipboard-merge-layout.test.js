@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
 import { cellsToHtml, copyMergeLayout, parseHtmlClipboard } from '../src/core/clipboard.js';
+import { C_abcdef } from '../src/tokens/colors.js';
 
 it('retains horizontal and vertical foreign spans as merge ranges and rectangular cell data', () => {
   const parsed = parseHtmlClipboard('<table><tr><td rowspan="2">Left</td><td colspan="2">Top</td></tr><tr><td>B</td><td>C</td></tr></table>');
@@ -24,7 +25,7 @@ it('rejects a horizontal span crossing an occupied vertical span without overwri
 it('uses the same compacted merge geometry for private, cross-tab and external HTML copies', () => {
   const mergeLayout = copyMergeLayout([{ r1: 2, c1: 1, r2: 5, c2: 4 }], [2, 5], [1, 3, 4]);
   expect(mergeLayout.ranges).toEqual([{ r1: 0, c1: 0, r2: 1, c2: 2 }]);
-  const cells = [[{ f: 'SUM(A1:A2)', s: { bg: '#abcdef' } }, null, null], [null, null, null]];
+  const cells = [[{ f: 'SUM(A1:A2)', s: { bg: C_abcdef } }, null, null], [null, null, null]];
   const html = cellsToHtml([['3', '', ''], ['', '', '']], cells, null, null, { r: 2, c: 1 }, { mergeLayout });
   expect(parseHtmlClipboard(html)).toEqual({ cells, origin: { r: 2, c: 1 }, merges: mergeLayout.ranges });
   const foreign = html.replace(/ data-spreadsheet-[\w-]+="[^"]*"/g, '');

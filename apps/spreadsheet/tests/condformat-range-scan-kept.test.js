@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
+import { C_ff0000, C_ffffff } from '../src/tokens/colors.js';
 
 // A colour scale, data bar, icon set, top/bottom or duplicate rule reads its whole range to paint one cell,
 // and the grid rebuilds its viewport after every change: the scan was thrown away on every edit anywhere in
@@ -20,7 +21,7 @@ function small(values, rule) {
 
 describe('a conditional-format rule\'s scan of its range', () => {
   it('is taken again when a value inside the range changes', () => {
-    const { wb, id } = small([1, 2, 3, 4, 5], { type: 'scale', range: { r1: 0, c1: 0, r2: 4, c2: 0 }, min: { color: '#ffffff' }, max: { color: '#ff0000' } });
+    const { wb, id } = small([1, 2, 3, 4, 5], { type: 'scale', range: { r1: 0, c1: 0, r2: 4, c2: 0 }, min: { color: C_ffffff }, max: { color: C_ff0000 } });
     const before = bg(wb, id, 2, 0);
     wb.setInput(id, 4, 0, '500'); // the range's own top value
     expect(bg(wb, id, 2, 0)).not.toBe(before);
@@ -30,7 +31,7 @@ describe('a conditional-format rule\'s scan of its range', () => {
   });
 
   it('is kept, with the same answer, when the change lands outside the range', () => {
-    const { wb, id } = small([1, 2, 3, 4, 5], { type: 'scale', range: { r1: 0, c1: 0, r2: 4, c2: 0 }, min: { color: '#ffffff' }, max: { color: '#ff0000' } });
+    const { wb, id } = small([1, 2, 3, 4, 5], { type: 'scale', range: { r1: 0, c1: 0, r2: 4, c2: 0 }, min: { color: C_ffffff }, max: { color: C_ff0000 } });
     const before = bg(wb, id, 2, 0);
     wb.setInput(id, 40, 3, '9999');
     wb.addSheet('Other');
@@ -41,7 +42,7 @@ describe('a conditional-format rule\'s scan of its range', () => {
   });
 
   it('says what a book in that state would say after rows are dragged, inserted and deleted', () => {
-    const rule = { type: 'scale', range: { r1: 0, c1: 0, r2: 4, c2: 0 }, min: { color: '#ffffff' }, max: { color: '#ff0000' } };
+    const rule = { type: 'scale', range: { r1: 0, c1: 0, r2: 4, c2: 0 }, min: { color: C_ffffff }, max: { color: C_ff0000 } };
     const wb = new Workbook();
     const id = wb.sheets[0].id;
     [1, 2, 3, 4, 500].forEach((v, r) => wb.setInput(id, r, 0, String(v)));
@@ -64,7 +65,7 @@ describe('a conditional-format rule\'s scan of its range', () => {
     for (let r = 0; r < 4; r++) wb.setInput(id, r, 0, String(r + 1));
     wb.setInput(id, 4, 0, '=D1*1'); // inside the rule's range, read from outside it
     wb.setInput(id, 0, 3, '5');
-    wb.addRule(id, { type: 'scale', range: { r1: 0, c1: 0, r2: 4, c2: 0 }, min: { color: '#ffffff' }, max: { color: '#ff0000' } });
+    wb.addRule(id, { type: 'scale', range: { r1: 0, c1: 0, r2: 4, c2: 0 }, min: { color: C_ffffff }, max: { color: C_ff0000 } });
     const before = bg(wb, id, 2, 0);
     wb.setInput(id, 0, 3, '500');
     expect(bg(wb, id, 2, 0)).not.toBe(before);
@@ -75,7 +76,7 @@ describe('a conditional-format rule\'s scan of its range', () => {
     const id = wb.sheets[0].id;
     wb.setInput(id, 0, 3, '10');
     wb.setInput(id, 0, 0, '=SEQUENCE(D1)'); // spills A1:A10, over the rule's range below it
-    wb.addRule(id, { type: 'scale', range: { r1: 4, c1: 0, r2: 9, c2: 0 }, min: { color: '#ffffff' }, max: { color: '#ff0000' } });
+    wb.addRule(id, { type: 'scale', range: { r1: 4, c1: 0, r2: 9, c2: 0 }, min: { color: C_ffffff }, max: { color: C_ff0000 } });
     const before = bg(wb, id, 6, 0);
     expect(before).not.toBe(null);
     wb.setInput(id, 0, 3, '6'); // the spill shrinks to A1:A6: the rule's range is nearly empty
@@ -101,7 +102,7 @@ describe('a conditional-format rule\'s scan of its range', () => {
     wb.setInput(id, 0, 0, '0');
     wb.setInput(id, 1, 0, '100');
     wb.setInput(id, 2, 0, '=RAND()*1000');
-    wb.addRule(id, { type: 'scale', range: { r1: 0, c1: 0, r2: 2, c2: 0 }, min: { color: '#ffffff' }, max: { color: '#ff0000' } });
+    wb.addRule(id, { type: 'scale', range: { r1: 0, c1: 0, r2: 2, c2: 0 }, min: { color: C_ffffff }, max: { color: C_ff0000 } });
     const seen = new Set();
     for (let i = 0; i < 12; i++) { seen.add(bg(wb, id, 1, 0)); wb.recalculate(); }
     expect(seen.size).toBeGreaterThan(1);
@@ -115,7 +116,7 @@ describe('a conditional-format rule\'s scan of its range', () => {
     const entries = [];
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) entries.push({ r, c, cell: { v: (r * 7 + c) % 500, f: null } });
     wb.setCells(id, entries, 'Fill');
-    wb.addRule(id, { type: 'scale', range: { r1: 0, c1: 0, r2: ROWS - 1, c2: COLS - 1 }, min: { color: '#ffffff' }, max: { color: '#ff0000' } });
+    wb.addRule(id, { type: 'scale', range: { r1: 0, c1: 0, r2: ROWS - 1, c2: COLS - 1 }, min: { color: C_ffffff }, max: { color: C_ff0000 } });
 
     // One viewport's worth of painting, as the grid does after every change.
     const paint = () => { for (let r = 0; r < 40; r++) for (let c = 0; c < 12; c++) wb.conditionalStyle(id, r, c, wb.getValue(id, r, c)); };

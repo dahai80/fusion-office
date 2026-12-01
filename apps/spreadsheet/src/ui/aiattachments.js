@@ -10,6 +10,7 @@
 import { decodeText } from '../core/io.js';
 import { sniffImageType } from '../core/importrange.js';
 import { attachmentKind, attachmentProblem, imageType, estimatePdfPages, textBlock, imageBlock, pdfBlock, VISION_TYPES, MAX_PDF_PAGES, MAX_TEXT_CHARS } from '../core/aiattach.js';
+import { C_fff } from '../tokens/colors.js';
 
 // The API's 5 MB is the base64 it is sent as, a third larger than the image: a 4 MB image is 5.3 MB of it, and refused.
 const VISION_MAX_BYTES = (5 * 1024 * 1024 * 3) / 4;
@@ -63,7 +64,7 @@ async function drawn(canvas, img, w, h, type, quality) {
   const g = canvas.getContext('2d');
   if (!g) return null;
   g.imageSmoothingQuality = 'high';
-  if (type === 'image/jpeg') { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); }
+  if (type === 'image/jpeg') { g.fillStyle = C_fff; g.fillRect(0, 0, w, h); }
   g.drawImage(img, 0, 0, w, h);
   return toBlob(canvas, type, quality);
 }

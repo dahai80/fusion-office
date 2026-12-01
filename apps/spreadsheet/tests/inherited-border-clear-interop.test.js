@@ -4,10 +4,11 @@ import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { cellsToHtml, parseHtmlClipboard, cellsFromHtmlRows } from '../src/core/clipboard.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_2255cc, C_fff0cc } from '../src/tokens/colors.js';
 
 const box = { r1: 4, c1: 2, r2: 6, c2: 4 };
 const book = () => new Workbook({ sheets: [{ name: 'Clear borders',
-  colStyles: { 2: { bt: true, bb: true, bl: true, br: true, bs: 'thick', bc: '#2255cc', bg: '#fff0cc' } },
+  colStyles: { 2: { bt: true, bb: true, bl: true, br: true, bs: 'thick', bc: C_2255cc, bg: C_fff0cc } },
   rowStyles: { 5: { bl: true, blBorder: { bs: 'dashed', bc: '#993355' }, bold: true } },
   cells: { '4,2': { v: 7 }, '6,2': { f: 'C5*2' } },
 }] });
@@ -33,7 +34,7 @@ it.each([false, true])('retains No Border through repeated XLSX saves, native-on
     const saved = await exported(wb, nativeOnly); if (i === 0) expect(wb.toJSON()).toEqual(before); wb = saved.wb;
     for (let r = 4; r <= 6; r++) for (let c = 2; c <= 4; c++) plain(wb, r, c);
     expect(wb.getValue(wb.activeSheetId, 6, 2)).toBe(14);
-    expect(wb.styleAt(wb.activeSheetId, 4, 2).bg).toBe('#fff0cc');
+    expect(wb.styleAt(wb.activeSheetId, 4, 2).bg).toBe(C_fff0cc);
     expect(wb.styleAt(wb.activeSheetId, 5, 3).bold).toBe(true);
     expect(wb.styleAt(wb.activeSheetId, 7, 2).bl).toBe(true);
     const outside = wb.styleAt(wb.activeSheetId, 5, 5);
@@ -48,7 +49,7 @@ it('exports a whole-column clear as a changed default plus only crossing-row exc
   expect([...saved.xml.matchAll(/<c\b/g)]).toHaveLength(3);
   plain(saved.wb, 500000, 2); plain(saved.wb, 5, 2);
   expect(saved.wb.styleAt(saved.wb.activeSheetId, 5, 3).bl).toBe(true);
-  expect(saved.wb.styleAt(saved.wb.activeSheetId, 500000, 2).bg).toBe('#fff0cc');
+  expect(saved.wb.styleAt(saved.wb.activeSheetId, 500000, 2).bg).toBe(C_fff0cc);
 });
 
 it('carries explicit cleared edges through private and external HTML clipboard formats', () => {

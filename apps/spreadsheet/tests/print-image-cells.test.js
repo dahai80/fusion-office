@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { buildPrintTable } from '../src/ui/print.js';
 import { Workbook } from '../src/core/workbook.js';
 import { parseCellRef, parseRange } from '../src/core/cell.js';
+import { C_ffff00 } from '../src/tokens/colors.js';
 
 // A cell holding =IMAGE(url) printed as an empty cell: its value formats to no text and nothing in the
 // print table drew it, where the grid puts an <img> in the cell. A catalogue or product sheet lost its
@@ -48,7 +49,7 @@ describe('IMAGE() cells in print', () => {
 
   it('keep the cell\'s fill and borders around the picture, and leave sparkline cells as they were', () => {
     const { wb, id, cell } = book({ A1: '=IMAGE("https://example.com/x.png")', B1: '1', B2: '3', B3: '2', A2: '=SPARKLINE(B1:B3)' });
-    wb.applyStyle(id, parseRange('A1:A1'), { bg: '#ffff00' });
+    wb.applyStyle(id, parseRange('A1:A1'), { bg: C_ffff00 });
     wb.applyBorders(id, parseRange('A1:A1'), 'outer');
     const td = cell('A1');
     expect(td.querySelector('img')).not.toBeNull();

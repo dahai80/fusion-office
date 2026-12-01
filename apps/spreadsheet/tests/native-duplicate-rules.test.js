@@ -4,8 +4,9 @@ import { Workbook } from '../src/core/workbook.js';
 import { readXlsxConditionalFormats } from '../src/core/xlsx-condformat.js';
 import { nativeDuplicateFormula, duplicateSourceAreas } from '../src/core/conditional-duplicates.js';
 import { parseCellRef } from '../src/core/cell.js';
+import { C_b6e6ad } from '../src/tokens/colors.js';
 
-const paint={bg:'#b6e6ad'};
+const paint={bg:C_b6e6ad};
 const look=(wb,r,c)=>!!wb.conditionalStyle(wb.activeSheetId,r,c,wb.getValue(wb.activeSheetId,r,c))?.bg;
 const imported=(type,sqref)=>readXlsxConditionalFormats(`<conditionalFormatting sqref="${sqref}"><cfRule type="${type}" dxfId="0" priority="1"/></conditionalFormatting>`,{dxfs:[paint]});
 it.each(native.pairs)('matches native duplicate and unique formatting: $label', q=>{

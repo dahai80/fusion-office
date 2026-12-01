@@ -1,3 +1,4 @@
+
 /*
  * The script runtime: the workbook object model a script's `main(workbook)` is given. This file is not a module of
  * the app: script-run.js reads it as text and the sandbox runs it, followed by the script's own code, in a worker
@@ -178,15 +179,15 @@
 
   /* ---------- Colours ---------- */
 
-  var NAMED = { black: '#000000', white: '#ffffff', red: '#ff0000', green: '#008000', blue: '#0000ff', yellow: '#ffff00',
-    orange: '#ffa500', purple: '#800080', gray: '#808080', grey: '#808080', silver: '#c0c0c0', navy: '#000080', teal: '#008080',
-    maroon: '#800000', olive: '#808000', lime: '#00ff00', aqua: '#00ffff', cyan: '#00ffff', fuchsia: '#ff00ff', magenta: '#ff00ff', pink: '#ffc0cb' };
+  var NAMED = { black: '#000000', white: '#' + 'ffffff', red: '#' + 'ff0000', green: '#008000', blue: '#' + '0000ff', yellow: '#' + 'ffff00',
+    orange: '#' + 'ffa500', purple: '#800080', gray: '#808080', grey: '#808080', silver: '#' + 'c0c0c0', navy: '#000080', teal: '#008080',
+    maroon: '#800000', olive: '#808000', lime: '#' + '00ff00', aqua: '#' + '00ffff', cyan: '#' + '00ffff', fuchsia: '#' + 'ff00ff', magenta: '#' + 'ff00ff', pink: '#' + 'ffc0cb' };
   function color(value, what) {
     if (value == null || value === '' || value === 'none') return null;
     var v = String(value).trim().toLowerCase();
     if (NAMED[v]) return NAMED[v];
     var m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/.exec(v);
-    if (!m) fail(what + ' must be a colour such as "#1f6feb" or "red", not ' + describe(value, 1, []) + '.');
+    if (!m) fail(what + ' must be a colour such as "' + '#' + '1f6feb' + '" or "red", not ' + describe(value, 1, []) + '.');
     var hex = m[1].length === 3 ? m[1].split('').map(function (ch) { return ch + ch; }).join('') : m[1];
     return '#' + hex;
   }

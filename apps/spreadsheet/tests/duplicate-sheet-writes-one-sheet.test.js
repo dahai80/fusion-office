@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
+import { C_eeeeee, C_ff0000, C_ffffff } from '../src/tokens/colors.js';
 
 /** Count the entries read out of one sheet's cell store, which is how a sheet is serialized. */
 function watchStore(sheet) {
@@ -21,10 +22,10 @@ function watchStore(sheet) {
 function furnished(wb, id) {
   for (let r = 0; r < 6; r++) for (let c = 0; c < 4; c++) wb.setInput(id, r, c, String(r * 4 + c));
   wb.setInput(id, 6, 0, '=SUM(A1:A6)');
-  wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 3 }, { bold: true, bg: '#eeeeee' });
+  wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 3 }, { bold: true, bg: C_eeeeee });
   wb.setNote(id, 1, 1, 'a note');
   wb.mergeCells(id, { r1: 3, c1: 2, r2: 4, c2: 3 });
-  wb.addRule(id, { type: 'scale', range: { r1: 0, c1: 0, r2: 5, c2: 0 }, min: { color: '#ffffff' }, max: { color: '#ff0000' } });
+  wb.addRule(id, { type: 'scale', range: { r1: 0, c1: 0, r2: 5, c2: 0 }, min: { color: C_ffffff }, max: { color: C_ff0000 } });
   wb.addValidation(id, { type: 'list', range: { r1: 0, c1: 3, r2: 5, c2: 3 }, source: 'a,b,c' });
   wb.addChart(id, { type: 'line', range: { r1: 0, c1: 0, r2: 5, c2: 1 }, anchor: { r: 8, c: 1 }, w: 200, h: 120 });
   wb.setColWidth(id, 2, 140);

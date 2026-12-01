@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { TEMPLATES } from '../src/core/templates.js';
+import { C_4a8dff, C_8fb8ff, C_e0ecff, C_f7f7f5, C_ffffff } from '../src/tokens/colors.js';
 
 // Pressing OK in a dialog without changing anything sent the unchanged object back through update*,
 // which pushed an undo step and dirtied the document for nothing; updateChart already compared first.
@@ -59,9 +60,9 @@ describe('a patch that spells out defaults the stored rule leaves out', () => {
   const ruleForm = (r) => ({
     range: r.range, type: r.type, value: r.value, value2: r.value2, style: { ...(r.style || {}) },
     ...(r.type === 'icons' ? { set: r.set || 'arrows', lo: r.lo ?? 33, hi: r.hi ?? 67, iconOnly: !!r.iconOnly } : {}),
-    ...(r.type === 'scale' ? { from: r.from || '#ffffff', to: r.to || '#4a8dff', mid: r.mid } : {}),
-    ...(r.type === 'databar' ? { barColor: r.barColor || '#8fb8ff' } : {}),
-    ...(r.type === 'bands' ? { color1: r.color1, color2: r.color2, headerColor: r.headerColor || r.color1 || '#e0ecff', header: r.header !== false } : {}),
+    ...(r.type === 'scale' ? { from: r.from || C_ffffff, to: r.to || C_4a8dff, mid: r.mid } : {}),
+    ...(r.type === 'databar' ? { barColor: r.barColor || C_8fb8ff } : {}),
+    ...(r.type === 'bands' ? { color1: r.color1, color2: r.color2, headerColor: r.headerColor || r.color1 || C_e0ecff, header: r.header !== false } : {}),
   });
 
   it('records no step for a validation rule, and writes none of the keys in', () => {
@@ -79,7 +80,7 @@ describe('a patch that spells out defaults the stored rule leaves out', () => {
   it('records no step for an alternating-colours rule whose header colour is its first band', () => {
     const wb = new Workbook();
     const id = wb.activeSheetId;
-    const rid = wb.addRule(id, { range: { r1: 0, c1: 0, r2: 9, c2: 7 }, type: 'bands', style: {}, header: false, color1: '#f7f7f5', color2: '#ffffff' });
+    const rid = wb.addRule(id, { range: { r1: 0, c1: 0, r2: 9, c2: 7 }, type: 'bands', style: {}, header: false, color1: C_f7f7f5, color2: C_ffffff });
     const before = { ...wb.sheet(id).rules[0] };
     wb.markClean();
     const steps = wb.undoLabels(50).length;

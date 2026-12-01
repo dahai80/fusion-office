@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_aabbcc } from '../src/tokens/colors.js';
 
 async function external(wb) {
   const zip = X.CFB.read(new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer()), { type: 'array' });
@@ -19,13 +20,13 @@ it('preserves source text, live comparisons and conditional expression fills thr
     wb.setCells(id, [{ r, c: 0, cell: { v: a } }, { r, c: 1, cell: { v: b } }]);
     wb.setInput(id, r, 2, `=A${r + 1}=B${r + 1}`);
   }
-  wb.addRule(id, { range: { r1: 0, c1: 0, r2: 4, c2: 0 }, type: 'formula', value: 'A1=B1', style: { bg: '#aabbcc' } });
+  wb.addRule(id, { range: { r1: 0, c1: 0, r2: 4, c2: 0 }, type: 'formula', value: 'A1=B1', style: { bg: C_aabbcc } });
   const check = () => {
     for (const [r, [a, b]] of pairs.entries()) {
       expect(wb.getValue(id, r, 0)).toBe(a);
       expect(wb.getValue(id, r, 1)).toBe(b);
       expect(wb.getValue(id, r, 2)).toBe(expected[r]);
-      expect(wb.conditionalStyle(id, r, 0)?.bg === '#aabbcc').toBe(expected[r]);
+      expect(wb.conditionalStyle(id, r, 0)?.bg === C_aabbcc).toBe(expected[r]);
     }
   };
   check();
@@ -47,13 +48,13 @@ it('preserves compatibility-prefix distinctions in formulas, criteria and condit
     wb.setInput(id, r, 1, `=A${r + 1}=$A$3`);
     wb.setInput(id, r, 2, `=COUNTIF($A$1:$A$3,A${r + 1})`);
   }
-  wb.addRule(id, { range: { r1: 0, c1: 0, r2: 2, c2: 0 }, type: 'formula', value: 'A1=$A$3', style: { bg: '#aabbcc' } });
+  wb.addRule(id, { range: { r1: 0, c1: 0, r2: 2, c2: 0 }, type: 'formula', value: 'A1=$A$3', style: { bg: C_aabbcc } });
   const check = () => {
     for (const [r, v] of values.entries()) {
       expect(wb.getValue(id, r, 0)).toBe(v);
       expect(wb.getValue(id, r, 1)).toBe(r !== 0);
       expect(wb.getValue(id, r, 2)).toBe([2, 3, 2][r]);
-      expect(wb.conditionalStyle(id, r, 0)?.bg === '#aabbcc').toBe(r !== 0);
+      expect(wb.conditionalStyle(id, r, 0)?.bg === C_aabbcc).toBe(r !== 0);
     }
   };
   check();

@@ -194,6 +194,7 @@ import { isFormulaText } from '../core/autocorrect.js';
 import { openSpellingDialog } from '../ui/spelling.js';
 import { createLanguagePane } from '../ui/language-pane.js';
 import { translatePrompt } from '../core/formula/functions.js';
+import { C_e0ecff, C_f2f1ee, C_ffffff } from '../tokens/colors.js';
 
 const MAX_FORMAT_CELLS = 20000;
 // Clipboard height can exceed JavaScript's argument limit, even when the
@@ -3702,7 +3703,7 @@ export function editorView({ doc, goHome, openPath, newDoc, templateDoc, importF
         if (!oneRange('add alternating colors')) return;
         const range = dataRange(grid.range);
         const header = looksLikeHeader(wb, sheetId, range);
-        if (!wb.addRule(sheetId, { range, type: 'bands', style: {}, header, headerColor: '#e0ecff', color1: '#f2f1ee', color2: '#ffffff' })) return;
+        if (!wb.addRule(sheetId, { range, type: 'bands', style: {}, header, headerColor: C_e0ecff, color1: C_f2f1ee, color2: C_ffffff })) return;
         toast('Alternating colors added. Edit them under Conditional formatting', { icon: 'highlighter', duration: 3000 });
         keepFocus();
         return;

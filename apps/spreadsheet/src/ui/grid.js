@@ -70,6 +70,7 @@ import { smartArtLook, fallbackPicture } from './smartart.js';
 import { paintCellFill } from './cell-fill.js';
 import { fillColorCss } from '../core/fill-color.js';
 import { nativeFillOverridesNormal } from '../core/native-fill.js';
+import { C_ffffff } from '../tokens/colors.js';
 
 export const COL_HEADER_H = 26;
 const ROW_HEADER_W_DESKTOP = 48;
@@ -1471,7 +1472,7 @@ export function createGrid(opts) {
     // A cell's own fill shows through the table's coat (its bands and header colours); a rule's fill paints over both.
     const coated = !!cf?.bg && nativeFillOverridesNormal(st, wb.nativeNormalFill) && cf.coat;
     if (cf) {
-      if (cf.bg && !coated) paintCellFill(node, cf.bg, wb.nativeDefaultCellFormat?.style.bg ? 'var(--surface, #ffffff)' : null);
+      if (cf.bg && !coated) paintCellFill(node, cf.bg, wb.nativeDefaultCellFormat?.style.bg ? 'var(--surface, ' + C_ffffff + ')' : null);
       if (cf.color) node.style.color = fontColorCss(cf.color);
       if (cf.bar != null) {
         paintDataBar(node, cf);
@@ -1531,7 +1532,7 @@ export function createGrid(opts) {
       if (sectionColor) node.style.color = sectionColor;
       else if (st.color && !cf?.color) node.style.color = fontColorCss(st.color);
       if ((st.bg || coated || wb.nativeDefaultCellFormat?.style.bg && !cf?.bg) && (!cf?.bg || coated)) {
-        paintCellFill(node, st.bg, wb.nativeDefaultCellFormat?.style.bg ? 'var(--surface, #ffffff)' : null);
+        paintCellFill(node, st.bg, wb.nativeDefaultCellFormat?.style.bg ? 'var(--surface, ' + C_ffffff + ')' : null);
       }
     }
     if (asFormula) {

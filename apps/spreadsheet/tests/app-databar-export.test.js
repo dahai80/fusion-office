@@ -2,11 +2,12 @@ import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_127abc, C_abcdef, C_ff9900 } from '../src/tokens/colors.js';
 const range={r1:2,c1:2,r2:6,c2:2};
 function make(values,options={}){
  const wb=new Workbook(),id=wb.activeSheetId;
  values.forEach((v,i)=>wb.setInput(id,i+2,2,String(v)));
- wb.addRule(id,{type:'databar',range,barColor:'#127abc',...options});return wb;
+ wb.addRule(id,{type:'databar',range,barColor:C_127abc,...options});return wb;
 }
 const look=(wb,r,c=2)=>wb.conditionalStyle(wb.activeSheetId,r,c,wb.getValue(wb.activeSheetId,r,c));
 const zipOf=async wb=>X.CFB.read(new Uint8Array(await(await workbookToXlsx(wb)).arrayBuffer()),{type:'array'});
@@ -34,7 +35,7 @@ it.each(cases)('natively preserves live app-bar fractions for %j with %j',async(
  for(let pass=0;pass<2;pass++){
   for(let i=0;i<values.length;i++){
    expect(look(back,i+2).bar).toBeCloseTo(look(wb,i+2).bar,13);
-   expect(look(back,i+2)).toMatchObject({barColor:'#127abc',barOnly:true});
+   expect(look(back,i+2)).toMatchObject({barColor:C_127abc,barOnly:true});
   }
   const again=await zipOf(back);removePrivate(again);back=await reopen(again);
  }
@@ -52,15 +53,15 @@ it('switches between full, ordinary and overflowing live domains after edits',as
 it('keeps predicates, hidden values, later fills and independent bar priorities',async()=>{
  const wb=make([0,20,40,60,100],{barActiveFormula:'D3',barOnly:true}),id=wb.activeSheetId;
  [1,0,1,0,1].forEach((v,i)=>wb.setInput(id,i+2,3,String(v)));
- wb.addRule(id,{type:'databar',range,barColor:'#ff9900',barMin:0,barMax:200});
- wb.addRule(id,{type:'gt',range,value:-1,style:{bg:'#abcdef',bold:true}});
+ wb.addRule(id,{type:'databar',range,barColor:C_ff9900,barMin:0,barMax:200});
+ wb.addRule(id,{type:'gt',range,value:-1,style:{bg:C_abcdef,bold:true}});
  const zip=await zipOf(wb),priorities=[...xml(zip).matchAll(/<cfRule\b[^>]*priority="(\d+)"/g)].map(m=>Number(m[1]));
  expect(priorities).toEqual([1,2,3,4,5,6,7,8,9]);removePrivate(zip);const back=await reopen(zip);
  for(let r=2;r<=6;r++){
   expect(look(back,r).bar).toBeCloseTo(look(wb,r).bar);
   expect(look(back,r).barColor).toBe(look(wb,r).barColor);
   expect(!!look(back,r).barOnly).toBe(!!look(wb,r).barOnly);
-  expect(look(back,r)).toMatchObject({bg:'#abcdef',bold:true});
+  expect(look(back,r)).toMatchObject({bg:C_abcdef,bold:true});
  }
 });
 it('does not resurrect an app rule when one of its native projections is changed or deleted',async()=>{

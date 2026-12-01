@@ -3,8 +3,9 @@ import { dataBar } from '../src/core/condformat.js';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_638ec6 } from '../src/tokens/colors.js';
 
-const base={type:'databar',barAxisPosition:'none',barMinLength:10,barMaxLength:60,barColor:'#638ec6'};
+const base={type:'databar',barAxisPosition:'none',barMinLength:10,barMaxLength:60,barColor:C_638ec6};
 // Excel 16.113 for Mac, numeric/formula controls with symmetric/asymmetric
 // bounds, descending legacy limits, custom lengths and out-of-range values.
 // Overflowing subtraction uses a midpoint only INSIDE the closed interval.

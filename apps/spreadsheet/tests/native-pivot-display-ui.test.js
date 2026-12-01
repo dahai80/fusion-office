@@ -12,6 +12,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile } from '../src/core/io.js';
 import { defaultCellFormatFile } from './helpers/default-cell-format.js';
 import { normalizeNativeFill } from '../src/core/native-fill.js';
+import { C_aaccee, C_ff0000, C_ffeedd, C_ffffff } from '../src/tokens/colors.js';
 
 let dispose;
 beforeEach(() => {
@@ -48,13 +49,13 @@ it('paints independent default shading while No fill restores paper in the grid,
   const grid = createGrid({ wb, sheetId: id }); dispose.push(grid); document.body.append(grid.el); await settle();
   expect(grid.el.querySelector('.grid-viewport').style.backgroundColor).toBe('rgb(187, 221, 238)');
   for (const layer of grid.el.querySelectorAll('.frz-layer')) expect(layer.style.backgroundColor).toBe('rgb(187, 221, 238)');
-  expect(wb.displayStyleAt(id, 0, 0).bg).toBe('#aaccee');
+  expect(wb.displayStyleAt(id, 0, 0).bg).toBe(C_aaccee);
   expect(wb.displayStyleAt(id, 0, 1).bg).toBe('transparent');
   const table = buildPrintTable(wb, id, { range: { r1: 0, c1: 0, r2: 3, c2: 1 } });
   expect(table.style.backgroundColor).toBe('rgb(187, 221, 238)');
   expect(table.rows[0].cells[1].style.backgroundColor).toBe('rgb(255, 255, 255)');
   const noFill = grid.el.querySelector('.cell[data-r="0"][data-c="1"]');
-  expect(noFill.style.backgroundColor).toBe('var(--surface, #ffffff)');
+  expect(noFill.style.backgroundColor).toBe('var(--surface, ' + C_ffffff + ')');
   expect(noFill.classList.contains('filled')).toBe(false);
   expect({ cells: [...sheet.cells], defaults: wb.nativeDefaultCellFormat }).toEqual(before);
   const view = await editor(wb); view.goTo('Report!A1:B1');
@@ -95,7 +96,7 @@ it('renders the saved style on populated and missing header cells in the grid an
 
 it('keeps conditional formatting over saved PivotTable font, fill and borders', async () => {
   const { wb, id } = pivotDisplayBook({ ref: 'A1:B4', r: 0, c: 0 });
-  wb.sheet(id).rules = [{ id: 'rule', range: { r1: 0, c1: 0, r2: 0, c2: 1 }, type: 'formula', value: 'TRUE()', style: { bg: '#ffeedd', bold: false, bb: true, bbBorder: { bs: 'dotted', bc: '#ff0000' } } }];
+  wb.sheet(id).rules = [{ id: 'rule', range: { r1: 0, c1: 0, r2: 0, c2: 1 }, type: 'formula', value: 'TRUE()', style: { bg: C_ffeedd, bold: false, bb: true, bbBorder: { bs: 'dotted', bc: C_ff0000 } } }];
   const grid = createGrid({ wb, sheetId: id }); dispose.push(grid); document.body.append(grid.el); await settle();
   const node = grid.el.querySelector('.cell[data-r="0"][data-c="0"]');
   expect(node.style.backgroundColor).toBe('rgb(255, 238, 221)');
@@ -126,7 +127,7 @@ it('honors a conditional bold-off override when fitting columns from the Format 
 it.each([false, true])('gives a direct neighboring border precedence over a heavier PivotTable style edge (missing header: %s)', async missingHeader => {
   const { wb, id } = pivotDisplayBook({ ref: 'A1:B4', r: 0, c: 0, normalFont: missingHeader ? null : { name: 'Calibri', sz: 12 } });
   if (missingHeader) wb.sheet(id).cells.delete('0,0');
-  wb.applyStyle(id, { r1: 1, c1: 0, r2: 1, c2: 0 }, { bt: true, btBorder: { bs: 'thin', bc: '#ff0000' } });
+  wb.applyStyle(id, { r1: 1, c1: 0, r2: 1, c2: 0 }, { bt: true, btBorder: { bs: 'thin', bc: C_ff0000 } });
   const grid = createGrid({ wb, sheetId: id }); dispose.push(grid); document.body.append(grid.el); await settle();
   const header = grid.el.querySelector('.cell[data-r="0"][data-c="0"]'), below = grid.el.querySelector('.cell[data-r="1"][data-c="0"]');
   expect(header.style.borderBottomWidth).toBe('');
@@ -157,13 +158,13 @@ it('copies public displayed paint while retaining the original embedded cell sty
   expect(privateData.cells[0][0].s).not.toHaveProperty('bg');
   const stripped = data['text/html'].replace(/\sdata-spreadsheet-[\w-]+="[^"]*"/g, '');
   const foreign = parseHtmlClipboard(stripped);
-  expect(cellsFromHtmlRows(foreign.rows)[0].cell.s).toMatchObject({ bg: '#aaccee', bold: true, bb: true });
+  expect(cellsFromHtmlRows(foreign.rows)[0].cell.s).toMatchObject({ bg: C_aaccee, bold: true, bb: true });
   expect(wb.toJSON()).toEqual(before); expect(wb.getValue(id, 0, 0)).toBe('Region');
 });
 
 it('resolves direct/style border conflicts in public clipboard CSS while retaining source border metadata', async () => {
   const { wb, id } = pivotDisplayBook({ ref: 'A1:B4', r: 0, c: 0 });
-  wb.applyStyle(id, { r1: 1, c1: 0, r2: 1, c2: 0 }, { bt: true, btBorder: { bs: 'thin', bc: '#ff0000' } });
+  wb.applyStyle(id, { r1: 1, c1: 0, r2: 1, c2: 0 }, { bt: true, btBorder: { bs: 'thin', bc: C_ff0000 } });
   const view = await editor(wb); view.goTo('Report!A1:B2');
   const data = {}, event = new Event('copy', { bubbles: true, cancelable: true });
   Object.defineProperty(event, 'clipboardData', { value: { setData: (type, value) => { data[type] = value; } } });
@@ -174,7 +175,7 @@ it('resolves direct/style border conflicts in public clipboard CSS while retaini
   expect(rows[1].cells[0].style.borderTopColor).toBe('rgb(255, 0, 0)');
   const parsed = parseHtmlClipboard(data['text/html']);
   expect(parsed.cells[0][0].s).not.toHaveProperty('bb');
-  expect(parsed.cells[1][0].s).toMatchObject({ bt: true, btBorder: { bs: 'thin', bc: '#ff0000' } });
+  expect(parsed.cells[1][0].s).toMatchObject({ bt: true, btBorder: { bs: 'thin', bc: C_ff0000 } });
 });
 
 it('shows unsupported display diagnostics and clears them when a compatible native style replaces the report', async () => {

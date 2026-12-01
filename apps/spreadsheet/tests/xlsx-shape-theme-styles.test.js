@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import * as X from '../src/vendor/xlsx.mjs';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { shapeXlsx } from './helpers/xlsx-shape-fixture.js';
+import { C_fff254 } from '../src/tokens/colors.js';
 
 function edit(zip, path, fn) {
   const part = X.CFB.find(zip, path);
@@ -31,7 +32,7 @@ it.each([{ width: 73, height: 29 }, { width: 231, height: 184 }])('keeps explici
   let wb = await workbookFromFile(themed(options), 'themed.xlsx');
   const original = wb.activeSheet.charts[0];
   expect(original.nativeDrawing).toBeTruthy();
-  expect(svg(original)).toContain('fill="#fff254"');
+  expect(svg(original)).toContain('fill="' + C_fff254 + '"');
   expect(svg(original)).not.toContain('stroke=');
   for (let pass = 0; pass < 2; pass++) {
     const { back, xml } = await external(wb); wb = back;
@@ -40,7 +41,7 @@ it.each([{ width: 73, height: 29 }, { width: 231, height: 184 }])('keeps explici
     expect(xml).toContain('w="38100"');
     expect(xml).toContain('Editable caption');
     expect(xml).not.toMatch(/<xdr:pic>|<a:fillRef|<a:lnRef|<a:schemeClr/);
-    expect(svg(wb.activeSheet.charts[0])).toContain('fill="#fff254"');
+    expect(svg(wb.activeSheet.charts[0])).toContain('fill="' + C_fff254 + '"');
     for (const k of ['w', 'h', 'dx', 'dy']) expect(wb.activeSheet.charts[0][k]).toBeCloseTo(original[k], 4);
   }
 });

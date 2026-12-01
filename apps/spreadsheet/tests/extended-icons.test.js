@@ -4,6 +4,7 @@ import { NATIVE_ICON_SETS } from '../src/core/native-icons.js';
 import { readXlsxConditionalFormats } from '../src/core/xlsx-condformat.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_ff0000 } from '../src/tokens/colors.js';
 const read = xml => readXlsxConditionalFormats(xml, { dxfs: [] });
 const range = {r1:1,c1:0,r2:6,c2:0};
 function cf({set='3Stars', attrs='', ruleAttrs='', active='', choices=null, sqref='A2:A7', count=NATIVE_ICON_SETS[set].count}={}) {
@@ -88,7 +89,7 @@ it('merges priorities across legacy and extension rules without requiring GUIDs'
 });
 it('preserves stop-if-true when requested, including native-only exports',async()=>{
   for(const set of ['3Stars','3Arrows']) {
-    const wb=make({set,ruleAttrs:'stopIfTrue="1"'});wb.addRule(wb.activeSheetId,{range,type:'formula',value:'TRUE',style:{bg:'#ff0000'},stopIfTrue:false});
+    const wb=make({set,ruleAttrs:'stopIfTrue="1"'});wb.addRule(wb.activeSheetId,{range,type:'formula',value:'TRUE',style:{bg:C_ff0000},stopIfTrue:false});
     expect(look(wb,2)?.bg).toBeUndefined();const result=await roundtrip(wb);expect(result.xml).toContain('stopIfTrue="1"');expect(look(result.wb,2)?.bg).toBeUndefined();
   }
 });

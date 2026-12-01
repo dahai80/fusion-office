@@ -3,11 +3,12 @@ import { Workbook } from '../src/core/workbook.js';
 import { planNativePivotReport } from '../src/core/native-pivot-report.js';
 import { materializeNativePivotReport } from '../src/core/native-pivot-materialize.js';
 import { commitNativePivotReports } from '../src/core/native-pivot-commit.js';
+import { C_abcdef, C_ddeeff, C_ff0000 } from '../src/tokens/colors.js';
 const M = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 function fixture(flag = '0') {
-  const wb = new Workbook({ sheets: [{ id: 'report', name: 'Report', colStyles: { 3: { size: 18, bg: '#ddeeff' } },
-    cells: { '2,2': { v: 'Old heading', s: { bg: '#ff0000', bold: false, indent: 8 } }, '3,3': { v: 123, s: { bg: '#ff0000', fmt: 'percent', italic: true } },
-      '5,3': { v: 456, s: { bg: '#ff0000' } }, '9,7': { v: 'Unrelated', s: { bold: true } } } }] });
+  const wb = new Workbook({ sheets: [{ id: 'report', name: 'Report', colStyles: { 3: { size: 18, bg: C_ddeeff } },
+    cells: { '2,2': { v: 'Old heading', s: { bg: C_ff0000, bold: false, indent: 8 } }, '3,3': { v: 123, s: { bg: C_ff0000, fmt: 'percent', italic: true } },
+      '5,3': { v: 456, s: { bg: C_ff0000 } }, '9,7': { v: 'Unrelated', s: { bold: true } } } }] });
   const cache = { key: 'data', xml: `<pivotCacheDefinition xmlns="${M}" recordCount="2"><cacheSource type="worksheet"><worksheetSource sheet="Data" ref="A1:B3"/></cacheSource><cacheFields count="2"><cacheField name="Region"><sharedItems count="2"><s v="East"/><s v="West"/></sharedItems></cacheField><cacheField name="Amount"/></cacheFields></pivotCacheDefinition>`, records: `<pivotCacheRecords xmlns="${M}" count="2"><r><x v="0"/><n v="4"/></r><r><x v="1"/><n v="9"/></r></pivotCacheRecords>` };
   const pivot = { name: 'Report', owner: 'report', cache: 'data', ref: 'C3:D6', xml: `<pivotTableDefinition xmlns="${M}" name="Report" ${flag == null ? '' : `preserveFormatting="${flag}"`}><location ref="C3:D6" firstHeaderRow="0" firstDataRow="1" firstDataCol="1"/><pivotFields count="2"><pivotField axis="axisRow" showAll="0"><items count="2"><item x="0"/><item x="1"/></items></pivotField><pivotField dataField="1"/></pivotFields><rowFields count="1"><field x="0"/></rowFields><dataFields count="1"><dataField fld="1" numFmtId="180"/></dataFields><pivotTableStyleInfo name="Custom" showColHeaders="1"/></pivotTableDefinition>` };
   wb.nativePivots = { version: 1, caches: [cache], tables: [pivot], formats: { 180: '0.00" units"' },
@@ -27,9 +28,9 @@ it.each(['0', 'false'])('discards report cell formatting on refresh for preserve
   commitNativePivotReports(wb, [{ pivot, cache, next: plan.pivot, cells }]);
   expect(wb.getValue('report', 3, 2)).toBe('West');
   expect(wb.getValue('report', 4, 3)).toBe(9);
-  expect(wb.styleAt('report', 3, 3)).toMatchObject({ size: 18, bg: '#ddeeff', fmt: 'custom', code: '0.00" units"', italic: false });
+  expect(wb.styleAt('report', 3, 3)).toMatchObject({ size: 18, bg: C_ddeeff, fmt: 'custom', code: '0.00" units"', italic: false });
   expect(wb.getCell('report', 5, 3)).toBeUndefined();
-  expect(wb.styleAt('report', 5, 3)).toEqual({ size: 18, bg: '#ddeeff' });
+  expect(wb.styleAt('report', 5, 3)).toEqual({ size: 18, bg: C_ddeeff });
   expect(wb.getCell('report', 9, 7)).toEqual(before.sheets[0].cells['9,7']);
   const after = wb.toJSON(); wb.undo(); expect(wb.toJSON()).toEqual(before); wb.redo(); expect(wb.toJSON()).toEqual(after);
 });
@@ -47,7 +48,7 @@ it('lets an explicit pivot fill reset override inherited fill while vacated cell
   const plan = planNativePivotReport(pivot, cache, { nativePivots: wb.nativePivots, paintContext: { numberFormats: wb.nativePivots.formats }, selections: [{ field: 0, items: [1] }] });
   commitNativePivotReports(wb, [{ pivot, cache, next: plan.pivot, cells: materializeNativePivotReport(wb, pivot, plan) }]);
   expect(wb.styleAt('report', 3, 3).bg).toBe('transparent');
-  expect(wb.styleAt('report', 5, 3).bg).toBe('#ddeeff');
+  expect(wb.styleAt('report', 5, 3).bg).toBe(C_ddeeff);
 });
 it.each(['1', 'true', null])('does not silently discard formatting when preservation is %s', flag => {
   const { wb, pivot, plan } = fixture(flag), before = wb.toJSON();
@@ -92,11 +93,11 @@ it.each(['1', 'true', null])('preserves direct formats for unchanged semantic la
   const { wb, pivot, cache, plan } = preservedFixture(flag), before = wb.toJSON();
   const cells = materializeNativePivotReport(wb, pivot, plan);
   expect(wb.toJSON()).toEqual(before);
-  expect(cells.find(c => c.r === 3 && c.c === 3).cell).toEqual({ v: 4, f: null, s: { bg: '#ff0000', fmt: 'percent', italic: true } });
+  expect(cells.find(c => c.r === 3 && c.c === 3).cell).toEqual({ v: 4, f: null, s: { bg: C_ff0000, fmt: 'percent', italic: true } });
   expect(cells.find(c => c.r === 4 && c.c === 3).cell).toEqual({ v: 9 });
   commitNativePivotReports(wb, [{ pivot, cache, next: plan.pivot, cells }]);
-  expect(wb.styleAt('report', 3, 3)).toMatchObject({ size: 18, bg: '#ff0000', fmt: 'percent', italic: true });
-  expect(wb.styleAt('report', 4, 3)).toEqual({ size: 18, bg: '#ddeeff' });
+  expect(wb.styleAt('report', 3, 3)).toMatchObject({ size: 18, bg: C_ff0000, fmt: 'percent', italic: true });
+  expect(wb.styleAt('report', 4, 3)).toEqual({ size: 18, bg: C_ddeeff });
   expect(wb.getValue('report', 5, 3)).toBe(13);
   const after = wb.toJSON(); wb.undo(); expect(wb.toJSON()).toEqual(before); wb.redo(); expect(wb.toJSON()).toEqual(after);
 });
@@ -106,7 +107,7 @@ it('preserves explicit resets and nested border pens without aliasing the workbo
   const old = structuredClone(wb.getCell('report', 3, 3));
   const cells = materializeNativePivotReport(wb, pivot, plan), next = cells.find(c => c.r === 3 && c.c === 3).cell;
   expect(next).toEqual({ ...old, v: 4 });
-  next.s.bbBorder.bc = '#abcdef'; expect(wb.getCell('report', 3, 3)).toEqual(old);
+  next.s.bbBorder.bc = C_abcdef; expect(wb.getCell('report', 3, 3)).toEqual(old);
 });
 it.each(['reorder', 'measure', 'header', 'field-format', 'native-format', 'style', 'missing-cache'])('refuses preserved-format identity or policy changes: %s', change => {
   const { wb, pivot, plan } = preservedFixture(), before = wb.toJSON();
@@ -142,7 +143,7 @@ it('recalculates changed source values without replacing user formats', async ()
     reopened = await nativeRoundTrip(reopened);
     const report = reopened.sheetByName('Report');
     expect(reopened.getValue(report.id, 3, 3)).toBe(40);
-    expect(reopened.styleAt(report.id, 3, 3)).toMatchObject({ bg: '#ff0000', fmt: 'percent', italic: true, size: 18 });
+    expect(reopened.styleAt(report.id, 3, 3)).toMatchObject({ bg: C_ff0000, fmt: 'percent', italic: true, size: 18 });
     const saved = reopened.nativePivots.tables[0], savedCache = reopened.nativePivots.caches.find(c => c.key === saved.cache);
     const next = planNativePivotReport(saved, savedCache, { nativePivots: reopened.nativePivots, paintContext: { numberFormats: reopened.nativePivots.formats } });
     expect(() => materializeNativePivotReport(reopened, saved, next)).not.toThrow();
@@ -163,11 +164,11 @@ it('moves surviving member and total formatting by identity when a flat report i
   const f = preservedFixture(), before = f.wb.toJSON(), plan = replanned(f, f.pivot, f.cache, { selections: [{ field: 0, items: [1] }] });
   const cells = materializeNativePivotReport(f.wb, f.pivot, plan);
   expect(cells.find(c => c.r === 3 && c.c === 3).cell.s).toEqual({ fmt: 'custom', code: '0.00" units"' });
-  expect(cells.find(c => c.r === 4 && c.c === 3).cell.s).toMatchObject({ bg: '#ff0000', fmt: 'custom' });
+  expect(cells.find(c => c.r === 4 && c.c === 3).cell.s).toMatchObject({ bg: C_ff0000, fmt: 'custom' });
   expect(cells.find(c => c.r === 5 && c.c === 3).cell).toBeNull();
   expect(f.wb.toJSON()).toEqual(before);
   commitNativePivotReports(f.wb, [{ pivot: f.pivot, cache: f.cache, next: plan.pivot, cells }]);
-  expect(f.wb.styleAt('report', 3, 3)).toMatchObject({ bg: '#ddeeff', size: 18 });
+  expect(f.wb.styleAt('report', 3, 3)).toMatchObject({ bg: C_ddeeff, size: 18 });
   const after = f.wb.toJSON(); f.wb.undo(); expect(f.wb.toJSON()).toEqual(before); f.wb.redo(); expect(f.wb.toJSON()).toEqual(after);
 });
 it('keeps formatting with typed members rather than duplicate captions or worksheet positions', () => {
@@ -178,7 +179,7 @@ it('keeps formatting with typed members rather than duplicate captions or worksh
   expect(cells.find(c => c.r === 3 && c.c === 2).cell.v).toBe('Same');
   expect(cells.find(c => c.r === 4 && c.c === 2).cell.v).toBe('Same');
   expect(cells.find(c => c.r === 3 && c.c === 3).cell.s).not.toHaveProperty('italic');
-  expect(cells.find(c => c.r === 4 && c.c === 3).cell.s).toMatchObject({ bg: '#ff0000', italic: true, fmt: 'custom', code: '0.00" units"' });
+  expect(cells.find(c => c.r === 4 && c.c === 3).cell.s).toMatchObject({ bg: C_ff0000, italic: true, fmt: 'custom', code: '0.00" units"' });
   expect(cells.find(c => c.r === 4 && c.c === 3).cell.s).not.toHaveProperty('cur');
 });
 it('uses declared paint for a new member without borrowing a deleted member override', () => {
@@ -187,7 +188,7 @@ it('uses declared paint for a new member without borrowing a deleted member over
   const cells = materializeNativePivotReport(f.wb, f.pivot, plan, { nextCache: cache });
   const north = cells.find(c => c.r === 4 && c.c === 3).cell;
   expect(north.s).toMatchObject({ italic: false, fmt: 'custom' }); expect(north.s).not.toHaveProperty('bg'); expect(north.s).not.toHaveProperty('bold');
-  expect(cells.find(c => c.r === 3 && c.c === 3).cell.s).toMatchObject({ bg: '#ff0000', italic: true });
+  expect(cells.find(c => c.r === 3 && c.c === 3).cell.s).toMatchObject({ bg: C_ff0000, italic: true });
   expect(() => materializeNativePivotReport(f.wb, f.pivot, plan)).toThrow(/preserved-format/);
 });
 it('preserves number overrides when cache indexes change without changing the displayed layout', () => {
@@ -195,7 +196,7 @@ it('preserves number overrides when cache indexes change without changing the di
   const cache = { ...f.cache, xml: f.cache.xml.replace('<s v="East"/><s v="West"/>', '<s v="West"/><s v="East"/>'), records: f.cache.records.replaceAll('v="0"', 'v="tmp"').replaceAll('v="1"', 'v="0"').replaceAll('v="tmp"', 'v="1"') };
   const next = { ...f.pivot, xml: f.pivot.xml.replace('<item x="0"/><item x="1"/>', '<item x="1"/><item x="0"/>') }, plan = replanned(f, next, cache);
   const cells = materializeNativePivotReport(f.wb, f.pivot, plan, { nextCache: cache });
-  expect(cells.find(c => c.r === 3 && c.c === 3).cell.s).toMatchObject({ fmt: 'percent', bg: '#ff0000', italic: true });
+  expect(cells.find(c => c.r === 3 && c.c === 3).cell.s).toMatchObject({ fmt: 'percent', bg: C_ff0000, italic: true });
 });
 it('grows a flat report while preserving the grand-total formatting independently of its row', () => {
   const f = preservedFixture();
@@ -203,7 +204,7 @@ it('grows a flat report while preserving the grand-total formatting independentl
   const next = { ...f.pivot, xml: f.pivot.xml.replace('<items count="2">', '<items count="3">').replace('</items>', '<item x="2"/></items>') }, plan = replanned(f, next, cache);
   const cells = materializeNativePivotReport(f.wb, f.pivot, plan, { nextCache: cache });
   expect(cells.find(c => c.r === 5 && c.c === 3).cell.s).not.toHaveProperty('bg');
-  expect(cells.find(c => c.r === 6 && c.c === 3).cell).toMatchObject({ v: 20, s: { bg: '#ff0000' } });
+  expect(cells.find(c => c.r === 6 && c.c === 3).cell).toMatchObject({ v: 20, s: { bg: C_ff0000 } });
   expect(cells.find(c => c.r === 2 && c.c === 2).cell.s).toEqual(f.wb.getCell('report', 2, 2).s);
 });
 it.each(['richText', 'hyperlink', 'f', 'array'])('refuses unhandled content even when its member disappears: %s', key => {
@@ -220,5 +221,5 @@ it('round-trips preserved member formatting after a reorder without private meta
   commitNativePivotReports(f.wb, [{ pivot: f.pivot, cache: f.cache, next: plan.pivot, cells: materializeNativePivotReport(f.wb, f.pivot, plan) }]);
   const { nativeRoundTrip } = await import('./helpers/linked-model-workbook.js');
   const copy = await nativeRoundTrip(f.wb), id = copy.sheetByName('Report').id;
-  expect(copy.getValue(id, 4, 2)).toBe('East'); expect(copy.styleAt(id, 4, 3)).toMatchObject({ bg: '#ff0000', italic: true });
+  expect(copy.getValue(id, 4, 2)).toBe('East'); expect(copy.styleAt(id, 4, 3)).toMatchObject({ bg: C_ff0000, italic: true });
 });

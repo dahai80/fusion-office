@@ -17,6 +17,7 @@ import { hasHeaderFormatting, parsePrintHeader } from '../core/print-header.js';
 import { colName } from '../core/cell.js';
 import { conditionalFontStyle } from '../core/style-values.js';
 import { nativeFillOverridesNormal } from '../core/native-fill.js';
+import { C_356d49, C_6b6964, C_d4d4d4, C_f1f1f1, C_ffffff } from '../tokens/colors.js';
 
 const HEAD_W = 36, HEAD_H = 18, TITLE_H = 28;
 
@@ -226,7 +227,7 @@ export function createPrintPreview({ wb, sheetId, docName, filePath = '', getPre
     const g = canvas.getContext?.('2d');
     if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = '#ffffff';
+    g.fillStyle = C_ffffff;
     g.fillRect(0, 0, w, h);
     const m = box.margins;
     const sheet = wb.sheet(shown);
@@ -290,7 +291,7 @@ export function createPrintPreview({ wb, sheetId, docName, filePath = '', getPre
     g.beginPath(); g.rect(m.left * k, m.top * k, contentW * k, (box.height - m.top - m.bottom) * k); g.clip();
     // Row numbers and column letters, when they print.
     if (headW) {
-      g.fillStyle = '#f1f1f1';
+      g.fillStyle = C_f1f1f1;
       g.fillRect(x0 * k, y0 * k, xs.at(-1) - x0 * k, headH * s);
       g.fillRect(x0 * k, y0 * k, headW * sx, ys.at(-1) - y0 * k);
       g.fillStyle = '#666666'; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -314,7 +315,7 @@ export function createPrintPreview({ wb, sheetId, docName, filePath = '', getPre
       if (bg && bg !== 'transparent') { g.fillStyle = bg; g.fillRect(xs[j], ys[i], xs[j + 1] - xs[j], ys[i + 1] - ys[i]); }
     }));
     if (prefs.gridlines) {
-      g.strokeStyle = '#d4d4d4'; g.lineWidth = Math.max(0.5, 0.75 * k);
+      g.strokeStyle = C_d4d4d4; g.lineWidth = Math.max(0.5, 0.75 * k);
       g.beginPath();
       for (const x of xs) { g.moveTo(x, top); g.lineTo(x, ys.at(-1)); }
       for (const y of ys) { g.moveTo(left, y); g.lineTo(xs.at(-1), y); }
@@ -330,15 +331,15 @@ export function createPrintPreview({ wb, sheetId, docName, filePath = '', getPre
       g.beginPath(); g.rect(cx, cy, cw, ch); g.clip();
       g.beginPath();
       if (excel || !g.roundRect) g.rect(x, y, size, size); else g.roundRect(x, y, size, size, 3.5 * s);
-      g.fillStyle = excel ? '#ffffff' : on ? '#356d49' : '#ffffff';
+      g.fillStyle = excel ? C_ffffff : on ? C_356d49 : C_ffffff;
       g.fill();
-      g.strokeStyle = excel ? '#000000' : on ? '#356d49' : '#6b6964';
+      g.strokeStyle = excel ? '#000000' : on ? C_356d49 : C_6b6964;
       g.lineWidth = Math.max(0.5, (excel ? 1 : 1.5) * s);
       g.stroke();
       if (on) {
         g.beginPath();
         g.moveTo(x + size * 0.23, y + size * 0.52); g.lineTo(x + size * 0.44, y + size * 0.72); g.lineTo(x + size * 0.79, y + size * 0.3);
-        g.strokeStyle = excel ? '#000000' : '#ffffff';
+        g.strokeStyle = excel ? '#000000' : C_ffffff;
         g.lineWidth = Math.max(0.5, (excel ? 1.5 : 2) * s);
         g.stroke();
       }

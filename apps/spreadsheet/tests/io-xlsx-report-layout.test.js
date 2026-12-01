@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { reportXlsx } from './helpers/xlsx-report-fixture.js';
 import { otherProgramsXlsx } from './helpers/xlsx-fixture.js';
+import { C_fee8c1, C_ffddaf, C_ffeed7 } from '../src/tokens/colors.js';
 
 it('preserves a designed Excel report, including fonts, alignment, dimensions, borders and custom table colors', async () => {
   let wb = await workbookFromFile(reportXlsx(), 'report.xlsx');
@@ -19,18 +20,18 @@ it('preserves a designed Excel report, including fonts, alignment, dimensions, b
     expect(wb.getCell(id, 2, 7).s.align).toBe('right');
     expect(wb.getCell(id, 10, 3).s).toMatchObject({ bl: true, bt: true, bc: '#135679' });
     expect(wb.getCell(id, 10, 7).s).toMatchObject({ br: true, bt: true, bc: '#135679' });
-    expect(wb.conditionalStyle(id, 11, 2, 'Date')).toMatchObject({ bg: '#135679', color: '#ffeed7' });
-    expect(wb.conditionalStyle(id, 12, 2, 1)).toMatchObject({ bg: '#ffeed7', bb: true, bc: '#135679' });
-    expect(wb.conditionalStyle(id, 13, 2, 2)).toMatchObject({ bg: '#fee8c1' });
-    expect(wb.getCell(id, 12, 3).s.bg).toBe('#ffddaf');
+    expect(wb.conditionalStyle(id, 11, 2, 'Date')).toMatchObject({ bg: '#135679', color: C_ffeed7 });
+    expect(wb.conditionalStyle(id, 12, 2, 1)).toMatchObject({ bg: C_ffeed7, bb: true, bc: '#135679' });
+    expect(wb.conditionalStyle(id, 13, 2, 2)).toMatchObject({ bg: C_fee8c1 });
+    expect(wb.getCell(id, 12, 3).s.bg).toBe(C_ffddaf);
     expect(s.merges).toContainEqual({ r1: 2, c1: 2, r2: 8, c2: 6 });
     if (!pass) wb = await workbookFromFile(await workbookToXlsx(wb), 'saved.xlsx');
   }
   const s = wb.sheets[0], table = s.tables[0];
   wb.addTableRow(s.id, table.id);
-  expect(wb.conditionalStyle(s.id, 14, 2, null).bg).toBe('#ffeed7');
+  expect(wb.conditionalStyle(s.id, 14, 2, null).bg).toBe(C_ffeed7);
   s.hiddenRows.add(12);
-  expect(wb.conditionalStyle(s.id, 13, 2, 2).bg).toBe('#ffeed7');
+  expect(wb.conditionalStyle(s.id, 13, 2, 2).bg).toBe(C_ffeed7);
   wb.updateTable(s.id, table.id, { style: 'green' });
   expect(s.tables[0].customStyle).toBeUndefined();
 });

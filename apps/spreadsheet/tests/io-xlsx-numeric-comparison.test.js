@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_b6e6ad } from '../src/tokens/colors.js';
 
 async function external(wb) {
   const zip = X.CFB.read(new Uint8Array(await (await workbookToXlsx(wb)).arrayBuffer()), { type: 'array' });
@@ -17,7 +18,7 @@ it('retains stored precision, live equality and exact lookups through native-onl
   wb.setCells(id,input.map((v,r)=>({r,c:0,cell:{v}})));
   const formulas = ['A1=A2','A2=A3','MATCH(A2,A1:A3,0)','XMATCH(A3,A1:A3,0)', 'COUNTIF(A1:A3,A1)', 'RANK.EQ(A2,A1:A3,1)'];
   wb.setCells(id,formulas.map((f,r)=>({r,c:2,cell:{f}})));
-  wb.addRule(id,{type:'formula',range:{r1:0,c1:0,r2:2,c2:0},value:'A1=$A$1',style:{bg:'#b6e6ad'}});
+  wb.addRule(id,{type:'formula',range:{r1:0,c1:0,r2:2,c2:0},value:'A1=$A$1',style:{bg:C_b6e6ad}});
   const check=(offset=0)=>{
     expect(input.map((_,r)=>wb.getValue(id,r+offset,0))).toEqual(input);
     expect(formulas.map((_,r)=>wb.getValue(id,r+offset,2))).toEqual([true,false,2,3,2,2]);

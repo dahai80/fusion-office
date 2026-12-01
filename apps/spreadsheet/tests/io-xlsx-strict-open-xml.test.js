@@ -3,6 +3,7 @@ import * as X from '../src/vendor/xlsx.mjs';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import { addComment } from '../src/core/comments.js';
+import { C_1f4e79, C_ffcc00 } from '../src/tokens/colors.js';
 
 // Excel's Save As offers "Strict Open XML Spreadsheet (*.xlsx)", whose parts use ISO 29500 Strict's
 // namespaces and relationship types (http://purl.oclc.org/ooxml/...). Such a file with a table did not open
@@ -41,7 +42,7 @@ function book() {
   [['Item', 'Qty', 'Due'], ['Pens', '4', '2024-05-01'], ['Pads', '2', '2024-06-15']].forEach((row, r) => row.forEach((v, c) => wb.setInput(id, r, c, v)));
   wb.addTable(id, { r1: 0, c1: 0, r2: 2, c2: 2 });
   wb.setInput(id, 4, 1, `=SUM(${wb.activeSheet.tables[0].name}[Qty])`);
-  wb.applyStyle(id, { r1: 4, c1: 0, r2: 4, c2: 1 }, { bold: true, bg: '#ffcc00', color: '#1f4e79' });
+  wb.applyStyle(id, { r1: 4, c1: 0, r2: 4, c2: 1 }, { bold: true, bg: C_ffcc00, color: C_1f4e79 });
   wb.addValidation(id, { type: 'number', range: { r1: 1, c1: 1, r2: 2, c2: 1 }, min: 0, max: 100 });
   wb.setNote(id, 0, 0, 'Stock list');
   addComment(wb, id, 1, 0, 'Reorder soon', 'Ann', new Date('2024-05-01T10:00:00Z'));
@@ -58,7 +59,7 @@ it('opens a Strict Open XML workbook as the same workbook saved the usual way', 
   const opened = await workbookFromFile(strict, 'stock.xlsx');
   expect(snapshot(opened)).toBe(snapshot(usual));
   expect(opened.getValue(opened.sheets[1].id, 0, 0)).toBe(12);
-  expect(opened.styleAt(opened.sheets[0].id, 4, 0)).toMatchObject({ bold: true, bg: '#ffcc00' });
+  expect(opened.styleAt(opened.sheets[0].id, 4, 0)).toMatchObject({ bold: true, bg: C_ffcc00 });
 });
 
 it('opens Strict dates, which Excel writes as ISO dates rather than serial numbers', async () => {

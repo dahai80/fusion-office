@@ -4,6 +4,7 @@ import { colName, normalizeRange, parseRange } from '../src/core/cell.js';
 import { addSubtotals, removeSubtotals } from '../src/core/subtotal.js';
 import { addComment } from '../src/core/comments.js';
 import { MAX_COL } from '../src/core/refs.js';
+import { C_ffeeaa } from '../src/tokens/colors.js';
 
 // Data > Subtotal inserted its total rows one at a time, and every insertion renumbered the whole sheet and
 // every formula of the book: 20,000 rows in 2,000 groups took minutes. The rows now go in at once
@@ -76,7 +77,7 @@ function rich() {
   entries.push({ r: 44, c: 2, cell: { v: null, f: 'SUM(C2:C41)+Cell' } });
   wb.setCells(id, entries);
   wb.applyStyle(id, parseRange('C2:C41'), { fmt: 'currency', dec: 2 });
-  wb.applyStyle(id, { r1: 9, c1: 0, r2: 9, c2: MAX_COL }, { fill: '#ffeeaa' });
+  wb.applyStyle(id, { r1: 9, c1: 0, r2: 9, c2: MAX_COL }, { fill: C_ffeeaa });
   wb.defineName('Cell', 'Sheet1!$C$5');
   wb.defineName('Qtys', 'Sheet1!$C$2:$C$41');
   wb.setNote(id, 6, 1, 'a note');

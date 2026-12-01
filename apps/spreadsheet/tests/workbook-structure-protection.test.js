@@ -2,6 +2,7 @@ import { Blob as NodeBlob } from 'node:buffer';
 import { expect, it, vi } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 vi.stubGlobal('Blob', NodeBlob);
 
@@ -18,7 +19,7 @@ it('keeps sheets from being added, removed, renamed, moved, copied, hidden or re
   wb.moveSheet(second, 0);
   expect(wb.duplicateSheet(first)).toBeNull();
   expect(wb.setSheetHidden(second, true)).toBe(false);
-  wb.setSheetColor(second, '#ff0000');
+  wb.setSheetColor(second, C_ff0000);
   expect(wb.sheets.map((s) => [s.name, s.hidden, s.color || null])).toEqual([['Sheet1', false, null], ['Data', false, null]]);
   expect(notices.length).toBeGreaterThanOrEqual(7);
   // Cells stay editable: only the structure is locked.

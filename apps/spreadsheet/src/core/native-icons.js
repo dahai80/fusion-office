@@ -1,6 +1,7 @@
+import { C_4d9060, C_61b779, C_638ba4, C_9e936f, C_a3a3a3, C_a9a9a9, C_b05a60, C_b79548, C_c0c0c0, C_e0e0e0, C_e5e5e5, C_e8e8e8, C_ed1643, C_ed8392, C_f87983, C_ffcc53, C_ffcf69, C_fff } from '../tokens/colors.js';
 /** SpreadsheetML icon families, ordered from the lowest category to highest.
  * Geometry is generated locally; workbook XML cannot supply SVG or URLs. */
-const green = '#61b779', yellow = '#ffcf69', red = '#f87983', gray = '#a3a3a3';
+const green = C_61b779, yellow = C_ffcf69, red = C_f87983, gray = C_a3a3a3;
 const svg = body => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">${body}</svg>`)}`;
 const gradient = color => `<defs><linearGradient id="g" x2="0.8" y2="1"><stop stop-color="white"/><stop offset="0.45" stop-color="${color}"/><stop offset="1" stop-color="${color}"/></linearGradient></defs>`;
 const circle = (color, body = '', rim = '#666') => `${gradient(color)}<circle cx="8" cy="8" r="6.2" fill="url(#g)" stroke="${rim}" stroke-width="0.8"/>${body}`;
@@ -8,11 +9,11 @@ const arrow = (angle, color) => `${gradient(color)}<path transform="rotate(${ang
 const flag = color => `${gradient(color)}<path d="M4 2v12" stroke="#777" stroke-width="1.4"/><path d="M4 2q3-1 5 1t4 0v7q-2 1-4-1T4 9Z" fill="url(#g)" stroke="#777" stroke-width="0.6"/>`;
 const mark = (i, color, circled) => {
   const d = ['M4 4l8 8M12 4l-8 8', 'M8 3v6M8 12v1', 'M3 8l3 4 7-9'][i];
-  return (circled ? circle(color) : '') + `<path d="${d}" fill="none" stroke="${circled ? '#fff' : color}" stroke-width="${circled ? 1.6 : 2.4}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return (circled ? circle(color) : '') + `<path d="${d}" fill="none" stroke="${circled ? '' + C_fff + '' : color}" stroke-width="${circled ? 1.6 : 2.4}" stroke-linecap="round" stroke-linejoin="round"/>`;
 };
 const rating = (filled, count) => Array.from({ length: count }, (_, i) => {
   const w = count === 4 ? 2.7 : 2.2, x = 1 + i * (14 / count), height = (i + 1) * 12 / count;
-  return `<rect x="${x}" y="${14 - height}" width="${w}" height="${height}" fill="${i < filled ? '#326789' : '#e8e8e8'}" stroke="#989898" stroke-width="0.5"/>`;
+  return `<rect x="${x}" y="${14 - height}" width="${w}" height="${height}" fill="${i < filled ? '#326789' : '' + C_e8e8e8 + ''}" stroke="#989898" stroke-width="0.5"/>`;
 }).join('');
 const quarter = i => `<circle cx="8" cy="8" r="6" fill="white" stroke="#555"/>` + (i === 4 ? '<circle cx="8" cy="8" r="5.5"/>' : i ? `<path d="M8 8V2.5A5.5 5.5 0 ${i === 3 ? 1 : 0} 1 ${[0, 13.5, 8, 2.5][i]} ${[0, 8, 13.5, 8][i]}Z"/>` : '');
 const sets = Object.create(null);
@@ -25,16 +26,16 @@ for (const [n, angles] of [[3, [180, 90, 0]], [4, [180, 135, 45, 0]], [5, [180, 
 add('3Flags', '3 flags', [red, yellow, green].map(flag), ['⚑', '⚑', '⚑']);
 add('3TrafficLights1', '3 traffic lights', [red, yellow, green].map(c => circle(c)), ['●', '●', '●']);
 add('3TrafficLights2', '3 traffic lights (rimmed)', [red, yellow, green].map(c => `<rect x="2" y="1" width="12" height="14" rx="2" fill="#222"/>${gradient(c)}<circle cx="8" cy="8" r="4.3" fill="url(#g)"/>`), ['●', '●', '●']);
-add('3Signs', '3 signs', [`${gradient(red)}<path d="M8 1 15 8 8 15 1 8Z" fill="url(#g)" stroke="#b05a60"/>`, `${gradient(yellow)}<path d="M8 1 15 14H1Z" fill="url(#g)" stroke="#b79548"/>`, circle(green)], ['◆', '▲', '●']);
+add('3Signs', '3 signs', [`${gradient(red)}<path d="M8 1 15 8 8 15 1 8Z" fill="url(#g)" stroke="${C_b05a60}"/>`, `${gradient(yellow)}<path d="M8 1 15 14H1Z" fill="url(#g)" stroke="${C_b79548}"/>`, circle(green)], ['◆', '▲', '●']);
 for (const circled of [true, false]) add(`3Symbols${circled ? '' : '2'}`, `3 symbols${circled ? ' (circled)' : ''}`, [red, yellow, green].map((c, i) => mark(i, c, circled)), ['✕', '!', '✓']);
-add('4RedToBlack', '4 red to black', ['#222222', '#a9a9a9', '#ed8392', '#ed1643'].map(c => circle(c)), ['●', '●', '●', '●']);
+add('4RedToBlack', '4 red to black', ['#222222', C_a9a9a9, C_ed8392, C_ed1643].map(c => circle(c)), ['●', '●', '●', '●']);
 add('4TrafficLights', '4 traffic lights', ['#222222', red, yellow, green].map(c => circle(c)), ['●', '●', '●', '●']);
 for (const n of [4, 5]) add(`${n}Rating`, `${n} ratings`, Array.from({ length: n }, (_, i) => rating(i, n - 1)), Array.from({ length: n }, (_, i) => `${i}/${n - 1}`));
 add('5Quarters', '5 quarters', [0, 1, 2, 3, 4].map(quarter), ['○', '◔', '◑', '◕', '●']);
-const star = i => `<defs><clipPath id="half"><rect width="8" height="16"/></clipPath></defs><path id="star" d="m8 1 2 4.5 5 .5-3.8 3.5 1 5-4.2-2.6L3.8 14l1-4.5L1 6l5-.5Z" fill="${i === 2 ? '#ffcc53' : '#e0e0e0'}" stroke="#9e936f" stroke-width="0.7"/>${i === 1 ? '<path d="m8 1 2 4.5 5 .5-3.8 3.5 1 5-4.2-2.6L3.8 14l1-4.5L1 6l5-.5Z" fill="#ffcc53" stroke="#9e936f" stroke-width="0.7" clip-path="url(#half)"/>' : ''}`;
+const star = i => `<defs><clipPath id="half"><rect width="8" height="16"/></clipPath></defs><path id="star" d="m8 1 2 4.5 5 .5-3.8 3.5 1 5-4.2-2.6L3.8 14l1-4.5L1 6l5-.5Z" fill="${i === 2 ? '' + C_ffcc53 + '' : '' + C_e0e0e0 + ''}" stroke="${C_9e936f}" stroke-width="0.7"/>${i === 1 ? '<path d="m8 1 2 4.5 5 .5-3.8 3.5 1 5-4.2-2.6L3.8 14l1-4.5L1 6l5-.5Z" fill="' + C_ffcc53 + '" stroke="' + C_9e936f + '" stroke-width="0.7" clip-path="url(#half)"/>' : ''}`;
 add('3Stars', '3 stars', [0, 1, 2].map(star), ['☆', '◐', '★']);
-add('3Triangles', '3 triangles', [`<path d="M2 5h12l-6 7Z" fill="${red}" stroke="#b05a60"/>`, `<path d="M2 8h12" stroke="${yellow}" stroke-width="3"/>`, `<path d="m2 11 6-7 6 7Z" fill="${green}" stroke="#4d9060"/>`], ['▼', '−', '▲']);
-add('5Boxes', '5 boxes', [0, 1, 2, 3, 4].map(n => [[1, 9], [9, 9], [1, 1], [9, 1]].map(([x, y], i) => `<rect x="${x}" y="${y}" width="6" height="6" fill="${i < n ? '#638ba4' : '#e5e5e5'}" stroke="#c0c0c0" stroke-width="0.5"/>`).join('')), ['0/4', '1/4', '2/4', '3/4', '4/4']);
+add('3Triangles', '3 triangles', [`<path d="M2 5h12l-6 7Z" fill="${red}" stroke="${C_b05a60}"/>`, `<path d="M2 8h12" stroke="${yellow}" stroke-width="3"/>`, `<path d="m2 11 6-7 6 7Z" fill="${green}" stroke="${C_4d9060}"/>`], ['▼', '−', '▲']);
+add('5Boxes', '5 boxes', [0, 1, 2, 3, 4].map(n => [[1, 9], [9, 9], [1, 1], [9, 1]].map(([x, y], i) => `<rect x="${x}" y="${y}" width="6" height="6" fill="${i < n ? '' + C_638ba4 + '' : '' + C_e5e5e5 + ''}" stroke="${C_c0c0c0}" stroke-width="0.5"/>`).join('')), ['0/4', '1/4', '2/4', '3/4', '4/4']);
 for (const name of ['3Stars', '3Triangles', '5Boxes']) sets[name].extended = true;
 export const NATIVE_ICON_SETS = Object.freeze(sets);
 

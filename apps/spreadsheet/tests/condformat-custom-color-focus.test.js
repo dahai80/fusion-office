@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { openConditionalFormatting } from '../src/ui/condformat.js';
 import { closeAllModals } from '../src/ui/modal.js';
+import { C_abcdef } from '../src/tokens/colors.js';
 
 vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 beforeEach(() => {
@@ -73,8 +74,8 @@ it('lets the next Tab move on, instead of the trap sending it back to Close', ()
 
 it('still lands on the chosen swatch when the browser leaves the focus where it was', () => {
   open();
-  pickCustom(panel().querySelector('[aria-label="Fill color"]'), '#abcdef', { restore: false });
-  expect(document.activeElement.getAttribute('aria-label')).toBe('#abcdef');
+  pickCustom(panel().querySelector('[aria-label="Fill color"]'), C_abcdef, { restore: false });
+  expect(document.activeElement.getAttribute('aria-label')).toBe(C_abcdef);
   expect(document.activeElement.closest('.modal-panel')).toBe(panel());
 });
 

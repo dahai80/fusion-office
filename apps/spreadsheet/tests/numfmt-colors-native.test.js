@@ -8,6 +8,7 @@ import { createGrid } from '../src/ui/grid.js';
 import { buildPrintTable } from '../src/ui/print.js';
 import * as X from '../src/vendor/xlsx.mjs';
 import native from './fixtures/reference-format-colors.json';
+import { C_0000ff, C_A1B2C3, C_a1b2c3, C_abcdef, C_ff0000 } from '../src/tokens/colors.js';
 
 const palette = { indexed: native.indexed };
 const format = name => `[${name}]0;[${name}]-0;[${name}]0;[${name}]@`;
@@ -35,13 +36,13 @@ it('matches all native named and numbered colors for numbers, text and Booleans'
 
 it('resolves selected sections against the current palette without caching another workbook’s paint', () => {
   const code = '[Color56]0;[Red]-0;[Color10]0;[Blue]@';
-  expect(codeColor(-1, code, palette)).toBe('#ff0000');
-  expect(codeColor('label', code, palette)).toBe('#0000ff');
+  expect(codeColor(-1, code, palette)).toBe(C_ff0000);
+  expect(codeColor('label', code, palette)).toBe(C_0000ff);
   expect(codeColor(0, code, palette)).toBe(native.indexed[17]);
   const changing = { indexed: [] };
   expect(codeColor(1, code, changing)).toBe('#333333');
-  changing.indexed[63] = '#A1B2C3';
-  expect(codeColor(1, code, changing)).toBe('#a1b2c3');
+  changing.indexed[63] = C_A1B2C3;
+  expect(codeColor(1, code, changing)).toBe(C_a1b2c3);
   changing.indexed[63] = 'url(bad)';
   expect(codeColor(1, code, changing)).toBe('#333333');
   expect(codeColor(-.1, '[Color56][<=0]0;[Color10]General', palette)).toBe(native.indexed[17]);
@@ -73,14 +74,14 @@ it('keeps conditional font colors above format colors in grid, print and HTML', 
   const wb = new Workbook(), id = wb.activeSheetId;
   wb.setInput(id, 0, 0, '123');
   wb.applyStyle(id, { r1: 0, r2: 0, c1: 0, c2: 0 }, { fmt: 'custom', code: '[Red]0', color: '#123456' });
-  wb.addRule(id, { range: { r1: 0, r2: 0, c1: 0, c2: 0 }, type: 'gt', value: 0, style: { color: '#abcdef' } });
+  wb.addRule(id, { range: { r1: 0, r2: 0, c1: 0, c2: 0 }, type: 'gt', value: 0, style: { color: C_abcdef } });
   const grid = createGrid({ wb, sheetId: id, announce() {} });
   document.body.append(grid.el);
   await new Promise(resolve => setTimeout(resolve, 10));
-  expect(grid.el.querySelector('#gc-0-0').style.color).toBe(cssColor('#abcdef'));
-  expect(buildPrintTable(wb, id, { headers: false }).querySelector('td').style.color).toBe(cssColor('#abcdef'));
+  expect(grid.el.querySelector('#gc-0-0').style.color).toBe(cssColor(C_abcdef));
+  expect(buildPrintTable(wb, id, { headers: false }).querySelector('td').style.color).toBe(cssColor(C_abcdef));
   const html = new DOMParser().parseFromString(sheetToHtml(wb, id), 'text/html');
-  expect(html.querySelector('td').style.color).toBe(cssColor('#abcdef'));
+  expect(html.querySelector('td').style.color).toBe(cssColor(C_abcdef));
   expect(html.querySelector('font')).toBeNull();
   grid.destroy();
 });
@@ -97,9 +98,9 @@ it('keeps the base font color and live format in external HTML and metadata-free
   expect(restored.s.color).toBe('#123456');
   expect(restored.s.code).toBe('[Color56]0');
   expect(codeColor(restored.v, restored.s.code)).toBe('#333333');
-  const cf = cellsToHtml([['123']], [[cell]], [[{ color: '#abcdef' }]], [[123]], null, { colorPalette: palette });
+  const cf = cellsToHtml([['123']], [[cell]], [[{ color: C_abcdef }]], [[123]], null, { colorPalette: palette });
   expect(cf).not.toContain('<font');
-  expect(cf).toContain('color:#abcdef');
+  expect(cf).toContain('color:' + C_abcdef + '');
   const blob = await workbookToXlsx(wb);
   const data = await new Promise(resolve => { const r = new FileReader(); r.onload = () => resolve(new Uint8Array(r.result)); r.readAsArrayBuffer(blob); });
   const zip = X.CFB.read(data, { type: 'array' }), part = X.CFB.find(zip, '/xl/workbook.xml');

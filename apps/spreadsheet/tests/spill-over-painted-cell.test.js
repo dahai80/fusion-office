@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createGrid } from '../src/ui/grid.js';
 import { Workbook } from '../src/core/workbook.js';
+import { C_00ccff, C_ffcc00 } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return 800; } });
@@ -31,7 +32,7 @@ function mount(prepare) {
 // with a fill of its own, or one a rule painted, lost its colour under the text.
 describe('a label spilling over a painted blank cell', () => {
   it('keeps its opaque backing only up to the first painted neighbour', () => {
-    const { label } = mount((wb, id) => { wb.applyStyle(id, { r1: 0, c1: 1, r2: 0, c2: 1 }, { bg: '#ffcc00' }); });
+    const { label } = mount((wb, id) => { wb.applyStyle(id, { r1: 0, c1: 1, r2: 0, c2: 1 }, { bg: C_ffcc00 }); });
     expect(label.classList.contains('spill')).toBe(true);
     expect(label.style.width).toBe('300px'); // the text still runs across B and C
     expect(label.classList.contains('spill-over-fill')).toBe(true);
@@ -40,20 +41,20 @@ describe('a label spilling over a painted blank cell', () => {
   });
 
   it('measures the backing to the painted cell wherever it is', () => {
-    const { label } = mount((wb, id) => { wb.applyStyle(id, { r1: 0, c1: 2, r2: 0, c2: 2 }, { bg: '#ffcc00' }); });
+    const { label } = mount((wb, id) => { wb.applyStyle(id, { r1: 0, c1: 2, r2: 0, c2: 2 }, { bg: C_ffcc00 }); });
     expect(label.style.width).toBe('300px');
     expect(label.style.getPropertyValue('--spill-opaque')).toBe('200px');
   });
 
   it('treats a cell a rule paints as painted', () => {
-    const { label } = mount((wb, id) => { wb.addRule(id, { range: { r1: 0, c1: 1, r2: 0, c2: 1 }, type: 'empty', style: { bg: '#00ccff' } }); });
+    const { label } = mount((wb, id) => { wb.addRule(id, { range: { r1: 0, c1: 1, r2: 0, c2: 1 }, type: 'empty', style: { bg: C_00ccff } }); });
     expect(label.style.width).toBe('300px');
     expect(label.style.getPropertyValue('--spill-opaque')).toBe('100px');
   });
 
   it('carries its own fill colour in the backing', () => {
     const { label } = mount((wb, id) => {
-      wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 1 }, { bg: '#ffcc00' });
+      wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 1 }, { bg: C_ffcc00 });
     });
     expect(label.classList.contains('spill-over-fill')).toBe(true);
     expect(label.style.getPropertyValue('--spill-opaque')).toBe('100px');

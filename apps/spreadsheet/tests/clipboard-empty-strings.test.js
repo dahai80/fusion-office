@@ -4,16 +4,17 @@ import { cellsFromHtmlRows, cellsToHtml, parseHtmlClipboard } from '../src/core/
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_abcdef, C_ffeecc } from '../src/tokens/colors.js';
 
 const office = body => `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><body>${body}</body></html>`;
-const table = attrs => `<table><tr><td ${attrs} style="background-color:#ffeecc"><b>001</b><i>23</i></td></tr></table>`;
+const table = attrs => `<table><tr><td ${attrs} style="background-color:${C_ffeecc}"><b>001</b><i>23</i></td></tr></table>`;
 const cells = (html, plain) => cellsFromHtmlRows(parseHtmlClipboard(html, plain).rows).map(x => x.cell);
 
 it('distinguishes native explicit empty strings from bare Office text markers', () => {
   // Actual Chrome clipboard -> Excel for Mac -> saved XLSX, 2026-09-21.
   for (const attr of ['x:str=""', "x:str=''", 'X:STR \n = \t ""']) {
     const cell = cells(office(table(attr)))[0];
-    expect(cell, attr).toMatchObject({ v: '', f: null, s: { bg: '#ffeecc', bold: true } });
+    expect(cell, attr).toMatchObject({ v: '', f: null, s: { bg: C_ffeecc, bold: true } });
     expect(cell.richText).toBeUndefined();
   }
   const bare = cells(office(table('x:str')))[0];
@@ -89,11 +90,11 @@ it('preserves ordinary HTML duplicate-attribute precedence and quoted/unquoted t
 it('removes temporary syntax markers and preserves incoming attributes and styles', () => {
   const parser = vi.spyOn(DOMParser.prototype, 'parseFromString');
   try {
-    const html = '<style>td {color:#123456} .original {background-color:#abcdef}</style>'
+    const html = '<style>td {color:#123456} .original {background-color:' + C_abcdef + '}</style>'
       + '<table><tr><td class="original" data-office-empty-string x:str="">one</td><td x:str="">two</td><td x:str>three</td></tr></table>';
     const result = cells(html);
     expect(result.map(c => c.v)).toEqual(['', '', 'three']);
-    expect(result[0].s).toMatchObject({ bg: '#abcdef', color: '#123456' });
+    expect(result[0].s).toMatchObject({ bg: C_abcdef, color: '#123456' });
     expect(result[1].s).toMatchObject({ color: '#123456' });
     expect(result[1].s.bg).toBeUndefined();
     expect(parser).toHaveBeenCalledTimes(1);

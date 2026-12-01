@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createGrid } from '../src/ui/grid.js';
 import { Workbook } from '../src/core/workbook.js';
+import { C_ffffff } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return 800; } });
@@ -28,7 +29,7 @@ async function mount() {
     for (let r = 0; r < N; r++) { wb.setInput(id, r, 0, String(r)); wb.setInput(id, r, 2, 'a few words that wrap in a narrow column here'); }
   });
   wb.applyStyle(id, { r1: 0, c1: 2, r2: N - 1, c2: 2 }, { wrap: true });
-  wb.addRule(id, { range: { r1: 0, c1: 0, r2: N - 1, c2: 0 }, type: 'scale', from: '#000000', to: '#ffffff' });
+  wb.addRule(id, { range: { r1: 0, c1: 0, r2: N - 1, c2: 0 }, type: 'scale', from: '#000000', to: C_ffffff });
   const grid = createGrid({ wb, sheetId: id, announce() {} });
   document.body.replaceChildren(grid.el);
   await flush();

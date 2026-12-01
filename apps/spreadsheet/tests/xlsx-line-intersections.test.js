@@ -6,6 +6,7 @@ import { MAX_COL, MAX_ROW } from '../src/core/refs.js';
 import { xlsxFontProjection } from '../src/core/xlsx-style-projection.js';
 import { createXlsxStyleReconciler } from '../src/core/xlsx-style-reconcile.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_ABCDEF, C_abcdef, C_cc3300 } from '../src/tokens/colors.js';
 
 const at = (wb, r, c) => wb.styleAt(wb.activeSheetId, r, c);
 async function saved(wb) {
@@ -42,21 +43,21 @@ it('exports complete blank intersection formats without mutating sparse row and 
 
 it('honors explicit row resets, existing cells, sparse clears and Normal at intersections', async () => {
   const wb = new Workbook({ normalFont: { name: 'Arial', sz: 11 }, sheets: [{ name: 'Data',
-    colStyles: { 1: { bg: '#abcdef', font: 'georgia' }, 2: { bg: '#abcdef', font: 'georgia' } },
+    colStyles: { 1: { bg: C_abcdef, font: 'georgia' }, 2: { bg: C_abcdef, font: 'georgia' } },
     rowStyles: { 4: { bg: null, font: null, bold: true }, 6: { italic: true } },
-    cells: { '6,1': { v: 12, s: { bg: '#cc3300' } } },
+    cells: { '6,1': { v: 12, s: { bg: C_cc3300 } } },
     styleResets: [{ range: { r1: 6, c1: 2, r2: 6, c2: 2 }, keys: ['bg', 'font'] }],
   }] });
   const { native, xml } = await saved(wb);
   expect(at(native, 4, 1).bg).toBeFalsy(); expect(at(native, 4, 1).font).toBe('calibri');
-  expect(at(native, 6, 1)).toMatchObject({ bg: '#cc3300', font: 'georgia', italic: true });
+  expect(at(native, 6, 1)).toMatchObject({ bg: C_cc3300, font: 'georgia', italic: true });
   expect(at(native, 6, 2)).toMatchObject({ font: 'arial', italic: true }); expect(at(native, 6, 2).bg).toBeFalsy();
   const addresses = [...xml.matchAll(/<c\b[^>]*\br="([^"]+)"/g)].map(m => m[1]);
   expect(new Set(addresses).size).toBe(addresses.length);
 });
 
 it('uses a shared row base only for properties present across the complete XLSX grid', async () => {
-  const cols = Object.fromEntries(Array.from({ length: MAX_COL + 1 }, (_, c) => [c, { font: c % 2 ? 'arial' : 'Arial', bg: c % 2 ? '#abcdef' : '#ABCDEF' }]));
+  const cols = Object.fromEntries(Array.from({ length: MAX_COL + 1 }, (_, c) => [c, { font: c % 2 ? 'arial' : 'Arial', bg: c % 2 ? C_abcdef : C_ABCDEF }]));
   const wb = new Workbook({ sheets: [{ name: 'Data', colStyles: cols, rowStyles: { 3: { bold: true }, 7: { italic: true } } }] });
   const { native, own, xml } = await saved(wb);
   expect([...xml.matchAll(/<c\b/g)]).toHaveLength(0);
@@ -74,7 +75,7 @@ it('uses a shared row base only for properties present across the complete XLSX 
 it('does not scan a Cartesian grid for repeated complete row formats or uniform column defaults', () => {
   let reads = 0;
   const count = 4000;
-  const style = () => ({ get bg() { if (++reads > count * 12) throw new Error('Quadratic style reads'); return '#abcdef'; } });
+  const style = () => ({ get bg() { if (++reads > count * 12) throw new Error('Quadratic style reads'); return C_abcdef; } });
   const sheet = { colStyles: new Map(Array.from({ length: count }, (_, c) => [c, style()])),
     rowStyles: new Map(Array.from({ length: count }, (_, r) => [r, style()])) };
   expect([...xlsxLineIntersectionCells(sheet)]).toEqual([]);
@@ -84,13 +85,13 @@ it('does not scan a Cartesian grid for repeated complete row formats or uniform 
 });
 
 it('keeps native row components after an external column edit with a saved shared row base', () => {
-  const cols = { 0: { font: 'arial', bg: '#abcdef' } }, rows = { 3: { bold: true } };
-  createXlsxStyleReconciler({ cols, rows, resets: [], rowBase: { font: 'arial', bg: '#abcdef' },
-    formats: [{ font: 'verdana', bg: '#123456' }, { font: 'arial', bg: '#abcdef', bold: true }],
+  const cols = { 0: { font: 'arial', bg: C_abcdef } }, rows = { 3: { bold: true } };
+  createXlsxStyleReconciler({ cols, rows, resets: [], rowBase: { font: 'arial', bg: C_abcdef },
+    formats: [{ font: 'verdana', bg: '#123456' }, { font: 'arial', bg: C_abcdef, bold: true }],
     xml: '<worksheet><cols><col min="1" max="1" style="0"/></cols><sheetData><row r="4" s="1" customFormat="1"/></sheetData></worksheet>',
   });
   expect(cols[0]).toMatchObject({ font: 'verdana', bg: '#123456' });
-  expect(rows[3]).toMatchObject({ font: 'arial', bg: '#abcdef', bold: true });
+  expect(rows[3]).toMatchObject({ font: 'arial', bg: C_abcdef, bold: true });
 });
 
 it('retains the older Normal row baseline when no shared-row marker was saved', () => {

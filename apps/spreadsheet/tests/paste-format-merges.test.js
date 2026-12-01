@@ -2,8 +2,9 @@ import { expect, it } from 'vitest';
 import { Workbook } from '../src/core/workbook.js';
 import { workbookFromFile, workbookToXlsx } from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
+import { C_abcdef } from '../src/tokens/colors.js';
 
-const styles = Array.from({ length: 2 }, () => Array.from({ length: 2 }, () => ({ s: { bg: '#abcdef', bold: true } })));
+const styles = Array.from({ length: 2 }, () => Array.from({ length: 2 }, () => ({ s: { bg: C_abcdef, bold: true } })));
 const merges = [{ r1: 0, c1: 0, r2: 1, c2: 1 }];
 const destination = { r1: 3, c1: 3, r2: 4, c2: 4 };
 function setup() {
@@ -19,7 +20,7 @@ it('transfers formatting and merge geometry while retaining covered values, form
   expect(wb.activeSheet.merges).toEqual([destination]);
   expect(wb.rangeValues(id, destination)).toEqual([[10, 20], [30, 'Text']]);
   expect(wb.getCell(id, 3, 4).f).toBe('D4*2'); expect(wb.getNote(id, 4, 4)).toBe('Keep note');
-  expect(wb.styleAt(id, 4, 4)).toMatchObject({ bg: '#abcdef', bold: true });
+  expect(wb.styleAt(id, 4, 4)).toMatchObject({ bg: C_abcdef, bold: true });
   expect(wb.undoLabels()).toEqual(['Paste formatting']);
   wb.undo(); expect(wb.toJSON()).toEqual(before);
   wb.redo(); wb.unmergeCells(id, destination);

@@ -8,6 +8,7 @@ import { ymdToSerial } from '../src/core/format.js';
 import { xlsxColor } from '../src/core/xlsx-styles.js';
 import { loanXlsx } from './helpers/xlsx-loan-fixture.js';
 import { sameBook } from '../src/lib/drafts.js';
+import { C_5f5f5f, C_fff4bb, C_ffff99 } from '../src/tokens/colors.js';
 
 const svgOf = (wb, chart) => renderChartSvg(chartData(wb, wb.activeSheetId, chart), chart, chart.w, chart.h);
 
@@ -32,7 +33,7 @@ it('opens live loan charts with calendar years, ordinal scatter coordinates and 
     expect(+entries[1][2]).toBeGreaterThan(+entries[0][2]);
     expect(svgOf(wb, rate)).toContain('>6.00%</text>');
     expect(svgOf(wb, rate)).not.toMatch(/NaN|Infinity/);
-    expect(wb.styleAt(sheet.id, 2, 1)).toMatchObject({ bg: { indexed: 43, base: '#fff4bb', rgb: '#fff4bb' }, color: { indexed: 8, base: '#003366', rgb: '#003366' }, bb: true, bc: '#5f5f5f' });
+    expect(wb.styleAt(sheet.id, 2, 1)).toMatchObject({ bg: { indexed: 43, base: C_fff4bb, rgb: C_fff4bb }, color: { indexed: 8, base: '#003366', rgb: '#003366' }, bb: true, bc: C_5f5f5f });
     expect(wb.conditionalStyle(sheet.id, 2, 1)?.bg).toBeUndefined();
     if (!pass) wb = await workbookFromFile(await workbookToXlsx(wb), 'saved.xlsx');
   }
@@ -98,6 +99,6 @@ it.each([
 
 it('resolves the standard indexed palette when no workbook palette is supplied', () => {
   expect(xlsxColor('<color indexed="18"/>')).toBe('#000080');
-  expect(xlsxColor('<color indexed="43"/>')).toBe('#ffff99');
+  expect(xlsxColor('<color indexed="43"/>')).toBe(C_ffff99);
   expect(xlsxColor('<color indexed="64"/>')).toBeNull();
 });

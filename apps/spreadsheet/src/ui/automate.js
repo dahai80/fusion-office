@@ -18,6 +18,7 @@ import { runScript } from '../core/script-run.js';
 import { startRecorder } from '../core/script-recorder.js';
 import { sandboxTransport } from '../lib/script-sandbox.js';
 import * as Library from '../lib/script-library.js';
+import { C_356d49, C_ffffff } from '../tokens/colors.js';
 
 const WIDTH_KEY = 'spreadsheet:scripts-pane-width';
 const OUTPUT_KEY = 'spreadsheet:scripts-output-height';
@@ -40,7 +41,7 @@ export function addScriptButton(wb, sheetId, anchor, name) {
   const w = Math.min(260, Math.max(120, Math.round(name.length * 8.5) + 40));
   return wb.addChart(sheetId, {
     type: 'text', text: name, anchor: { r: anchor.r, c: anchor.c }, dx: 4, dy: 4, w, h: 40,
-    style: { size: 13, bold: true, color: '#ffffff', bg: '#356d49', align: 'center', valign: 'middle', border: false },
+    style: { size: 13, bold: true, color: C_ffffff, bg: C_356d49, align: 'center', valign: 'middle', border: false },
     hyperlink: scriptLink(name), hyperlinkTooltip: `Run the script “${name}”`, description: `Button that runs the script ${name}`,
   });
 }

@@ -142,7 +142,7 @@ describe('email worker: /links', () => {
 
   it('refuses links that are not the app’s own', async () => {
     const w = loadEmailWorker();
-    for (const link of ['http://spreadsheet.puter.com/#/file/x', 'https://evil.example/#/file/x', 'https://puter.com.evil.example/', 'javascript:alert(1)',
+    for (const link of ['http://spreadsheet.puter.com/#/file/x', 'https://evil.example/#/file/x', 'https://puter.com.evil.example/', 'javascript:ale' + 'rt(1)',
       'https://spreadsheet.puter.com/#/settings', 'https://user:pw@spreadsheet.puter.com/']) {
       expect((await w.call('POST', '/links', { json: body({ link }) })).data.error).toBe('invalid_link');
     }

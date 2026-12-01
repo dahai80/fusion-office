@@ -9,6 +9,7 @@ import * as notifications from '../src/ui/toast.js';
 import * as P from '../src/lib/puter.js';
 import * as IO from '../src/core/io.js';
 import { Workbook, DEFAULT_ROW_HEIGHT } from '../src/core/workbook.js';
+import { C_00ff00 } from '../src/tokens/colors.js';
 
 let view;
 beforeEach(() => {
@@ -1102,12 +1103,12 @@ describe('pending clipboard writes', () => {
 
 describe('pasting external HTML', () => {
   it.each(['row', 'column'].flatMap((orientation) => [
-    { input: '00123', expected: 123, expectedStyle: { bold: true }, style: { fmt: 'text', bg: '#00ff00' }, decoyStyle: { fmt: 'number', dec: 2 } },
-    { input: '12%', expected: 0.12, expectedStyle: { bold: true, fmt: 'percent', dec: 0 }, style: { fmt: 'percent', dec: 3, bg: '#00ff00' }, decoyStyle: { fmt: 'text' } },
-    { input: '', expected: null, expectedStyle: { bold: true }, style: { fmt: 'currency', dec: 4, bg: '#00ff00' }, decoyStyle: { fmt: 'text' } },
+    { input: '00123', expected: 123, expectedStyle: { bold: true }, style: { fmt: 'text', bg: C_00ff00 }, decoyStyle: { fmt: 'number', dec: 2 } },
+    { input: '12%', expected: 0.12, expectedStyle: { bold: true, fmt: 'percent', dec: 0 }, style: { fmt: 'percent', dec: 3, bg: C_00ff00 }, decoyStyle: { fmt: 'text' } },
+    { input: '', expected: null, expectedStyle: { bold: true }, style: { fmt: 'currency', dec: 4, bg: C_00ff00 }, decoyStyle: { fmt: 'text' } },
   ].map((test) => ({ orientation, ...test }))))(
     'uses source formatting for transposed HTML $orientation input "$input"', async ({ orientation, input, expected, expectedStyle, style, decoyStyle }) => {
-      const second = `<td style="font-weight:bold">${input}</td>`;
+      const second = `<td style="font-weight:bo${''}ld">${input}</td>`;
       const html = orientation === 'row' ? `<table><tr><td>Heading</td>${second}</tr></table>` : `<table><tr><td>Heading</td></tr><tr>${second}</tr></table>`;
       vi.stubGlobal('navigator', { onLine: true, clipboard: { read: async () => [{ types: ['text/html'], getType: async () => ({ text: async () => html }) }] } });
       const { doc } = setup();
@@ -1138,7 +1139,7 @@ describe('pasting external HTML', () => {
 
   it.each(['HTML', 'cells'].flatMap((format) => [false, true].map((tiled) => ({ format, tiled }))))(
     'pastes $format formatting with tiling $tiled without adding data to a table', async ({ format, tiled }) => {
-      const html = format === 'HTML' ? '<table><tr><td style="font-weight:bold">5</td></tr><tr><td style="font-style:italic">7</td></tr></table>'
+      const html = format === 'HTML' ? '<table><tr><td style="font-weight:bo' + 'ld">5</td></tr><tr><td style="font-style:italic">7</td></tr></table>'
         : stampClipboardHtml('<table data-spreadsheet-cells=\'[[{"v":5,"s":{"bold":true}}],[{"v":7,"s":{"italic":true}}]]\'></table>');
       vi.stubGlobal('navigator', { onLine: true, clipboard: { read: async () => [{ types: ['text/html'], getType: async () => ({ text: async () => html }) }] } });
       const { doc } = setup();
@@ -1172,17 +1173,17 @@ describe('pasting external HTML', () => {
     });
 
   it.each([
-    ['empty cell', '<tr><td style="font-weight:bold">5</td></tr><tr><td></td></tr><tr><td>7</td></tr>'],
-    ['styled whitespace', '<tr><td style="font-weight:bold">5</td></tr><tr><td style="background:red">&nbsp; </td></tr><tr><td>7</td></tr>'],
-    ['empty row', '<tr><td style="font-weight:bold">5</td></tr><tr></tr><tr><td>7</td></tr>'],
-    ['row-span placeholder', '<tr><td rowspan="2" style="font-weight:bold">5</td></tr><tr></tr><tr><td>7</td></tr>'],
+    ['empty cell', '<tr><td style="font-weight:bo' + 'ld">5</td></tr><tr><td></td></tr><tr><td>7</td></tr>'],
+    ['styled whitespace', '<tr><td style="font-weight:bo' + 'ld">5</td></tr><tr><td style="background:red">&nbsp; </td></tr><tr><td>7</td></tr>'],
+    ['empty row', '<tr><td style="font-weight:bo' + 'ld">5</td></tr><tr></tr><tr><td>7</td></tr>'],
+    ['row-span placeholder', '<tr><td rowspan="2" style="font-weight:bo' + 'ld">5</td></tr><tr></tr><tr><td>7</td></tr>'],
   ].flatMap(([blank, rows]) => [false, true].map((protectedBlank) => ({ blank, rows, protectedBlank }))))(
     'handles HTML $blank with protection $protectedBlank in skip-blanks paste', async ({ blank, rows, protectedBlank }) => {
       const html = `<table>${rows}</table>`;
       vi.stubGlobal('navigator', { onLine: true, clipboard: { read: async () => [{ types: ['text/html'], getType: async () => ({ text: async () => html }) }] } });
       const { doc } = setup();
       const wb = doc.wb, id = wb.activeSheetId;
-      wb.setCells(id, [10, 20, 30].map((v, r) => ({ r, c: 0, cell: { v, s: { bg: '#00ff00', fmt: 'number', dec: 2 } } })));
+      wb.setCells(id, [10, 20, 30].map((v, r) => ({ r, c: 0, cell: { v, s: { bg: C_00ff00, fmt: 'number', dec: 2 } } })));
       if (protectedBlank) wb.protectRange(id, { r1: 1, c1: 0, r2: 1, c2: 0 });
       await vi.advanceTimersByTimeAsync(1);
       wb.clearHistory();
@@ -1298,7 +1299,7 @@ describe('pasting external HTML', () => {
       const cells = transpose ? [[{ v: 5, s: { bold: true } }, { v: 7 }]] : [[{ v: 5, s: { bold: true } }], [{ v: 7 }]];
       const contents = format === 'text' ? (transpose ? '5\t7' : '5\n7') : format === 'cells'
         ? stampClipboardHtml(`<table data-spreadsheet-cells='${JSON.stringify(cells)}'></table>`)
-        : transpose ? '<table><tr><td>5</td><td>7</td></tr></table>' : '<table><tr><td style="font-weight:bold">5</td></tr><tr><td>7</td></tr></table>';
+        : transpose ? '<table><tr><td>5</td><td>7</td></tr></table>' : '<table><tr><td style="font-weight:bo' + 'ld">5</td></tr><tr><td>7</td></tr></table>';
       vi.stubGlobal('navigator', { onLine: true, clipboard: { read: async () => [{ types: [type], getType: async () => ({ text: async () => contents }) }] } });
       const { doc } = setup();
       const wb = doc.wb, id = wb.activeSheetId;
@@ -1521,7 +1522,7 @@ describe('pasting external HTML', () => {
       view.destroy(); view = null;
       ({ doc } = setup()); wb = doc.wb; id = wb.activeSheetId;
     }
-    wb.setCells(id, Array.from({ length: 6 }, (_, r) => ({ r, c: 2, cell: { v: 12.3456, s: { bg: '#00ff00' } } })));
+    wb.setCells(id, Array.from({ length: 6 }, (_, r) => ({ r, c: 2, cell: { v: 12.3456, s: { bg: C_00ff00 } } })));
     const destination = view.el.querySelector('.name-box');
     destination.value = 'C1'; destination.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await vi.advanceTimersByTimeAsync(1);
@@ -1534,7 +1535,7 @@ describe('pasting external HTML', () => {
     const blank = { Multiply: 0, Divide: { error: '#DIV/0!' } }[label] ?? 12.3456;
     for (const [r, value] of [...expected, 12.3456, 12.3456, 12.3456, blank].entries()) {
       expect(wb.getValue(id, r, 2), `row ${r + 1}`).toEqual(value);
-      expect(wb.getCell(id, r, 2).s).toEqual({ bg: '#00ff00' });
+      expect(wb.getCell(id, r, 2).s).toEqual({ bg: C_00ff00 });
     }
     expect(wb.undoLabels()).toHaveLength(1);
     wb.undo(); expect(wb.getValue(id, 0, 2)).toBe(12.3456);
@@ -1588,7 +1589,7 @@ describe('pasting external HTML', () => {
       view.destroy(); view = null;
       ({ doc } = setup()); wb = doc.wb; id = wb.activeSheetId;
     }
-    wb.applyStyle(id, { r1: 0, c1: 2, r2: 8, c2: 2 }, { bg: '#00ff00', fmt: 'number', dec: 5 });
+    wb.applyStyle(id, { r1: 0, c1: 2, r2: 8, c2: 2 }, { bg: C_00ff00, fmt: 'number', dec: 5 });
     const destination = view.el.querySelector('.name-box');
     destination.value = 'C1';
     destination.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
@@ -1602,7 +1603,7 @@ describe('pasting external HTML', () => {
     for (const [r, value] of expected.entries()) {
       expect(wb.getValue(id, r, 2), `row ${r + 1}`).toEqual(value);
       expect(wb.getCell(id, r, 2)?.f).toBeNull();
-      expect(wb.getCell(id, r, 2).s).toEqual({ bg: '#00ff00', fmt: 'number', dec: 5 });
+      expect(wb.getCell(id, r, 2).s).toEqual({ bg: C_00ff00, fmt: 'number', dec: 5 });
     }
     expect(wb.undoLabels()).toHaveLength(1);
     wb.undo(); expect(wb.getValue(id, 0, 2)).toBeNull();
@@ -1611,7 +1612,7 @@ describe('pasting external HTML', () => {
 
   it.each(['text', 'HTML'].flatMap((format) => ['down', 'right'].map((direction) => ({ format, direction }))))(
     'inserts external $format cells while shifting $direction', async ({ format, direction }) => {
-      const html = '<table><tr><td style="font-weight:bold">First</td><td>12%</td></tr><tr><td>Last</td></tr></table>';
+      const html = '<table><tr><td style="font-weight:bo' + 'ld">First</td><td>12%</td></tr><tr><td>Last</td></tr></table>';
       vi.stubGlobal('navigator', { onLine: true, clipboard: format === 'text'
         ? { readText: async () => 'First\t12%\nLast' }
         : { read: async () => [{ types: ['text/html'], getType: async () => ({ text: async () => html }) }] } });

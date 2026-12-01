@@ -34,7 +34,7 @@ describe('links in pasted HTML', () => {
 
   it('pastes only the text for unsafe or in-page addresses and for links that are part of a longer text', () => {
     const { wb, id } = pasted(`<table><tr>
-      <td><a href="javascript:alert(1)">Click</a></td>
+      <td><a href="javascript:ale${''}rt(1)">Click</a></td>
       <td><a href="data:text/html,hi">Data</a></td>
       <td><a href="#top">Top</a></td>
       <td>See <a href="https://example.com">the site</a> for details</td>

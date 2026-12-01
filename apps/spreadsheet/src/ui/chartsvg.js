@@ -11,9 +11,10 @@ import { formatValue, formatGeneral, fontStack, numFmtToStyle } from '../core/fo
 import { maxOf, minOf } from '../core/numeric.js';
 import { wrapLines } from '../core/textfit.js';
 import { SPECIAL_CHART_TYPES, renderSpecialChart } from './chartsvg-special.js';
+import { C_0b0b0b, C_0e7490, C_0f8f61, C_1baf7a, C_337bfc, C_4a3aa7, C_7f7f7f, C_8a5a00, C_918f88, C_b57a00, C_c22a2a, C_c4417a, C_d9d9d9, C_eb6834, C_eda100, C_ffffff } from '../tokens/colors.js';
 
 // The light theme's --series-* tokens in tokens.css, in order: every fill reads at 3:1 on white.
-export const SERIES_COLORS = ['#337bfc', '#eb6834', '#0f8f61', '#b57a00', '#c4417a', '#4a3aa7', '#0e7490', '#8a5a00', '#918f88'];
+export const SERIES_COLORS = [C_337bfc, C_eb6834, C_0f8f61, C_b57a00, C_c4417a, C_4a3aa7, C_0e7490, C_8a5a00, C_918f88];
 // The token each palette colour is kept in. The stylesheet numbers them 1–5 and 7 (the reference
 // highlights in the grid borrow the same six), and has none for the teal, brown and grey past them,
 // which are drawn as they are. Each theme redefines the six, and print redefines them all to the light
@@ -37,10 +38,10 @@ export function seriesPaint(chart, i) {
  */
 export function inkOn(hex) {
   const m = /#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})\b/i.exec(String(hex || ''));
-  if (!m) return '#ffffff';
+  if (!m) return C_ffffff;
   const lin = (v) => { const c = parseInt(v, 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
   const luminance = 0.2126 * lin(m[1]) + 0.7152 * lin(m[2]) + 0.0722 * lin(m[3]);
-  return luminance > 0.183 ? '#0b0b0b' : '#ffffff'; // white on a fill this light falls under 4.5:1
+  return luminance > 0.183 ? C_0b0b0b : C_ffffff; // white on a fill this light falls under 4.5:1
 }
 
 // The workbook theme's six accents, once a theme other than the default is chosen (Page Layout ▸ Themes):
@@ -351,7 +352,7 @@ function layoutLegend(entries, style, W, H, position, titleBottom, box = null, v
   return { x, y, w, h, entries: placed, lineH };
 }
 
-const NAMED_COLORS = { red: '#c22a2a', green: '#1baf7a', blue: '#337bfc', orange: '#eb6834', gray: '#918f88', grey: '#918f88', black: '#0b0b0b', purple: '#4a3aa7', yellow: '#eda100' };
+const NAMED_COLORS = { red: C_c22a2a, green: C_1baf7a, blue: C_337bfc, orange: C_eb6834, gray: C_918f88, grey: C_918f88, black: C_0b0b0b, purple: C_4a3aa7, yellow: C_eda100 };
 
 function sparkColor(c, fallback) {
   if (!c) return fallback;
@@ -492,7 +493,7 @@ function renderChartContent(data, chart, width, height) {
     categories = [...categories.slice(0, series[0].values.length), 'Total'];
     series = [series[0]];
   }
-  const wfColor = (kind) => (kind === 'increase' ? seriesPaint(chart, 0) : kind === 'decrease' ? chart.colors?.[1] || 'var(--critical, #c22a2a)' : chart.colors?.[2] || 'var(--ink-3)');
+  const wfColor = (kind) => (kind === 'increase' ? seriesPaint(chart, 0) : kind === 'decrease' ? chart.colors?.[1] || 'var(--critical, ' + C_c22a2a + ')' : chart.colors?.[2] || 'var(--ink-3)');
 
   // Legend: along the bottom (default), along the top, or stacked on the right.
   let bottom = H - 8;
@@ -1705,7 +1706,7 @@ function renderStyledCartesian(data, chart, width, height) {
         const invert = bar ? (point || pointColors.has(i) ? point?.invertIfNegative !== false : bar.invertIfNegative !== false) : false;
         const negativeColor = ownShape ? null : bar?.negativeColor;
         const inverted = v < 0 && invert && normalFill !== 'none';
-        let paint = inverted ? negativeColor || '#ffffff' : normalFill;
+        let paint = inverted ? negativeColor || C_ffffff : normalFill;
         const gradient = pointColors.has(i) ? null : point?.gradient || (!chart.colors?.[j] ? bar?.gradient : null);
         if (!inverted && gradient?.stops.length) {
           const gx = horizontal ? Math.min(y, baseline) : x, gy = horizontal ? x : Math.min(y, baseline);
@@ -2096,7 +2097,7 @@ function renderNativeRadar(data, chart, width, height) {
     return position(i, Math.max(0, a.reverseValues ? 1 - fraction : fraction));
   };
   const polygon = fraction => categories.map((_, i) => position(i, fraction).map(f).join(',')).join(' ');
-  const strokeAttrs = (style, fallback = '#d9d9d9') => {
+  const strokeAttrs = (style, fallback = C_d9d9d9) => {
     const color = style?.color ?? fallback, width = style?.width ?? 1, dash = CHART_LINE_DASHES[style?.dash];
     return `stroke="${esc(color)}" stroke-width="${width}"${dash?.length ? ` stroke-dasharray="${dash.map(v => v * width).join(' ')}"` : ''}`;
   };
@@ -2394,7 +2395,7 @@ function renderOfPie(data, chart, right, top, bottom, bounds) {
   const startAngle = Math.PI * otherFrac;
   const out = [renderPie(mainData, chart, right, top, bottom, bounds, { center: { cx, cy, r }, startAngle, indexMap: [...main, n], otherIndex: main.length })];
   const r2 = r * k, x2 = cx + r + r * gap + (o.kind === 'bar' ? r2 * .45 : r2);
-  const ink = chart.appearance ? '#7f7f7f' : 'var(--ink-3)';
+  const ink = chart.appearance ? C_7f7f7f : 'var(--ink-3)';
   const edge = a => [cx + r * Math.cos(a), cy + r * Math.sin(a)];
   const [ax, ay] = edge(-Math.PI * otherFrac), [bx, by] = edge(Math.PI * otherFrac);
   if (o.kind === 'bar') {

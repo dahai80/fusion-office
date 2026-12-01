@@ -9,6 +9,7 @@ import { materializeNativePivotReport } from '../src/core/native-pivot-materiali
 import { publishNativeModelRefresh } from '../src/core/native-pivot-model-refresh.js';
 import { createDataModelEvaluation } from '../src/core/data-model-evaluate.js';
 import { readNativePivotCache } from '../src/core/native-pivot-cache.js';
+import { C_0000ff, C_ff0000 } from '../src/tokens/colors.js';
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const connections = `<connections xmlns="${MAIN}" xmlns:x="http://schemas.microsoft.com/office/spreadsheetml/2010/11/main"><connection id="7" name="Model" type="5"><extLst><ext><x:connection model="1"/></ext></extLst></connection></connections>`;
 function model(base, member = 'A ', groupIds = [3, 4, 3]) {
@@ -47,9 +48,9 @@ it.each([{ copies: 2 }, { copies: 2, caches: 2 }])('refreshes every connected re
 });
 it('moves surviving direct formats and does not assign them to new members', () => {
   const wb = fixture(), id = wb.sheets[0].id;
-  wb.setCells(id, [{ r: 5, c: 4, cell: { v: 1, s: { bg: '#ff0000' } } }, { r: 6, c: 4, cell: { v: null, s: { bg: '#0000ff' } } }]);
+  wb.setCells(id, [{ r: 5, c: 4, cell: { v: 1, s: { bg: C_ff0000 } } }, { r: 6, c: 4, cell: { v: null, s: { bg: C_0000ff } } }]);
   publish(wb);
-  expect(wb.styleAt(id, 5, 4).bg).toBe('#0000ff'); expect(wb.styleAt(id, 6, 4)?.bg).not.toBe('#ff0000');
+  expect(wb.styleAt(id, 5, 4).bg).toBe(C_0000ff); expect(wb.styleAt(id, 6, 4)?.bg).not.toBe(C_ff0000);
 });
 it('uses numeric connection identity and leaves unrelated worksheet caches untouched', () => {
   const wb = fixture(); wb.nativePivots.caches[0].xml = wb.nativePivots.caches[0].xml.replace('connectionId="7"', 'connectionId="+007"');
@@ -88,7 +89,7 @@ it('retains refreshed values, formats and native model metadata across XLSX cycl
 });
 
 function withRules(wb) {
-  const sheet = wb.sheets[0], range = { r1: 0, c1: 8, r2: 2, c2: 8 }, base = { type: 'gt', value: 0, style: { color: '#ff0000' } };
+  const sheet = wb.sheets[0], range = { r1: 0, c1: 8, r2: 2, c2: 8 }, base = { type: 'gt', value: 0, style: { color: C_ff0000 } };
   sheet.rules = [{ ...base, id: 'before', range }];
   for (const [i, pivot] of wb.nativePivots.tables.entries()) {
     const token = `rule${i}`;

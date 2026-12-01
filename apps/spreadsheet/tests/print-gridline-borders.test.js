@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { parseRange } from '../src/core/cell.js';
 import { buildPrintTable } from '../src/ui/print.js';
 import { parseRules, stylesheet } from './helpers/css.js';
+import { C_4268bd, C_b52143, C_eeddaa, C_fcdea0, C_ffffff } from '../src/tokens/colors.js';
 
 function print(wb, gridlines) {
   const style = document.createElement('style');
@@ -19,13 +20,13 @@ afterEach(() => { document.head.replaceChildren(); document.body.replaceChildren
 
 it.each([
   { gridlines: false, fill: null },
-  { gridlines: false, fill: '#fcdea0' },
-  { gridlines: true, fill: '#ffffff' },
+  { gridlines: false, fill: C_fcdea0 },
+  { gridlines: true, fill: C_ffffff },
   { gridlines: true, fill: '#387654' },
 ])('omits hidden gridline edges beside explicit top/left rules (%j)', ({ gridlines, fill }) => {
   const wb = new Workbook({ sheets: [{ cells: { '1,1': { v: 'Wrapped heading', s: {
     wrap: true, bt: true, bl: true,
-    btBorder: { bs: 'thin', bc: '#b52143' }, blBorder: { bs: 'dashed', bc: '#4268bd' },
+    btBorder: { bs: 'thin', bc: C_b52143 }, blBorder: { bs: 'dashed', bc: C_4268bd },
   } } } }] }), id = wb.activeSheetId;
   if (fill) wb.applyStyle(id, parseRange('A1:D4'), { bg: fill });
   const table = print(wb, gridlines), cell = (r,c) => table.rows[r].cells[c];
@@ -41,9 +42,9 @@ it.each([
 
 it('retains table and conditional rules beside filled merged cells', () => {
   const wb = new Workbook({ sheets: [{ tables: [{ name: 'Items', range: parseRange('A2:B4'), style: 'custom', customStyle: {
-    wholeTable: { bg: '#eeddaa' }, headerRow: { bt: true, btBorder: { bs: 'thin', bc: '#226644' } },
+    wholeTable: { bg: C_eeddaa }, headerRow: { bt: true, btBorder: { bs: 'thin', bc: '#226644' } },
   } }] }] }), id = wb.activeSheetId;
-  wb.applyStyle(id, parseRange('A1:D4'), { bg: '#eeddaa' });
+  wb.applyStyle(id, parseRange('A1:D4'), { bg: C_eeddaa });
   wb.mergeCells(id, parseRange('A1:B1'));
   wb.setInput(id, 1, 0, 'Item'); wb.setInput(id, 1, 1, 'Amount');
   wb.addRule(id, { range: parseRange('C3:D3'), type: 'empty', style: { bt: true, btBorder: { bs: 'dotted', bc: '#772299' } } });

@@ -8,6 +8,7 @@
 import { Workbook } from './workbook.js';
 import { parseInput } from './format.js';
 import { parseCellRef, cellKey } from './cell.js';
+import { C_0a63f0, C_1e3a8a, C_6b6964, C_eef2ff } from '../tokens/colors.js';
 
 function put(sheet, a1, input, style) {
   const { r, c } = parseCellRef(a1);
@@ -24,13 +25,13 @@ export function sampleWorkbook() {
     ],
   });
   const [budget, expenses] = wb.sheets;
-  const head = { bold: true, bg: '#eef2ff', color: '#1e3a8a' };
+  const head = { bold: true, bg: C_eef2ff, color: C_1e3a8a };
   const money = { fmt: 'currency', dec: 0 };
   const money2 = { fmt: 'currency', dec: 2 };
 
   /* ---- Budget ---- */
   put(budget, 'A1', 'Monthly budget', { bold: true });
-  put(budget, 'A2', 'Plan against what actually left the account. Edit any blue cell.', { color: '#6b6964' });
+  put(budget, 'A2', 'Plan against what actually left the account. Edit any blue cell.', { color: C_6b6964 });
 
   put(budget, 'A4', 'Category', head);
   put(budget, 'B4', 'Planned', { ...head, align: 'right' });
@@ -50,7 +51,7 @@ export function sampleWorkbook() {
   rows.forEach(([name, planned], i) => {
     const r = 5 + i;
     put(budget, `A${r}`, name);
-    put(budget, `B${r}`, String(planned), { ...money, color: '#0a63f0' });
+    put(budget, `B${r}`, String(planned), { ...money, color: C_0a63f0 });
     put(budget, `C${r}`, `=SUMIF(Expenses!$A$2:$A$40,A${r},Expenses!$C$2:$C$40)`, money);
     put(budget, `D${r}`, `=B${r}-C${r}`, money);
     put(budget, `E${r}`, `=IF(B${r}=0,0,C${r}/B${r})`, { fmt: 'percent', dec: 0 });
@@ -64,7 +65,7 @@ export function sampleWorkbook() {
   put(budget, `E${totalRow}`, `=IF(B${totalRow}=0,0,C${totalRow}/B${totalRow})`, { fmt: 'percent', dec: 0, bold: true });
 
   put(budget, `A${totalRow + 2}`, 'Income', { bold: true });
-  put(budget, `B${totalRow + 2}`, '4200', { ...money, color: '#0a63f0' });
+  put(budget, `B${totalRow + 2}`, '4200', { ...money, color: C_0a63f0 });
   put(budget, `A${totalRow + 3}`, 'Left over');
   put(budget, `B${totalRow + 3}`, `=B${totalRow + 2}-C${totalRow}`, money);
   put(budget, `A${totalRow + 4}`, 'Biggest category');

@@ -4,6 +4,7 @@ import { Workbook } from '../src/core/workbook.js';
 import { openPrintDialog } from '../src/ui/printdialog.js';
 import { closeAllModals } from '../src/ui/modal.js';
 import * as S from '../src/core/selection.js';
+import { C_ff0000 } from '../src/tokens/colors.js';
 
 // A header or footer from Excel carries formatting codes (&"Arial,Bold", &14, &K colours, &B): the print sets them as
 // styles, but the preview drew them as text, "&"Arial,Bold"&14Quarterly report".
@@ -34,7 +35,7 @@ it('draws the formatting codes of a header and footer as the styles they name', 
   expect(drawn).toEqual(expect.arrayContaining(['Quarterly report', 'Draft', 'Page ', '1', ' of ']));
   const style = (text) => fonts.find(([t]) => t === text);
   expect(style('Quarterly report')[1]).toMatch(/^700 /);
-  expect(style('Draft')[2]).toBe('#ff0000');
+  expect(style('Draft')[2]).toBe(C_ff0000);
   expect(style('Page ')[1]).toMatch(/^700 /);
   expect(style(' of ')[1]).toMatch(/^400 /);
 });

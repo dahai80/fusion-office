@@ -4,6 +4,7 @@ import { nativeRoundTrip } from './helpers/linked-model-workbook.js';
 import { createDataModelEvaluation } from '../src/core/data-model-evaluate.js';
 import { Workbook } from '../src/core/workbook.js';
 import { commitNativePivotReports } from '../src/core/native-pivot-commit.js';
+import { C_abcdef } from '../src/tokens/colors.js';
 const MAIN = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const definition = (ref, name = 'Report') => `<pivotTableDefinition xmlns="${MAIN}" name="${name}"><location ref="${ref}"/></pivotTableDefinition>`;
 function fixture() {
@@ -29,9 +30,9 @@ it('commits multiple reports and rules as one undo step without touching unrelat
   wb.redo(); expect(wb.toJSON()).toEqual(after);
 });
 it('retains explicitly planned formatting on vacated cells', () => {
-  const { wb, updates } = fixture(); updates[0].cells[1].cell = { v: null, s: { bg: '#abcdef' } };
+  const { wb, updates } = fixture(); updates[0].cells[1].cell = { v: null, s: { bg: C_abcdef } };
   commitNativePivotReports(wb, updates);
-  expect(wb.getCell(wb.sheets[0].id, 2, 1).s.bg).toBe('#abcdef');
+  expect(wb.getCell(wb.sheets[0].id, 2, 1).s.bg).toBe(C_abcdef);
 });
 it.each(['sheet', 'range', 'merge', 'table', 'array', 'occupied', 'stale', 'duplicate', 'incomplete', 'vacated', 'bounds', 'identity', 'xml', 'xmlname', 'clone'])('refuses the complete batch before any write for %s', problem => {
   const { wb, updates } = fixture(), last = updates[1], sheet = wb.sheets[1];

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it } from 'vitest';
 import { cellsToHtml, parseHtmlClipboard } from '../src/core/clipboard.js';
+import { C_aabbcc, C_fedcba, C_ffeecc, C_ffffff } from '../src/tokens/colors.js';
 
 // Excel for Mac loses fills from otherwise identical HTML without these
 // boundaries. They delimit the complete table, as the HTML clipboard format
@@ -18,8 +19,8 @@ const fragment = html => {
 };
 
 it('bounds all rows, merged spans, typed values and private metadata in one clipboard fragment', () => {
-  const cells = [[{ v: 'Résumé 🟢', s: { bg: '#aabbcc' } }, null],
-    [{ v: 1.25, s: { bg: '#ffffff', fmt: 'number', dec: 2 } }, { f: 'A2*2' }]];
+  const cells = [[{ v: 'Résumé 🟢', s: { bg: C_aabbcc } }, null],
+    [{ v: 1.25, s: { bg: C_ffffff, fmt: 'number', dec: 2 } }, { f: 'A2*2' }]];
   const values = [['Résumé 🟢', null], [1.25, 2.5]];
   const html = cellsToHtml([['Résumé 🟢', ''], ['1.25', '2.5']], cells, null, values, { r: 0, c: 0 },
     { merges: [{ r1: 0, c1: 0, r2: 0, c2: 1 }], rows: [0, 1], cols: [0, 1] });
@@ -35,12 +36,12 @@ it('bounds all rows, merged spans, typed values and private metadata in one clip
 
 it('keeps apparent fills and unfilled cells within the same externally readable fragment', () => {
   const cells = [[{ v: 'Inherited' }, { v: 'Rule' }, { v: 'Clear', s: { bg: null } }]];
-  const html = cellsToHtml([['Inherited', 'Rule', 'Clear']], cells, [[null, { bg: '#ffeecc' }, null]], null, null,
+  const html = cellsToHtml([['Inherited', 'Rule', 'Clear']], cells, [[null, { bg: C_ffeecc }, null]], null, null,
     { styles: [[{ bg: '#123456' }, { bg: '#654321' }, { bg: null }]] });
   const body = fragment(html), doc = new DOMParser().parseFromString(body, 'text/html');
   for (const attr of [...doc.querySelector('table').attributes]) doc.querySelector('table').removeAttribute(attr.name);
   const back = parseHtmlClipboard(doc.body.innerHTML);
-  expect(back.rows[0].map(cell => cell.style?.bg ?? null)).toEqual(['#123456', '#ffeecc', null]);
+  expect(back.rows[0].map(cell => cell.style?.bg ?? null)).toEqual(['#123456', C_ffeecc, null]);
   expect(parseHtmlClipboard(html).cells).toEqual(cells);
 });
 
@@ -53,7 +54,7 @@ it('escapes marker-like cell text so it cannot truncate the clipboard fragment',
 });
 
 it('exports the default no-wrap behavior alongside explicit wrapping without changing private styles', () => {
-  const cells = [[{ v: 'Default' }, { v: 'Styled', s: { bg: '#fedcba' } },
+  const cells = [[{ v: 'Default' }, { v: 'Styled', s: { bg: C_fedcba } },
     { v: 'Explicit', s: { wrap: false } }, { v: 'Two\nlines', s: { wrap: true } }, null]];
   const html = cellsToHtml([['Default', 'Styled', 'Explicit', 'Two\nlines', '']], cells);
   const doc = new DOMParser().parseFromString(fragment(html), 'text/html');

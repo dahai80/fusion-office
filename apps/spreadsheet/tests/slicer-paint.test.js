@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { JSDOM } from 'jsdom';
 import { readSlicerPaint, resolveSlicerPaint, slicerGradientBackground } from '../src/core/slicer-paint.js';
 import { applySlicerPaint, slicerStatePaint } from '../src/ui/slicer-paint.js';
+import { C_0000ff, C_ff0000 } from '../src/tokens/colors.js';
 const ns = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const dxf = body => `<dxf xmlns="${ns}">${body}</dxf>`;
 const stops = '<stop position="0"><color rgb="FFFF0000"/></stop><stop position="1"><color rgb="FF0000FF"/></stop>';
@@ -15,7 +16,7 @@ it('resolves differential fonts, mixed borders, clears and theme colors without 
 });
 it.each([[0, 90], [90, 180], [180, 270], [270, 0], [-90, 0], [450, 180]])('converts native angle %s to CSS angle %s', (degree, css) => {
   const paint = read(`<fill><gradientFill degree="${degree}">${stops}</gradientFill></fill>`);
-  expect(slicerGradientBackground(paint.gradient, 160, 25)).toBe(`linear-gradient(${css}deg, #ff0000 0%, #0000ff 100%)`);
+  expect(slicerGradientBackground(paint.gradient, 160, 25)).toBe(`linear-gradient(${css}deg, ${C_ff0000} 0%, ${C_0000ff} 100%)`);
 });
 it('retains path convergence geometry and renders rectangular sides rather than an elliptical approximation', () => {
   const paint = read(`<fill><gradientFill type="path" left="0.2" right="0.7" top="0.1" bottom="0.8">${stops}</gradientFill></fill>`);

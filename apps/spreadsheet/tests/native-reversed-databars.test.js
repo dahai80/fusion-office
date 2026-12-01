@@ -3,7 +3,8 @@ import {dataBar} from '../src/core/condformat.js';
 import {Workbook} from '../src/core/workbook.js';
 import {workbookFromFile,workbookToXlsx} from '../src/core/io.js';
 import * as X from '../src/vendor/xlsx.mjs';
-const base={type:'databar',barMode:'extended',barMinLength:0,barMaxLength:100,barColor:'#638ec6'};
+import { C_638ec6, C_ff0000 } from '../src/tokens/colors.js';
+const base={type:'databar',barMode:'extended',barMinLength:0,barMaxLength:100,barColor:C_638ec6};
 // Axis-free extended bars interpolate in endpoint order, while signed
 // automatic/centered axes sort their bounds. Positive/mixed/negative controls.
 it.each([[0,100],[-60,20],[-100,-20]])('keeps axis-free descending bounds %s/%s', (lo,hi)=>{
@@ -15,7 +16,7 @@ it.each([[0,100],[-60,20],[-100,-20]])('keeps axis-free descending bounds %s/%s'
    const right=dataBar({...rule,barDirection:'rightToLeft'},value,hi,lo);
    expect(right.bar).toBeCloseTo(length,14);expect(right.barStart).toBeCloseTo(1-length,14);
    expect(dataBar(rule,value,hi,lo,true)).toEqual(right);
-   expect(paint.barColor).toBe(value<0?'#ff0000':'#638ec6');
+   expect(paint.barColor).toBe(value<0?C_ff0000:C_638ec6);
   }
  }
 });

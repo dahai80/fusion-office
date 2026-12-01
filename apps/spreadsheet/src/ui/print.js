@@ -53,6 +53,7 @@ import { textBoxEffectCss } from '../core/theme-effects.js';
 import { renderChartSvg, renderSparklineSvg, chartCornerRadius } from './chartsvg.js';
 import { paintCellFill } from './cell-fill.js';
 import { nativeFillOverridesNormal } from '../core/native-fill.js';
+import { C_fff, C_ffffff } from '../tokens/colors.js';
 
 const printFormatLayouts = new WeakMap();
 
@@ -379,7 +380,7 @@ export function supportsPageMarginBoxes() {
 function checkboxSvg(on, excel = false) {
   if (excel) return '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 13 13" role="img"'
     + ` aria-label="${on ? 'Checked' : 'Unchecked'}" style="vertical-align: middle; forced-color-adjust: none">`
-    + '<rect x="0.5" y="0.5" width="12" height="12" fill="#fff" stroke="#000"/>'
+    + '<rect x="0.5" y="0.5" width="12" height="12" fill="' + C_fff + '" stroke="#000"/>'
     + (on ? '<path d="M2 6 5 9 11 3" fill="none" stroke="#000" stroke-width="1.5"/>' : '') + '</svg>';
   const box = on
     ? '<rect x="1" y="1" width="13" height="13" rx="3.5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5"/>'
@@ -940,7 +941,7 @@ export function buildPrintTable(wb, sheetId, opts = {}) {
         if (ink) td.style.color = fontColorCss(ink);
         // A cell's own fill paints over its table's coat, as on screen; a rule's fill paints over both.
         const bg = cf?.bg && !(nativeFillOverridesNormal(st, wb.nativeNormalFill) && cf.coat) ? cf.bg : st.bg;
-        if (bg || wb.nativeDefaultCellFormat?.style.bg || cf?.bg && cf.coat) paintCellFill(td, bg, wb.nativeDefaultCellFormat?.style.bg ? '#ffffff' : null);
+        if (bg || wb.nativeDefaultCellFormat?.style.bg || cf?.bg && cf.coat) paintCellFill(td, bg, wb.nativeDefaultCellFormat?.style.bg ? C_ffffff : null);
         if (cf?.bar != null) {
           paintDataBar(td, cf);
         }

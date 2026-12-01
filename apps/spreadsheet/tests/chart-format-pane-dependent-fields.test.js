@@ -6,6 +6,7 @@ import { Doc } from '../src/lib/doc.js';
 import { closeAllModals } from '../src/ui/modal.js';
 import { closeMenu } from '../src/ui/menu.js';
 import { newExcelChart } from '../src/core/chart-subtypes.js';
+import { C_4472c4 } from '../src/tokens/colors.js';
 
 let view;
 beforeEach(() => {
@@ -39,7 +40,7 @@ it('shows the colour of a Solid fill picked in the Format pane at once, the fill
   fill.focus();
   expect(pane.querySelector('input[aria-label="Fill Color"]')).toBeNull();
   fill.value = 'solid'; fill.dispatchEvent(new Event('change')); await flush();
-  expect(chart().appearance.plotFill).toBe('#4472c4');
+  expect(chart().appearance.plotFill).toBe(C_4472c4);
   expect(pane.querySelector('input[aria-label="Fill Color"]')).not.toBeNull();
   expect(document.activeElement).toBe(pane.querySelector('select[aria-label="Fill"]'));
 });

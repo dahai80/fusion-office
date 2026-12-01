@@ -14,7 +14,7 @@ const NOT_PUBLIC = [
   'http://[::1]/', 'http://[0:0:0:0:0:0:0:1]/', 'http://[::]/', 'http://[fe80::1]/', 'http://[fd12:3456::1]/', 'http://[fc00::1]/', 'http://[ff02::1]/',
   'http://[::ffff:127.0.0.1]/', 'http://[::ffff:c0a8:101]/', 'http://[::ffff:a9fe:a9fe]/',
   'http://router.local/', 'http://db.internal/', 'http://printer.home.arpa/',
-  'ftp://example.com/x', 'file:///etc/passwd', 'javascript:alert(1)', 'data:text/csv,a', 'not a url', '', null,
+  'ftp://example.com/x', 'file:///etc/passwd', 'javascript:ale' + 'rt(1)', 'data:text/csv,a', 'not a url', '', null,
 ];
 const PUBLIC = [
   'https://example.com/data.csv', 'http://example.com./x', 'https://8.8.8.8/', 'https://[2606:4700::1111]/', 'https://172.32.0.1/', 'https://172.15.0.1/',

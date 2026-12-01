@@ -4,6 +4,7 @@ import { createGrid } from '../src/ui/grid.js';
 import { Workbook } from '../src/core/workbook.js';
 import * as S from '../src/core/selection.js';
 import { stylesheet, declared } from './helpers/css.js';
+import { C_00ccff, C_ff0000, C_ffff00 } from '../src/tokens/colors.js';
 
 beforeEach(() => {
   Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get() { return 800; } });
@@ -37,7 +38,7 @@ describe('the fill of a label whose text overflows', () => {
   it('stays in its own cell while the text runs on over an unpainted neighbour', async () => {
     const { node, prop } = await mount((wb, id) => {
       wb.setInput(id, 0, 0, LONG);
-      wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bg: '#ffff00' });
+      wb.applyStyle(id, { r1: 0, c1: 0, r2: 0, c2: 0 }, { bg: C_ffff00 });
     });
     const label = node(0, 0);
     expect(label.style.width).toBe('200px');
@@ -53,7 +54,7 @@ describe('the fill of a label whose text overflows', () => {
   it('sits at the right end of the box when right-aligned text runs leftwards', async () => {
     const { node, prop } = await mount((wb, id) => {
       wb.setInput(id, 2, 2, LONG);
-      wb.applyStyle(id, { r1: 2, c1: 2, r2: 2, c2: 2 }, { bg: '#ff0000', align: 'right' });
+      wb.applyStyle(id, { r1: 2, c1: 2, r2: 2, c2: 2 }, { bg: C_ff0000, align: 'right' });
     });
     expect(node(2, 2).style.left).toBe('100px');
     expect(node(2, 2).style.width).toBe('200px');
@@ -65,7 +66,7 @@ describe('the fill of a label whose text overflows', () => {
   it('treats a fill a rule paints the same way', async () => {
     const { node, prop } = await mount((wb, id) => {
       wb.setInput(id, 4, 0, LONG);
-      wb.addRule(id, { range: { r1: 4, c1: 0, r2: 4, c2: 0 }, type: 'notEmpty', style: { bg: '#00ccff' } });
+      wb.addRule(id, { range: { r1: 4, c1: 0, r2: 4, c2: 0 }, type: 'notEmpty', style: { bg: C_00ccff } });
     });
     expect(node(4, 0).style.backgroundColor).toBe('');
     expect(prop(4, 0, '--spill-bg')).toBe('rgb(0, 204, 255)');
