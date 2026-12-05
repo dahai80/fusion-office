@@ -1,4 +1,4 @@
-import { HIGHLIGHT_YELLOW, SHAPE_RED, MARKUP_GREEN, MARKUP_RED, REDACT_RED, WHITE } from './tokens/colors.js';
+import { HIGHLIGHT_YELLOW, SHAPE_RED, MARKUP_GREEN, MARKUP_RED, REDACT_RED, WHITE, INK } from './tokens/colors.js';
 import * as pdfjs from 'pdfjs-dist';
 import workerUrl from 'virtual:pdf-worker-url';
 import { PDFDocument } from 'pdf-lib';
