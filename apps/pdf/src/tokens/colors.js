@@ -5,6 +5,10 @@
  */
 
 export const WHITE = '#ffffff';
+/** Annotation ink (text markup + pencil): the pre-#79 near-black. Referenced
+ * as toolColors.mark in editor.js — a missing name here threw
+ * "INK is not defined" and left the sample PDF unopenable (#81 regression). */
+export const INK = '#111111';
 export const SHORT_WHITE = '#fff';
 export const GREY_BORDER = '#ccc';
 export const GREY_LINE = '#ddd';
