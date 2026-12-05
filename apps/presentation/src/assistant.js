@@ -23,10 +23,14 @@ import {
 import { TOOLS, TOOL_NAMES, changesDeck } from "./assistant-tools.js";
 import { newRolloutId } from "@fusion-office/ai-client";
 
-/** The model the assistant runs on, served by fusion-gateway. */
+/** The model the assistant runs on, served by fusion-gateway. Null (no
+ * VITE_FUSION_MODEL at build time) defers to the ai-client resolution chain:
+ * explicit picker choice, then the tenant policy's resolved model. Baking a
+ * concrete model id here sent an unservable MLX id straight to cloud
+ * gateways and 403'd every message (follow-up to issue #22). */
 export const AI_MODEL =
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_FUSION_MODEL) ||
-  "mlx-community/Qwen3.8-27B-8bit";
+  null;
 /** When the assistant asks before changing the deck. */
 export const APPROVAL_MODES = [
   { id: "always", label: "Ask before every change" },

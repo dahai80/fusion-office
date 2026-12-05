@@ -20,6 +20,15 @@ try {
     // No .env.local: builds run without baked defaults.
 }
 
+// A shell-mode build (FUSION_SHELL_BUILD=1, deployed behind the union shell)
+// must not bake a standalone model default: the tenant policy resolves the
+// model at runtime, and a baked id that the cloud gateway cannot serve is
+// sent explicitly and 403s every message (issue #22 family).
+if (process.env.FUSION_SHELL_BUILD) {
+    delete process.env.VITE_FUSION_MODEL;
+    console.log('[build] shell build: VITE_FUSION_MODEL stripped, model resolves from tenant policy');
+}
+
 // Issue #23: the baked key rides in every standalone bundle, extractable by
 // anyone who downloads it. The admin key (also web_shell.admin_key) is
 // unlimited (rpm/tpm 0), so baking it hands out the master credential —

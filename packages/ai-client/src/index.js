@@ -12,7 +12,10 @@ const DEV_PROXY = env.DEV ? '/__fusion_gateway' : null
 const DEFAULTS = {
     baseUrl: env.VITE_FUSION_GATEWAY_URL || DEV_PROXY || 'http://127.0.0.1:11432',
     apiKey: env.VITE_FUSION_GATEWAY_KEY || '',
-    defaultModel: env.VITE_FUSION_MODEL || 'mlx-community/Qwen3.8-27B-8bit',
+    // No baked model id: a hardcoded MLX id is unservable on cloud gateways
+    // and, sent explicitly, bypasses the policy clamp (issue #22 follow-up).
+    // Standalone/dev sets VITE_FUSION_MODEL; the shell resolves via policy.
+    defaultModel: env.VITE_FUSION_MODEL || '',
     timeoutMs: 300000,
 }
 
