@@ -258,6 +258,14 @@ file; the only write is a bookmark).
   on every chat request (inert until the gateway adopts it — tracked upstream), so
   the gateway tap's records and the app-reported outcomes can be joined per turn;
   documents reports `user_edited` when the user undoes a turn's changes.
+  Task-efficiency integration (issue #88): the non-stream fallback request
+  carries the same `X-Fusion-Rollout-Id`; `chatStreamEvents` yields a final
+  `{type: 'usage', usage: {completion_tokens}}` event (summed across the
+  turn's rounds by the agent loop, `'unknown'` — never zero — on an aborted
+  stream or a missing usage chunk) and outcome records carry it as
+  `outcome.usage`; a replay of an editing intent mints a fresh `rollout_id`
+  and counts as a new attempt, and the registry `task_id` stays distinct
+  from the execution id.
 - Documents: the assistant pane (`src/views/assistant-pane.js`) drives
   `src/lib/assistant-tools.js` over the canvas engine: read, find, insert, replace the
   selection (asks approval), format, insert a table or page break, add a link. Each tool

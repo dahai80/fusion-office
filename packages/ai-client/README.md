@@ -46,9 +46,14 @@ only works inside this monorepo.
 
 - `chat(opts)` — one completion, JSON in / JSON out.
 - `chatStream(opts, onDelta)` — streaming text deltas.
-- `chatStreamEvents(opts)` — async iterator of `{ type: 'text', text }` and
-  `{ type: 'tool', id, name, input }` events; falls back to one non-streaming
-  request when the relay drops tool-call deltas.
+- `chatStreamEvents(opts)` — async iterator of `{ type: 'text', text }`,
+  `{ type: 'tool', id, name, input }` and a final `{ type: 'usage', usage }`
+  event; falls back to one non-streaming request when the relay drops
+  tool-call deltas. Every request carries `X-Fusion-Rollout-Id` when
+  `opts.rolloutId` is set, the non-streaming fallback included (issue #88).
+  `usage.completion_tokens` is the gateway-reported count, or the string
+  `'unknown'` when the stream was aborted or sent no usage chunk — never
+  zero, so a task bill can show a `≥` lower bound instead of a free call.
 - `jsonChat(opts, retries)` — JSON-mode chat with parse retries.
 - `listModels()`, `ensureModelLoaded(modelId)` — gateway model plane.
 - `isConfigured()`, `configure(overrides)`, `getConfig()`.
@@ -59,8 +64,12 @@ only works inside this monorepo.
   `src/agent.js` and the office apps' `*-tools` modules for schemas.
 - `createOutcomeReporter({ app, endpoint, taskId, contentMode })` —
   fire-and-forget rollout-tap outcome records (schema v1, optional
-  `outcome.task_id`) to office-api's `POST /v1/outcomes`
-  (default endpoint `http://127.0.0.1:11492/v1/outcomes`).
+  `outcome.task_id`, optional `outcome.usage` with `completion_tokens` as a
+  count or `'unknown'`) to office-api's `POST /v1/outcomes`
+  (default endpoint `http://127.0.0.1:11492/v1/outcomes`). The registry
+  `task_id` tags the office task the run belongs to and is never the
+  execution id; a replay of the same editing intent mints a fresh
+  `rollout_id` and counts as a new attempt.
 - `resolvedModel` chain: explicit `opts.model`, per-app picker
   (`fusion-office.ai-model` localStorage), shell handoff
   (`fusion.shell.model`), gateway model policy (`/api/v1/shell/model-policy`,

@@ -156,4 +156,31 @@ describe('outcome reporter', () => {
 
         expect(recordOf(fetchImpl).outcome).not.toHaveProperty('task_id');
     });
+
+    it('carries reported usage on the outcome (#88)', () => {
+        const fetchImpl = vi.fn().mockResolvedValue({ ok: true });
+        const reporter = createOutcomeReporter({ app: 'documents', fetchImpl });
+
+        reporter.report({ signal: 'task_success', rolloutId: 'ro-x:e1', usage: { completion_tokens: 240 } });
+
+        expect(recordOf(fetchImpl).outcome.usage).toEqual({ completion_tokens: 240 });
+    });
+
+    it('carries unknown usage for an aborted stream, never zero (#88)', () => {
+        const fetchImpl = vi.fn().mockResolvedValue({ ok: true });
+        const reporter = createOutcomeReporter({ app: 'documents', fetchImpl });
+
+        reporter.report({ signal: 'error', rolloutId: 'ro-x:e1', usage: { completion_tokens: 'unknown' } });
+
+        expect(recordOf(fetchImpl).outcome.usage).toEqual({ completion_tokens: 'unknown' });
+    });
+
+    it('drops zero usage: an unreported count must not read as a free call (#88)', () => {
+        const fetchImpl = vi.fn().mockResolvedValue({ ok: true });
+        const reporter = createOutcomeReporter({ app: 'documents', fetchImpl });
+
+        reporter.report({ signal: 'task_success', rolloutId: 'ro-x:e1', usage: { completion_tokens: 0 } });
+
+        expect(recordOf(fetchImpl).outcome).not.toHaveProperty('usage');
+    });
 });

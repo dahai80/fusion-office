@@ -184,6 +184,30 @@ def test_record_without_task_tag_stays_valid(client: TestClient, sink: Path) -> 
     assert response.status_code == 202
 
 
+def test_usage_bearing_record_is_accepted_and_stored(client: TestClient, sink: Path) -> None:
+    payload = record()
+    payload["outcome"]["usage"] = {"completion_tokens": 240}
+
+    assert validate_record(payload) is None
+    response = client.post("/v1/outcomes", json=payload)
+
+    assert response.status_code == 202
+    stored = json.loads(sink.read_text(encoding="utf-8").splitlines()[0])
+    assert stored["outcome"]["usage"] == {"completion_tokens": 240}
+
+
+def test_unknown_usage_survives_the_sink_verbatim(client: TestClient, sink: Path) -> None:
+    payload = record()
+    payload["outcome"]["usage"] = {"completion_tokens": "unknown"}
+
+    assert validate_record(payload) is None
+    response = client.post("/v1/outcomes", json=payload)
+
+    assert response.status_code == 202
+    stored = json.loads(sink.read_text(encoding="utf-8").splitlines()[0])
+    assert stored["outcome"]["usage"] == {"completion_tokens": "unknown"}
+
+
 def test_grep_sink_matches_json_lines_as_records(tmp_path: Path) -> None:
     sink = write_sink(
         tmp_path / "rollout-outcomes.jsonl",

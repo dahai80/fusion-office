@@ -57,12 +57,19 @@ export function createOutcomeReporter({ app, taskId, endpoint = 'http://127.0.0.
     let warned = 0;
     const defaultTaskId = resolveTaskId(taskId);
 
-    function buildRecord({ signal, detail, model, messages = [], rolloutId, taskId: reportTaskId }) {
+    function buildRecord({ signal, detail, model, messages = [], rolloutId, taskId: reportTaskId, usage }) {
         const maxMessages = contentMode === 'raw' ? RAW_MAX_MESSAGES : REDACT_MAX_MESSAGES;
         const shape = contentMode === 'raw' ? rawContent : redactContent;
         const outcome = { signal, score: outcomeScore(signal), ...(detail ? { detail: String(detail).slice(0, 500) } : {}) };
         const taskTag = resolveTaskId(reportTaskId) || defaultTaskId;
         if (taskTag) outcome.task_id = taskTag;
+        // Issue #88: real token usage when the gateway reported it; an aborted
+        // stream reports 'unknown' so the task bill shows a `≥` bound instead
+        // of misreading the attempt as free. The registry task_id (#59) stays
+        // a separate field — it is not the execution id and never carries usage.
+        if (usage && (usage.completion_tokens === 'unknown' || (Number.isFinite(usage.completion_tokens) && usage.completion_tokens > 0))) {
+            outcome.usage = { completion_tokens: usage.completion_tokens };
+        }
         const record = {
             schema_version: 1,
             rollout_id: rolloutId || newRolloutId(),
@@ -79,7 +86,7 @@ export function createOutcomeReporter({ app, taskId, endpoint = 'http://127.0.0.
      * Emit one outcome. Idempotent per rolloutId, never throws, never blocks:
      * the caller awaits nothing and a failed POST only logs.
      */
-    function report({ signal, detail, model, messages = [], rolloutId, taskId } = {}) {
+    function report({ signal, detail, model, messages = [], rolloutId, taskId, usage } = {}) {
         if (!Object.prototype.hasOwnProperty.call(OUTCOME_SIGNALS, signal)) {
             console.warn(`[ai-client] dropped unknown outcome signal "${signal}"`);
             return;
@@ -90,7 +97,7 @@ export function createOutcomeReporter({ app, taskId, endpoint = 'http://127.0.0.
             for (const id of reported) { reported.delete(id); if (reported.size <= 250) break; }
         }
         if (!fetchImpl) return;
-        const record = buildRecord({ signal, detail, model, messages, rolloutId, taskId });
+        const record = buildRecord({ signal, detail, model, messages, rolloutId, taskId, usage });
         try {
             Promise.resolve(fetchImpl(endpoint, {
                 method: 'POST',

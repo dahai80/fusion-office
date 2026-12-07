@@ -281,12 +281,15 @@ export async function chatStream(opts, onDelta) {
 
 /** One non-streaming chat, yielded in the same event shape as the stream:
  *  text first, then the message's tool calls. The empty-stream fallback uses
- *  it, and it is the shape every event consumer already understands. */
-async function* nonStreamEvents(body) {
+ *  it, and it is the shape every event consumer already understands. The
+ *  rollout id rides along (#88): the fallback is the same model call the tap
+ *  already saw streamed, so its record must carry the same identity. */
+async function* nonStreamEvents(body, rolloutId) {
     warnStaticKey()
     const res = await fetch(baseUrlFor() + chatPath(), fetchOpts({
         method: 'POST',
         body: JSON.stringify({ ...body, stream: false }),
+        headers: rolloutHeaders(rolloutId),
     }))
     if (!res.ok) {
         const text = await res.text().catch(() => '')
@@ -404,7 +407,7 @@ export async function* chatStreamEvents(opts) {
         // shows the model really did answer in prose.
         if (opts.tools && opts.tools.length && calls.size === 0 && completionTokens > 0 && full.length < 400) {
             let sawTool = false
-            for await (const part of nonStreamEvents(body)) {
+            for await (const part of nonStreamEvents(body, opts.rolloutId)) {
                 if (part.type === 'tool') {
                     sawTool = true
                     toolCount++
@@ -416,6 +419,7 @@ export async function* chatStreamEvents(opts) {
             }
             if (sawTool || !full) {
                 log('ai', 'chatStreamEvents recovered from a dropped tool call', toolCount + ' tools')
+                yield { type: 'usage', usage: { completion_tokens: completionTokens > 0 ? completionTokens : 'unknown' } }
                 return
             }
             log('ai', 'chatStreamEvents stream ended in prose; keeping it')
@@ -432,10 +436,18 @@ export async function* chatStreamEvents(opts) {
             toolCount++
             yield { type: 'tool', id: call.id, name: call.name, input }
         }
+        // Issue #88: the turn's completion-token count rides as a final event
+        // so the outcome record can carry real usage. When the gateway sent
+        // no usage chunk the count is unknown — never zero, which would read
+        // as a free call in the task bill.
+        yield { type: 'usage', usage: { completion_tokens: completionTokens > 0 ? completionTokens : 'unknown' } }
         log('ai', 'chatStreamEvents done', full.length + ' chars', toolCount + ' tools')
     } catch (err) {
         if (err && (err.name === 'AbortError' || /aborted/i.test(String(err?.message)))) {
             logError('ai', 'chatStreamEvents aborted by idle timeout')
+            // Issue #88: an aborted stream may still have spent tokens the
+            // tap cannot attribute, so usage is unknown, never zero.
+            yield { type: 'usage', usage: { completion_tokens: 'unknown' } }
             throw new Error('The model stopped replying mid-answer, so the request was aborted. Try again; if it keeps happening, ask for smaller steps or pick a faster model.')
         }
         throw err
