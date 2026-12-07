@@ -257,3 +257,45 @@ describe('createAgent execution-level selection (#57/#68)', () => {
         expect(turnEnd.detail).toContain('agreement=false');
     });
 });
+
+describe('createAgent usage reporting (#88)', () => {
+    function agentWithUsage(chat, outcomes) {
+        return createAgent({
+            chat,
+            tools: [{ type: 'function', function: { name: 'replace_selection' } }],
+            runTool: () => ({ ok: true, changed: true, content: 'Done.' }),
+            describe: () => ({ label: 'Replaced the selection', destructive: true }),
+            changes: () => true,
+            approve: async () => true,
+            outcomes,
+        });
+    }
+
+    it('sums the rounds usage into the turn-end outcome', async () => {
+        let round = 0;
+        const chat = async function* () {
+            round++;
+            if (round === 1) yield { type: 'tool', id: 'c1', name: 'replace_selection', input: { text: 'hi' } };
+            yield { type: 'text', text: 'done' };
+            yield { type: 'usage', usage: { completion_tokens: round === 1 ? 40 : 60 } };
+        };
+        const reporter = { report: (call) => reporter.reports.push(call), reports: [] };
+        await agentWithUsage(chat, reporter).send('change something');
+        const turnEnd = reporter.reports.find(r => r.signal === 'task_success');
+        expect(turnEnd.usage).toEqual({ completion_tokens: 100 });
+    });
+
+    it('marks the turn usage unknown when one round reports unknown', async () => {
+        let round = 0;
+        const chat = async function* () {
+            round++;
+            if (round === 1) yield { type: 'tool', id: 'c1', name: 'replace_selection', input: { text: 'hi' } };
+            yield { type: 'text', text: 'done' };
+            yield { type: 'usage', usage: { completion_tokens: round === 1 ? 'unknown' : 60 } };
+        };
+        const reporter = { report: (call) => reporter.reports.push(call), reports: [] };
+        await agentWithUsage(chat, reporter).send('change something');
+        const turnEnd = reporter.reports.find(r => r.signal === 'task_success');
+        expect(turnEnd.usage).toEqual({ completion_tokens: 'unknown' });
+    });
+});

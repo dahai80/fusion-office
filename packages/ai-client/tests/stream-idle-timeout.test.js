@@ -50,6 +50,17 @@ describe('chatStreamEvents idle timeout', () => {
         expect(parts.length).toBeLessThan(2);
     });
 
+    it('reports unknown usage, never zero, when an aborted stream is cut off (#88)', async () => {
+        vi.stubGlobal('fetch', vi.fn(async (url, init) => sseResponse([textChunk('a'), textChunk('b')], 500, init.signal)));
+        const parts = [];
+        await expect(async () => {
+            for await (const part of chatStreamEvents({ messages: [{ role: 'user', content: 'hi' }], timeoutMs: 100 })) {
+                parts.push(part);
+            }
+        }).rejects.toThrow();
+        expect(parts).toContainEqual({ type: 'usage', usage: { completion_tokens: 'unknown' } });
+    });
+
     it('aborts even when keepalive comments keep arriving without real events (#26)', async () => {
         const encoder = new TextEncoder();
         const abort = new AbortController();

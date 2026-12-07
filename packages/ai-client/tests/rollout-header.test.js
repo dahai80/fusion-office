@@ -42,7 +42,7 @@ describe('X-Fusion-Rollout-Id correlation header (issue #38)', () => {
             { choices: [{ delta: { content: 'hi' } }] },
         ]));
         const events = chatStreamEvents({ messages: [{ role: 'user', content: 'hi' }], rolloutId: 'ro-abc1234567890abc' });
-        for await (const part of events) expect(part.type).toBe('text');
+        for await (const part of events) expect(['text', 'usage']).toContain(part.type);
         const headers = globalThis.fetch.mock.calls[0][1].headers;
         expect(headers['X-Fusion-Rollout-Id']).toBe('ro-abc1234567890abc');
     });

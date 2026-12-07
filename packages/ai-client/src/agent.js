@@ -115,10 +115,20 @@ export function createAgent({ chat, tools = [], runTool, describe = () => ({}), 
         // app-reported outcomes for the same agent turn.
         const rolloutId = newRolloutId();
         let eventSeq = 0;
+        // Issue #88: usage seen across this turn's rounds, summed while every
+        // round reported a count; one unknown round makes the whole turn
+        // unknown, so the task bill shows a lower bound instead of a fake total.
+        let usage = null;
+        const mergeUsage = (acc, next) => {
+            if (!next) return acc;
+            if (!acc) return { ...next };
+            const a = acc.completion_tokens, b = next.completion_tokens;
+            return { completion_tokens: (a === 'unknown' || b === 'unknown') ? 'unknown' : a + b };
+        };
         const transcriptForOutcome = () => transcript.map(m => ({ role: m.role, content: typeof m.content === 'string' ? m.content : '' }));
         const report = (signal, detail) => {
             if (!outcomes) return;
-            try { outcomes.report({ signal, detail, model, messages: transcriptForOutcome(), rolloutId: `${rolloutId}:e${++eventSeq}` }); } catch { /* reporting must not stop the turn */ }
+            try { outcomes.report({ signal, detail, model, messages: transcriptForOutcome(), rolloutId: `${rolloutId}:e${++eventSeq}`, usage }); } catch { /* reporting must not stop the turn */ }
         };
         transcript.push({ role: 'user', content: userContent(text, snapshot()) });
         try {
@@ -135,6 +145,7 @@ export function createAgent({ chat, tools = [], runTool, describe = () => ({}), 
                     const part = next.value;
                     if (part?.type === 'text' && part.text) { said += part.text; emit({ type: 'text', text: part.text }); }
                     else if (part?.type === 'tool') calls.push({ id: part.id || newId(), name: String(part.name || ''), input: part.input && typeof part.input === 'object' ? part.input : {} });
+                    else if (part?.type === 'usage') usage = mergeUsage(usage, part.usage);
                 }
                 if (run.stopped) {
                     if (said.trim()) transcript.push({ role: 'assistant', content: said });
