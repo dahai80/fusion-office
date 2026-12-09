@@ -14,6 +14,8 @@ from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.worksheet import Worksheet
 
+from .markdown import parse_blocks
+
 log = logging.getLogger(__name__)
 
 CellValue = str | int | float | bool | None
@@ -275,3 +277,60 @@ def sketch_workbook(content: bytes) -> dict[str, Any]:
     finally:
         workbook.close()
     return {"sheets": sheets}
+
+
+def _safe_sheet_name(name: str, used: set[str]) -> str:
+    cleaned = re.sub(r"[\[\]:*?/\\]", "_", name).strip() or "Sheet"
+    cleaned = cleaned[:31]
+    base = cleaned
+    n = 2
+    while cleaned.lower() in used:
+        suffix = f"~{n}"
+        cleaned = base[: 31 - len(suffix)] + suffix
+        n += 1
+    used.add(cleaned.lower())
+    return cleaned
+
+
+def _coerce_cell(text: str) -> Any:
+    # Markdown table cells are strings; coerce back to numbers on write-back
+    # so xlsx round-trips keep numeric types (office_ingest parity).
+    stripped = text.strip()
+    if not stripped:
+        return ""
+    try:
+        return int(stripped)
+    except ValueError:
+        pass
+    try:
+        return float(stripped)
+    except ValueError:
+        return text
+
+
+def write_workbook_from_markdown(markdown: str) -> bytes:
+    # W2 (#32): markdown -> xlsx write-back. Headings become worksheets,
+    # paragraphs single-cell rows, markdown tables typed rows. Symmetric with
+    # parse-side sketch/parse semantics used by section_index (xlsx=sheets).
+    from openpyxl import Workbook
+
+    workbook = Workbook()
+    workbook.remove(workbook.active)
+    used: set[str] = set()
+    current: Worksheet | None = None
+    for block in parse_blocks(markdown):
+        if block["kind"] == "heading":
+            current = workbook.create_sheet(_safe_sheet_name(block["text"], used))
+        elif current is None:
+            current = workbook.create_sheet(_safe_sheet_name("Sheet1", used))
+        elif block["kind"] == "para":
+            current.append([block["text"]])
+        else:
+            for row in block["rows"]:
+                current.append([_coerce_cell(c) for c in row])
+    if not workbook.worksheets:
+        workbook.create_sheet("Sheet1")
+    buf = BytesIO()
+    workbook.save(buf)
+    log.info("wrote xlsx from markdown: %d sheets", len(workbook.worksheets))
+    return buf.getvalue()
