@@ -65,6 +65,7 @@ def test_extract_sections_docx_sync(client: TestClient) -> None:
     assert ["Q3 Review", "Risks"] in paths
     risks = next(s for s in body["sections"] if s["heading_path"] == ["Q3 Review", "Risks"])
     assert "Single supplier dependency." in risks["markdown"]
+    assert "## Risks" in body["markdown"]
 
 
 def test_extract_sections_xlsx_sections_are_sheets(client: TestClient) -> None:

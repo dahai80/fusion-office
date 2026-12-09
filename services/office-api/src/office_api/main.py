@@ -213,8 +213,25 @@ async def docx_parse(
     return JSONResponse(parsed)
 
 
+async def _mirror_headers(
+    request: Request, fmt: str, markdown: str, filename: str
+) -> dict[str, str]:
+    # W3 write-through: push the markdown source into artifacts-engine and
+    # expose the artifact id on the response. Best-effort; failure logs only.
+    from .mirror import mirror_write
+
+    tenant = request.headers.get("X-Tenant-Id", "")
+    caller = request.headers.get("X-Caller-User-Id", "")
+    doc_sha = hashlib.sha256(markdown.encode("utf-8")).hexdigest()
+    artifact_id = await mirror_write(markdown, fmt, doc_sha, filename, tenant, caller)
+    if artifact_id:
+        return {"X-Office-Artifact-Id": artifact_id}
+    return {}
+
+
 @app.post("/v1/docx/write")
 async def docx_write(
+    request: Request,
     markdown: Annotated[str, Form()],
     artifact_mode: Annotated[str, Form()] = "",
 ) -> Response:
@@ -231,12 +248,14 @@ async def docx_write(
         "X-Office-Doc-SHA256": hashlib.sha256(written).hexdigest(),
         "Content-Disposition": 'attachment; filename="document.docx"',
     }
+    headers.update(await _mirror_headers(request, "docx", markdown, "document.docx"))
     log.info("wrote docx from markdown: %d bytes", len(written))
     return Response(content=written, media_type=DOCX_MIME, headers=headers)
 
 
 @app.post("/v1/xlsx/write")
 async def xlsx_write(
+    request: Request,
     markdown: Annotated[str, Form()],
     artifact_mode: Annotated[str, Form()] = "",
 ) -> Response:
@@ -254,6 +273,7 @@ async def xlsx_write(
         "X-Office-Doc-SHA256": hashlib.sha256(written).hexdigest(),
         "Content-Disposition": 'attachment; filename="workbook.xlsx"',
     }
+    headers.update(await _mirror_headers(request, "xlsx", markdown, "workbook.xlsx"))
     log.info("wrote xlsx from markdown: %d bytes", len(written))
     return Response(
         content=written,
@@ -314,7 +334,9 @@ async def ingest_extract_sections(
     if not stream:
         sections = list(iter_sections(markdown))
         log.info("ingest %s (%s): %d sections", filename, fmt, len(sections))
-        return JSONResponse({"sections": sections, "doc_sha256": doc_sha})
+        # markdown travels with the sync body so the artifacts-engine shadow
+        # mode can compare parse-level output byte-for-byte.
+        return JSONResponse({"sections": sections, "markdown": markdown, "doc_sha256": doc_sha})
 
     def ndjson() -> Iterator[bytes]:
         count = 0
@@ -356,6 +378,7 @@ async def pptx_parse(
 
 @app.post("/v1/pptx/write")
 async def pptx_write(
+    request: Request,
     file: Annotated[UploadFile | None, File()] = None,
     slides: Annotated[str, Form()] = "",
     format: Annotated[str, Form()] = "ops",
@@ -401,6 +424,10 @@ async def pptx_write(
         "Content-Disposition": 'attachment; filename="deck.pptx"',
         "X-Office-Slide-Count": str(slide_count),
     }
+    if format == "markdown":
+        # Ops mode has no markdown source to mirror; only markdown-mode writes
+        # carry a source of truth worth persisting to artifacts-engine.
+        headers.update(await _mirror_headers(request, "pptx", slides, "deck.pptx"))
     return Response(content=written, media_type=PPTX_MIME, headers=headers)
 
 
