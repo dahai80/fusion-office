@@ -419,6 +419,22 @@ python -m pytest tests -q
 - `GET /v1/graph` — 端点注册表之上的实体-工具图（#50，fusion-trainer#111
   CrossEnv）：节点为各端点及其消费/产出的工件类型，边为"产出→消费"的确定性
   连接（可重跑，不经 LLM），并带课程阶段；trainer 在边上合成跨应用任务。
+- 分节摄取（W1，#90）：`POST /v1/ingest/extract-sections` 接收
+  docx/xlsx/pptx 上传，返回分节内容——标题层级带确定性 `section_id`
+  （`sec_` + 标题路径与序号的 sha256）、完整 markdown 与 `doc_sha256`。
+  超过 50 MB 必须带 `stream=true`（NDJSON，每行一节，末行 `done` 汇总）；
+  硬上限 2 GB。
+- xlsx 回写（W2，#90）：`POST /v1/xlsx/write` 把 markdown 写成工作簿——
+  标题成为工作表，管道表成为数据行（数值强制转换），与 docx/pptx 写腿对称。
+- 确定性奖励打分（issue #91）：`POST /v1/rewards/check` 按规则列表对 xlsx
+  候选打分——28 条 `excel_answer_*` 取值规则与 10 条 `excel_cell_formula_*`
+  公式规则（规则名沿 OfficeRL 命名，arXiv 2612.13448，Apache-2.0；语义按
+  fusion-bench 任务族实现）。只给 pass/fail；完整性先行（打不开 = 0.0）；
+  `unsupported_rule`/`runtime_error` 响亮失败，绝不静默放行。bench（评测）
+  与 trainer（GRPO 奖励）共用同一打分器，消除测量与训练之间的语义漂移。
+- 直写镜像（W3，#90）：markdown 写出把源 markdown 推入 artifacts-engine
+  存储（幂等键 `{fmt}:{sha256}`），响应带 `X-Office-Artifact-Id`；引擎不可达
+  时降级为 WARNING——镜像失败从不打断写出本身。
 - 计划一致性选择（issue #57，SheetAlign arXiv 2611.26069）：documents、
   spreadsheet 与 pdf 的 agent 循环对写入类回合额外采样 2 次（temperature 0.7），比较
   各候选提出的工具计划（键序与顺序不敏感的签名；签名前先做标量规范化——

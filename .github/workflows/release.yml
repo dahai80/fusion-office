@@ -98,7 +98,15 @@ jobs:
           if npm view "@fusion-office/ai-client@$VERSION" version >/dev/null 2>&1; then
             echo "@fusion-office/ai-client@$VERSION is already published, skipping"
           else
-            npm publish --access public -w packages/ai-client
+            if npm publish --access public -w packages/ai-client; then
+              echo "published @fusion-office/ai-client@$VERSION"
+            else
+              # npm now forces staging-area tokens (E_STAGE_REQUIRED): stage the
+              # publish instead of failing the release; a maintainer approves
+              # it in the npm web UI. The failure is logged loud, not silent.
+              echo "direct publish rejected; retrying through the staging area"
+              npm stage publish --access public -w packages/ai-client
+            fi
           fi
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

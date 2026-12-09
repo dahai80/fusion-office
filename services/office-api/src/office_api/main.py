@@ -37,6 +37,7 @@ from .ingest import iter_sections, office_format, parse_office_markdown, validat
 from .markdown import parse_blocks, write_docx_from_markdown
 from .outcomes import append_record, default_sink, grep_sink, validate_record
 from .pptx import parse_deck, write_deck, write_deck_from_markdown
+from .rewards import score_rules
 from .xlsx import parse_workbook, sketch_workbook, write_workbook_from_markdown
 
 logging.basicConfig(
@@ -429,6 +430,48 @@ async def pptx_write(
         # carry a source of truth worth persisting to artifacts-engine.
         headers.update(await _mirror_headers(request, "pptx", slides, "deck.pptx"))
     return Response(content=written, media_type=PPTX_MIME, headers=headers)
+
+
+# Deterministic OOXML rule scorer (issue #91): fusion-bench (eval) and
+# fusion-trainer (GRPO reward) share this endpoint so reward semantics cannot
+# drift between measuring and training. Pass/fail only; integrity gates the
+# rule group. xlsx rule pack first; docx/pptx follow the same shape.
+REWARDS_MAX_RULES = get_env("FUSION_OFFICE_API_REWARDS_MAX_RULES", 256, cast=int)
+
+
+@app.post("/v1/rewards/check")
+async def rewards_check(
+    file: Annotated[UploadFile, File()],
+    fmt: Annotated[str, Form()] = "xlsx",
+    rules: Annotated[str, Form()] = "[]",
+    base_sha256: Annotated[str, Form()] = "",
+) -> JSONResponse:
+    if fmt != "xlsx":
+        # docx/pptx rule packs are not implemented yet (#91 v1 scope) — a
+        # silent score over an ungraded format would be worse than a 422.
+        raise HTTPException(status_code=422, detail="fmt must be 'xlsx' in v1")
+    try:
+        specs = json.loads(rules)
+    except json.JSONDecodeError as error:
+        raise HTTPException(status_code=422, detail=f"rules is not JSON: {error}") from error
+    if not isinstance(specs, list) or any(not isinstance(s, dict) for s in specs):
+        raise HTTPException(status_code=422, detail="rules must be a JSON array of objects")
+    if len(specs) > REWARDS_MAX_RULES:
+        raise HTTPException(status_code=422, detail=f"too many rules (max {REWARDS_MAX_RULES})")
+    content = await _read_limited(file)
+    if not content:
+        raise HTTPException(status_code=422, detail="empty file")
+    result = score_rules(content, specs)
+    if base_sha256:
+        result["base_sha256"] = base_sha256
+    log.info(
+        "rewards/check %s: %d rules, score=%.1f, integrity opens=%s",
+        file.filename,
+        len(specs),
+        result["score"],
+        result["integrity"]["opens"],
+    )
+    return JSONResponse(result)
 
 
 # App-reported outcome sink (#33): one JSONL file in the rollout-tap schema
