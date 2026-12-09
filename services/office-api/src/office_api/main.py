@@ -9,6 +9,7 @@ import json
 import logging
 import re
 import zipfile
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Annotated
 
@@ -16,7 +17,7 @@ import uvicorn
 from docx.opc.exceptions import PackageNotFoundError
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fusion_core.config import get_env, service_port
 from openpyxl.utils.exceptions import InvalidFileException
 from pptx.exc import PackageNotFoundError as PptxPackageNotFoundError
@@ -32,10 +33,11 @@ from .artifact import (
 )
 from .docx import fill_document, parse_document
 from .graph import derive_graph
+from .ingest import iter_sections, office_format, parse_office_markdown, validate_office
 from .markdown import parse_blocks, write_docx_from_markdown
 from .outcomes import append_record, default_sink, grep_sink, validate_record
 from .pptx import parse_deck, write_deck, write_deck_from_markdown
-from .xlsx import parse_workbook, sketch_workbook
+from .xlsx import parse_workbook, sketch_workbook, write_workbook_from_markdown
 
 logging.basicConfig(
     level=get_env("FUSION_OFFICE_API_LOG_LEVEL", "INFO"),
@@ -231,6 +233,99 @@ async def docx_write(
     }
     log.info("wrote docx from markdown: %d bytes", len(written))
     return Response(content=written, media_type=DOCX_MIME, headers=headers)
+
+
+@app.post("/v1/xlsx/write")
+async def xlsx_write(
+    markdown: Annotated[str, Form()],
+    artifact_mode: Annotated[str, Form()] = "",
+) -> Response:
+    # W2 (#32): markdown -> xlsx write-back so fusion-doc drops its export
+    # degradation branch. Symmetric with /v1/docx/write and /v1/pptx/write.
+    try:
+        written = write_workbook_from_markdown(markdown)
+    except (KeyError, ValueError) as error:
+        raise _invalid("xlsx", error) from error
+    if wants_envelope(artifact_mode):
+        preview = xlsx_preview_text(parse_workbook(written))
+        log.info("wrote xlsx from markdown: %d bytes (envelope)", len(written))
+        return JSONResponse(envelope("xlsx", "workbook.xlsx", written, preview))
+    headers: dict[str, str] = {
+        "X-Office-Doc-SHA256": hashlib.sha256(written).hexdigest(),
+        "Content-Disposition": 'attachment; filename="workbook.xlsx"',
+    }
+    log.info("wrote xlsx from markdown: %d bytes", len(written))
+    return Response(
+        content=written,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers=headers,
+    )
+
+
+# Ingest limits (consolidation plan 4.6): inputs above STREAM_FORCE_BYTES must
+# use stream=true; anything above HARD_CAP_BYTES is rejected outright.
+STREAM_FORCE_BYTES = get_env("FUSION_OFFICE_API_INGEST_STREAM_FORCE", 50 * 1024 * 1024, cast=int)
+INGEST_HARD_CAP_BYTES = get_env(
+    "FUSION_OFFICE_API_INGEST_HARD_CAP", 2 * 1024 * 1024 * 1024, cast=int
+)
+
+
+@app.post("/v1/ingest/extract-sections")
+async def ingest_extract_sections(
+    file: Annotated[UploadFile, File()],
+    stream: Annotated[bool, Form()] = False,
+) -> Response:
+    filename = file.filename or ""
+    try:
+        fmt = office_format(filename)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = await file.read(4 * 1024 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > INGEST_HARD_CAP_BYTES:
+            log.warning("ingest %s rejected: %d bytes over hard cap", filename, total)
+            raise HTTPException(status_code=413, detail="file over 2GB hard cap")
+        chunks.append(chunk)
+    content = b"".join(chunks)
+    if not content:
+        raise HTTPException(status_code=422, detail="empty file")
+    if total > STREAM_FORCE_BYTES and not stream:
+        log.info("ingest %s: %d bytes requires stream mode", filename, total)
+        raise HTTPException(
+            status_code=413,
+            detail="file over 50MB: retry with stream=true",
+        )
+    try:
+        validate_office(content, fmt)
+        markdown = parse_office_markdown(content, fmt)
+    except (
+        PackageNotFoundError,
+        PptxPackageNotFoundError,
+        zipfile.BadZipFile,
+        ValueError,
+    ) as error:
+        raise _invalid(fmt, error) from error
+    doc_sha = hashlib.sha256(content).hexdigest()
+    if not stream:
+        sections = list(iter_sections(markdown))
+        log.info("ingest %s (%s): %d sections", filename, fmt, len(sections))
+        return JSONResponse({"sections": sections, "doc_sha256": doc_sha})
+
+    def ndjson() -> Iterator[bytes]:
+        count = 0
+        for section in iter_sections(markdown):
+            count += 1
+            yield (json.dumps(section, ensure_ascii=False) + "\n").encode("utf-8")
+        summary = {"done": True, "section_count": count, "doc_sha256": doc_sha}
+        yield (json.dumps(summary, ensure_ascii=False) + "\n").encode("utf-8")
+        log.info("ingest stream %s (%s): %d sections", filename, fmt, count)
+
+    return StreamingResponse(ndjson(), media_type="application/x-ndjson")
 
 
 @app.post("/v1/pptx/parse")
