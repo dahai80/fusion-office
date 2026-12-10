@@ -20,6 +20,8 @@ in the consuming application (`dahai80/envipermit` is the first consumer).
 | POST | `/v1/pptx/write` | Optional multipart `file` (.pptx) + `slides` JSON → updated .pptx |
 | POST | `/v1/pptx/build` | Required multipart `template` (.pptx) + `slides` JSON (`layout?`, `title`, `body[]`, `notes?`) → new .pptx built on the template's masters/layouts (issue #95) |
 | POST | `/v1/xlsx/write` | `markdown` form field → .xlsx binary; headings become worksheets, pipe tables become rows (W2, #90) |
+| POST | `/v1/pdf/write` | `markdown` form field → .pdf binary via reportlab; CJK rides on the built-in STSong-Light CID font (issue #103) |
+| POST | `/v1/mppx/write` | `markdown` form field with a task pipe table → MS-Project XML interchange (MSPDI) binary; `.mpp` is closed-binary and out of scope (issue #103) |
 | POST | `/v1/ingest/extract-sections` | Multipart `file` (.docx/.xlsx/.pptx) → section-addressed ingest: `sections` + `markdown` + `doc_sha256`; `stream=true` switches to NDJSON; files over 50 MB require `stream=true` (W1, #90) |
 | POST | `/v1/rewards/check` | Multipart `file` (.xlsx) + `rules` JSON array → deterministic rule score `{results, integrity, score}` (issue #91) |
 | POST | `/v1/extract` | Multipart `file` (.pptx/.docx/.xlsx) → `{name, chars, truncated, outline, text, pages}` for chat-context reads; 10 MB cap, 50k-char text cap (issue #93) |
@@ -125,6 +127,18 @@ Responses:
   `ppt/generated-content/` ghost tree plus its content-type overrides are
   dropped — a plain python-pptx round-trip otherwise produces packages
   PowerPoint rejects; `/v1/pptx/write` runs the same sanitizer.
+- `/v1/pdf/write` + `/v1/mppx/write` (issue #103): the last two write-back
+  siblings. PDF mirrors the docx/xlsx markdown semantics — headings, body
+  paragraphs, pipe tables render through reportlab (A4, `STSong-Light`
+  CID font for CJK without shipping TTFs); the response is
+  `application/pdf` with `X-Office-Doc-SHA256` and the write-through
+  mirror. MSPDI accepts a task pipe table (recognized headers:
+  `task/任务`, `start/开始` as `YYYY-MM-DD`, `duration/工期` in days,
+  `deps/依赖` as predecessor numbers) and answers MS-Project XML
+  interchange (UID/ID/Name/Start/Duration/PredecessorLink, milestone on
+  0 days) — importable by Project/LibreOffice/Gantt tools; the closed
+  `.mpp` binary is honestly out of scope. Both support `artifact_mode`
+  (preview = the markdown source, there is no PDF/MSPDI reparse).
 - `/v1/docx/snapshot` is deferred to v0.2; consumers ship preview-less.
 - `/v1/pptx/*` round-trip is contract-tested: parse a deck, modify it, reparse
   and reopen it with python-pptx (`tests/test_pptx.py`).

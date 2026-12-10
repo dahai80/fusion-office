@@ -60,7 +60,10 @@ answer `{"ok", "artifact": {kind, name, size, sha256, preview}}` instead of raw
 bytes and parse endpoints add the same block describing the source upload; any
 other value keeps the default raw behavior. fusion-link maps the block to
 task-outcome `artifact_refs`. The consolidation legs (#90) make office-api the
-single OOXML front door: `/v1/ingest/extract-sections` (W1) answers
+single OOXML front door: `/v1/pdf/write` and `/v1/mppx/write` (issue #103)
+complete the write family — markdown → PDF via reportlab (CJK on the
+built-in STSong-Light CID font) and task tables → MS-Project XML
+interchange (the closed `.mpp` binary out of scope); `/v1/ingest/extract-sections` (W1) answers
 section-addressed content with deterministic `section_id`s over
 docx/xlsx/pptx (NDJSON streaming over 50 MB, 2 GB cap); `/v1/xlsx/write` (W2)
 is the markdown write-back leg; markdown-mode writes mirror the source into

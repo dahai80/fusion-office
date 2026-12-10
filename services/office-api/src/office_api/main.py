@@ -37,7 +37,9 @@ from .extract import UnsupportedFormat, detect_format, extract_text
 from .graph import derive_graph
 from .ingest import iter_sections, office_format, parse_office_markdown, validate_office
 from .markdown import parse_blocks, write_docx_from_markdown
+from .mppx_write import write_mppx_from_markdown
 from .outcomes import append_record, default_sink, grep_sink, validate_record
+from .pdf_write import write_pdf_from_markdown
 from .pptx import build_deck, parse_deck, write_deck, write_deck_from_markdown
 from .rewards import score_rules
 from .xlsx import parse_workbook, sketch_workbook, write_workbook_from_markdown
@@ -298,6 +300,54 @@ async def xlsx_write(
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers=headers,
     )
+
+
+# PDF + MS-Project write-back (issue #103): sibling formats of the markdown
+# write family. PDF renders through reportlab (CJK on the built-in
+# STSong-Light CID font); MSPDI is the open MS-Project XML interchange —
+# `.mpp` itself is a closed binary format and honestly out of reach.
+@app.post("/v1/pdf/write")
+async def pdf_write(
+    request: Request,
+    markdown: Annotated[str, Form()],
+    artifact_mode: Annotated[str, Form()] = "",
+) -> Response:
+    try:
+        written = write_pdf_from_markdown(markdown)
+    except (KeyError, ValueError) as error:
+        raise _invalid("pdf", error) from error
+    if wants_envelope(artifact_mode):
+        preview = markdown[:500]
+        log.info("wrote pdf from markdown: %d bytes (envelope)", len(written))
+        return JSONResponse(envelope("pdf", "document.pdf", written, preview))
+    headers: dict[str, str] = {
+        "X-Office-Doc-SHA256": hashlib.sha256(written).hexdigest(),
+        "Content-Disposition": 'attachment; filename="document.pdf"',
+    }
+    headers.update(await _mirror_headers(request, "pdf", markdown, "document.pdf"))
+    return Response(content=written, media_type="application/pdf", headers=headers)
+
+
+@app.post("/v1/mppx/write")
+async def mppx_write(
+    request: Request,
+    markdown: Annotated[str, Form()],
+    artifact_mode: Annotated[str, Form()] = "",
+) -> Response:
+    try:
+        written = write_mppx_from_markdown(markdown)
+    except (KeyError, ValueError) as error:
+        raise _invalid("mppx", error) from error
+    if wants_envelope(artifact_mode):
+        preview = markdown[:500]
+        log.info("wrote mppx from markdown: %d bytes (envelope)", len(written))
+        return JSONResponse(envelope("mppx", "project.xml", written, preview))
+    headers: dict[str, str] = {
+        "X-Office-Doc-SHA256": hashlib.sha256(written).hexdigest(),
+        "Content-Disposition": 'attachment; filename="project.xml"',
+    }
+    headers.update(await _mirror_headers(request, "mppx", markdown, "project.xml"))
+    return Response(content=written, media_type="application/xml", headers=headers)
 
 
 # Ingest limits (consolidation plan 4.6): inputs above STREAM_FORCE_BYTES must

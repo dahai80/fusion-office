@@ -508,6 +508,13 @@ contract in issue #1:
 - xlsx write-back (W2, #90): `POST /v1/xlsx/write` turns markdown into a
   workbook — headings become worksheets, pipe tables become rows with numeric
   coercion — symmetric with the docx/pptx write legs.
+- PDF and MS-Project write-back (issue #103): `POST /v1/pdf/write` renders
+  the same markdown contract (headings, paragraphs, pipe tables) into a real
+  PDF through reportlab, CJK riding on the built-in `STSong-Light` CID font
+  (no TTF assets to ship); `POST /v1/mppx/write` turns a task pipe table
+  into MS-Project XML interchange (MSPDI) that Project/LibreOffice/Gantt
+  tools import — the closed `.mpp` binary stays honestly out of scope. Both
+  carry `X-Office-Doc-SHA256`, the write-through mirror, and `artifact_mode`.
 - Deterministic reward scorer (issue #91): `POST /v1/rewards/check` grades an
   xlsx candidate against a JSON rule list (`{id, args}`) — 28 `excel_answer_*`
   value rules and 10 `excel_cell_formula_*` formula rules (rule ids follow the
