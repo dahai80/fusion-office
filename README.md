@@ -499,6 +499,27 @@ contract in issue #1:
   they consume and produce, edges join producers to consumers (deterministic,
   re-runnable — no LLM in the loop) and carry the curriculum stage; the trainer
   synthesizes cross-app tasks on the edges.
+- Section ingest (W1, #90): `POST /v1/ingest/extract-sections` takes a
+  docx/xlsx/pptx upload and answers section-addressed content — heading
+  hierarchy with deterministic `section_id` (`sec_` + sha256 of the heading
+  path and ordinal), the full markdown, and `doc_sha256`. Files over 50 MB
+  must pass `stream=true` (NDJSON, one section per line, a `done` summary
+  last); the hard cap is 2 GB.
+- xlsx write-back (W2, #90): `POST /v1/xlsx/write` turns markdown into a
+  workbook — headings become worksheets, pipe tables become rows with numeric
+  coercion — symmetric with the docx/pptx write legs.
+- Deterministic reward scorer (issue #91): `POST /v1/rewards/check` grades an
+  xlsx candidate against a JSON rule list (`{id, args}`) — 28 `excel_answer_*`
+  value rules and 10 `excel_cell_formula_*` formula rules (rule ids follow the
+  OfficeRL naming, arXiv 2612.13448, Apache-2.0; semantics implemented from
+  the fusion-bench task families). Pass/fail only; integrity gates the group
+  (unopenable = 0.0); `unsupported_rule`/`runtime_error` fail loud, never
+  silently pass. One scorer shared by fusion-bench (eval) and fusion-trainer
+  (GRPO reward) removes the drift risk between measuring and training.
+- Write-through mirror (W3, #90): markdown-mode writes push the markdown
+  source into the artifacts-engine store (idempotency key `{fmt}:{sha256}`),
+  stamp `X-Office-Artifact-Id` on the response, and degrade to a WARNING when
+  the engine is unreachable — the write itself never fails on mirror errors.
 - `GET /healthz`, `GET /readyz`.
 - Plan-consistency selection (issue #57, SheetAlign arXiv 2611.26069): the documents,
   spreadsheet, and pdf agent loops re-sample a write-class round 2 extra times at

@@ -59,7 +59,17 @@ cross-app task synthesis. Every document endpoint accepts an optional
 answer `{"ok", "artifact": {kind, name, size, sha256, preview}}` instead of raw
 bytes and parse endpoints add the same block describing the source upload; any
 other value keeps the default raw behavior. fusion-link maps the block to
-task-outcome `artifact_refs`.
+task-outcome `artifact_refs`. The consolidation legs (#90) make office-api the
+single OOXML front door: `/v1/ingest/extract-sections` (W1) answers
+section-addressed content with deterministic `section_id`s over
+docx/xlsx/pptx (NDJSON streaming over 50 MB, 2 GB cap); `/v1/xlsx/write` (W2)
+is the markdown write-back leg; markdown-mode writes mirror the source into
+artifacts-engine (W3, `X-Office-Artifact-Id`, fail-soft). `POST /v1/rewards/check`
+(issue #91) is the deterministic OOXML rule scorer — 28 `excel_answer_*` +
+10 `excel_cell_formula_*` xlsx rules (OfficeRL naming, arXiv 2612.13448,
+Apache-2.0; semantics from the fusion-bench families), pass/fail only,
+integrity-gated, `unsupported_rule`/`runtime_error` fail loud — shared by
+fusion-bench and fusion-trainer so reward semantics cannot drift.
 
 ## Repository Rules
 

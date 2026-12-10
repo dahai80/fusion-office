@@ -18,6 +18,9 @@ in the consuming application (`dahai80/envipermit` is the first consumer).
 | POST | `/v1/docx/write` | `markdown` form field → .docx binary (issue #35) |
 | POST | `/v1/pptx/parse` | Multipart `file` (.pptx) → slides with title, body lines, speaker notes |
 | POST | `/v1/pptx/write` | Optional multipart `file` (.pptx) + `slides` JSON → updated .pptx |
+| POST | `/v1/xlsx/write` | `markdown` form field → .xlsx binary; headings become worksheets, pipe tables become rows (W2, #90) |
+| POST | `/v1/ingest/extract-sections` | Multipart `file` (.docx/.xlsx/.pptx) → section-addressed ingest: `sections` + `markdown` + `doc_sha256`; `stream=true` switches to NDJSON; files over 50 MB require `stream=true` (W1, #90) |
+| POST | `/v1/rewards/check` | Multipart `file` (.xlsx) + `rules` JSON array → deterministic rule score `{results, integrity, score}` (issue #91) |
 | POST | `/v1/outcomes` | Rollout-tap outcome record (schema v1 or v2) appended to the JSONL sink |
 | GET | `/v1/rollouts/grep` | Regex retrieval (`q`, `limit` 1-100) over the JSONL sink, zero new storage (issue #45) |
 
@@ -90,6 +93,29 @@ Responses:
 - `/v1/docx/snapshot` is deferred to v0.2; consumers ship preview-less.
 - `/v1/pptx/*` round-trip is contract-tested: parse a deck, modify it, reparse
   and reopen it with python-pptx (`tests/test_pptx.py`).
+- Write-through mirror (W3, #90): markdown-mode writes carry tenant/user from
+  `X-Tenant-Id`/`X-Caller-User-Id` and push the markdown source into the
+  artifacts-engine store (`artifact.create`, idempotency key
+  `{fmt}:{sha256(markdown)}`); the response header `X-Office-Artifact-Id`
+  holds the artifact id. Best-effort — mirror failure logs WARNING and never
+  fails the write.
+- `/v1/rewards/check` (issue #91): deterministic OOXML rule scorer shared by
+  fusion-bench (eval) and fusion-trainer (GRPO reward) so reward semantics
+  cannot drift between measuring and training. `rules` is a JSON array of
+  `{id, args}`; v1 ships the xlsx pack — 28 `excel_answer_*` rules (value
+  expectations over computed cell content) and 10 `excel_cell_formula_*`
+  rules (shape expectations over the formula string), rule ids following the
+  OfficeRL naming (arXiv 2612.13448, Apache-2.0; semantics implemented from
+  the fusion-bench task families, no upstream code ported). Semantics:
+  pass/fail only; whole-file integrity runs first (`opens`/`repairable`;
+  unopenable = score 0.0, rules skipped); an empty rule list scores 0.0;
+  `unsupported_rule`/`runtime_error` (including a formula the built-in
+  evaluator cannot resolve — never guessed) fail the rule and log loud.
+  Computed values come from the workbook's cached results, with a small
+  deterministic formula evaluator (arithmetic, comparisons, SUM/AVERAGE/MIN/
+  MAX/COUNT/ROUND/IF/CONCAT/UPPER/LOWER/LEN) filling the gap when the
+  producer wrote no cache. `fmt` is `xlsx` only in v1; `docx`/`pptx` answer
+  `422` rather than score an ungraded format.
 
 ## Run
 
