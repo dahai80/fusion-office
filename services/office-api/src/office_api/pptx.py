@@ -94,6 +94,7 @@ def _validate_slide_op(op: Any, position: int) -> None:
         index = op["index"]
         if not isinstance(index, int) or isinstance(index, bool) or index < 1:
             raise ValueError(f"slides[{position}].index must be a 1-based integer")
+    _validate_position(op, position)
     for field in ("title", "notes"):
         if field in op and not isinstance(op[field], str):
             raise ValueError(f"slides[{position}].{field} must be a string")
@@ -101,10 +102,39 @@ def _validate_slide_op(op: Any, position: int) -> None:
         body = op["body"]
         if not isinstance(body, list) or any(not isinstance(line, str) for line in body):
             raise ValueError(f"slides[{position}].body must be an array of strings")
-    known = {"index", "title", "body", "notes"}
+    known = {"index", "position", "title", "body", "notes"}
     unknown = set(op) - known
     if unknown:
         raise ValueError(f"slides[{position}] has unknown fields: {sorted(unknown)}")
+
+
+# Insertion position for appended slides (issue #102): 1-based slot in the
+# final deck; missing/null keeps the append-at-end behavior.
+def _validate_position(op: dict[str, Any], position: int) -> None:
+    if "position" in op and op["position"] is not None:
+        slot = op["position"]
+        if not isinstance(slot, int) or isinstance(slot, bool) or slot < 1:
+            raise ValueError(f"slides[{position}].position must be a 1-based integer")
+
+
+def _move_slide(deck: Presentation, slot: int) -> None:
+    # python-pptx idiom: add_slide appends, then reposition the fresh
+    # sldId inside sldIdLst. slot was validated against the deck size by
+    # the caller.
+    sld_id_lst = deck.slides._sldIdLst
+    added = list(sld_id_lst)[-1]
+    sld_id_lst.remove(added)
+    sld_id_lst.insert(slot - 1, added)
+
+
+def _place_appended(deck: Presentation, op: dict[str, Any], position: int) -> None:
+    slot = op.get("position")
+    if slot is None:
+        return
+    total = len(deck.slides)
+    if slot > total:
+        raise ValueError(f"slides[{position}].position {slot} is beyond the deck ({total} slides)")
+    _move_slide(deck, slot)
 
 
 def _pick_layout(deck: Presentation) -> Any:
@@ -182,6 +212,7 @@ def write_deck(content: bytes | None, slides: list[dict[str, Any]]) -> bytes:
         else:
             slide = deck.slides.add_slide(_pick_layout(deck))
             _apply_op(slide, op)
+            _place_appended(deck, op, position)
     output = BytesIO()
     deck.save(output)
     written = sanitize_package(output.getvalue())
@@ -219,10 +250,11 @@ def _validate_build_op(op: Any, position: int) -> None:
         body = op["body"]
         if not isinstance(body, list) or any(not isinstance(line, str) for line in body):
             raise ValueError(f"slides[{position}].body must be an array of strings")
-    known = {"layout", "title", "body", "notes"}
+    known = {"layout", "position", "title", "body", "notes"}
     unknown = set(op) - known
     if unknown:
         raise ValueError(f"slides[{position}] has unknown fields: {sorted(unknown)}")
+    _validate_position(op, position)
 
 
 def build_deck(template: bytes, slides: list[dict[str, Any]]) -> bytes:
@@ -237,6 +269,7 @@ def build_deck(template: bytes, slides: list[dict[str, Any]]) -> bytes:
                 log.warning("build pptx: layout %r not found in template, using default", name)
         slide = deck.slides.add_slide(layout or _pick_layout(deck))
         _apply_op(slide, op)
+        _place_appended(deck, op, position)
     output = BytesIO()
     deck.save(output)
     written = sanitize_package(output.getvalue())

@@ -202,6 +202,52 @@ def test_write_deck_also_sanitizes_dual_region_template() -> None:
         assert b"generated-content" not in zf.read("[Content_Types].xml")
 
 
+def base_of_two() -> bytes:
+    return build_deck(template_bytes(), [{"title": "First"}, {"title": "Second"}])
+
+
+def titles(deck: Presentation) -> list[str]:
+    return [slide.shapes.title.text for slide in deck.slides]
+
+
+def test_build_position_inserts_into_final_deck() -> None:
+    # Issue #102: "summary page at the front" — 1-based slot in the final deck.
+    deck = reopen(build_deck(base_of_two(), [{"position": 1, "title": "Summary"}]))
+    assert titles(deck) == ["Summary", "First", "Second"]
+    deck = reopen(build_deck(base_of_two(), [{"position": 2, "title": "Middle"}]))
+    assert titles(deck) == ["First", "Middle", "Second"]
+
+
+def test_build_position_missing_appends() -> None:
+    deck = reopen(build_deck(base_of_two(), [{"title": "Last"}]))
+    assert titles(deck) == ["First", "Second", "Last"]
+    deck = reopen(build_deck(base_of_two(), [{"position": None, "title": "Last"}]))
+    assert titles(deck) == ["First", "Second", "Last"]
+
+
+def test_build_position_beyond_deck_is_rejected() -> None:
+    import pytest
+
+    with pytest.raises(ValueError, match="beyond the deck"):
+        build_deck(base_of_two(), [{"position": 4, "title": "X"}])
+
+
+def test_build_position_must_be_positive_int() -> None:
+    import pytest
+
+    with pytest.raises(ValueError, match="1-based integer"):
+        build_deck(base_of_two(), [{"position": 0, "title": "X"}])
+    with pytest.raises(ValueError, match="1-based integer"):
+        build_deck(base_of_two(), [{"position": True, "title": "X"}])
+
+
+def test_write_ops_position_symmetry() -> None:
+    from office_api.pptx import write_deck
+
+    deck = reopen(write_deck(base_of_two(), [{"position": 1, "title": "Summary"}]))
+    assert titles(deck) == ["Summary", "First", "Second"]
+
+
 def test_sanitize_dedupes_content_type_overrides() -> None:
     from office_api.pptx import sanitize_package
 

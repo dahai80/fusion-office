@@ -52,7 +52,7 @@ Responses:
   the title shape excluded), and speaker notes as `notes`. The content matches
   what fusion-rag's PPTX extraction produces, in structured form.
 - `/v1/pptx/write` takes a `slides` JSON array where each entry is
-  `{index?, title?, body?, notes?}`: with `index` (1-based) it modifies that
+  `{index?, position?, title?, body?, notes?}`: with `index` (1-based) it modifies that
   slide in place (rewrites the title placeholder, clears and refills the first
   body placeholder or adds a textbox, sets the notes); without `index` it
   appends a new slide on a title+content layout. Omitted fields are left
@@ -108,12 +108,15 @@ Responses:
 - `/v1/pptx/build` (issue #95): template-based deck assembly — the consumer
   uploads its official master (e.g. a house-style deck) plus a slide plan and
   gets the assembled binary back. Each `slides[]` entry is
-  `{layout?, title?, body?, notes?}`; slides append in order on the named
+  `{layout?, position?, title?, body?, notes?}`; slides append in order on the named
   layout (exact match, then case-insensitive; an unknown name falls back to
   the default title+content layout with a WARNING log — never a 422 for a
   cosmetic mismatch), title/body fill the placeholders (textbox fallback) and
   `notes` sets speaker notes. python-pptx handles masters/layouts natively;
-  slide cloning is deliberately out of scope. The `template` part is required
+  slide cloning is deliberately out of scope. `position` (issue #102, 1-based
+  slot in the final deck, also honored by `/v1/pptx/write` append ops)
+  inserts the slide there instead of appending; out-of-range answers 422.
+  The `template` part is required
   (a build without a master is `/v1/pptx/write`'s job); the response carries
   `X-Office-Doc-SHA256`, `X-Office-Slide-Count`, and the template's filename
   in `Content-Disposition`. Supports the `artifact_mode` envelope. Saved

@@ -76,7 +76,7 @@ shared strings (v1) — with `pages[]` 4,000-char chunks; fusion-site's
 attachment route proxies it instead of parsing locally (10 MB cap, 50k-char
 text cap, honest 415/422/413). `POST /v1/pptx/build` (issue #95) is
 template-based deck assembly — required uploaded master + `slides[]`
-(`layout?`/`title`/`body[]`/`notes?`) → binary pptx on the template's
+(`layout?`/`position?`/`title`/`body[]`/`notes?`) → binary pptx on the template's
 masters/layouts (layout names matched exact-then-case-insensitive, unknown
 names fall back with a WARNING; slide cloning out of scope; saved packages
 sanitized against dual-region ghost trees per #99) — the site's
