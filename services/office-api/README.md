@@ -116,7 +116,12 @@ Responses:
   slide cloning is deliberately out of scope. The `template` part is required
   (a build without a master is `/v1/pptx/write`'s job); the response carries
   `X-Office-Doc-SHA256`, `X-Office-Slide-Count`, and the template's filename
-  in `Content-Disposition`. Supports the `artifact_mode` envelope.
+  in `Content-Disposition`. Supports the `artifact_mode` envelope. Saved
+  packages are sanitized against dual-region templates (issue #99): duplicate
+  zip entries dedupe to the first (standard-shaped) occurrence and the
+  `ppt/generated-content/` ghost tree plus its content-type overrides are
+  dropped — a plain python-pptx round-trip otherwise produces packages
+  PowerPoint rejects; `/v1/pptx/write` runs the same sanitizer.
 - `/v1/docx/snapshot` is deferred to v0.2; consumers ship preview-less.
 - `/v1/pptx/*` round-trip is contract-tested: parse a deck, modify it, reparse
   and reopen it with python-pptx (`tests/test_pptx.py`).

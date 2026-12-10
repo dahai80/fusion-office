@@ -6,8 +6,10 @@
 from __future__ import annotations
 
 import logging
+import zipfile
 from io import BytesIO
 from typing import Any
+from xml.etree import ElementTree as ET
 
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
@@ -182,7 +184,7 @@ def write_deck(content: bytes | None, slides: list[dict[str, Any]]) -> bytes:
             _apply_op(slide, op)
     output = BytesIO()
     deck.save(output)
-    written = output.getvalue()
+    written = sanitize_package(output.getvalue())
     log.info("wrote pptx: %d slide ops, %d bytes out", len(slides), len(written))
     return written
 
@@ -237,9 +239,101 @@ def build_deck(template: bytes, slides: list[dict[str, Any]]) -> bytes:
         _apply_op(slide, op)
     output = BytesIO()
     deck.save(output)
-    written = output.getvalue()
+    written = sanitize_package(output.getvalue())
     log.info("built pptx from template: %d slides, %d bytes out", len(slides), len(written))
     return written
+
+
+# Dual-region package sanitizer (issue #99): templates from real generation
+# pipelines carry a `ppt/generated-content/` ghost tree next to the standard
+# parts. A plain python-pptx round-trip re-saves ghost-region parts under the
+# standard partnames, so the saved zip holds duplicate entries and the
+# surviving copy can carry ghost-shaped rels (`../../../slideLayouts/...`)
+# that PowerPoint rejects. Dedupe keeps the first occurrence (written in
+# standard shape), drops the ghost tree and its [Content_Types].xml
+# overrides, and dedupes overrides by PartName for the same reason.
+GHOST_DIR = "ppt/generated-content/"
+
+
+def _content_types_needs_fix(data: bytes) -> bool:
+    root = ET.fromstring(data)
+    seen: set[str] = set()
+    for child in root:
+        part_name = child.get("PartName")
+        if part_name is None:
+            continue
+        if part_name.lstrip("/").startswith(GHOST_DIR):
+            return True
+        if part_name in seen:
+            return True
+        seen.add(part_name)
+    return False
+
+
+def _sanitize_content_types(data: bytes) -> bytes:
+    root = ET.fromstring(data)
+    seen: set[str] = set()
+    removed_ghost = 0
+    removed_dup = 0
+    for child in list(root):
+        part_name = child.get("PartName")
+        if part_name is None:
+            continue
+        if part_name.lstrip("/").startswith(GHOST_DIR):
+            root.remove(child)
+            removed_ghost += 1
+        elif part_name in seen:
+            root.remove(child)
+            removed_dup += 1
+        else:
+            seen.add(part_name)
+    if removed_ghost or removed_dup:
+        log.info(
+            "sanitize pptx: removed %d ghost and %d duplicate content-type overrides",
+            removed_ghost,
+            removed_dup,
+        )
+    return ET.tostring(root, xml_declaration=True, encoding="UTF-8")
+
+
+def sanitize_package(content: bytes) -> bytes:
+    with zipfile.ZipFile(BytesIO(content)) as zin:
+        infos = zin.infolist()
+        names = [info.filename for info in infos]
+        has_ghost = any(name.startswith(GHOST_DIR) for name in names)
+        has_dup = len(names) != len(set(names))
+        ct_needs_fix = False
+        ct_info = None
+        for info in infos:
+            if info.filename == "[Content_Types].xml":
+                ct_info = info
+                break
+        if ct_info is not None:
+            ct_needs_fix = _content_types_needs_fix(zin.read(ct_info))
+        if not has_ghost and not has_dup and not ct_needs_fix:
+            return content
+        log.info(
+            "sanitize pptx: %d entries, %d duplicates, ghost tree present: %s, overrides need fix: %s",
+            len(names),
+            len(names) - len(set(names)),
+            has_ghost,
+            ct_needs_fix,
+        )
+        out = BytesIO()
+        seen: set[str] = set()
+        with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zout:
+            for info in infos:
+                name = info.filename
+                if name.startswith(GHOST_DIR) or name in seen:
+                    continue
+                seen.add(name)
+                # Read through the first occurrence's ZipInfo: read(name)
+                # resolves the LAST duplicate, which is the ghost-shaped one.
+                data = zin.read(info)
+                if info is ct_info:
+                    data = _sanitize_content_types(data)
+                zout.writestr(info, data)
+        return out.getvalue()
 
 
 # Markdown write-back (#36): headings start slides, paragraphs fill the body,
