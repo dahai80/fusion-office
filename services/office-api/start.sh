@@ -30,6 +30,33 @@ start() {
     # office_api.main.run resolves the port via fusion_core.config and sets
     # the process title to fusion-office-api (issue #3); uvicorn CLI would skip both.
     export FUSION_OFFICE_API_PORT="$PORT"
+    # Mirror write-through (W3) needs the artifacts-engine API key (issue #100):
+    # the engine is fail-closed (C-4), so derive the credential from the same
+    # source the engine reads (env override, else security.api_key in the
+    # config yaml) instead of requiring operators to hand-wire it.
+    if [ -z "${FUSION_OFFICE_API_ARTIFACTS_API_KEY:-}" ]; then
+        FUSION_OFFICE_API_ARTIFACTS_API_KEY="$(python - <<'PY'
+import os
+import yaml
+
+path = os.environ.get("FUSION_ARTIFACTS_CONFIG") or os.path.expanduser(
+    "~/.fusion/artifacts/config.yaml"
+)
+try:
+    with open(path) as fh:
+        config = yaml.safe_load(fh) or {}
+except OSError:
+    config = {}
+print((config.get("security") or {}).get("api_key") or "")
+PY
+)"
+        export FUSION_OFFICE_API_ARTIFACTS_API_KEY
+        if [ -n "$FUSION_OFFICE_API_ARTIFACTS_API_KEY" ]; then
+            echo "mirror api key derived from the artifacts-engine config"
+        else
+            echo "no artifacts api key found; mirror write-through stays unauthenticated (will 401)"
+        fi
+    fi
     PYTHONPATH=src nohup python -m office_api.main >>"$log_file" 2>&1 &
     echo $! >"$pid_file"
     for _ in $(seq 1 50); do
