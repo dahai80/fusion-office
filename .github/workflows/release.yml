@@ -80,37 +80,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history + tags: the publish step compares the ai-client
+          # version against the previous tag to skip no-op publishes.
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 26
           registry-url: https://registry.npmjs.org
       - name: Install dependencies
         run: npm ci
-      - name: Publish @fusion-office/ai-client (issue #75)
-        # Inert until the NPM_TOKEN repo secret exists; version bumps then
-        # land with every v* tag as documented in packages/ai-client/README.md.
-        # A version already on the registry is skipped, not an error: tags
-        # are re-pushed on release retries and the publish step must not
-        # block the GitHub release that follows it.
-        if: env.NPM_PUBLISH == '1'
-        run: |
-          VERSION=$(node -p "require('./packages/ai-client/package.json').version")
-          if npm view "@fusion-office/ai-client@$VERSION" version >/dev/null 2>&1; then
-            echo "@fusion-office/ai-client@$VERSION is already published, skipping"
-          else
-            if npm publish --access public -w packages/ai-client; then
-              echo "published @fusion-office/ai-client@$VERSION"
-            else
-              # npm now forces staging-area tokens (E_STAGE_REQUIRED): stage the
-              # publish instead of failing the release; a maintainer approves
-              # it in the npm web UI. The failure is logged loud, not silent.
-              echo "direct publish rejected; retrying through the staging area"
-              npm stage publish --access public -w packages/ai-client
-            fi
-          fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-          NPM_PUBLISH: ${{ secrets.NPM_TOKEN != '' && '1' || '0' }}
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
@@ -119,3 +98,38 @@ jobs:
         with:
           files: release/*
           generate_release_notes: true
+      - name: Publish @fusion-office/ai-client (issue #75)
+        # Inert until the NPM_TOKEN repo secret exists; version bumps then
+        # land with every v* tag as documented in packages/ai-client/README.md.
+        # Runs AFTER the GitHub release so an npm problem can never block or
+        # discard the executables. Skips: a version already on the registry,
+        # and a version unchanged since the previous tag (nothing new to
+        # publish — the staged copy from the bump release covers it; staging
+        # the same version again is E409).
+        if: env.NPM_PUBLISH == '1'
+        run: |
+          VERSION=$(node -p "require('./packages/ai-client/package.json').version")
+          if npm view "@fusion-office/ai-client@$VERSION" version >/dev/null 2>&1; then
+            echo "@fusion-office/ai-client@$VERSION is already published, skipping"
+            exit 0
+          fi
+          PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+          if [ -n "$PREV_TAG" ]; then
+            PREV_VERSION=$(git show "$PREV_TAG:packages/ai-client/package.json" 2>/dev/null | node -p "JSON.parse(require('fs').readFileSync(0)).version" || echo "")
+            if [ "$PREV_VERSION" = "$VERSION" ]; then
+              echo "@fusion-office/ai-client@$VERSION unchanged since $PREV_TAG, skipping"
+              exit 0
+            fi
+          fi
+          if npm publish --access public -w packages/ai-client; then
+            echo "published @fusion-office/ai-client@$VERSION"
+          else
+            # npm now forces staging-area tokens (E_STAGE_REQUIRED): stage the
+            # publish instead of failing the release; a maintainer approves
+            # it in the npm web UI. The failure is logged loud, not silent.
+            echo "direct publish rejected; retrying through the staging area"
+            npm stage publish --access public -w packages/ai-client
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_PUBLISH: ${{ secrets.NPM_TOKEN != '' && '1' || '0' }}
