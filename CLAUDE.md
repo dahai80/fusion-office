@@ -70,6 +70,11 @@ artifacts-engine (W3, `X-Office-Artifact-Id`, fail-soft). `POST /v1/rewards/chec
 Apache-2.0; semantics from the fusion-bench families), pass/fail only,
 integrity-gated, `unsupported_rule`/`runtime_error` fail loud — shared by
 fusion-bench and fusion-trainer so reward semantics cannot drift.
+`POST /v1/extract` (issue #93) is plain-text extraction for chat-context
+reads — pptx `## Slide N` sections + outline, docx paragraph text, xlsx
+shared strings (v1) — with `pages[]` 4,000-char chunks; fusion-site's
+attachment route proxies it instead of parsing locally (10 MB cap, 50k-char
+text cap, honest 415/422/413).
 
 ## Repository Rules
 

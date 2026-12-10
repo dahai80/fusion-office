@@ -432,6 +432,13 @@ python -m pytest tests -q
   fusion-bench 任务族实现）。只给 pass/fail；完整性先行（打不开 = 0.0）；
   `unsupported_rule`/`runtime_error` 响亮失败，绝不静默放行。bench（评测）
   与 trainer（GRPO 奖励）共用同一打分器，消除测量与训练之间的语义漂移。
+- Office 文本提取（issue #93）：`POST /v1/extract` 把 pptx/docx/xlsx 上传转成
+  `{name, chars, truncated, outline, text, pages}`，供对话上下文读取——
+  能力原在 fusion-site 附件路由里用 JSZip 本地实现，现由站点代理本端点。
+  pptx 输出 `## Slide N` 分节加每页一行 outline，docx 输出段落文本，xlsx v1
+  只读共享字符串。`pages[]` 为 4,000 字符分页，覆盖整段 text。错误诚实：
+  `415` 不支持的格式，`422` 损坏或空文件，`413` 超 10 MB 上传上限，文本
+  50k 字符截断时 `truncated` 为 true。
 - 直写镜像（W3，#90）：markdown 写出把源 markdown 推入 artifacts-engine
   存储（幂等键 `{fmt}:{sha256}`），响应带 `X-Office-Artifact-Id`；引擎不可达
   时降级为 WARNING——镜像失败从不打断写出本身。
