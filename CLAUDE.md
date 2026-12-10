@@ -78,7 +78,8 @@ text cap, honest 415/422/413). `POST /v1/pptx/build` (issue #95) is
 template-based deck assembly — required uploaded master + `slides[]`
 (`layout?`/`title`/`body[]`/`notes?`) → binary pptx on the template's
 masters/layouts (layout names matched exact-then-case-insensitive, unknown
-names fall back with a WARNING; slide cloning out of scope) — the site's
+names fall back with a WARNING; slide cloning out of scope; saved packages
+sanitized against dual-region ghost trees per #99) — the site's
 chat finalize turn posts its page list there once shipped.
 
 ## Repository Rules
