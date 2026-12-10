@@ -74,7 +74,12 @@ fusion-bench and fusion-trainer so reward semantics cannot drift.
 reads — pptx `## Slide N` sections + outline, docx paragraph text, xlsx
 shared strings (v1) — with `pages[]` 4,000-char chunks; fusion-site's
 attachment route proxies it instead of parsing locally (10 MB cap, 50k-char
-text cap, honest 415/422/413).
+text cap, honest 415/422/413). `POST /v1/pptx/build` (issue #95) is
+template-based deck assembly — required uploaded master + `slides[]`
+(`layout?`/`title`/`body[]`/`notes?`) → binary pptx on the template's
+masters/layouts (layout names matched exact-then-case-insensitive, unknown
+names fall back with a WARNING; slide cloning out of scope) — the site's
+chat finalize turn posts its page list there once shipped.
 
 ## Repository Rules
 

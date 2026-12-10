@@ -525,6 +525,16 @@ contract in issue #1:
   chunks partitioning `text` for paged reads. Honest errors: `415` unsupported
   format, `422` malformed/empty, `413` over the 10 MB cap, `truncated` at 50k
   chars.
+- Template-based pptx build (issue #95): `POST /v1/pptx/build` takes a
+  required uploaded master (`template`) plus a slide plan
+  (`slides[]` = `{layout?, title, body[], notes?}`) and returns the assembled
+  binary — slides append in order on the named template layout (exact then
+  case-insensitive name match; unknown names fall back to the default
+  layout with a WARNING), placeholders fill natively through python-pptx,
+  and the template's masters/layouts ride along untouched. The live
+  acceptance shape: upload a house-style master, chat drafts the pages, the
+  finalize turn posts the page list and gets a real .pptx back on that
+  master.
 - Write-through mirror (W3, #90): markdown-mode writes push the markdown
   source into the artifacts-engine store (idempotency key `{fmt}:{sha256}`),
   stamp `X-Office-Artifact-Id` on the response, and degrade to a WARNING when

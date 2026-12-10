@@ -37,7 +37,7 @@ from .graph import derive_graph
 from .ingest import iter_sections, office_format, parse_office_markdown, validate_office
 from .markdown import parse_blocks, write_docx_from_markdown
 from .outcomes import append_record, default_sink, grep_sink, validate_record
-from .pptx import parse_deck, write_deck, write_deck_from_markdown
+from .pptx import build_deck, parse_deck, write_deck, write_deck_from_markdown
 from .rewards import score_rules
 from .xlsx import parse_workbook, sketch_workbook, write_workbook_from_markdown
 
@@ -433,6 +433,50 @@ async def pptx_write(
     return Response(content=written, media_type=PPTX_MIME, headers=headers)
 
 
+# Template-based deck build (issue #95): the consumer uploads its official
+# master and a slide plan; the response is the assembled binary. The template
+# part is required — a build without a master is /v1/pptx/write's job.
+@app.post("/v1/pptx/build")
+async def pptx_build(
+    template: Annotated[UploadFile, File()],
+    slides: Annotated[str, Form()] = "[]",
+    artifact_mode: Annotated[str, Form()] = "",
+) -> Response:
+    try:
+        ops = json.loads(slides)
+    except json.JSONDecodeError as error:
+        raise HTTPException(status_code=422, detail=f"slides is not JSON: {error}") from error
+    if not isinstance(ops, list) or any(not isinstance(op, dict) for op in ops):
+        raise HTTPException(status_code=422, detail="slides must be a JSON array of objects")
+    content = await _read_limited(template)
+    try:
+        written = build_deck(content, ops)
+    except (
+        PackageNotFoundError,
+        PptxPackageNotFoundError,
+        zipfile.BadZipFile,
+        KeyError,
+        ValueError,
+    ) as error:
+        raise _invalid("pptx", error) from error
+    name = template.filename or "deck.pptx"
+    if wants_envelope(artifact_mode):
+        preview = pptx_preview_text(parse_deck(written))
+        log.info(
+            "built pptx from template %s: %d bytes, %d slides (envelope)",
+            name,
+            len(written),
+            len(ops),
+        )
+        return JSONResponse(envelope("pptx", name, written, preview))
+    headers = {
+        "X-Office-Doc-SHA256": hashlib.sha256(written).hexdigest(),
+        "Content-Disposition": f'attachment; filename="{name}"',
+        "X-Office-Slide-Count": str(len(ops)),
+    }
+    return Response(content=written, media_type=PPTX_MIME, headers=headers)
+
+
 # Deterministic OOXML rule scorer (issue #91): fusion-bench (eval) and
 # fusion-trainer (GRPO reward) share this endpoint so reward semantics cannot
 # drift between measuring and training. Pass/fail only; integrity gates the
@@ -509,7 +553,13 @@ async def extract_office_text(
         raise HTTPException(status_code=422, detail="empty file")
     try:
         result = extract_text(content, fmt, filename)
-    except (PackageNotFoundError, PptxPackageNotFoundError, zipfile.BadZipFile, KeyError, ValueError) as error:
+    except (
+        PackageNotFoundError,
+        PptxPackageNotFoundError,
+        zipfile.BadZipFile,
+        KeyError,
+        ValueError,
+    ) as error:
         raise _invalid(fmt, error) from error
     log.info(
         "extract %s (%s): %d chars, %d pages, truncated=%s",

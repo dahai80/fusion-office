@@ -439,6 +439,13 @@ python -m pytest tests -q
   只读共享字符串。`pages[]` 为 4,000 字符分页，覆盖整段 text。错误诚实：
   `415` 不支持的格式，`422` 损坏或空文件，`413` 超 10 MB 上传上限，文本
   50k 字符截断时 `truncated` 为 true。
+- 基于模板的 pptx 生成（issue #95）：`POST /v1/pptx/build` 接收必填的母版
+  上传（`template`）加页面清单（`slides[]` = `{layout?, title, body[],
+  notes?}`），返回组装后的二进制——页面按清单顺序追加到指定版式（版式名
+  精确匹配再大小写不敏感匹配；未知名回退默认版式并记 WARNING），占位符由
+  python-pptx 原生填充，母版与版式原样保留。实测场景：上传单位风格母版，
+  对话起草各页内容，finalize 回合提交页面清单，拿回真正基于该母版的
+  .pptx。
 - 直写镜像（W3，#90）：markdown 写出把源 markdown 推入 artifacts-engine
   存储（幂等键 `{fmt}:{sha256}`），响应带 `X-Office-Artifact-Id`；引擎不可达
   时降级为 WARNING——镜像失败从不打断写出本身。
