@@ -72,7 +72,7 @@ def _num(value: object) -> float | None:
         return _serial(value.date())
     if isinstance(value, date):
         return _serial(value)
-    if value is None or isinstance(value, bool) or isinstance(value, str):
+    if value is None or isinstance(value, bool | str):
         if isinstance(value, str):
             try:
                 return float(value.strip())
@@ -931,7 +931,7 @@ def check_integrity(content: bytes) -> dict[str, bool]:
     try:
         WorkbookView(content)
         return {"opens": True, "repairable": False}
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001 - any load failure means repairable
         logger.warning("rewards: candidate workbook does not open cleanly: %s", error)
         return {"opens": False, "repairable": True}
 
@@ -962,8 +962,8 @@ def score_rules(content: bytes, rules: list[dict]) -> dict[str, object]:
                 logger.warning("rewards: rule %r runtime error: %s", rule_id, error)
                 results.append({"id": rule_id, "pass": False, "error_code": RUNTIME_ERROR})
                 all_pass = False
-            except Exception as error:
-                logger.exception("rewards: rule %r crashed: %s", rule_id, error)
+            except Exception:
+                logger.exception("rewards: rule %r crashed", rule_id)
                 results.append({"id": rule_id, "pass": False, "error_code": RUNTIME_ERROR})
                 all_pass = False
         score = 1.0 if all_pass and rules else 0.0

@@ -18,6 +18,7 @@ in the consuming application (`dahai80/envipermit` is the first consumer).
 | POST | `/v1/docx/write` | `markdown` form field → .docx binary (issue #35) |
 | POST | `/v1/pptx/parse` | Multipart `file` (.pptx) → slides with title, body lines, speaker notes |
 | POST | `/v1/pptx/write` | Optional multipart `file` (.pptx) + `slides` JSON → updated .pptx |
+| POST | `/v1/pptx/build` | Required multipart `template` (.pptx) + `slides` JSON (`layout?`, `title`, `body[]`, `notes?`) → new .pptx built on the template's masters/layouts (issue #95) |
 | POST | `/v1/xlsx/write` | `markdown` form field → .xlsx binary; headings become worksheets, pipe tables become rows (W2, #90) |
 | POST | `/v1/ingest/extract-sections` | Multipart `file` (.docx/.xlsx/.pptx) → section-addressed ingest: `sections` + `markdown` + `doc_sha256`; `stream=true` switches to NDJSON; files over 50 MB require `stream=true` (W1, #90) |
 | POST | `/v1/rewards/check` | Multipart `file` (.xlsx) + `rules` JSON array → deterministic rule score `{results, integrity, score}` (issue #91) |
@@ -104,6 +105,18 @@ Responses:
   on demand. Errors are honest: `415` for a format outside pptx/docx/xlsx,
   `422` for a file that does not parse or is empty, `413` over the 10 MB
   upload cap, `truncated: true` when text is clipped at 50,000 chars.
+- `/v1/pptx/build` (issue #95): template-based deck assembly — the consumer
+  uploads its official master (e.g. a house-style deck) plus a slide plan and
+  gets the assembled binary back. Each `slides[]` entry is
+  `{layout?, title?, body?, notes?}`; slides append in order on the named
+  layout (exact match, then case-insensitive; an unknown name falls back to
+  the default title+content layout with a WARNING log — never a 422 for a
+  cosmetic mismatch), title/body fill the placeholders (textbox fallback) and
+  `notes` sets speaker notes. python-pptx handles masters/layouts natively;
+  slide cloning is deliberately out of scope. The `template` part is required
+  (a build without a master is `/v1/pptx/write`'s job); the response carries
+  `X-Office-Doc-SHA256`, `X-Office-Slide-Count`, and the template's filename
+  in `Content-Disposition`. Supports the `artifact_mode` envelope.
 - `/v1/docx/snapshot` is deferred to v0.2; consumers ship preview-less.
 - `/v1/pptx/*` round-trip is contract-tested: parse a deck, modify it, reparse
   and reopen it with python-pptx (`tests/test_pptx.py`).

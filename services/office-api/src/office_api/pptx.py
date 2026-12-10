@@ -187,6 +187,61 @@ def write_deck(content: bytes | None, slides: list[dict[str, Any]]) -> bytes:
     return written
 
 
+# Template-based deck build (issue #95): open the uploaded master, append
+# slides in order on the layout the op names (exact, then case-insensitive),
+# fill title/body placeholders and notes. Unknown layout names fall back to
+# the default title+content layout with a warning — fail-soft, never a 422
+# for a cosmetic mismatch. Slide cloning is deliberately out of scope:
+# python-pptx has no native clone and hand-copying slide XML is exactly the
+# OOXML assembly this endpoint exists to avoid.
+def _layout_by_name(deck: Presentation, name: str) -> Any | None:
+    for layout in deck.slide_layouts:
+        if layout.name == name:
+            return layout
+    lowered = name.lower()
+    for layout in deck.slide_layouts:
+        if (layout.name or "").lower() == lowered:
+            return layout
+    return None
+
+
+def _validate_build_op(op: Any, position: int) -> None:
+    if not isinstance(op, dict):
+        raise ValueError(f"slides[{position}] must be a JSON object")  # noqa: TRY004
+    if "layout" in op and not isinstance(op["layout"], str):
+        raise ValueError(f"slides[{position}].layout must be a string")
+    for field in ("title", "notes"):
+        if field in op and not isinstance(op[field], str):
+            raise ValueError(f"slides[{position}].{field} must be a string")
+    if "body" in op:
+        body = op["body"]
+        if not isinstance(body, list) or any(not isinstance(line, str) for line in body):
+            raise ValueError(f"slides[{position}].body must be an array of strings")
+    known = {"layout", "title", "body", "notes"}
+    unknown = set(op) - known
+    if unknown:
+        raise ValueError(f"slides[{position}] has unknown fields: {sorted(unknown)}")
+
+
+def build_deck(template: bytes, slides: list[dict[str, Any]]) -> bytes:
+    deck = Presentation(BytesIO(template))
+    for position, op in enumerate(slides):
+        _validate_build_op(op, position)
+        layout = None
+        name = op.get("layout")
+        if name is not None:
+            layout = _layout_by_name(deck, name)
+            if layout is None:
+                log.warning("build pptx: layout %r not found in template, using default", name)
+        slide = deck.slides.add_slide(layout or _pick_layout(deck))
+        _apply_op(slide, op)
+    output = BytesIO()
+    deck.save(output)
+    written = output.getvalue()
+    log.info("built pptx from template: %d slides, %d bytes out", len(slides), len(written))
+    return written
+
+
 # Markdown write-back (#36): headings start slides, paragraphs fill the body,
 # pipe tables render as pptx tables. Always regenerates a fresh deck, symmetric
 # with fusion-artifacts-engine's markdown_to_pptx write-back path.
