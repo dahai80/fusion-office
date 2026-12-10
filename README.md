@@ -516,6 +516,15 @@ contract in issue #1:
   (unopenable = 0.0); `unsupported_rule`/`runtime_error` fail loud, never
   silently pass. One scorer shared by fusion-bench (eval) and fusion-trainer
   (GRPO reward) removes the drift risk between measuring and training.
+- Office-file text extraction (issue #93): `POST /v1/extract` turns a
+  pptx/docx/xlsx upload into `{name, chars, truncated, outline, text, pages}`
+  for chat-context reads — the capability fusion-site's attachment route used
+  to parse locally with JSZip; the site now proxies this endpoint. pptx
+  answers `## Slide N` sections with a per-slide outline line, docx answers
+  paragraph text, xlsx reads shared strings (v1). `pages[]` holds 4,000-char
+  chunks partitioning `text` for paged reads. Honest errors: `415` unsupported
+  format, `422` malformed/empty, `413` over the 10 MB cap, `truncated` at 50k
+  chars.
 - Write-through mirror (W3, #90): markdown-mode writes push the markdown
   source into the artifacts-engine store (idempotency key `{fmt}:{sha256}`),
   stamp `X-Office-Artifact-Id` on the response, and degrade to a WARNING when

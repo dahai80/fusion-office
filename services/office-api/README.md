@@ -21,6 +21,7 @@ in the consuming application (`dahai80/envipermit` is the first consumer).
 | POST | `/v1/xlsx/write` | `markdown` form field → .xlsx binary; headings become worksheets, pipe tables become rows (W2, #90) |
 | POST | `/v1/ingest/extract-sections` | Multipart `file` (.docx/.xlsx/.pptx) → section-addressed ingest: `sections` + `markdown` + `doc_sha256`; `stream=true` switches to NDJSON; files over 50 MB require `stream=true` (W1, #90) |
 | POST | `/v1/rewards/check` | Multipart `file` (.xlsx) + `rules` JSON array → deterministic rule score `{results, integrity, score}` (issue #91) |
+| POST | `/v1/extract` | Multipart `file` (.pptx/.docx/.xlsx) → `{name, chars, truncated, outline, text, pages}` for chat-context reads; 10 MB cap, 50k-char text cap (issue #93) |
 | POST | `/v1/outcomes` | Rollout-tap outcome record (schema v1 or v2) appended to the JSONL sink |
 | GET | `/v1/rollouts/grep` | Regex retrieval (`q`, `limit` 1-100) over the JSONL sink, zero new storage (issue #45) |
 
@@ -90,6 +91,19 @@ Responses:
 - Files over `FUSION_OFFICE_API_MAX_BYTES` (default 100 MB) get `413`. Malformed input
   gets `422` with FastAPI's `{"detail": ...}` shape. The uploaded template is
   never modified.
+- `/v1/extract` (issue #93): plain-text extraction for chat-context reads, the
+  capability fusion-site's attachment route used to implement locally with
+  JSZip — the site now proxies this endpoint and drops its local parser.
+  Contract mirrors the site's reference implementation: pptx slides answer
+  `## Slide N` sections with a one-line (~60 chars) outline entry per slide;
+  docx answers `word/document.xml` paragraph text; xlsx reads shared strings
+  only in v1 (cell values and layout are `/v1/xlsx/parse`'s job; workbooks
+  written without a sharedStrings part extract as empty text, honestly).
+  Response adds `pages[]` (4,000-char chunks partitioning `text`, plus their
+  indices) for the site's paged reads — outline + first page per turn, more
+  on demand. Errors are honest: `415` for a format outside pptx/docx/xlsx,
+  `422` for a file that does not parse or is empty, `413` over the 10 MB
+  upload cap, `truncated: true` when text is clipped at 50,000 chars.
 - `/v1/docx/snapshot` is deferred to v0.2; consumers ship preview-less.
 - `/v1/pptx/*` round-trip is contract-tested: parse a deck, modify it, reparse
   and reopen it with python-pptx (`tests/test_pptx.py`).

@@ -32,6 +32,7 @@ from .artifact import (
     xlsx_preview_text,
 )
 from .docx import fill_document, parse_document
+from .extract import UnsupportedFormat, detect_format, extract_text
 from .graph import derive_graph
 from .ingest import iter_sections, office_format, parse_office_markdown, validate_office
 from .markdown import parse_blocks, write_docx_from_markdown
@@ -470,6 +471,53 @@ async def rewards_check(
         len(specs),
         result["score"],
         result["integrity"]["opens"],
+    )
+    return JSONResponse(result)
+
+
+# Office-file text extraction (#93): fusion-site's attachment route proxies
+# this instead of parsing locally. 10 MB upload cap, 50k-char text cap — the
+# honest-error contract from the site's reference implementation. 415 for a
+# format we do not extract, 422 for a file that does not parse.
+EXTRACT_MAX_BYTES = get_env("FUSION_OFFICE_API_EXTRACT_MAX_BYTES", 10 * 1024 * 1024, cast=int)
+
+
+@app.post("/v1/extract")
+async def extract_office_text(
+    file: Annotated[UploadFile, File()],
+    name: Annotated[str, Form()] = "",
+) -> JSONResponse:
+    filename = name or file.filename or ""
+    try:
+        fmt = detect_format(filename)
+    except UnsupportedFormat as error:
+        log.info("extract rejected %s: %s", filename, error)
+        raise HTTPException(status_code=415, detail=str(error)) from error
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = await file.read(1024 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > EXTRACT_MAX_BYTES:
+            log.warning("extract %s rejected: %d bytes over cap", filename, total)
+            raise HTTPException(status_code=413, detail="file over 10MB extract cap")
+        chunks.append(chunk)
+    content = b"".join(chunks)
+    if not content:
+        raise HTTPException(status_code=422, detail="empty file")
+    try:
+        result = extract_text(content, fmt, filename)
+    except (PackageNotFoundError, PptxPackageNotFoundError, zipfile.BadZipFile, KeyError, ValueError) as error:
+        raise _invalid(fmt, error) from error
+    log.info(
+        "extract %s (%s): %d chars, %d pages, truncated=%s",
+        filename,
+        fmt,
+        result["chars"],
+        len(result["pages"]),
+        result["truncated"],
     )
     return JSONResponse(result)
 
