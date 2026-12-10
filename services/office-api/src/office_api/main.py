@@ -8,6 +8,7 @@ import hashlib
 import json
 import logging
 import re
+import urllib.parse
 import zipfile
 from collections.abc import Iterator
 from pathlib import Path
@@ -62,6 +63,21 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
+
+
+def _content_disposition(filename: str) -> str:
+    # Response headers are latin-1-encoded by the ASGI layer; a non-latin-1
+    # filename (e.g. CJK) must ride in the RFC 5987 `filename*` parameter
+    # with an ASCII fallback, or the response 500s after the work is done.
+    try:
+        filename.encode("latin-1")
+    except UnicodeEncodeError:
+        ext = filename.rpartition(".")[2]
+        fallback = f"deck.{ext}" if ext and ext.isascii() else "deck.pptx"
+        quoted = urllib.parse.quote(filename, safe="")
+        log.info("content-disposition: filename %r not latin-1, using RFC 5987", filename)
+        return f"attachment; filename=\"{fallback}\"; filename*=UTF-8''{quoted}"
+    return f'attachment; filename="{filename}"'
 
 
 async def _read_limited(upload: UploadFile) -> bytes:
@@ -471,7 +487,7 @@ async def pptx_build(
         return JSONResponse(envelope("pptx", name, written, preview))
     headers = {
         "X-Office-Doc-SHA256": hashlib.sha256(written).hexdigest(),
-        "Content-Disposition": f'attachment; filename="{name}"',
+        "Content-Disposition": _content_disposition(name),
         "X-Office-Slide-Count": str(len(ops)),
     }
     return Response(content=written, media_type=PPTX_MIME, headers=headers)

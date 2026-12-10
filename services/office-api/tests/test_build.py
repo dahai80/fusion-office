@@ -123,3 +123,29 @@ def test_endpoint_build_bad_template_is_422(client: TestClient) -> None:
 def test_endpoint_build_requires_template(client: TestClient) -> None:
     response = client.post("/v1/pptx/build", data={"slides": "[]"})
     assert response.status_code == 422
+
+
+def test_endpoint_build_cjk_filename_is_rfc5987_not_500(client: TestClient) -> None:
+    # Issue #97: a CJK filename used to 500 the ASGI response (latin-1
+    # header encode) after the deck was fully built.
+    from urllib.parse import quote
+
+    name = "华为风格PPT模板-官方母版与组件库.pptx"
+    response = client.post(
+        "/v1/pptx/build",
+        files={"template": (name, template_bytes(), "application/octet-stream")},
+        data={"slides": '[{"title": "T"}]'},
+    )
+    assert response.status_code == 200
+    disposition = response.headers["Content-Disposition"]
+    assert f"filename*=UTF-8''{quote(name, safe='')}" in disposition
+    assert 'filename="deck.pptx"' in disposition
+
+
+def test_endpoint_build_ascii_filename_stays_plain(client: TestClient) -> None:
+    response = client.post(
+        "/v1/pptx/build",
+        files={"template": ("master.pptx", template_bytes(), "application/octet-stream")},
+        data={"slides": "[]"},
+    )
+    assert response.headers["Content-Disposition"] == 'attachment; filename="master.pptx"'
