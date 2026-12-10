@@ -426,6 +426,12 @@ python -m pytest tests -q
   硬上限 2 GB。
 - xlsx 回写（W2，#90）：`POST /v1/xlsx/write` 把 markdown 写成工作簿——
   标题成为工作表，管道表成为数据行（数值强制转换），与 docx/pptx 写腿对称。
+- PDF 与 MS-Project 回写（issue #103）：`POST /v1/pdf/write` 用 reportlab
+  把同一套 markdown 契约（标题、段落、管道表）渲染成真正的 PDF，中文走
+  内置 `STSong-Light` CID 字体（无需打包 TTF）；`POST /v1/mppx/write` 把
+  任务管道表转成 MS-Project XML 交换格式（MSPDI），可被
+  Project/LibreOffice/甘特图工具导入——闭源 `.mpp` 二进制诚实排除在外。
+  两者都带 `X-Office-Doc-SHA256`、直写镜像与 `artifact_mode`。
 - 确定性奖励打分（issue #91）：`POST /v1/rewards/check` 按规则列表对 xlsx
   候选打分——28 条 `excel_answer_*` 取值规则与 10 条 `excel_cell_formula_*`
   公式规则（规则名沿 OfficeRL 命名，arXiv 2612.13448，Apache-2.0；语义按
