@@ -506,6 +506,7 @@ async def pptx_write(
 async def pptx_build(
     template: Annotated[UploadFile, File()],
     slides: Annotated[str, Form()] = "[]",
+    keep_template_slides: Annotated[str, Form()] = "",
     artifact_mode: Annotated[str, Form()] = "",
 ) -> Response:
     try:
@@ -516,7 +517,11 @@ async def pptx_build(
         raise HTTPException(status_code=422, detail="slides must be a JSON array of objects")
     content = await _read_limited(template)
     try:
-        written = build_deck(content, ops)
+        # Default drops the template's own slides: the master is a style
+        # source, its example pages must not ride into the generated deck.
+        written = build_deck(
+            content, ops, keep_template_slides=keep_template_slides.lower() in {"true", "1", "yes"}
+        )
     except (
         PackageNotFoundError,
         PptxPackageNotFoundError,
