@@ -1,0 +1,51 @@
+{
+  "$schema": "https://design-tokens.org/draft",
+  "name": "Fusion Office Master Theme",
+  "version": "1.0.0",
+  "updated": "2026-12-11",
+  "description": "Fusion 生态 Office 全系列（pptx / docx / xlsx / pdf）统一母板设计令牌。源自 fusion-design 与 dahai80 品牌色。",
+  "color": {
+    "primary": "#0071E3",
+    "primaryDark": "#005BB8",
+    "primaryLight": "#4DA3FF",
+    "ink": "#0F172A",
+    "slate": "#475569",
+    "slateLight": "#94A3B8",
+    "sky": "#38BDF8",
+    "green": "#2EA44F",
+    "orange": "#F97316",
+    "purple": "#8957E5",
+    "red": "#E5484D",
+    "surface": "#F5F5F7",
+    "surfaceDark": "#18181B",
+    "white": "#FFFFFF",
+    "border": "#D2D2D7"
+  },
+  "font": {
+    "latinHeading": "Helvetica Neue",
+    "latinBody": "Helvetica Neue",
+    "latinMono": "Menlo",
+    "cjkHeading": "PingFang SC",
+    "cjkBody": "PingFang SC",
+    "fallback": ["Arial", "Microsoft YaHei", "sans-serif"]
+  },
+  "typeScale": {
+    "display": 40,
+    "h1": 28,
+    "h2": 20,
+    "h3": 16,
+    "body": 12,
+    "caption": 9
+  },
+  "spacing": {
+    "unit": 8,
+    "pageMarginMm": 20,
+    "slideMarginCm": 1.6
+  },
+  "brand": {
+    "name": "Fusion",
+    "tagline": "Local-first · Apple Silicon · Zero cloud",
+    "footer": "Fusion Office Master Template",
+    "accentOrder": ["primary", "sky", "green", "orange", "purple", "red"]
+  }
+}

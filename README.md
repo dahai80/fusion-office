@@ -542,6 +542,16 @@ contract in issue #1:
   acceptance shape: upload a house-style master, chat drafts the pages, the
   finalize turn posts the page list and gets a real .pptx back on that
   master.
+- Bundled reference masters: `GET /v1/templates` lists the Fusion master files in
+  `templates/` at the repo root (`Fusion-Master-{PPTX,DOCX,XLSX,PDF}` plus
+  `fusion-tokens.json` — name, kind, MIME, size, sha256), and
+  `GET /v1/templates/{name}` serves the bytes (name-matched against an allowlist, so
+  no path traversal). Consumers fetch a master here and post it back to
+  `/v1/pptx/build` — the template part of that contract stays required. The directory
+  defaults to `templates/` in the repo checkout and can be moved with
+  `FUSION_OFFICE_TEMPLATES_DIR`; a deployment without the masters fails loud with a
+  `404` and the env var name. `tests/test_master_templates.py` pins that the bundled
+  masters parse cleanly and build decks on them.
 - Write-through mirror (W3, #90): markdown-mode writes push the markdown
   source into the artifacts-engine store (idempotency key `{fmt}:{sha256}`),
   stamp `X-Office-Artifact-Id` on the response, and degrade to a WARNING when
