@@ -134,10 +134,15 @@ Responses:
   `application/pdf` with `X-Office-Doc-SHA256` and the write-through
   mirror. MSPDI accepts a task pipe table (recognized headers:
   `task/任务`, `start/开始` as `YYYY-MM-DD`, `duration/工期` in days,
-  `deps/依赖` as predecessor numbers) and answers MS-Project XML
+  `deps/依赖`) and answers MS-Project XML
   interchange (UID/ID/Name/Start/Duration/PredecessorLink, milestone on
   0 days) — importable by Project/LibreOffice/Gantt tools; the closed
-  `.mpp` binary is honestly out of scope. Both support `artifact_mode`
+  `.mpp` binary is honestly out of scope. Deps tokens resolve as row
+  numbers (`1`, `1,2`), then as task names (exact, then unique prefix —
+  ambiguous prefixes are a 422); no-dep markers (empty, `—`, `-`, `无`,
+  `none`, `N/A`) and unknown labels produce no predecessor instead of an
+  error, so an LLM draft that writes names never dies (issue #107).
+  Both support `artifact_mode`
   (preview = the markdown source, there is no PDF/MSPDI reparse).
 - `/v1/docx/snapshot` is deferred to v0.2; consumers ship preview-less.
 - `/v1/pptx/*` round-trip is contract-tested: parse a deck, modify it, reparse

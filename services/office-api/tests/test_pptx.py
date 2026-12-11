@@ -207,3 +207,30 @@ def test_parse_reads_slideshow_ppsx_content_type() -> None:
     parsed = parse_deck(slideshow)
 
     assert [slide["title"] for slide in parsed["slides"]] == ["Show"]
+
+
+# No-master regression (issue #108): a deck written without a template must
+# still carry a real slide layout per slide — every slide references a
+# layout of a present master, and the title placeholder exists so styling
+# inherits. The live report was a layout-less deck; these tests lock the
+# writer contract.
+def test_write_deck_no_file_keeps_layouts() -> None:
+    written = write_deck(None, [{"title": "T1", "body": ["a"]}, {"title": "T2"}])
+    deck = Presentation(BytesIO(written))
+    assert len(deck.slide_masters) >= 1
+    assert len(deck.slide_layouts) >= 1
+    for slide in deck.slides:
+        layout = slide.slide_layout
+        assert layout.name, "slide layout must have a name"
+        assert list(layout.slide_master.slide_layouts), "layout must belong to a master"
+        assert slide.shapes.title is not None
+
+
+def test_write_deck_from_markdown_keeps_layouts() -> None:
+    written = write_deck_from_markdown("# T1\n\npara\n\n# T2\n\nbody line\n")
+    deck = Presentation(BytesIO(written))
+    assert len(deck.slide_masters) >= 1
+    for slide in deck.slides:
+        layout = slide.slide_layout
+        assert layout.name
+        assert slide.shapes.title is not None
