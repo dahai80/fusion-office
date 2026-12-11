@@ -5623,6 +5623,9 @@ export function editorView({ doc, goHome, openPath, newDoc, templateDoc, importF
     try {
       const saved = await doc.save();
       if (saved && !wb.dirty) toast('Saved', { icon: 'cloud', duration: 1200 });
+      // Issue #112: a save that did not write (a conflict found on the file,
+      // say) must never end in silence — Ctrl+S is the user's receipt too.
+      else if (!saved) toast(`Could not save: ${doc.error || 'the file changed elsewhere'}`, { icon: 'alert', duration: 5000 });
     } catch (e) {
       toast(P.unreachable(e) ? P.failureText(e, 'Could not save') : `Could not save: ${e?.message || 'unknown error'}`, { icon: 'alert', duration: 5000 });
     }
@@ -6025,7 +6028,9 @@ export function editorView({ doc, goHome, openPath, newDoc, templateDoc, importF
     };
     // Shared only to view: said at rest, and in place of a save that was refused (not while offline, which passes).
     if (doc.viewOnly && (doc.status === 'saved' || doc.status === 'error')) map[doc.status] = ['eye', doc.status === 'saved' ? 'View only' : 'View only · Not saved'];
-    const [ic, base] = map[doc.status] || map.saved;
+    // Issue #112: an unrecognized status must read as a failure, never fall
+    // through to "Saved" — the pill is the save's receipt.
+    const [ic, base] = map[doc.status] || ['alert', 'Not saved'];
     // Unsaved edits are normally copied into this browser's draft; when they could not be (the book
     // outgrew local storage), the pill says so, since a closed tab would then lose them.
     const noCopy = doc.status === 'unsaved' && doc.draftKept === false;
