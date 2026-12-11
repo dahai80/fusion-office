@@ -39,7 +39,9 @@ jobs:
           mkdir -p .sea-node && cd .sea-node
           if [ '${{ matrix.target }}' = 'win-x64' ]; then
             curl -fsSLo node.zip "https://nodejs.org/dist/v${SEA_NODE_VERSION}/node-v${SEA_NODE_VERSION}-win-x64.zip"
-            unzip -q node.zip
+            # Windows runners dropped unzip from the Git Bash environment;
+            # bsdtar (System32 tar) extracts zip fine.
+            /c/Windows/System32/tar.exe -xf node.zip
             mv node-v${SEA_NODE_VERSION}-win-x64 node
           else
             curl -fsSLo node.tar.xz "https://nodejs.org/dist/v${SEA_NODE_VERSION}/node-v${SEA_NODE_VERSION}-${{ matrix.target }}.tar.xz"
