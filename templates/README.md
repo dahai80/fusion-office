@@ -16,9 +16,9 @@ Office 全系列统一母板 —— 一套设计令牌（`fusion-tokens.json`）
 
 ## Regeneration
 
-母板由独立生成器产出自
-[dahai80/fusion-office-templates](https://github.com/dahai80/fusion-office-templates)
-（单令牌源 → python-pptx / python-docx / openpyxl / reportlab）：
+母板由统一生成器产出：单一令牌源 `fusion-tokens.json` → python-pptx /
+python-docx / openpyxl / reportlab（生成器套件目前维护在 Fusion 本地工作区
+`~/fusion/fusion-office-templates/`，独立公开仓库后续再挂）：
 
 ```bash
 pip install python-pptx python-docx openpyxl reportlab fonttools
