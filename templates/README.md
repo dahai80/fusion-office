@@ -16,14 +16,17 @@ Office 全系列统一母板 —— 一套设计令牌（`fusion-tokens.json`）
 
 ## Regeneration
 
-母板由统一生成器产出：单一令牌源 `fusion-tokens.json` → python-pptx /
-python-docx / openpyxl / reportlab（生成器套件目前维护在 Fusion 本地工作区
-`~/fusion/fusion-office-templates/`，独立公开仓库后续再挂）：
+生成器就在本目录 `generators/` 下，单一令牌源 `fusion-tokens.json` →
+python-pptx / python-docx / openpyxl / reportlab：
 
 ```bash
 pip install python-pptx python-docx openpyxl reportlab fonttools
-python3 generate_all.py   # 产出 dist/ 四件套，拷贝回本目录
+python3 generators/generate_all.py   # 直接重写本目录四件套
 ```
+
+Linux 上 reportlab 不吃 CFF 轮廓的 Noto OTC，需要内嵌 CJK 时先跑
+`python3 generators/make_fonts.py`（产物 `generators/fonts/` 已 gitignore）；
+macOS 自动探测 PingFang，无需此步。
 
 `tests/test_master_templates.py` 会在 office-api 侧验证：四件可被各自库无损打开、
 PPTX 主题携带 Fusion 配色、master deck 能走通 `build_deck` 全流程。
