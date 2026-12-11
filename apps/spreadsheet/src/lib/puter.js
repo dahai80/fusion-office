@@ -157,9 +157,16 @@ const LOCAL_SDK = {
       return item ? [item] : null;
     },
     async showSaveFilePicker(blob, suggestedName) {
-      if (typeof showSaveFilePicker !== 'function') {
+      // Issue #113: a restricted environment (headless browsers, embedded
+      // webviews, Safari) may expose the picker function yet refuse the
+      // dialog. That must download the file, not die silently — documents
+      // already ships this fall-through, spreadsheet was missing it.
+      const download = async () => {
         await S.downloadFallback(suggestedName, blob);
         return { name: suggestedName, path: suggestedName };
+      };
+      if (typeof showSaveFilePicker !== 'function') {
+        return download();
       }
       try {
         const picked = await S.pickSaveFile(suggestedName, fileFilters([`.${suggestedName.split('.').pop()}`]));
@@ -170,7 +177,8 @@ const LOCAL_SDK = {
         return { name: picked.handle.name || suggestedName, path: picked.handle.name || suggestedName };
       } catch (err) {
         if (/abort|cancel/i.test(String(err?.name || err?.message))) return null;
-        throw err;
+        console.warn('save picker refused, downloading instead:', String(err));
+        return download();
       }
     },
     setWindowTitle(title) {
