@@ -100,7 +100,20 @@ def test_build_deck_on_fusion_master(client: TestClient) -> None:
         ],
     )
     deck = Presentation(io.BytesIO(written))
-    assert len(deck.slides) == 11
-    assert deck.slides[9].shapes.title.text == "季度回顾"
+    # default keeps the master as a style source: template's own slides drop
+    assert len(deck.slides) == 2
+    assert deck.slides[0].shapes.title.text == "季度回顾"
     with zipfile.ZipFile(io.BytesIO(written)) as package:
         assert b'name="Fusion"' in package.read("ppt/theme/theme1.xml")
+
+
+def test_build_deck_keep_template_slides(client: TestClient) -> None:
+    master = fetch_master(MASTERS[0])
+    written = build_deck(
+        master,
+        [{"layout": "Title and Content", "title": "季度回顾", "body": ["营收"]}],
+        keep_template_slides=True,
+    )
+    deck = Presentation(io.BytesIO(written))
+    assert len(deck.slides) == 10  # 9 master slides + 1 appended
+    assert deck.slides[9].shapes.title.text == "季度回顾"

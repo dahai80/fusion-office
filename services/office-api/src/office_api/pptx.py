@@ -14,6 +14,7 @@ from xml.etree import ElementTree as ET
 from pptx import Presentation
 from pptx.enum.shapes import MSO_SHAPE_TYPE
 from pptx.opc.package import OpcPackage
+from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
 from .markdown import parse_blocks
@@ -127,13 +128,18 @@ def _move_slide(deck: Presentation, slot: int) -> None:
     sld_id_lst.insert(slot - 1, added)
 
 
-def _place_appended(deck: Presentation, op: dict[str, Any], position: int) -> None:
+def _place_appended(
+    deck: Presentation, op: dict[str, Any], position: int, total: int | None = None
+) -> None:
     slot = op.get("position")
     if slot is None:
         return
-    total = len(deck.slides)
-    if slot > total:
-        raise ValueError(f"slides[{position}].position {slot} is beyond the deck ({total} slides)")
+    # total lets the caller state the final-deck size up front (template
+    # slides drop after the loop, so the in-flight deck is bigger than the
+    # final one when keep_template_slides is false).
+    final = total if total is not None else len(deck.slides)
+    if slot > final:
+        raise ValueError(f"slides[{position}].position {slot} is beyond the deck ({final} slides)")
     _move_slide(deck, slot)
 
 
@@ -257,8 +263,32 @@ def _validate_build_op(op: Any, position: int) -> None:
     _validate_position(op, position)
 
 
-def build_deck(template: bytes, slides: list[dict[str, Any]]) -> bytes:
+# Drop the template's own slides (master-export bug): the uploaded master is
+# a style source, not content — a house deck carries dozens of example pages
+# that must not ride along into the generated report. Idiom: drop the
+# presentation->slide relationship and remove the sldId from sldIdLst;
+# python-pptx's save serializes only rels-reachable parts, so the dropped
+# slides, their notes and images vanish and Content_Types regenerates.
+def _drop_slides(deck: Presentation, sld_ids: list[Any]) -> None:
+    sld_id_lst = deck.slides._sldIdLst
+    for sld_id in sld_ids:
+        r_id = sld_id.get(qn("r:id"))
+        if r_id:
+            deck.part.drop_rel(r_id)
+        sld_id_lst.remove(sld_id)
+    log.info("build pptx: dropped %d template slides", len(sld_ids))
+
+
+def build_deck(
+    template: bytes, slides: list[dict[str, Any]], keep_template_slides: bool = False
+) -> bytes:
     deck = Presentation(BytesIO(template))
+    template_sld_ids: list[Any] = []
+    if not keep_template_slides:
+        # Capture the sldId elements before appending — _move_slide reorders
+        # sldIdLst, so "the first N entries" is not stable, but the captured
+        # element objects are.
+        template_sld_ids = list(deck.slides._sldIdLst)
     for position, op in enumerate(slides):
         _validate_build_op(op, position)
         layout = None
@@ -269,11 +299,22 @@ def build_deck(template: bytes, slides: list[dict[str, Any]]) -> bytes:
                 log.warning("build pptx: layout %r not found in template, using default", name)
         slide = deck.slides.add_slide(layout or _pick_layout(deck))
         _apply_op(slide, op)
-        _place_appended(deck, op, position)
+        if template_sld_ids:
+            # Final deck = only the generated slides; validate against that.
+            _place_appended(deck, op, position, total=len(slides))
+        else:
+            _place_appended(deck, op, position)
+    if template_sld_ids:
+        _drop_slides(deck, template_sld_ids)
     output = BytesIO()
     deck.save(output)
     written = sanitize_package(output.getvalue())
-    log.info("built pptx from template: %d slides, %d bytes out", len(slides), len(written))
+    log.info(
+        "built pptx from template: %d slides, keep_template=%s, %d bytes out",
+        len(slides),
+        keep_template_slides,
+        len(written),
+    )
     return written
 
 
