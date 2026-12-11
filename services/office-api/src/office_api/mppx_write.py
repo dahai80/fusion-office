@@ -54,16 +54,35 @@ def _parse_days(value: str) -> int:
     return int(match.group())
 
 
-def _parse_deps(value: str, count: int) -> list[int]:
+# Tokens that mean "no predecessor" (issue #107): an LLM drafting a plan
+# writes em-dashes, 无, N/A — these are markers, not broken references.
+NO_DEP_MARKERS = {"", "-", "—", "–", "/", "无", "none", "n/a", "na", "null"}
+
+
+def _parse_deps(value: str, names: list[str]) -> list[int]:
+    # Resolution order per issue #107: numeric tokens are row numbers
+    # (out-of-range raises); other tokens resolve against the task-name list
+    # (exact, then unique prefix); anything else is a no-dep marker or an
+    # unknown label and produces no predecessor instead of a 422 — an LLM
+    # draft must not die because it wrote names instead of row numbers.
     deps: list[int] = []
     for token in re.split(r"[,;\s]+", value.strip()):
-        if not token:
+        if not token or token.lower() in NO_DEP_MARKERS or token in NO_DEP_MARKERS:
             continue
-        number = int(re.sub(r"\D", "", token) or 0)
-        if not 1 <= number <= count:
-            raise ValueError(f"predecessor {number} is outside the task list (1..{count})")
-        if number not in deps:
-            deps.append(number)
+        if token.isdigit():
+            number = int(token)
+            if not 1 <= number <= len(names):
+                raise ValueError(f"predecessor {number} is outside the task list (1..{len(names)})")
+            if number not in deps:
+                deps.append(number)
+            continue
+        exact = [index + 1 for index, name in enumerate(names) if name == token]
+        if not exact:
+            exact = [index + 1 for index, name in enumerate(names) if name.startswith(token)]
+        if len(exact) > 1:
+            raise ValueError(f"ambiguous predecessor {token!r} matches tasks {exact}")
+        if exact and exact[0] not in deps:
+            deps.append(exact[0])
     return deps
 
 
@@ -95,11 +114,14 @@ def _tasks_from_markdown(markdown: str) -> list[dict[str, object]]:
                 "days": _parse_days(row[duration_at])
                 if duration_at is not None and duration_at < len(row)
                 else 1,
-                "deps": _parse_deps(row[deps_at], len(rows))
-                if deps_at is not None and deps_at < len(row)
-                else [],
+                # Deps resolve in a second pass: name references need the
+                # full task list, which is only known after every row is read.
+                "deps_raw": row[deps_at] if deps_at is not None and deps_at < len(row) else "",
             }
         )
+    names = [str(task["name"]) for task in tasks]
+    for task in tasks:
+        task["deps"] = _parse_deps(str(task.pop("deps_raw")), names)
     return tasks
 
 

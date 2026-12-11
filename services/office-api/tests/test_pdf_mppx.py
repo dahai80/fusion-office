@@ -58,6 +58,59 @@ def test_mppx_write_rejects_unknown_predecessor() -> None:
         write_mppx_from_markdown("| Task | Deps |\n|------|------|\n| A | 9 |\n")
 
 
+def test_mppx_write_resolves_name_deps_and_markers() -> None:
+    # Issue #107: an LLM draft writes task names, em-dashes and 无 in the
+    # deps column — those must resolve or mean "no predecessor", not 422.
+    markdown = """# 项目排期
+
+| Name | Start | Duration | Deps |
+|------|-------|----------|------|
+| 需求评审 | 2024-06-03 | 3天 | — |
+| 开发 | 2024-06-06 | 10天 | 需求评审 |
+| 测试上线 | 2024-06-17 | 5天 | 开发, 无 |
+"""
+    root = ET.fromstring(write_mppx_from_markdown(markdown))
+    ns = "{http://schemas.microsoft.com/project}"
+    tasks = root.findall(f"{ns}Tasks/{ns}Task")
+    links = [
+        [link.text for link in t.findall(f"{ns}PredecessorLink/{ns}PredecessorUID")] for t in tasks
+    ]
+    assert links == [[], ["1"], ["2"]]
+
+
+def test_mppx_write_deps_mixed_numeric_and_prefix() -> None:
+    markdown = """| Task | Deps |
+|------|------|
+| 设计 | |
+| 开发 | 1 |
+| 开发联调 | 1, 开发 |
+| 上线 | 开发联 |
+"""
+    root = ET.fromstring(write_mppx_from_markdown(markdown))
+    ns = "{http://schemas.microsoft.com/project}"
+    tasks = root.findall(f"{ns}Tasks/{ns}Task")
+    links = [
+        [link.text for link in t.findall(f"{ns}PredecessorLink/{ns}PredecessorUID")] for t in tasks
+    ]
+    # "开发联" is a unique prefix of 开发联调 only — 开发 is not a prefix of it.
+    assert links == [[], ["1"], ["1", "2"], ["3"]]
+
+
+def test_mppx_write_ambiguous_prefix_is_rejected() -> None:
+    import pytest
+
+    # "开发" is an exact task name here, so it resolves exactly; ambiguity
+    # needs a token with NO exact match but two prefix matches.
+    resolved = write_mppx_from_markdown(
+        "| Task | Deps |\n|------|------|\n| 开发 | |\n| 开发联调 | |\n| X | 开发 |\n"
+    )
+    assert b"PredecessorLink" in resolved
+    with pytest.raises(ValueError, match="ambiguous predecessor"):
+        write_mppx_from_markdown(
+            "| Task | Deps |\n|------|------|\n| 开发评审 | |\n| 开发上线 | |\n| X | 开发 |\n"
+        )
+
+
 def test_endpoint_pdf_write_roundtrip(client: TestClient) -> None:
     response = client.post("/v1/pdf/write", data={"markdown": "# Title\n\nBody.\n"})
     assert response.status_code == 200
