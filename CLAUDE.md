@@ -82,7 +82,9 @@ template-based deck assembly — required uploaded master + `slides[]`
 (`layout?`/`position?`/`title`/`body[]`/`notes?`) → binary pptx on the template's
 masters/layouts (layout names matched exact-then-case-insensitive, unknown
 names fall back with a WARNING; slide cloning out of scope; saved packages
-sanitized against dual-region ghost trees per #99) — the site's
+sanitized against dual-region ghost trees per #99) — the template's own
+slides drop by default (master-export fix: master = style source; opt back
+in with the `keep_template_slides` form field) — the site's
 chat finalize turn posts its page list there once shipped.
 
 ## Repository Rules

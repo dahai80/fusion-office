@@ -118,6 +118,15 @@ Responses:
   slide cloning is deliberately out of scope. `position` (issue #102, 1-based
   slot in the final deck, also honored by `/v1/pptx/write` append ops)
   inserts the slide there instead of appending; out-of-range answers 422.
+  The template's own slides are dropped by default (master-export fix): the
+  uploaded master is a style source, and its example pages must not ride
+  into the generated deck — the final deck holds only the `slides[]` pages
+  while masters/layouts survive untouched. Pass the `keep_template_slides`
+  form field (`true`/`1`/`yes`) to restore append-onto-the-template
+  semantics; `position` then counts the template slides too. Dropping uses
+  the drop-rel + sldIdLst idiom, so the removed slides' parts, notes and
+  images leave the package on save (python-pptx serializes only
+  rels-reachable parts).
   The `template` part is required
   (a build without a master is `/v1/pptx/write`'s job); the response carries
   `X-Office-Doc-SHA256`, `X-Office-Slide-Count`, and the template's filename

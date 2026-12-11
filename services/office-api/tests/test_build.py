@@ -211,17 +211,24 @@ def titles(deck: Presentation) -> list[str]:
 
 
 def test_build_position_inserts_into_final_deck() -> None:
-    # Issue #102: "summary page at the front" — 1-based slot in the final deck.
-    deck = reopen(build_deck(base_of_two(), [{"position": 1, "title": "Summary"}]))
+    # Issue #102: "summary page at the front" — 1-based slot in the final
+    # deck. keep_template_slides=True keeps the pre-drop append semantics.
+    deck = reopen(
+        build_deck(base_of_two(), [{"position": 1, "title": "Summary"}], keep_template_slides=True)
+    )
     assert titles(deck) == ["Summary", "First", "Second"]
-    deck = reopen(build_deck(base_of_two(), [{"position": 2, "title": "Middle"}]))
+    deck = reopen(
+        build_deck(base_of_two(), [{"position": 2, "title": "Middle"}], keep_template_slides=True)
+    )
     assert titles(deck) == ["First", "Middle", "Second"]
 
 
 def test_build_position_missing_appends() -> None:
-    deck = reopen(build_deck(base_of_two(), [{"title": "Last"}]))
+    deck = reopen(build_deck(base_of_two(), [{"title": "Last"}], keep_template_slides=True))
     assert titles(deck) == ["First", "Second", "Last"]
-    deck = reopen(build_deck(base_of_two(), [{"position": None, "title": "Last"}]))
+    deck = reopen(
+        build_deck(base_of_two(), [{"position": None, "title": "Last"}], keep_template_slides=True)
+    )
     assert titles(deck) == ["First", "Second", "Last"]
 
 
@@ -229,16 +236,16 @@ def test_build_position_beyond_deck_is_rejected() -> None:
     import pytest
 
     with pytest.raises(ValueError, match="beyond the deck"):
-        build_deck(base_of_two(), [{"position": 4, "title": "X"}])
+        build_deck(base_of_two(), [{"position": 4, "title": "X"}], keep_template_slides=True)
 
 
 def test_build_position_must_be_positive_int() -> None:
     import pytest
 
     with pytest.raises(ValueError, match="1-based integer"):
-        build_deck(base_of_two(), [{"position": 0, "title": "X"}])
+        build_deck(base_of_two(), [{"position": 0, "title": "X"}], keep_template_slides=True)
     with pytest.raises(ValueError, match="1-based integer"):
-        build_deck(base_of_two(), [{"position": True, "title": "X"}])
+        build_deck(base_of_two(), [{"position": True, "title": "X"}], keep_template_slides=True)
 
 
 def test_write_ops_position_symmetry() -> None:
@@ -270,3 +277,73 @@ def test_sanitize_package_passthrough_when_clean() -> None:
 
     template = template_bytes()
     assert sanitize_package(template) is template
+
+
+def master_with_two_slides() -> bytes:
+    # A "house master" that carries example content slides — the shape real
+    # uploads have (a Huawei master ships dozens of them).
+    deck = Presentation()
+    deck.slides.add_slide(deck.slide_layouts[1]).shapes.title.text = "Example A"
+    deck.slides.add_slide(deck.slide_layouts[1]).shapes.title.text = "Example B"
+    buf = io.BytesIO()
+    deck.save(buf)
+    return buf.getvalue()
+
+
+def test_build_drops_template_slides_by_default() -> None:
+    # Master-export bug: the generated report must not carry the template's
+    # own pages — the master is a style source, not content.
+    written = build_deck(master_with_two_slides(), [{"title": "Insight"}, {"title": "Outlook"}])
+    deck = reopen(written)
+    assert titles(deck) == ["Insight", "Outlook"]
+
+
+def test_build_keep_template_slides_opt_out() -> None:
+    written = build_deck(
+        master_with_two_slides(), [{"title": "Insight"}], keep_template_slides=True
+    )
+    deck = reopen(written)
+    assert titles(deck) == ["Example A", "Example B", "Insight"]
+
+
+def test_build_drop_keeps_masters_and_layouts() -> None:
+    template = master_with_two_slides()
+    expected = len(Presentation(io.BytesIO(template)).slide_layouts)
+    deck = reopen(build_deck(template, [{"title": "T"}]))
+    assert len(deck.slide_layouts) == expected
+    assert len(deck.slide_masters) == len(Presentation(io.BytesIO(template)).slide_masters)
+
+
+def test_build_position_counts_final_deck_when_dropping() -> None:
+    # position is 1-based in the FINAL deck; with the template slides gone
+    # the final deck is only the generated slides.
+    written = build_deck(
+        master_with_two_slides(), [{"position": 1, "title": "Summary"}, {"title": "Body"}]
+    )
+    deck = reopen(written)
+    assert titles(deck) == ["Summary", "Body"]
+    import pytest
+
+    with pytest.raises(ValueError, match="beyond the deck"):
+        build_deck(master_with_two_slides(), [{"position": 3, "title": "X"}])
+
+
+def test_endpoint_build_drops_template_slides_by_default(client: TestClient) -> None:
+    response = client.post(
+        "/v1/pptx/build",
+        files={"template": ("master.pptx", master_with_two_slides(), "application/octet-stream")},
+        data={"slides": '[{"title": "Insight"}]'},
+    )
+    assert response.status_code == 200
+    assert response.headers["X-Office-Slide-Count"] == "1"
+    assert titles(reopen(response.content)) == ["Insight"]
+
+
+def test_endpoint_build_keep_template_slides_flag(client: TestClient) -> None:
+    response = client.post(
+        "/v1/pptx/build",
+        files={"template": ("master.pptx", master_with_two_slides(), "application/octet-stream")},
+        data={"slides": '[{"title": "Insight"}]', "keep_template_slides": "true"},
+    )
+    assert response.status_code == 200
+    assert titles(reopen(response.content)) == ["Example A", "Example B", "Insight"]
