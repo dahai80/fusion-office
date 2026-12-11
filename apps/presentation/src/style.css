@@ -3387,3 +3387,14 @@ body:has(.presenter[open]) #toast {
     display: none !important;
   }
 }
+
+/* My templates (Presentations/Templates): rows under the starter decks. */
+.mine-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.mine-row .mine-card {
+  flex: 1;
+  text-align: left;
+}

@@ -205,6 +205,37 @@ function abortError() {
     return new DOMException("The operation was aborted.", "AbortError");
 }
 
+// A folder listing for any path under the app folder; an empty list when the
+// folder does not exist yet. Entries keep the shape listFiles() spells.
+export async function listFolder(path) {
+    const fs = fsSdk();
+    let entries;
+    if (fs) {
+        try {
+            entries = await fs.readdir(path);
+        } catch (e) {
+            if (isNotFound(e)) return [];
+            throw e;
+        }
+        return (entries || [])
+            .filter((f) => !f.is_dir)
+            .map((f) => ({ ...f, path: f.path || `${path}/${f.name}` }));
+    }
+    try {
+        entries = await S.readdir(path);
+    } catch (e) {
+        if (isNotFound(e)) return [];
+        throw e;
+    }
+    return (entries || []).map((entry) => ({
+        path: entry.path,
+        name: entry.name,
+        is_dir: entry.kind !== "file",
+        size: entry.size,
+        modified: entry.mtime,
+    }));
+}
+
 export async function readFile(path, { importing = false, signal } = {}) {
     if (signal?.aborted) throw abortError();
     const fs = fsSdk();

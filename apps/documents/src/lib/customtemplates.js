@@ -72,6 +72,29 @@ export async function deleteTemplate(path) {
 }
 
 /**
+ * The default template: the id ("file:<path>", custom only) a blank #/new
+ * starts from, per this browser. Stored locally until the marketplace
+ * channel moves the preference server-side (template-channel design §2.2);
+ * it is consulted lazily at route time, so a deleted template self-heals to
+ * a blank document.
+ */
+const DEFAULT_KEY = 'fusion-office.documents.templateDefault';
+
+export function getDefaultTemplate() {
+  try {
+    const id = localStorage.getItem(DEFAULT_KEY);
+    return typeof id === 'string' && customTemplatePath(id) ? id : null;
+  } catch { return null; }
+}
+
+export function setDefaultTemplate(id) {
+  try {
+    if (id && customTemplatePath(id)) localStorage.setItem(DEFAULT_KEY, id);
+    else localStorage.removeItem(DEFAULT_KEY);
+  } catch { /* private mode: the default just does not stick */ }
+}
+
+/**
  * Menu items for the templates of your own, to follow the built-in ones:
  * a header, one item per template, and a manage entry when `onManage` is given.
  */

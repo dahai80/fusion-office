@@ -10,6 +10,8 @@ import { Doc } from './lib/doc.js';
 import { sampleWorkbook } from './core/sample.js';
 import { isSpreadsheetFile } from './core/filetypes.js';
 import { templateById } from './core/templates.js';
+import { workbookFromFile } from './core/io.js';
+import { customTemplatePath, getDefaultTemplate, setDefaultTemplate } from './core/customtemplates.js';
 import { rememberRecent, forgetRecent } from './lib/recent.js';
 import { errorView, signInView } from './views/gate.js';
 import { homeView } from './views/home.js';
@@ -204,8 +206,28 @@ async function route({ reload = false, file = null, draftKey = null } = {}) {
       return;
     }
     // A new workbook starts as the options say: its font, how many sheets, its view and calculation.
-    if (r === 'new') { openEditor(Doc.blank({ excel: true, start: appOptions() })); return; }
+    // A default template set in the picker wins over the blank workbook.
+    if (r === 'new') { templateDoc(getDefaultTemplate() || 'blank'); return; }
     if (r === 'template') {
+      const customPath = customTemplatePath(id);
+      if (customPath) {
+        if (session.signedOut) { mountSignInGate(location.hash); return; }
+        try {
+          const bytes = await P.readFile(customPath);
+          const wb = await workbookFromFile(bytes, P.displayName(customPath), { sourceWorkbook: null });
+          const doc = new Doc({ wb, name: P.displayName(customPath).replace(/\.[^.]+$/, ''), path: null, trusted: false });
+          wb.dirty = true;
+          doc._changed('cells');
+          openEditor(doc);
+        } catch (e) {
+          console.error(e);
+          toast(P.isNotFound(e) ? 'That template no longer exists' : 'Could not open the template', { icon: 'alert', duration: 5000 });
+          // A stale default (template deleted since) must not nag on every new workbook.
+          if (id === getDefaultTemplate()) setDefaultTemplate(null);
+          go(HOME);
+        }
+        return;
+      }
       const template = templateById(id);
       if (!template) { go(HOME); return; }
       if (template.id === 'blank') { openEditor(Doc.blank({ excel: true, start: appOptions() })); return; }

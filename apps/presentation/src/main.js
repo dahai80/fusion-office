@@ -83,6 +83,7 @@ import {
   cleanName,
 } from "./model.js";
 import * as cloud from "./cloud.js";
+import { customTemplatePath, getDefaultTemplate, setDefaultTemplate, listCustomTemplates } from "./customtemplates.js";
 import { createAssistantPanel } from "./assistant-panel.js";
 import { createRibbon } from "./ribbon/ribbon.js";
 import { buildTabs } from "./ribbon/tabs.js";
@@ -1037,6 +1038,7 @@ function renderHome() {
           deckThemes().map((t) => ({ ...t, preview: themePreview(t.key) })),
           (key) => run(() => newThemeDeck(key))(),
         ),
+        mineTemplates(),
         !account &&
           el(
             "div",
@@ -1208,6 +1210,64 @@ function templateCard(type, title, subtitle, color) {
     el("span", { class: "template-name" }, title),
     el("span", { class: "template-meta" }, subtitle),
   );
+}
+
+// The templates of your own (Presentations/Templates), filling in below the
+// starter decks once the folder listing returns. The default one is marked,
+// and the toggle rides the row: the next blank presentation starts from it.
+function mineTemplates() {
+  const section = el("section", {
+    class: "templates",
+    "aria-label": "My templates",
+    hidden: true,
+  });
+  listCustomTemplates()
+    .then((mine) => {
+      if (!mine.length || !section.isConnected) return;
+      const render = () => {
+        const current = getDefaultTemplate();
+        section.replaceChildren(
+          el("h2", {}, "My templates"),
+          ...mine.map((t) => {
+            const isDefault = current === t.id;
+            return el(
+              "div",
+              { class: "mine-row", role: "group", "aria-label": `Template ${t.name}` },
+              el(
+                "button",
+                {
+                  class: "template-card mine-card",
+                  onclick: run(async () => {
+                    const bytes = await cloud.readFile(t.path);
+                    const pres = await parseDeck(bytes, { prepareFonts: false });
+                    await openDocument(() => ({ pres, name: t.name, color: "studio" }));
+                  }),
+                },
+                el("span", { class: "template-name" }, isDefault ? `★ ${t.name}` : t.name),
+                el("span", { class: "template-meta" }, "From Presentations/Templates"),
+              ),
+              el(
+                "button",
+                {
+                  type: "button",
+                  class: "btn btn-ghost btn-sm",
+                  "aria-label": isDefault ? `Unset default template ${t.name}` : `Set ${t.name} as default template`,
+                  onclick: () => {
+                    setDefaultTemplate(isDefault ? null : t.id);
+                    render();
+                  },
+                },
+                isDefault ? "★ Default" : "Set default",
+              ),
+            );
+          }),
+        );
+        section.hidden = false;
+      };
+      render();
+    })
+    .catch(() => { /* the start screen works without the folder listing */ });
+  return section;
 }
 function renderFileList() {
   clearTimeout(fileDateTimer);
@@ -1801,6 +1861,23 @@ async function newDeck(
   name = null,
   options = {},
 ) {
+  // A default template set in the start gallery wins over the blank start;
+  // a stale default (template deleted since) clears itself and falls through.
+  if (template === "blank" && !name) {
+    const defaultId = getDefaultTemplate();
+    const defaultPath = defaultId ? customTemplatePath(defaultId) : null;
+    if (defaultPath) {
+      try {
+        const bytes = await cloud.readFile(defaultPath);
+        const pres = await parseDeck(bytes, { prepareFonts: false });
+        const stem = defaultPath.split("/").pop().replace(/\.[^.]+$/, "");
+        return await openDocument(() => ({ pres, name: stem, color }));
+      } catch (error) {
+        console.error(error);
+        setDefaultTemplate(null);
+      }
+    }
+  }
   await openDocument(
     () => ({
       // A new presentation starts on the Title Slide layout, or with a

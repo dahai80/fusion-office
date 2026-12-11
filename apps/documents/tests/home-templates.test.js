@@ -9,6 +9,10 @@ vi.mock('../src/ui/toast.js', () => ({ toast: vi.fn() }));
 let view;
 const path = (name) => `Documents/Templates/${name}.docx`;
 const deleteButton = (name) => document.querySelector(`[aria-label="Delete template ${name}"]`);
+
+const defaultButton = (name) => document.querySelector(`[aria-label="Set ${name} as default template"]`);
+// The custom templates listed in the manage modal carry file:<path> ids.
+const defaultTemplateIdOf = (name) => `file:${path(name)}`;
 const pending = () => {
   let resolve, reject;
   const promise = new Promise((yes, no) => { resolve = yes; reject = no; });
@@ -101,10 +105,25 @@ it('shows the empty state after all template deletions finish', async () => {
 it('moves the keyboard to the next template, then to Close, as templates are deleted', async () => {
   deleteButton('A').focus();
   await confirmDelete('A');
-  expect(document.activeElement).toBe(deleteButton('B'));
+  // Each row now leads with its set-default button, so the keyboard lands there first.
+  expect(document.activeElement).toBe(defaultButton('B'));
   await confirmDelete('B');
-  expect(document.activeElement).toBe(deleteButton('C'));
+  expect(document.activeElement).toBe(defaultButton('C'));
   await confirmDelete('C');
   expect(document.activeElement.getAttribute('aria-label')).toBe('Close');
   expect(document.activeElement.closest('.modal-panel')).not.toBeNull();
+});
+
+it('sets and unsets the default template from the manage list', () => {
+  expect(document.querySelector('[role="listitem"]')).not.toBeNull();
+  const setB = document.querySelector('[aria-label="Set B as default template"]');
+  expect(setB).not.toBeNull();
+  setB.click();
+  expect(localStorage.getItem('fusion-office.documents.templateDefault')).toBe(defaultTemplateIdOf('B'));
+  expect(document.querySelector('[aria-label="Unset default template B"]')).not.toBeNull();
+  // Setting another template moves the default; unsetting clears it.
+  document.querySelector('[aria-label="Set C as default template"]').click();
+  expect(localStorage.getItem('fusion-office.documents.templateDefault')).toBe(defaultTemplateIdOf('C'));
+  document.querySelector('[aria-label="Unset default template C"]').click();
+  expect(localStorage.getItem('fusion-office.documents.templateDefault')).toBeNull();
 });

@@ -17,7 +17,7 @@ import { loadEngine } from './lib/engine.js';
 import { templateById } from './lib/templates.js';
 import { importFiles, nothingImportable } from './lib/importfiles.js';
 import { imageFilesFrom } from './lib/images.js';
-import { customTemplatePath } from './lib/customtemplates.js';
+import { customTemplatePath, getDefaultTemplate, setDefaultTemplate } from './lib/customtemplates.js';
 import { parseDeepLinkImport } from './lib/deeplink.js';
 import { parseLink } from './collab/protocol.js';
 import { get as storageKvGet, set as storageKvSet, wireShellRemote } from '@fusion-office/storage';
@@ -268,7 +268,7 @@ async function route({ newDocument = false } = {}) {
       await openInvitation(invitation, requestedHash);
       return;
     }
-    const { route: r, path, template } = parseHash(requestedHash);
+    let { route: r, path, template } = parseHash(requestedHash);
     if (current?.kind === 'editor' && r === 'edit' && current.view.doc.path === path) return;
     // Going home from a failed open changes the hash and re-routes when it settles: the list is mounted once.
     if (r === 'home' && current?.kind === 'home') return;
@@ -284,6 +284,10 @@ async function route({ newDocument = false } = {}) {
       return;
     }
     if (r === 'new') {
+      // A route without a template falls back to the user's default template,
+      // if one is set; a deep-link prefill still wins over it below.
+      const fromDefault = !template;
+      if (fromDefault) template = getDefaultTemplate() || '';
       const customPath = customTemplatePath(template);
       if (customPath) {
         if (session.signedOut) { mountSignInGate(requestedHash, 'template'); return; }
@@ -295,6 +299,9 @@ async function route({ newDocument = false } = {}) {
         } catch (e) {
           if (location.hash !== requestedHash) return;
           console.error(e);
+          // A stale default (template deleted since) must not nag on every
+          // new document: clear it and fall through to a blank document.
+          if (fromDefault) setDefaultTemplate(null);
           toast(P.isNotFound(e) ? 'That template no longer exists' : 'Could not open the template', { icon: 'alert', duration: 5000 });
           go(HOME);
         }
