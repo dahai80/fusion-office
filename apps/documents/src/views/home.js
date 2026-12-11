@@ -19,7 +19,7 @@ import { deleteVersions, renameVersions } from '../lib/versions.js';
 import { movePublication, unpublishAt } from '../lib/publish.js';
 import { moveGoal, rememberGoal } from '../lib/goal.js';
 import { movePosition, forgetPosition } from '../lib/position.js';
-import { listCustomTemplates, customTemplateItems, deleteTemplate } from '../lib/customtemplates.js';
+import { listCustomTemplates, customTemplateItems, deleteTemplate, getDefaultTemplate, setDefaultTemplate } from '../lib/customtemplates.js';
 import { isStarred, toggleStar, moveStar, forgetStar, pruneStars, starredFirst, starredPaths } from '../lib/starred.js';
 import { openModal } from '../ui/modal.js';
 import { HANWORD_IMPORTABLE } from '../lib/importers.js';
@@ -188,14 +188,21 @@ export function homeView({ openPath, newDoc, newFromTemplate, importFile }) {
     }
   }
 
-  /** The templates of your own, each with a delete button. */
+  /** The templates of your own, each with a set-default and a delete button. */
   function manageTemplates(templates) {
     const pending = new Set();
     const list = el('div.version-list', { role: 'list', 'aria-label': 'My templates' });
     const modal = openModal({ title: 'My templates', content: el('div', {}, el('p.modal-text', {}, `Saved in ${P.FOLDER}/Templates on your local workspace. Open a document and choose "Save as template" in its File menu to add one.`), list) });
     const render = (items) => {
+      const currentDefault = getDefaultTemplate();
       list.replaceChildren(...(items.length ? items.map((t) => el('div.file-row', { role: 'listitem' },
         el('span.file-main', {}, el('span.file-icon', { html: icon('brand', 20, 1.7) }), el('span.file-text', {}, el('span.file-name', {}, t.name), el('span.file-meta', {}, relativeTime(t.modified)))),
+        el('button.btn.btn-ghost.btn-sm', { type: 'button', 'aria-label': currentDefault === t.id ? `Unset default template ${t.name}` : `Set ${t.name} as default template`, onclick: () => {
+          const isDefault = getDefaultTemplate() === t.id;
+          setDefaultTemplate(isDefault ? null : t.id);
+          toast(isDefault ? 'Default template unset' : `"${t.name}" is now the default template`, { icon: isDefault ? 'settings' : 'check' });
+          render(items);
+        } }, currentDefault === t.id ? '★ Default' : 'Set default'),
         el('button.btn.btn-ghost.btn-sm', { type: 'button', disabled: pending.has(t.path), 'aria-label': `Delete template ${t.name}`, onclick: async (e) => {
           if (pending.has(t.path)) return;
           pending.add(t.path);
@@ -206,6 +213,8 @@ export function homeView({ openPath, newDoc, newFromTemplate, importFile }) {
           button.textContent = 'Deleting…';
           try {
             await deleteTemplate(t.path);
+            // Deleting the default template clears the default with it.
+            if (getDefaultTemplate() === t.id) setDefaultTemplate(null);
             // Remove only this completed row. Rebuilding from the handler's
             // original list would resurrect another concurrently deleted row.
             const row = button.closest('.file-row');
