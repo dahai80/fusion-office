@@ -37,6 +37,7 @@ from .extract import UnsupportedFormat, detect_format, extract_text
 from .graph import derive_graph
 from .ingest import iter_sections, office_format, parse_office_markdown, validate_office
 from .markdown import parse_blocks, write_docx_from_markdown
+from .master_templates import MASTER_FILES, list_templates, read_template
 from .mppx_write import write_mppx_from_markdown
 from .outcomes import append_record, default_sink, grep_sink, validate_record
 from .pdf_write import write_pdf_from_markdown
@@ -546,6 +547,41 @@ async def pptx_build(
         "X-Office-Slide-Count": str(len(ops)),
     }
     return Response(content=written, media_type=PPTX_MIME, headers=headers)
+
+
+# Bundled reference masters (templates/ at the repo root): the smart-office
+# export flow fetches a master here and posts it back to /v1/pptx/build —
+# the template part of that contract stays required. Fail loud when the
+# masters are missing from the deployment.
+@app.get("/v1/templates")
+async def templates_list() -> JSONResponse:
+    items = list_templates()
+    if not items:
+        raise HTTPException(
+            status_code=404,
+            detail=(
+                "no master templates found; set FUSION_OFFICE_TEMPLATES_DIR to the"
+                " directory holding the Fusion master files (templates/ in the repo)"
+            ),
+        )
+    return JSONResponse({"ok": True, "templates": items})
+
+
+@app.get("/v1/templates/{name}")
+async def template_file(name: str) -> Response:
+    found = read_template(name)
+    if found is None:
+        known = ", ".join(sorted(MASTER_FILES))
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown or missing template {name!r}; known names: {known}",
+        )
+    data, meta = found
+    headers = {
+        "X-Office-Doc-SHA256": hashlib.sha256(data).hexdigest(),
+        "Content-Disposition": _content_disposition(name),
+    }
+    return Response(content=data, media_type=meta["mime"], headers=headers)
 
 
 # Deterministic OOXML rule scorer (issue #91): fusion-bench (eval) and

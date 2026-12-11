@@ -19,6 +19,8 @@ in the consuming application (`dahai80/envipermit` is the first consumer).
 | POST | `/v1/pptx/parse` | Multipart `file` (.pptx) → slides with title, body lines, speaker notes |
 | POST | `/v1/pptx/write` | Optional multipart `file` (.pptx) + `slides` JSON → updated .pptx |
 | POST | `/v1/pptx/build` | Required multipart `template` (.pptx) + `slides` JSON (`layout?`, `title`, `body[]`, `notes?`) → new .pptx built on the template's masters/layouts (issue #95) |
+| GET | `/v1/templates` | List the bundled Fusion reference masters in repo-root `templates/` (name, kind, MIME, size, sha256) |
+| GET | `/v1/templates/{name}` | Serve one bundled master's bytes; name-matched against an allowlist; dir override `FUSION_OFFICE_TEMPLATES_DIR` |
 | POST | `/v1/xlsx/write` | `markdown` form field → .xlsx binary; headings become worksheets, pipe tables become rows (W2, #90) |
 | POST | `/v1/pdf/write` | `markdown` form field → .pdf binary via reportlab; CJK rides on the built-in STSong-Light CID font (issue #103) |
 | POST | `/v1/mppx/write` | `markdown` form field with a task pipe table → MS-Project XML interchange (MSPDI) binary; `.mpp` is closed-binary and out of scope (issue #103) |

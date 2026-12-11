@@ -452,6 +452,13 @@ python -m pytest tests -q
   python-pptx 原生填充，母版与版式原样保留。实测场景：上传单位风格母版，
   对话起草各页内容，finalize 回合提交页面清单，拿回真正基于该母版的
   .pptx。
+- 内置参考母板：`GET /v1/templates` 列出仓库根目录 `templates/` 下的 Fusion 母板
+  文件（`Fusion-Master-{PPTX,DOCX,XLSX,PDF}` 与 `fusion-tokens.json`——名称、类型、
+  MIME、大小、sha256），`GET /v1/templates/{name}` 返回文件字节（文件名按允许清单
+  精确匹配，无路径穿越）。消费方先在此取母板，再按契约 POST 回 `/v1/pptx/build`
+  ——该端点的 template 参数仍然必填。目录默认取仓库检出内的 `templates/`，可用
+  `FUSION_OFFICE_TEMPLATES_DIR` 挪动；部署缺母板时以 `404` 显性报错并提示环境变量名。
+  `tests/test_master_templates.py` 钉住内置母板可被无损解析并能跑通 build_deck。
 - 直写镜像（W3，#90）：markdown 写出把源 markdown 推入 artifacts-engine
   存储（幂等键 `{fmt}:{sha256}`），响应带 `X-Office-Artifact-Id`；引擎不可达
   时降级为 WARNING——镜像失败从不打断写出本身。
