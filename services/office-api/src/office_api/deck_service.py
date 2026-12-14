@@ -10,7 +10,7 @@ import time
 import uuid
 from pathlib import Path
 
-from .deck_ast import DeckAST, RevisionMismatchError, SlideNotFoundError
+from .deck_ast import DeckAST, DeckNotFoundError, RevisionMismatchError, SlideNotFoundError
 from .deck_lint import lint_deck
 from .deck_render import render_deck
 
@@ -168,7 +168,6 @@ class DeckCompilerService:
         lint_diags = lint_deck(ast)
         rendered, render_diags = render_deck(ast)
         diagnostics = lint_diags + [d for d in render_diags if d["severity"] == "error"]
-        errors = [d for d in diagnostics if d["severity"] == "error"]
         revision = state["revision"] + 1
         artifact_path = self._deck_dir(deck_id) / f"{deck_id}_r{revision}.pptx"
         artifact_path.write_bytes(rendered)

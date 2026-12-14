@@ -32,6 +32,16 @@ from .artifact import (
     wants_envelope,
     xlsx_preview_text,
 )
+from .deck_ast import (
+    DIAGNOSTIC_CODES,
+    LAYOUT_BUDGETS,
+    DeckAST,
+    DeckNotFoundError,
+    RevisionMismatchError,
+    SlideNotFoundError,
+)
+from .deck_preview import MAX_DPI, RenderPoolUnavailableError, render_pages
+from .deck_service import RETAINED_REVISIONS, DeckCompilerService
 from .docx import fill_document, parse_document
 from .extract import UnsupportedFormat, detect_format, extract_text
 from .graph import derive_graph
@@ -56,6 +66,13 @@ DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.docu
 PPTX_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
 
 app = FastAPI(title="fusion-office", version=__version__)
+
+# Deck compiler store (intelligent-office spec): deck state + revision
+# artifacts live outside the code tree; the path is deploy-configurable.
+DECKS_DIR = Path(
+    get_env("FUSION_OFFICE_API_DECKS_DIR", str(Path(__file__).resolve().parents[4] / "data" / "decks"))
+)
+deck_service = DeckCompilerService(workspace_dir=DECKS_DIR)
 
 
 @app.on_event("startup")
@@ -125,6 +142,156 @@ def graph() -> dict[str, object]:
 @app.get("/healthz")
 def healthz() -> dict[str, str]:
     return {"status": "ok", "version": __version__, "deploy_id": _deploy_id()}
+
+
+# ---------------------------------------------------------------------------
+# Deck compiler (/v1/decks/*) — the deterministic document-engine contract
+# from architecture/intelligent-office-20260-1214.md section two. Upstream
+# agents (cowork / agent-studio) call these; the site GUI stays untouched.
+# ---------------------------------------------------------------------------
+
+@app.exception_handler(RevisionMismatchError)
+async def _handle_revision_mismatch(_: Request, exc: RevisionMismatchError) -> JSONResponse:
+    return JSONResponse(
+        status_code=409,
+        content={
+            "code": "E_REVISION_MISMATCH",
+            "message": str(exc),
+            "latest_revision": exc.latest_revision,
+            "slide_manifest": exc.slide_manifest,
+        },
+    )
+
+
+@app.exception_handler(DeckNotFoundError)
+async def _handle_deck_not_found(_: Request, exc: DeckNotFoundError) -> JSONResponse:
+    return JSONResponse(status_code=404, content={"code": "E_DECK_NOT_FOUND", "message": str(exc)})
+
+
+@app.exception_handler(SlideNotFoundError)
+async def _handle_slide_not_found(_: Request, exc: SlideNotFoundError) -> JSONResponse:
+    return JSONResponse(status_code=404, content={"code": "E_SLIDE_ID_NOT_FOUND", "message": str(exc)})
+
+
+@app.exception_handler(RenderPoolUnavailableError)
+async def _handle_render_unavailable(_: Request, exc: RenderPoolUnavailableError) -> JSONResponse:
+    return JSONResponse(status_code=503, content={"code": "E_RENDER_POOL_UNAVAILABLE", "message": str(exc)})
+
+
+@app.get("/v1/decks/schema")
+def deck_schema() -> dict[str, object]:
+    # Compiler self-description: agents read budgets here before generating
+    # an AST, which is what keeps oversized copy out of the pipeline.
+    return {
+        "schema_version": "1.0",
+        "themes": ["exec_light", "tech_dark", "academic_clean"],
+        "layout_budgets": LAYOUT_BUDGETS,
+        "json_schema": DeckAST.model_json_schema(),
+        "diagnostic_codes": DIAGNOSTIC_CODES,
+        "patch_operations": ["replace_slide", "delete_slide", "insert_after", "insert_before", "move_slide"],
+        "retained_revisions": RETAINED_REVISIONS,
+    }
+
+
+@app.post("/v1/decks/compile")
+async def deck_compile(request: Request) -> JSONResponse:
+    try:
+        body = await request.json()
+    except Exception as error:
+        raise HTTPException(status_code=422, detail=f"body is not JSON: {error}") from error
+    ast = body.get("ast") if isinstance(body, dict) else None
+    if ast is None:
+        raise HTTPException(status_code=422, detail="body must be {ast, options}")
+    options = body.get("options") or {}
+    if not isinstance(options, dict):
+        raise HTTPException(status_code=422, detail="options must be an object")
+    try:
+        result = deck_service.compile_deck(
+            ast,
+            strict_mode=bool(options.get("strict_mode", False)),
+            auto_shrink=bool(options.get("auto_shrink_font", True)),
+            min_font_pt=float(options.get("min_font_pt", 11.0)),
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    return JSONResponse(result)
+
+
+@app.get("/v1/decks/{deck_id}/manifest")
+def deck_manifest(deck_id: str) -> JSONResponse:
+    return JSONResponse(deck_service.get_manifest(deck_id))
+
+
+@app.patch("/v1/decks/{deck_id}/slides")
+async def deck_patch(deck_id: str, request: Request) -> JSONResponse:
+    try:
+        body = await request.json()
+    except Exception as error:
+        raise HTTPException(status_code=422, detail=f"body is not JSON: {error}") from error
+    expected = body.get("expected_revision")
+    operations = body.get("operations")
+    if not isinstance(expected, int) or not isinstance(operations, list):
+        raise HTTPException(status_code=422, detail="body must be {expected_revision, operations}")
+    try:
+        result = deck_service.patch_slide(deck_id, expected, operations)
+    except (ValueError, KeyError) as error:
+        raise HTTPException(status_code=422, detail=f"invalid patch op: {error}") from error
+    return JSONResponse(result)
+
+
+@app.post("/v1/decks/{deck_id}/preview")
+async def deck_preview_route(deck_id: str, request: Request) -> JSONResponse:
+    try:
+        body = await request.json()
+    except Exception as error:
+        raise HTTPException(status_code=422, detail=f"body is not JSON: {error}") from error
+    state = deck_service._load_state(deck_id)
+    revision = body.get("revision") or state["revision"]
+    if revision != state["revision"]:
+        raise HTTPException(status_code=409, detail=f"revision {revision} stale; latest {state['revision']}")
+    slide_ids = body.get("slide_ids") or []
+    dpi = int(body.get("dpi", 150))
+    dpi = max(50, min(dpi, MAX_DPI))
+    manifest = deck_service.get_manifest(deck_id)
+    pages = [m for m in manifest["slides"] if not slide_ids or m["slide_id"] in slide_ids]
+    missing = set(slide_ids) - {m["slide_id"] for m in manifest["slides"]}
+    if missing:
+        raise SlideNotFoundError(f"slide ids not in deck: {sorted(missing)}")
+    artifact_path = Path(deck_service._deck_dir(deck_id)) / f"{deck_id}_r{revision}.pptx"
+    out_dir = Path(deck_service._deck_dir(deck_id)) / f"previews_r{revision}" / f"dpi{dpi}"
+    import time as _time
+    started = _time.perf_counter()
+    pngs = render_pages(artifact_path, out_dir, dpi)
+    render_ms = int((_time.perf_counter() - started) * 1000)
+    by_page = {f"{deck_id}-{i + 1:02d}": p for i, p in enumerate(pngs)}
+    renders = []
+    for m in pages:
+        png = by_page.get(f"{deck_id}-{m['page_index']:02d}")
+        renders.append({
+            "page_index": m["page_index"],
+            "slide_id": m["slide_id"],
+            "content_hash": m["content_hash"],
+            "image_uri": str(png) if png else None,
+        })
+    log.info("preview deck %s r%d: %d pages, %d ms", deck_id, revision, len(renders), render_ms)
+    return JSONResponse({
+        "deck_id": deck_id,
+        "revision": revision,
+        "cache_hits": 0,
+        "render_ms": render_ms,
+        "renders": renders,
+    })
+
+
+@app.get("/v1/decks/{deck_id}/artifact")
+def deck_artifact(deck_id: str, revision: Annotated[int | None, Query()] = None) -> Response:
+    data = deck_service.read_artifact(deck_id, revision)
+    filename = f"{deck_id}_r{revision}.pptx" if revision else f"{deck_id}.pptx"
+    headers = {
+        "X-Office-Doc-SHA256": hashlib.sha256(data).hexdigest(),
+        "Content-Disposition": _content_disposition(filename),
+    }
+    return Response(content=data, media_type=PPTX_MIME, headers=headers)
 
 
 def _deploy_id() -> str:

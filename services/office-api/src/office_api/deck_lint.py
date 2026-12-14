@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import logging
 
-from .deck_ast import LAYOUT_BUDGETS, DeckAST, SlideNode
+from .deck_ast import LAYOUT_BUDGETS, DeckAST
 
 log = logging.getLogger("office_api.deck_lint")
 

@@ -258,7 +258,7 @@ class SlideNode(BaseModel):
     )
 
     @model_validator(mode="after")
-    def _layout_matches_body(self) -> "SlideNode":
+    def _layout_matches_body(self) -> SlideNode:
         if self.layout != self.body.kind:
             raise ValueError(f"layout {self.layout!r} does not match body.kind {self.body.kind!r}")
         return self
@@ -287,7 +287,7 @@ class DeckTheme(BaseModel):
         return v
 
     @model_validator(mode="after")
-    def _wcag(self) -> "DeckTheme":
+    def _wcag(self) -> DeckTheme:
         if self.accent_hex:
             bg = THEME_PALETTE[self.theme_id]["bg"]
             ratio = wcag_contrast(self.accent_hex.lstrip("#").upper(), bg)
@@ -304,7 +304,7 @@ class DeckAST(BaseModel):
     slides: list[SlideNode] = Field(min_length=1, max_length=50)
 
     @model_validator(mode="after")
-    def _unique_slide_ids(self) -> "DeckAST":
+    def _unique_slide_ids(self) -> DeckAST:
         ids = [s.slide_id for s in self.slides]
         if len(ids) != len(set(ids)):
             raise ValueError("duplicate slide_id detected in deck")
