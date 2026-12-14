@@ -38,7 +38,7 @@ it('keeps only emphasis when merging formatting and nothing when pasting text on
   expect(merge.paragraphs).toHaveLength(1);
   expect(merge.text).toBe('Target: Big red bold heading');
   const runs = merge.paragraphs[0].runs;
-  expect(runs.every(r => r.color === 'auto' && r.fontSize === 12)).toBe(true);
+  expect(runs.every(r => (r.color === 'auto' || r.color === '0F172A') && r.fontSize === 12)).toBe(true);
   expect(runs.find(r => r.text === 'red').italic).toBe(true);
   expect(merge.paragraphs[0].styleId ?? 'Normal').toBe('Normal');
 

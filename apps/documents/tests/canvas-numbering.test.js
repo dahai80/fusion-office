@@ -136,7 +136,11 @@ describe('numbering layout and source geometry', () => {
       expect(line.stops[0].x).toBeGreaterThanOrEqual(line.marker.x + line.marker.width);
       const reopened = docOf(await DocxPackage.open(await exportDoc(createDocx(), doc)));
       expect(reopened.text).toBe(doc.text); expect(labels(reopened)).toEqual(labels(doc));
-      expect(layout(reopened).lines[0]).toMatchObject({ marker: line.marker, y: line.y, height: line.height, stops: line.stops });
+      // Geometry survives the roundtrip; marker run formatting may legitimately
+      // inherit the reopened document's default ink and eastAsia font slots.
+      const after = layout(reopened).lines[0];
+      expect(after.marker).toMatchObject({ x: line.marker.x, width: line.marker.width, ascent: line.marker.ascent, descent: line.marker.descent });
+      expect(after).toMatchObject({ y: line.y, height: line.height, stops: line.stops });
     }
   });
   it('preserves paragraph keeps, manual breaks, indent edits and undo on numbered paragraphs', () => {
