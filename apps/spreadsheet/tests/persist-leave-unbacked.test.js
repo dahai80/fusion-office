@@ -9,6 +9,7 @@ vi.mock('../src/views/home.js', () => ({ homeView: mocks.home }));
 vi.mock('../src/lib/session.js', () => ({ session: { init: async () => {}, signedOut: true, addEventListener() {}, removeEventListener() {} } }));
 vi.mock('../src/lib/recent.js', () => ({ rememberRecent: vi.fn(), forgetRecent: vi.fn() }));
 vi.mock('../src/lib/puter.js', () => ({
+  FOLDER: 'Spreadsheets',
   hasSDK: () => true, isSignedIn: async () => false, onAuth() {}, onLaunchedWithItems() {}, onWindowClose() {}, setWindowTitle() {}, isNotFound: () => false, samePath: (a, b) => a === b,
 }));
 

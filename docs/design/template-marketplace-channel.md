@@ -1,3 +1,20 @@
+---
+doc_id: fusion-office/guide
+product: fusion-office
+class: app
+entry: developer
+doc_type: guide
+title: { zh: "插件市场「Office 模板」频道设计方案", en: "Template marketplace Office channel design" }
+audience: developer
+status: draft
+version: 1.1
+updated: 2026-12-11
+owner: "@dahai"
+source_of_truth:
+  - apps/documents/src/engine/docx.js
+  - services/office-api/src/office_api/pptx.py
+---
+
 # 插件市场「Office 模板」频道 — 设计方案 v1.1（已锁定，待开工）
 
 > 状态: **v1.1 已按审核意见锁定**（2026-12-11 五项拍板），下一步按 §9 执行。

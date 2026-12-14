@@ -11,6 +11,7 @@ vi.mock('../src/ui/toast.js', () => ({ toast: mocks.toast }));
 vi.mock('../src/lib/session.js', () => ({ session: { init: async () => {}, signedOut: false, addEventListener() {}, removeEventListener() {} } }));
 vi.mock('../src/lib/recent.js', () => ({ rememberRecent: vi.fn(), forgetRecent: vi.fn() }));
 vi.mock('../src/lib/puter.js', () => ({
+  FOLDER: 'Spreadsheets',
   hasSDK: () => true, isSignedIn: async () => true, onAuth() {}, onLaunchedWithItems() {}, onWindowClose() {}, setWindowTitle() {}, isNotFound: () => false, samePath: (a, b) => a === b,
   statByUid: mocks.statByUid, inTrash: () => false,
 }));

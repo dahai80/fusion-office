@@ -20,7 +20,7 @@ import { imageFilesFrom } from './lib/images.js';
 import { customTemplatePath, getDefaultTemplate, setDefaultTemplate } from './lib/customtemplates.js';
 import { parseDeepLinkImport } from './lib/deeplink.js';
 import { parseLink } from './collab/protocol.js';
-import { get as storageKvGet, set as storageKvSet, wireShellRemote } from '@fusion-office/storage';
+import { get as storageKvGet, set as storageKvSet, reconcileRemote, remoteEnabled, wireShellRemote } from '@fusion-office/storage';
 
 const appRoot = document.getElementById('app');
 let current = null; // { kind: 'home' | 'editor' | 'gate', view }
@@ -393,6 +393,19 @@ async function boot() {
   // cookie authenticates the artifacts plane; standalone builds stay local-only.
   // The KV pair keeps the synthetic engine session id in the same IndexedDB.
   wireShellRemote({ kvGet: storageKvGet, kvSet: storageKvSet });
+  // Issue #120: the account-derived session id makes artifacts visible across
+  // browsers; the sweep pulls files written elsewhere into this library before
+  // the first listing renders. Bounded so a slow engine cannot hold the boot,
+  // and only awaited when the remote leg is actually wired — standalone and
+  // tests keep the boot path unchanged.
+  if (remoteEnabled()) await Promise.race([
+    reconcileRemote().then((report) => {
+      if (report && (report.pulled || report.errors.length)) {
+        console.log(`[documents] boot reconcile pulled=${report.pulled} errors=${report.errors.length}`);
+      }
+    }).catch((err) => console.warn('[documents] boot reconcile failed:', String(err))),
+    new Promise((resolve) => setTimeout(resolve, 2000)),
+  ]);
   // Start loading the canvas editor alongside session initialization.
   if (parseHash().route !== 'home') loadEngine().catch(() => {});
   await session.init();

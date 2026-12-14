@@ -3,6 +3,7 @@ import { memoryStorage } from './helpers/memory-storage.js';
 
 const drive = vi.hoisted(() => ({ files: new Map(), offline: false }));
 vi.mock('../src/lib/puter.js', () => ({
+  FOLDER: 'Spreadsheets',
   inAppFolder: (path) => /^Spreadsheets\/[^/]+$/.test(path) || /^\/nj\/AppData\/app\/Spreadsheets\/[^/]+$/.test(path),
   inTrash: (path) => /^\/[^/]+\/Trash(\/|$)/.test(path),
   statByUid: async (uid) => {

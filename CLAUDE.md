@@ -160,7 +160,12 @@ npm workspaces: `apps/*` and `packages/*`.
   File System Access API directory picker first, OPFS fallback (including a dismissed or
   gesture-less aborted picker), IndexedDB as a best-effort listing index. Exports include `readFile`, `writeFile`, `readdir`,
   `deleteFile`, and KV helpers (`get`, `set`, `del`). Files remain real documents, not
-  rows in a database. Optional remote leg (issue #71): `configureRemote({fetchImpl, kvGet, kvSet})`
+  rows in a database. Cross-session visibility (issue #120): under the shell the remote
+  session id derives from the account (`GET /api/v1/shell/me` user id, per-browser UUID
+  fallback), and `planReconcile`/`reconcileRemote` also plan `pull` actions, so the boot
+  sweep in documents and spreadsheet rehydrates files written by another browser of the
+  same account before the first listing renders (bounded 2 s, only when the remote leg
+  is wired). Optional remote leg (issue #71): `configureRemote({fetchImpl, kvGet, kvSet})`
   enables a fail-soft write-through mirror to the artifacts-engine store of record via the
   gateway session-authed JSON-RPC proxy (`POST /api/v1/office/artifacts` — the owner-scoped
   office plane, where the gateway stamps `caller_user_id`/`owner_user_id` from the shell
@@ -353,6 +358,15 @@ log (`requestMessages(..., { changelog })`) that injects `- Label (target)` line
 behind the system prompt instead of replaying evicted history. When adding a read tool,
 give it a cap and an actionable over-cap error; when adding a changing tool, the agent
 cores pick it up through the tool result's `changed`/`target` fields.
+
+### PDF export text layer
+
+Documents' Save-as-PDF (`src/lib/pdf-export.js`) paints each page as a JPEG with an
+invisible (render mode 3) text layer on top. Issue #119: the layer's Type0 font reports
+the document's dominant fragment family (`textLayerFace`, the bundled default
+`NotoSans` when fragments carry none) instead of a synthetic name, so PDF properties
+and extractors see the real face; no font program is embedded — the glyphs are never
+painted and the ToUnicode map carries extraction fidelity.
 
 ### Deep-link hand-off
 

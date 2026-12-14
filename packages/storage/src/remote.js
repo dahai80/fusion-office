@@ -1,4 +1,4 @@
-import { log } from './log.js'
+import { log, warn } from './log.js'
 
 // Issue fusion-office#71 (RFC #64 H1): artifacts-engine is the store of
 // record for office files. This module is the remote leg of the storage
@@ -13,11 +13,13 @@ import { log } from './log.js'
 // value would be overwritten anyway.
 
 const DEFAULT_RPC_PATH = '/api/v1/office/artifacts'
+const DEFAULT_ME_PATH = '/api/v1/shell/me'
 
-let remoteConfig = { rpcPath: DEFAULT_RPC_PATH, headers: {}, enabled: true, fetchImpl: null, kvGet: null, kvSet: null }
+let remoteConfig = { rpcPath: DEFAULT_RPC_PATH, mePath: DEFAULT_ME_PATH, headers: {}, enabled: true, fetchImpl: null, kvGet: null, kvSet: null }
 
 export function configureRemote(options = {}) {
     remoteConfig = { ...remoteConfig, ...options }
+    accountSidPromise = null
     log('storage', 'remote configured', 'enabled=' + !!remoteConfig.enabled, remoteConfig.rpcPath)
 }
 
@@ -41,13 +43,43 @@ async function rpc(method, params) {
     return body.result
 }
 
-// A stable per-install session id: the engine scopes artifacts to sessions,
-// and the browser holds no engine session of its own. One synthetic session
-// per browser keeps a user's files together and makes idempotent replays
-// (#141) dedupe within it.
+// Issue #120: the engine scopes artifacts to session ids, so the id must be
+// stable across browsers of the same account or a fresh session sees an
+// empty library. Under the shell the gateway answers GET <mePath> with the
+// session's user id (cookie-authed, same-origin), so the id derives from the
+// account. Any failure falls back to the legacy per-browser UUID, loudly
+// logged, so standalone and offline behavior is unchanged. The resolution is
+// memoized per configuration; a failure clears the memo so a later push can
+// retry once the session is healthy.
+let accountSidPromise = null
+
+function accountSessionId() {
+    if (accountSidPromise) return accountSidPromise
+    accountSidPromise = (async () => {
+        const fetchImpl = remoteConfig.fetchImpl || fetch
+        const res = await fetchImpl(remoteConfig.mePath, { method: 'GET', headers: { Accept: 'application/json' } })
+        if (!res.ok) throw new Error('http ' + res.status)
+        const me = await res.json().catch(() => null)
+        const uid = me && (me.user_id || me.id)
+        if (!uid) throw new Error('user_id missing')
+        return 'office-storage-u-' + uid
+    })().catch((err) => {
+        warn('storage', 'account session id unavailable, per-browser fallback', String(err && err.message || err))
+        accountSidPromise = null
+        return null
+    })
+    return accountSidPromise
+}
+
+// The engine scopes artifacts to sessions, and the browser holds no engine
+// session of its own. The account-derived id above when resolvable, one
+// synthetic session per browser otherwise; idempotent replays (#141) dedupe
+// within whichever id applies.
 async function sessionId() {
     const kvGet = remoteConfig.kvGet, kvSet = remoteConfig.kvSet
     if (typeof kvGet !== 'function' || typeof kvSet !== 'function') throw new Error('remote-kv-unwired')
+    const accountSid = await accountSessionId()
+    if (accountSid) return accountSid
     let sid = await kvGet('remote-session-id')
     if (!sid) {
         sid = 'office-storage-' + crypto.randomUUID()

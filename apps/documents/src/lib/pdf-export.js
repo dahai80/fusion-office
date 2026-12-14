@@ -35,6 +35,32 @@ function codeHex(text, astral) {
   return hex.toUpperCase();
 }
 
+/**
+ * Issue #119: the text layer is invisible (render mode 3), so its font must
+ * carry the face the document actually set, not a synthetic name — PDF
+ * properties and extractors report it. The dominant fragment family wins;
+ * the bundled default "Noto Sans" fills in when fragments carry none. No
+ * font program is embedded: the glyphs are never painted, and a multi-megabyte
+ * TTF would bloat every export for no rendered difference — the BaseFont
+ * name plus the ToUnicode map carry the fidelity.
+ */
+function pdfName(face) {
+    const name = String(face).replace(/[^A-Za-z0-9]/g, '');
+    return name || 'NotoSans';
+}
+
+export function textLayerFace(fragments) {
+    const counts = new Map();
+    for (const f of fragments || []) {
+        const family = f.fontFamily || f.fontAscii || '';
+        if (!family) continue;
+        counts.set(family, (counts.get(family) || 0) + 1);
+    }
+    let best = '', n = 0;
+    for (const [family, count] of counts) if (count > n) { best = family; n = count; }
+    return pdfName(best || 'Noto Sans');
+}
+
 /** Text-layer operators for one page: lines of [{ text, x, baseline, width, fontSize }] in page pixels. */
 export function textLayer(fragments, pageHeightPx, astral = new Map()) {
   const ops = ['BT', '3 Tr'];
@@ -96,9 +122,11 @@ export function buildPdf(pages, { title = 'Document', author = '' } = {}) {
   const catalog = reserve(), pagesId = reserve(), font = reserve(), cidFont = reserve(), descriptor = reserve(), toUnicode = reserve(), info = reserve();
   define(info, `<< /Title ${pdfString(title)} /Author ${pdfString(author)} /Producer (Documents) /Creator (Documents) >>`);
   const astral = new Map();
-  define(descriptor, '<< /Type /FontDescriptor /FontName /DocumentsTextLayer /Flags 4 /FontBBox [0 -200 1000 800] /ItalicAngle 0 /Ascent 800 /Descent -200 /CapHeight 700 /StemV 80 >>');
-  define(cidFont, `<< /Type /Font /Subtype /CIDFontType2 /BaseFont /DocumentsTextLayer /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ${descriptor} 0 R /DW 500 /CIDToGIDMap /Identity >>`);
-  define(font, `<< /Type /Font /Subtype /Type0 /BaseFont /DocumentsTextLayer /Encoding /Identity-H /DescendantFonts [${cidFont} 0 R] /ToUnicode ${toUnicode} 0 R >>`);
+  // Issue #119: report the document's own face, never a synthetic layer name.
+  const face = textLayerFace(pages.flatMap(p => p.fragments || []));
+  define(descriptor, `<< /Type /FontDescriptor /FontName /${face} /Flags 4 /FontBBox [0 -200 1000 800] /ItalicAngle 0 /Ascent 800 /Descent -200 /CapHeight 700 /StemV 80 >>`);
+  define(cidFont, `<< /Type /Font /Subtype /CIDFontType2 /BaseFont /${face} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ${descriptor} 0 R /DW 500 /CIDToGIDMap /Identity >>`);
+  define(font, `<< /Type /Font /Subtype /Type0 /BaseFont /${face} /Encoding /Identity-H /DescendantFonts [${cidFont} 0 R] /ToUnicode ${toUnicode} 0 R >>`);
   const kids = [];
   for (const page of pages) {
     const pageId = reserve(), image = reserve(), content = reserve();
@@ -137,7 +165,7 @@ export function pageFragments(lines, page) {
   const out = [];
   for (const line of lines) {
     if (line.page !== page || line.virtual || line.cellText) continue;
-    for (const f of line.fragments || []) if (f.text && !f.image) out.push({ text: f.text, x: f.x, baseline: line.baseline, width: f.width, fontSize: f.fontSize });
+    for (const f of line.fragments || []) if (f.text && !f.image) out.push({ text: f.text, x: f.x, baseline: line.baseline, width: f.width, fontSize: f.fontSize, fontFamily: f.fontFamily || f.fontAscii || '' });
   }
   return out;
 }

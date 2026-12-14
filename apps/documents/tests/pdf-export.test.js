@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { buildPdf, pageFragments, textLayer, utf16Hex } from '../src/lib/pdf-export.js';
+import { buildPdf, pageFragments, textLayer, textLayerFace, utf16Hex } from '../src/lib/pdf-export.js';
 
 // A 1×1 baseline JPEG (independently written bytes).
 const JPEG = Uint8Array.from(atob('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k='), c => c.charCodeAt(0));
@@ -16,6 +16,17 @@ it('writes a PDF whose cross-reference offsets point at their objects', () => {
   expect(text.match(/\/Type \/Page /g)).toHaveLength(2);
   expect(text).toContain(`<${utf16Hex('Hello café 漢字')}> Tj`);
   expect(text).toContain('/Title (Report \\(draft\\))');
+  // Issue #119: with no family on the fragments the bundled default face is reported.
+  expect(text).toContain('/BaseFont /NotoSans');
+});
+
+it('reports the dominant document face as the text-layer font, never a synthetic name (#119)', () => {
+  expect(textLayerFace([])).toBe('NotoSans');
+  expect(textLayerFace([{ fontFamily: '' }, { fontFamily: 'PingFang SC' }, { fontAscii: 'PingFang SC' }, { fontFamily: 'Open Sans' }])).toBe('PingFangSC');
+  const page = { widthPx: 816, heightPx: 1056, jpeg: JPEG, imageWidth: 1, imageHeight: 1, fragments: [{ text: '标题', x: 96, baseline: 120, width: 120, fontSize: 12, fontFamily: 'PingFang SC' }] };
+  const text = new TextDecoder('latin1').decode(buildPdf([page], { title: 'T' }));
+  expect(text).toContain('/BaseFont /PingFangSC');
+  expect(text).not.toContain('DocumentsTextLayer');
 });
 
 it('places invisible text at the run\'s baseline, scaled to its painted width', () => {

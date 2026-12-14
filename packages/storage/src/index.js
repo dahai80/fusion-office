@@ -152,8 +152,10 @@ async function allIndexRecords() {
  * drifted record: 'push' when the store of record has no artifact for the
  * path (no id recorded, or the recorded id vanished), 'relink' when the
  * id is stale but an artifact with the same office path exists (update it
- * in place instead of duplicating). Records whose artifact is live are
- * absent from the plan.
+ * in place instead of duplicating), and — issue #120 — 'pull' for an
+ * artifact this browser has never seen (written by another browser of the
+ * same account), so the local library rehydrates from the store of record.
+ * Records whose artifact is live are absent from the plan.
  */
 export function planReconcile(records, remoteArtifacts) {
     const byPath = new Map()
@@ -161,11 +163,18 @@ export function planReconcile(records, remoteArtifacts) {
         const officePath = artifact.metadata && artifact.metadata.office_path
         if (officePath) byPath.set(officePath, artifact.id)
     }
+    const known = new Set(records.map((record) => record.path))
     const plan = []
     for (const record of records) {
         if (record.artifactId && remoteArtifacts.some((artifact) => artifact.id === record.artifactId)) continue
         const relinkId = byPath.get(record.path)
         plan.push({ type: relinkId ? 'relink' : 'push', path: record.path, artifactId: relinkId || null })
+    }
+    for (const artifact of remoteArtifacts) {
+        const officePath = artifact.metadata && artifact.metadata.office_path
+        if (!officePath || known.has(officePath)) continue
+        known.add(officePath)
+        plan.push({ type: 'pull', path: officePath, artifactId: byPath.get(officePath) })
     }
     return plan
 }
@@ -185,9 +194,19 @@ export async function reconcileRemote() {
     const records = await allIndexRecords()
     const remote = await listRemote()
     const plan = planReconcile(records, remote)
-    const report = { enabled: true, scanned: records.length, pushed: 0, relinked: 0, errors: [] }
+    const report = { enabled: true, scanned: records.length, pushed: 0, pulled: 0, relinked: 0, errors: [] }
     for (const action of plan) {
         try {
+            if (action.type === 'pull') {
+                // Issue #120: rehydrate a file another browser of the same
+                // account wrote. The local write-through push dedupes on the
+                // engine (same path + digest idempotency key) and records the
+                // artifact id in the local index.
+                const blob = await pullFile(action.artifactId)
+                await writeFile(action.path, blob)
+                report.pulled++
+                continue
+            }
             const record = await idbOp(INDEX_STORE, 'readonly', (s) => s.get(action.path)).catch(() => null)
             const data = await readFile(action.path)
             const artifactId = await pushFile(action.path, data, action.type === 'relink' ? action.artifactId : null)
@@ -202,7 +221,7 @@ export async function reconcileRemote() {
             log('storage', 'reconcile entry failed', action.path, String(err))
         }
     }
-    log('storage', 'reconcile done', `scanned=${report.scanned}`, `pushed=${report.pushed}`, `relinked=${report.relinked}`, `errors=${report.errors.length}`)
+    log('storage', 'reconcile done', `scanned=${report.scanned}`, `pushed=${report.pushed}`, `pulled=${report.pulled}`, `relinked=${report.relinked}`, `errors=${report.errors.length}`)
     return report
 }
 

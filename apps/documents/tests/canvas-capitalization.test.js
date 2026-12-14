@@ -80,7 +80,7 @@ it('allocates mixed-script small caps from the fonts actually used, excluding an
 it('keeps expanded uppercase glyphs on original grapheme boundaries for carets, selections and hit testing', () => {
   for (const capitalization of ['caps', 'smallCaps']) {
     const text = 'áß😀z', doc = model(createDocx([paragraph('', { runs: [{ text, capitalization }] })])), result = layout(doc), line = result.lines[0];
-    expect(doc.text).toBe(text); expect(line.stops.map(s => s.offset)).toEqual([0, 2, 3, 5, 6]); expect(line.fragments[0].textParts.map(p => p.text).join('')).toBe('ÁSS😀Z');
+    expect(doc.text).toBe(text); expect(line.stops.map(s => s.offset)).toEqual([0, 2, 3, 5, 6]); expect(line.fragments.flatMap(f => (f.textParts || []).map(p => p.text)).join('')).toBe('ÁSS😀Z');
     for (const offset of [0, 2, 3, 5, 6]) { const c = caretRect(result, offset); expect(hitTest(result, c.page, c.x, c.y + c.height / 2)).toBe(offset); }
     expect(selectionRects(result, 2, 3)[0].width).toBeCloseTo((capitalization === 'caps' ? 12 : 9.5) * 1.6);
   }
