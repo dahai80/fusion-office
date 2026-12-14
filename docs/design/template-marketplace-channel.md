@@ -1,3 +1,15 @@
+---
+doc_id: fusion-office/design/template-marketplace-channel
+product: fusion-office
+class: design
+doc_type: design
+title: { zh: "插件市场「Office 模板」频道设计方案", en: "Template marketplace Office channel design" }
+status: locked
+version: 1.1
+updated: 2026-12-11
+owner: "@dahai"
+---
+
 # 插件市场「Office 模板」频道 — 设计方案 v1.1（已锁定，待开工）
 
 > 状态: **v1.1 已按审核意见锁定**（2026-12-11 五项拍板），下一步按 §9 执行。
