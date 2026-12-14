@@ -58,8 +58,20 @@ def test_build_unknown_layout_falls_back_not_fails() -> None:
 def test_build_without_layout_uses_default_pick() -> None:
     written = build_deck(template_bytes(), [{"title": "T", "body": ["a"]}])
     deck = reopen(written)
+
     assert len(deck.slides) == 1
     assert deck.slides[0].shapes.title.text == "T"
+
+
+def test_default_pick_prefers_content_layout_over_title_slide() -> None:
+    # The stock template's first title+body layout is "Title Slide" (its body
+    # placeholder is a SUBTITLE) — using it for every op turned content pages
+    # into centered title pages and made the master look unused (user report
+    # 2026-12-14). Body ops must land on a layout with a real content
+    # placeholder when one exists.
+    written = build_deck(template_bytes(), [{"title": "Risks", "body": ["supply", "demand"]}])
+    deck = reopen(written)
+    assert deck.slides[0].slide_layout.name == "Title and Content"
 
 
 def test_build_preserves_template_masters_and_layouts() -> None:

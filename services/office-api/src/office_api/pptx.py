@@ -12,7 +12,7 @@ from typing import Any
 from xml.etree import ElementTree as ET
 
 from pptx import Presentation
-from pptx.enum.shapes import MSO_SHAPE_TYPE
+from pptx.enum.shapes import MSO_SHAPE_TYPE, PP_PLACEHOLDER
 from pptx.opc.package import OpcPackage
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
@@ -144,19 +144,33 @@ def _place_appended(
 
 
 def _pick_layout(deck: Presentation) -> Any:
+    # Prefer a layout with a real content placeholder (BODY/OBJECT/VERTICAL_BODY)
+    # over one whose only non-title placeholder is a SUBTITLE — the first
+    # title+body layout is often "Title Slide", and landing every op there
+    # turned content pages into centered title pages (user report 2026-12-14).
+    content_types = (PP_PLACEHOLDER.BODY, PP_PLACEHOLDER.OBJECT, PP_PLACEHOLDER.VERTICAL_BODY)
+    fallback: Any | None = None
     for layout in deck.slide_layouts:
         has_title = False
+        has_content = False
         has_body = False
         for placeholder in layout.placeholders:
             if not placeholder.has_text_frame:
                 continue
-            if placeholder.placeholder_format.idx == 0:
+            fmt = placeholder.placeholder_format
+            if fmt.idx == 0:
                 has_title = True
-            else:
-                has_body = True
-        if has_title and has_body:
+                continue
+            has_body = True
+            if fmt.type in content_types:
+                has_content = True
+        if not has_title or not has_body:
+            continue
+        if fallback is None:
+            fallback = layout
+        if has_content:
             return layout
-    return deck.slide_layouts[0]
+    return fallback or deck.slide_layouts[0]
 
 
 def _set_title(slide: Any, title: str) -> None:
