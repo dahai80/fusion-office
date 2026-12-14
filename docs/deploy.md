@@ -2,14 +2,18 @@
 doc_id: fusion-office/deploy
 product: fusion-office
 class: app
-entry: cli
-doc_type: operations
+entry: developer
+doc_type: guide
 title: { zh: "office-api 部署与版本一致性", en: "office-api deploy and version parity" }
 audience: operator
 status: stable
 version: 1.0.0
 created: 2026-12-14
 updated: 2026-12-14
+owner: "@dahai"
+source_of_truth:
+  - scripts/check_deploy.py
+  - services/office-api/src/office_api/main.py
 ---
 
 # office-api deploy and version parity
