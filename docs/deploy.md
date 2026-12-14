@@ -1,0 +1,63 @@
+---
+doc_id: fusion-office/deploy
+product: fusion-office
+class: app
+entry: cli
+doc_type: operations
+title: { zh: "office-api 部署与版本一致性", en: "office-api deploy and version parity" }
+audience: operator
+status: stable
+version: 1.0.0
+created: 2026-12-14
+updated: 2026-12-14
+---
+
+# office-api deploy and version parity
+
+## Why
+
+2026-12-14 incident: both VPS office-api instances predates the
+`/v1/templates` masters channel. Consumers (fusion-site smart-office export)
+silently degraded to plain unbranded decks — no error anywhere. Stale prod
+must be detectable with one command.
+
+## Deploy identity
+
+`GET /healthz` returns `deploy_id` — the deployed git SHA:
+
+1. `FUSION_OFFICE_DEPLOY_ID` env (checked first), else
+2. `DEPLOY_ID` stamp file at the repo root (`/opt/fusion-office/DEPLOY_ID`), else
+3. `"dev"` (local checkout — honest, not a fake version).
+
+## Deploy steps (VPS)
+
+```bash
+# 1. sync source (never --delete on /opt/fusion-*; templates/ ships with it)
+rsync -a services/office-api/src/office_api/*.py <host>:/tmp/office_api_new/
+rsync -a templates/ <host>:/tmp/office_templates_new/
+ssh <host> 'sudo rsync -a /tmp/office_api_new/ /opt/fusion-office/services/office-api/src/office_api/ \
+    && sudo mkdir -p /opt/fusion-office/templates \
+    && sudo rsync -a /tmp/office_templates_new/ /opt/fusion-office/templates/'
+
+# 2. stamp the deployed SHA (mandatory, not optional)
+printf "$(git rev-parse --short HEAD)" > /tmp/DEPLOY_ID
+scp /tmp/DEPLOY_ID <host>:/tmp/
+ssh <host> 'sudo cp /tmp/DEPLOY_ID /opt/fusion-office/DEPLOY_ID \
+    && sudo systemctl restart fusion-office-api'
+
+# 3. verify identity + parity (fails on drift)
+python3 scripts/check_deploy.py
+```
+
+## Monitor
+
+- `curl http://127.0.0.1:11492/healthz` — must report the SHA you deployed.
+- `python3 scripts/check_deploy.py` — compares both VPS against local HEAD;
+  exit 1 on drift or on an instance too old to report `deploy_id`.
+- Hosts default to the two production VPS; override with
+  `FUSION_OFFICE_DEPLOY_HOSTS="hostA hostB"`.
+
+## Rule
+
+Any deploy that does not stamp `DEPLOY_ID` is incomplete. A green service
+without a matching `deploy_id` counts as drifted.
