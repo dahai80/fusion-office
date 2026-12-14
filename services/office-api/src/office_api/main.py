@@ -501,11 +501,13 @@ async def pptx_write(
 
 
 # Template-based deck build (issue #95): the consumer uploads its official
-# master and a slide plan; the response is the assembled binary. The template
-# part is required — a build without a master is /v1/pptx/write's job.
+# master and a slide plan; the response is the assembled binary. When no
+# template is uploaded the bundled Fusion-Master-PPTX is used as the default
+# style source (16:9, Fusion tokens) — a build without any master at all
+# remains /v1/pptx/write's job, and a missing bundled master fails loud 404.
 @app.post("/v1/pptx/build")
 async def pptx_build(
-    template: Annotated[UploadFile, File()],
+    template: Annotated[UploadFile, File()] = None,
     slides: Annotated[str, Form()] = "[]",
     keep_template_slides: Annotated[str, Form()] = "",
     artifact_mode: Annotated[str, Form()] = "",
@@ -516,7 +518,19 @@ async def pptx_build(
         raise HTTPException(status_code=422, detail=f"slides is not JSON: {error}") from error
     if not isinstance(ops, list) or any(not isinstance(op, dict) for op in ops):
         raise HTTPException(status_code=422, detail="slides must be a JSON array of objects")
-    content = await _read_limited(template)
+    if template is None or not template.filename:
+        bundled = read_template("Fusion-Master-PPTX.pptx")
+        if bundled is None:
+            raise HTTPException(
+                status_code=404,
+                detail="no template uploaded and the bundled Fusion-Master-PPTX.pptx is unavailable; set FUSION_OFFICE_TEMPLATES_DIR to the templates directory",
+            )
+        content, _meta = bundled
+        name = "deck.pptx"
+        log.info("pptx/build using the bundled Fusion master (no template uploaded)")
+    else:
+        content = await _read_limited(template)
+        name = template.filename or "deck.pptx"
     try:
         # Default drops the template's own slides: the master is a style
         # source, its example pages must not ride into the generated deck.
@@ -531,7 +545,6 @@ async def pptx_build(
         ValueError,
     ) as error:
         raise _invalid("pptx", error) from error
-    name = template.filename or "deck.pptx"
     if wants_envelope(artifact_mode):
         preview = pptx_preview_text(parse_deck(written))
         log.info(

@@ -445,8 +445,9 @@ python -m pytest tests -q
   只读共享字符串。`pages[]` 为 4,000 字符分页，覆盖整段 text。错误诚实：
   `415` 不支持的格式，`422` 损坏或空文件，`413` 超 10 MB 上传上限，文本
   50k 字符截断时 `truncated` 为 true。
-- 基于模板的 pptx 生成（issue #95）：`POST /v1/pptx/build` 接收必填的母版
-  上传（`template`）加页面清单（`slides[]` = `{layout?, title, body[],
+- 基于模板的 pptx 生成（issue #95）：`POST /v1/pptx/build` 接收母版上传
+  （`template`，可选——不上传时默认使用内置 Fusion-Master-PPTX 作为风格来源，
+  16:9 并携带 Fusion 令牌）加页面清单（`slides[]` = `{layout?, title, body[],
   notes?}`），返回组装后的二进制——页面按清单顺序追加到指定版式（版式名
   精确匹配再大小写不敏感匹配；未知名回退默认版式并记 WARNING），占位符由
   python-pptx 原生填充，母版与版式原样保留。实测场景：上传单位风格母版，
@@ -456,7 +457,7 @@ python -m pytest tests -q
   文件（`Fusion-Master-{PPTX,DOCX,XLSX,PDF}` 与 `fusion-tokens.json`——名称、类型、
   MIME、大小、sha256），`GET /v1/templates/{name}` 返回文件字节（文件名按允许清单
   精确匹配，无路径穿越）。消费方先在此取母板，再按契约 POST 回 `/v1/pptx/build`
-  ——该端点的 template 参数仍然必填。目录默认取仓库检出内的 `templates/`，可用
+  ——或直接省略上传，由 build 默认落到内置 Fusion-Master-PPTX。目录默认取仓库检出内的 `templates/`，可用
   `FUSION_OFFICE_TEMPLATES_DIR` 挪动；部署缺母板时以 `404` 显性报错并提示环境变量名。
   `tests/test_master_templates.py` 钉住内置母板可被无损解析并能跑通 build_deck。
 - 直写镜像（W3，#90）：markdown 写出把源 markdown 推入 artifacts-engine

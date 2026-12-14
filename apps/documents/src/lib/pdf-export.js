@@ -39,14 +39,59 @@ function codeHex(text, astral) {
  * Issue #119: the text layer is invisible (render mode 3), so its font must
  * carry the face the document actually set, not a synthetic name — PDF
  * properties and extractors report it. The dominant fragment family wins;
- * the bundled default "Noto Sans" fills in when fragments carry none. No
- * font program is embedded: the glyphs are never painted, and a multi-megabyte
- * TTF would bloat every export for no rendered difference — the BaseFont
- * name plus the ToUnicode map carry the fidelity.
+ * the bundled default "Noto Sans" fills in when fragments carry none.
+ * When the face maps to a bundled TTF (public/fonts/, the same metric-compatible
+ * set the canvas renders with) the TrueType program is embedded as FontFile2 —
+ * fetched and Flate-compressed once per export in `fontProgramFor`, so the
+ * properties panel shows an embedded brand face instead of a name-only font.
+ * Faces without a bundled program (macOS system faces such as PingFang SC)
+ * stay name-only; the glyphs are never painted either way.
  */
 function pdfName(face) {
     const name = String(face).replace(/[^A-Za-z0-9]/g, '');
     return name || 'NotoSans';
+}
+
+// Sanitized face name -> TrueType program shipped in public/fonts/ (TTF twins
+// of the WOFF2 files the canvas loads; see public/fonts/PROVENANCE.md).
+const FONT_PROGRAMS = {
+    notosans: 'NotoSans.ttf',
+    bebasneue: 'BebasNeue-Regular.ttf',
+    calibri: 'Carlito-Regular.ttf',
+    carlito: 'Carlito-Regular.ttf',
+    cambria: 'Caladea-Regular.ttf',
+    caladea: 'Caladea-Regular.ttf',
+    arial: 'LiberationSans-Regular.ttf',
+    liberationsans: 'LiberationSans-Regular.ttf',
+    'timesnewroman': 'LiberationSerif-Regular.ttf',
+    liberationserif: 'LiberationSerif-Regular.ttf',
+    'couriernew': 'LiberationMono-Regular.ttf',
+    liberationmono: 'LiberationMono-Regular.ttf',
+    karla: 'Karla-Regular.ttf',
+    montserrat: 'Montserrat-Regular.ttf',
+};
+
+/**
+ * Fetch + Flate-compress the bundled TTF for a sanitized face name, once per
+ * export. Returns { face, bytes, compressed, uncompressedLength } or null when
+ * the face has no bundled program or the fetch fails (fail-soft: the export
+ * keeps its name-only font).
+ */
+export async function fontProgramFor(face, fetchImpl = fetch) {
+    const file = FONT_PROGRAMS[String(face).toLowerCase()];
+    if (!file) return null;
+    try {
+        const url = new URL(`fonts/${file}`, globalThis.location?.href || import.meta.url);
+        const res = await fetchImpl(url);
+        if (!res.ok) return null;
+        const raw = new Uint8Array(await res.arrayBuffer());
+        if (typeof CompressionStream !== 'function') return { face, bytes: raw, compressed: false, uncompressedLength: raw.length };
+        const stream = new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'));
+        const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+        return { face, bytes, compressed: true, uncompressedLength: raw.length };
+    } catch {
+        return null;
+    }
 }
 
 export function textLayerFace(fragments) {
@@ -109,7 +154,7 @@ end`;
  * Build a PDF from pages: [{ widthPx, heightPx, jpeg: Uint8Array, imageWidth, imageHeight, fragments }].
  * Returns a Uint8Array.
  */
-export function buildPdf(pages, { title = 'Document', author = '' } = {}) {
+export function buildPdf(pages, { title = 'Document', author = '', fontProgram = null } = {}) {
   const chunks = [], offsets = [];
   let length = 0;
   const push = data => { const bytes = typeof data === 'string' ? encoder.encode(data) : data; chunks.push(bytes); length += bytes.length; };
@@ -124,7 +169,13 @@ export function buildPdf(pages, { title = 'Document', author = '' } = {}) {
   const astral = new Map();
   // Issue #119: report the document's own face, never a synthetic layer name.
   const face = textLayerFace(pages.flatMap(p => p.fragments || []));
-  define(descriptor, `<< /Type /FontDescriptor /FontName /${face} /Flags 4 /FontBBox [0 -200 1000 800] /ItalicAngle 0 /Ascent 800 /Descent -200 /CapHeight 700 /StemV 80 >>`);
+  // Embed the bundled program when the export fetched one for this face; the
+  // glyphs stay unpainted (render mode 3), the properties panel sees a real,
+  // embedded brand font instead of a name-only reference.
+  const program = fontProgram && fontProgram.face === face ? fontProgram : null;
+  const fontFile = program ? reserve() : null;
+  define(descriptor, `<< /Type /FontDescriptor /FontName /${face} /Flags 4 /FontBBox [0 -200 1000 800] /ItalicAngle 0 /Ascent 800 /Descent -200 /CapHeight 700 /StemV 80${program ? ` /FontFile2 ${fontFile} 0 R` : ''} >>`);
+  if (program) define(fontFile, { dict: `/Length1 ${program.uncompressedLength}${program.compressed ? ' /Filter /FlateDecode' : ''}`, stream: program.bytes });
   define(cidFont, `<< /Type /Font /Subtype /CIDFontType2 /BaseFont /${face} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor ${descriptor} 0 R /DW 500 /CIDToGIDMap /Identity >>`);
   define(font, `<< /Type /Font /Subtype /Type0 /BaseFont /${face} /Encoding /Identity-H /DescendantFonts [${cidFont} 0 R] /ToUnicode ${toUnicode} 0 R >>`);
   const kids = [];
@@ -184,5 +235,7 @@ export async function exportPdf(engine, { title } = {}) {
     const geometry = layout.pages[index] || layout.page;
     pages.push({ widthPx: geometry.width, heightPx: geometry.height, jpeg: await jpegOf(canvas), imageWidth: canvas.width, imageHeight: canvas.height, fragments: pageFragments(lines, index) });
   }
-  return new Blob([buildPdf(pages, { title })], { type: 'application/pdf' });
+  const face = textLayerFace(pages.flatMap(p => p.fragments || []));
+  const fontProgram = await fontProgramFor(face);
+  return new Blob([buildPdf(pages, { title, fontProgram })], { type: 'application/pdf' });
 }

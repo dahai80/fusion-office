@@ -532,8 +532,10 @@ contract in issue #1:
   chunks partitioning `text` for paged reads. Honest errors: `415` unsupported
   format, `422` malformed/empty, `413` over the 10 MB cap, `truncated` at 50k
   chars.
-- Template-based pptx build (issue #95): `POST /v1/pptx/build` takes a
-  required uploaded master (`template`) plus a slide plan
+- Template-based pptx build (issue #95): `POST /v1/pptx/build` takes an
+  uploaded master (`template`, optional — when omitted the bundled
+  Fusion-Master-PPTX is the default style source, 16:9 with the Fusion
+  tokens) plus a slide plan
   (`slides[]` = `{layout?, title, body[], notes?}`) and returns the assembled
   binary — slides append in order on the named template layout (exact then
   case-insensitive name match; unknown names fall back to the default
@@ -547,7 +549,8 @@ contract in issue #1:
   `fusion-tokens.json` — name, kind, MIME, size, sha256), and
   `GET /v1/templates/{name}` serves the bytes (name-matched against an allowlist, so
   no path traversal). Consumers fetch a master here and post it back to
-  `/v1/pptx/build` — the template part of that contract stays required. The directory
+  `/v1/pptx/build` — or skip the upload entirely and let the build default to
+  the bundled Fusion-Master-PPTX. The directory
   defaults to `templates/` in the repo checkout and can be moved with
   `FUSION_OFFICE_TEMPLATES_DIR`; a deployment without the masters fails loud with a
   `404` and the env var name. `tests/test_master_templates.py` pins that the bundled
