@@ -57,6 +57,18 @@ PPTX_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presen
 
 app = FastAPI(title="fusion-office", version=__version__)
 
+
+@app.on_event("startup")
+def warn_unstamped_deploy() -> None:
+    # Deploy identity contract (docs/deploy.md): a service that comes up
+    # without a DEPLOY_ID stamp counts as an incomplete deploy — the
+    # 2026-12-14 incident hid exactly this way. Fail visible, not silent.
+    if _deploy_id() == "dev":
+        log.warning(
+            "deploy_id is 'dev': no FUSION_OFFICE_DEPLOY_ID env and no DEPLOY_ID stamp file "
+            "— this deploy counts as INCOMPLETE; stamp the deployed SHA per docs/deploy.md"
+        )
+
 # The outcome endpoint (#33) is called from the browser apps, which run on
 # other loopback ports (5189-5191 in dev, 11485-11489 in the shell). Loopback
 # origins only; the service itself still binds to 127.0.0.1.

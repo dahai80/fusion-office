@@ -7,7 +7,7 @@ doc_type: guide
 title: { zh: "office-api 部署与版本一致性", en: "office-api deploy and version parity" }
 audience: operator
 status: stable
-version: 1.0.0
+version: 1.1.0
 created: 2026-12-14
 updated: 2026-12-14
 owner: "@dahai"
@@ -58,8 +58,21 @@ python3 scripts/check_deploy.py
 - `curl http://127.0.0.1:11492/healthz` — must report the SHA you deployed.
 - `python3 scripts/check_deploy.py` — compares both VPS against local HEAD;
   exit 1 on drift or on an instance too old to report `deploy_id`.
+- Periodic probe (no human in the loop): run the check on a schedule and let
+  the non-zero exit page you, e.g. every 10 minutes in crontab:
+
+  ```cron
+  */10 * * * * cd /path/to/fusion-office && python3 scripts/check_deploy.py >> /var/log/check_deploy.log 2>&1
+  ```
+
+  or keep a long-running probe that exits 1 at the first drift
+  (`python3 scripts/check_deploy.py --loop 600`) under a service manager
+  that alerts on failure.
 - Hosts default to the two production VPS; override with
   `FUSION_OFFICE_DEPLOY_HOSTS="hostA hostB"`.
+- office-api logs a WARNING at startup when it comes up without a stamp
+  (`deploy_id` = `dev`) — a green service with that warning is an
+  incomplete deploy.
 
 ## Rule
 

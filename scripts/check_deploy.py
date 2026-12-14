@@ -18,6 +18,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import urllib.request
 
 DEFAULT_HOSTS = ["tx-sh", "ops@47.82.117.121"]
@@ -53,28 +54,38 @@ def fetch_deploy_id(host: str) -> str | None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="office-api deploy drift check")
     parser.add_argument("--expect", default=None, help="expected deploy_id (default: local git HEAD)")
+    parser.add_argument(
+        "--loop",
+        type=int,
+        default=0,
+        metavar="SECONDS",
+        help="re-check every SECONDS instead of one shot; exits 1 on the first drift "
+        "(wire it to a cron job or a service manager so drift alerts without a human)",
+    )
     args = parser.parse_args()
 
-    expected = args.expect or local_head()
     hosts = os.environ.get("FUSION_OFFICE_DEPLOY_HOSTS", "").split() or DEFAULT_HOSTS
-
-    print(f"expected deploy_id: {expected}")
-    drift = False
-    for host in hosts:
-        got = fetch_deploy_id(host)
-        if got is None:
-            print(f"  {host}: UNREACHABLE or no deploy_id (office-api too old to report one)")
-            drift = True
-        elif got != expected:
-            print(f"  {host}: DRIFT deploy_id={got} != {expected}")
-            drift = True
-        else:
-            print(f"  {host}: ok deploy_id={got}")
-    if drift:
-        print("DEPLOY DRIFT DETECTED - upgrade the drifted hosts and stamp DEPLOY_ID")
-        return 1
-    print("all hosts match")
-    return 0
+    while True:
+        expected = args.expect or local_head()
+        print(f"expected deploy_id: {expected}", flush=True)
+        drift = False
+        for host in hosts:
+            got = fetch_deploy_id(host)
+            if got is None:
+                print(f"  {host}: UNREACHABLE or no deploy_id (office-api too old to report one)", flush=True)
+                drift = True
+            elif got != expected:
+                print(f"  {host}: DRIFT deploy_id={got} != {expected}", flush=True)
+                drift = True
+            else:
+                print(f"  {host}: ok deploy_id={got}", flush=True)
+        if drift:
+            print("DEPLOY DRIFT DETECTED - upgrade the drifted hosts and stamp DEPLOY_ID", flush=True)
+            return 1
+        print("all hosts match", flush=True)
+        if args.loop <= 0:
+            return 0
+        time.sleep(args.loop)
 
 
 if __name__ == "__main__":
