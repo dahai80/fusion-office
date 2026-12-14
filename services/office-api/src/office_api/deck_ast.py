@@ -309,3 +309,10 @@ class DeckAST(BaseModel):
         if len(ids) != len(set(ids)):
             raise ValueError("duplicate slide_id detected in deck")
         return self
+
+
+class RevisionMismatchError(Exception):
+    def __init__(self, latest_revision: int, slide_manifest: list[dict]) -> None:
+        super().__init__(f"expected_revision stale; latest={latest_revision}")
+        self.latest_revision = latest_revision
+        self.slide_manifest = slide_manifest

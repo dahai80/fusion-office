@@ -1,0 +1,204 @@
+# Deck compiler service (spec sections two and four): deck store on disk,
+# compile orchestration, revision-locked patching, and manifest reads.
+# Deterministic only — the LLM conversation lives upstream in cowork.
+from __future__ import annotations
+
+import hashlib
+import json
+import logging
+import time
+import uuid
+from pathlib import Path
+
+from .deck_ast import DeckAST, RevisionMismatchError, SlideNotFoundError
+from .deck_lint import lint_deck
+from .deck_render import render_deck
+
+log = logging.getLogger("office_api.deck_service")
+
+RETAINED_REVISIONS = 5
+
+
+def _content_hash(slide) -> str:
+    payload = json.dumps(slide.model_dump(), ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
+
+
+def _manifest_of(ast: DeckAST) -> list[dict]:
+    return [
+        {
+            "page_index": page,
+            "slide_id": s.slide_id,
+            "layout": s.layout,
+            "content_hash": _content_hash(s),
+        }
+        for page, s in enumerate(ast.slides, start=1)
+    ]
+
+
+class DeckCompilerService:
+    def __init__(self, workspace_dir: Path) -> None:
+        self.workspace = Path(workspace_dir)
+        self.workspace.mkdir(parents=True, exist_ok=True)
+        log.info("deck workspace ready at %s", self.workspace)
+
+    def _deck_dir(self, deck_id: str) -> Path:
+        d = self.workspace / deck_id
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+    def _load_state(self, deck_id: str) -> dict:
+        state_path = self._deck_dir(deck_id) / "state.json"
+        if not state_path.is_file():
+            raise DeckNotFoundError(f"deck {deck_id} not found")
+        return json.loads(state_path.read_text(encoding="utf-8"))
+
+    def _save_state(self, deck_id: str, state: dict) -> None:
+        state_path = self._deck_dir(deck_id) / "state.json"
+        state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+
+    def compile_deck(self, payload: dict, strict_mode: bool = False, auto_shrink: bool = True, min_font_pt: float = 11.0) -> dict:
+        started = time.perf_counter()
+        try:
+            ast = DeckAST.model_validate(payload)
+        except Exception as error:
+            log.warning("deck compile rejected: %s", str(error)[:300])
+            raise ValueError(f"E_SCHEMA_INVALID: {str(error)[:600]}") from error
+        lint_diags = lint_deck(ast)
+        rendered, render_diags = render_deck(ast, auto_shrink=auto_shrink, min_font_pt=min_font_pt)
+        diagnostics = lint_diags + [d for d in render_diags if d["severity"] == "error"]
+        errors = [d for d in diagnostics if d["severity"] == "error"]
+        if errors and strict_mode:
+            raise ValueError(f"E_COMPILE_STRICT: {len(errors)} error diagnostics; fix and retry")
+        deck_id = f"dk_{uuid.uuid4().hex[:10]}"
+        revision = 1
+        artifact_name = f"{deck_id}_r{revision}.pptx"
+        artifact_path = self._deck_dir(deck_id) / artifact_name
+        artifact_path.write_bytes(rendered)
+        manifest = _manifest_of(ast)
+        state = {
+            "deck_id": deck_id,
+            "meta": ast.meta.model_dump(),
+            "theme": ast.theme.model_dump(),
+            "ast": payload,
+            "revision": revision,
+            "updated_at": time.time(),
+        }
+        self._save_state(deck_id, state)
+        elapsed_ms = int((time.perf_counter() - started) * 1000)
+        status = "compiled" if not errors else ("compiled_with_warnings" if not errors else "compiled_with_errors")
+        if not errors and any(d["severity"] == "warning" for d in diagnostics):
+            status = "compiled_with_warnings"
+        layouts = [m["layout"] for m in manifest]
+        diversity = len(set(layouts)) / len(layouts) if layouts else 0.0
+        log.info("compiled deck %s: %d slides, status=%s, %d diagnostics", deck_id, len(manifest), status, len(diagnostics))
+        return {
+            "deck_id": deck_id,
+            "revision": revision,
+            "status": status,
+            "artifact": {
+                "pptx_uri": str(artifact_path),
+                "size_bytes": len(rendered),
+                "sha256": hashlib.sha256(rendered).hexdigest(),
+            },
+            "slide_manifest": manifest,
+            "diagnostics": diagnostics,
+            "metrics": {
+                "slide_count": len(manifest),
+                "layout_diversity_ratio": round(diversity, 2),
+                "error_count": len(errors),
+                "warning_count": len(diagnostics) - len(errors),
+                "compile_ms": elapsed_ms,
+            },
+        }
+
+    def get_manifest(self, deck_id: str) -> dict:
+        state = self._load_state(deck_id)
+        ast = DeckAST.model_validate(state["ast"])
+        manifest = _manifest_of(ast)
+        log.info("manifest deck %s: revision %d, %d slides", deck_id, state["revision"], len(manifest))
+        return {"deck_id": deck_id, "latest_revision": state["revision"], "slides": manifest, "meta": state["meta"]}
+
+    def _apply_ops(self, slides: list, operations: list[dict]) -> list:
+        slides = list(slides)
+        touched: list[str] = []
+        for op in operations:
+            kind = op.get("op")
+            if kind == "replace_slide":
+                idx = self._index_of(slides, op["slide_id"])
+                slides[idx] = op["slide"]
+                touched.append(op["slide_id"])
+            elif kind == "delete_slide":
+                idx = self._index_of(slides, op["slide_id"])
+                slides.pop(idx)
+                touched.append(op["slide_id"])
+            elif kind == "insert_after":
+                idx = self._index_of(slides, op["target_slide_id"])
+                slides.insert(idx + 1, op["slide"])
+                touched.append(op["slide"]["slide_id"])
+            elif kind == "insert_before":
+                idx = self._index_of(slides, op["target_slide_id"])
+                slides.insert(idx, op["slide"])
+                touched.append(op["slide"]["slide_id"])
+            elif kind == "move_slide":
+                idx = self._index_of(slides, op["slide_id"])
+                moved = slides.pop(idx)
+                slides.insert(op["to_index"], moved)
+                touched.append(op["slide_id"])
+            else:
+                raise ValueError(f"unknown patch op {kind!r}")
+        return slides, touched
+
+    @staticmethod
+    def _index_of(slides: list, slide_id: str) -> int:
+        for i, s in enumerate(slides):
+            if s.get("slide_id") == slide_id:
+                return i
+        raise SlideNotFoundError(f"slide {slide_id} not found")
+
+    def patch_slide(self, deck_id: str, expected_revision: int, operations: list[dict], rerender: bool = True) -> dict:
+        state = self._load_state(deck_id)
+        if expected_revision != state["revision"]:
+            ast = DeckAST.model_validate(state["ast"])
+            raise RevisionMismatchError(state["revision"], _manifest_of(ast))
+        new_slides, touched = self._apply_ops(state["ast"]["slides"], operations)
+        new_payload = dict(state["ast"])
+        new_payload["slides"] = new_slides
+        ast = DeckAST.model_validate(new_payload)
+        lint_diags = lint_deck(ast)
+        rendered, render_diags = render_deck(ast)
+        diagnostics = lint_diags + [d for d in render_diags if d["severity"] == "error"]
+        errors = [d for d in diagnostics if d["severity"] == "error"]
+        revision = state["revision"] + 1
+        artifact_path = self._deck_dir(deck_id) / f"{deck_id}_r{revision}.pptx"
+        artifact_path.write_bytes(rendered)
+        state["ast"] = new_payload
+        state["revision"] = revision
+        state["updated_at"] = time.time()
+        self._save_state(deck_id, state)
+        self._prune_revisions(deck_id)
+        log.info("patched deck %s: revision %d, %d ops, %d diagnostics", deck_id, revision, len(operations), len(diagnostics))
+        return {
+            "deck_id": deck_id,
+            "previous_revision": expected_revision,
+            "new_revision": revision,
+            "artifact": {"pptx_uri": str(artifact_path), "sha256": hashlib.sha256(rendered).hexdigest()},
+            "affected_slide_ids": touched,
+            "diagnostics": diagnostics,
+        }
+
+    def _prune_revisions(self, deck_id: str) -> None:
+        artifacts = sorted(self._deck_dir(deck_id).glob(f"{deck_id}_r*.pptx"))
+        for old in artifacts[:-RETAINED_REVISIONS]:
+            old.unlink(missing_ok=True)
+            log.info("pruned old revision artifact %s", old.name)
+
+    def read_artifact(self, deck_id: str, revision: int | None = None) -> bytes:
+        state = self._load_state(deck_id)
+        rev = revision if revision is not None else state["revision"]
+        path = self._deck_dir(deck_id) / f"{deck_id}_r{rev}.pptx"
+        if not path.is_file():
+            raise DeckNotFoundError(f"artifact for deck {deck_id} revision {rev} not found")
+        return path.read_bytes()
+
+
