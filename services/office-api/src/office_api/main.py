@@ -112,7 +112,21 @@ def graph() -> dict[str, object]:
 
 @app.get("/healthz")
 def healthz() -> dict[str, str]:
-    return {"status": "ok", "version": __version__}
+    return {"status": "ok", "version": __version__, "deploy_id": _deploy_id()}
+
+
+def _deploy_id() -> str:
+    # Deploy-time identity (issue: stale prod instances are invisible). The
+    # deploy runbook stamps FUSION_OFFICE_DEPLOY_ID (or a DEPLOY_ID file at
+    # the repo root) with the deployed git SHA; without either this is a
+    # dev-style checkout and we say so honestly.
+    env = get_env("FUSION_OFFICE_DEPLOY_ID", "")
+    if env:
+        return env.strip()[:64]
+    stamp = Path(__file__).resolve().parents[4] / "DEPLOY_ID"
+    if stamp.is_file():
+        return stamp.read_text(encoding="utf-8").strip()[:64] or "unknown"
+    return "dev"
 
 
 @app.get("/readyz")

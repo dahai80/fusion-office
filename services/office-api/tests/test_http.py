@@ -44,8 +44,16 @@ def pptx_bytes() -> bytes:
 
 
 def test_health_and_ready(client: TestClient) -> None:
-    assert client.get("/healthz").json()["status"] == "ok"
+    body = client.get("/healthz").json()
+    assert body["status"] == "ok"
+    assert body["version"]
+    assert body["deploy_id"]  # dev default or a stamped deploy identity
     assert client.get("/readyz").json()["status"] == "ready"
+
+
+def test_healthz_deploy_id_from_env(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("FUSION_OFFICE_DEPLOY_ID", "abc1234")
+    assert client.get("/healthz").json()["deploy_id"] == "abc1234"
 
 
 def test_parse_endpoint_returns_tables(client: TestClient) -> None:
