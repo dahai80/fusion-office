@@ -106,8 +106,8 @@ class MatrixColumn(BaseModel):
 class ComparisonMatrixBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     kind: Literal["comparison_matrix"] = "comparison_matrix"
-    columns: list[MatrixColumn] = Field(min_length=2, max_length=5)
-    rows: list[dict[str, str]] = Field(min_length=1)
+    columns: list[MatrixColumn] = Field(min_length=2, max_length=8)
+    rows: list[dict[str, str]] = Field(min_length=1, max_length=12)
     footnote: str | None = None
 
 
@@ -179,7 +179,7 @@ class ArchLayer(BaseModel):
     model_config = ConfigDict(extra="forbid")
     layer_id: str
     label: str
-    nodes: list[ArchNode] = Field(min_length=1, max_length=8)
+    nodes: list[ArchNode] = Field(min_length=1, max_length=16)
 
 
 class ArchEdge(BaseModel):
@@ -194,7 +194,7 @@ class ArchitectureFlowBody(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
     kind: Literal["architecture_flow"] = "architecture_flow"
     direction: Literal["LR", "TB"] = "LR"
-    layers: list[ArchLayer] = Field(min_length=1, max_length=4)
+    layers: list[ArchLayer] = Field(min_length=1, max_length=8)
     edges: list[ArchEdge] = Field(default_factory=list)
 
 
