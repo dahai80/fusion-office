@@ -134,15 +134,15 @@ class CodeBlock(BaseModel):
 class ColumnPane(BaseModel):
     model_config = ConfigDict(extra="forbid")
     heading: str
-    tone: Literal["positive", "negative", "neutral"] = "negative"
+    tone: Literal["positive", "negative", "neutral"] = "neutral"
     items: list[ColumnItem] | None = None
     code_block: CodeBlock | None = None
 
 
 class ColumnItem(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    items: list[ColumnItem] | None = None
-    code_block: CodeBlock | None = None
+    label: str
+    detail: str
 
 
 class TwoColumnSplitBody(BaseModel):
