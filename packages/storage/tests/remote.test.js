@@ -138,4 +138,38 @@ describe('storage remote leg (#71)', () => {
             globalThis.window = original
         }
     })
+
+    test('the session id derives from the shell account, so it is stable across browsers (#120)', async () => {
+        const meFetch = async (url, init) => {
+            if (init && init.method === 'GET') return new Response(JSON.stringify({ user_id: 'usr_7c13' }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+            return engine.fetch()(url, init)
+        }
+        configureRemote({ enabled: true, fetchImpl: meFetch, kvGet: (k) => kv.get(k), kvSet: (k, v) => kv.set(k, v) })
+        await pushFile('docs/a.txt', 'hello')
+        expect(calls.find((c) => c.method === 'artifact.create').params.session_id).toBe('office-storage-u-usr_7c13')
+        // A fresh browser: empty KV store, identity re-resolved — same session id.
+        const kvB = new Map()
+        configureRemote({ enabled: true, fetchImpl: meFetch, kvGet: (k) => kvB.get(k), kvSet: (k, v) => kvB.set(k, v) })
+        await pushFile('docs/b.txt', 'from another browser')
+        expect(calls.at(-1).params.session_id).toBe('office-storage-u-usr_7c13')
+        expect(await listRemote()).toHaveLength(2)
+    })
+
+    test('a refusing me endpoint falls back to the per-browser session id, loudly logged', async () => {
+        const warn = console.warn
+        let warned = ''
+        console.warn = (...args) => { warned += args.join(' ') }
+        try {
+            const downFetch = async (url, init) => {
+                if (init && init.method === 'GET') return new Response('forbidden', { status: 403 })
+                return engine.fetch()(url, init)
+            }
+            configureRemote({ enabled: true, fetchImpl: downFetch, kvGet: (k) => kv.get(k), kvSet: (k, v) => kv.set(k, v) })
+            await pushFile('docs/a.txt', 'hello')
+            expect(calls.at(-1).params.session_id).toMatch(/^office-storage-[0-9a-f-]+$/)
+            expect(warned).toContain('account session id unavailable')
+        } finally {
+            console.warn = warn
+        }
+    })
 })

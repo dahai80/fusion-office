@@ -25,10 +25,13 @@ describe('planReconcile (#71)', () => {
         expect(planReconcile(records, remote)).toEqual([{ type: 'relink', path: 'docs/a.txt', artifactId: 'art-9' }])
     })
 
-    test('a record whose artifact vanished with no path match is pushed', () => {
+    test('a record whose artifact vanished with no path match is pushed; the unseen remote path also pulls', () => {
         const records = [{ path: 'docs/a.txt', artifactId: 'art-gone' }]
         const remote = [artifact('art-9', 'docs/other.txt')]
-        expect(planReconcile(records, remote)).toEqual([{ type: 'push', path: 'docs/a.txt', artifactId: null }])
+        expect(planReconcile(records, remote)).toEqual([
+            { type: 'push', path: 'docs/a.txt', artifactId: null },
+            { type: 'pull', path: 'docs/other.txt', artifactId: 'art-9' },
+        ])
     })
 
     test('remote artifacts without office metadata are ignored for matching', () => {
@@ -53,5 +56,23 @@ describe('planReconcile (#71)', () => {
             { type: 'push', path: 'docs/new.txt', artifactId: null },
             { type: 'relink', path: 'docs/stale.txt', artifactId: 'art-2' },
         ])
+    })
+
+    test('a remote artifact this browser never saw is planned as a pull (#120)', () => {
+        const records = []
+        const remote = [artifact('art-1', 'docs/from-other-browser.txt')]
+        expect(planReconcile(records, remote)).toEqual([{ type: 'pull', path: 'docs/from-other-browser.txt', artifactId: 'art-1' }])
+    })
+
+    test('a live local record stays put while an unseen remote path pulls (#120)', () => {
+        const records = [{ path: 'docs/live.txt', artifactId: 'art-1' }]
+        const remote = [artifact('art-1', 'docs/live.txt'), artifact('art-2', 'docs/remote-only.txt')]
+        expect(planReconcile(records, remote)).toEqual([{ type: 'pull', path: 'docs/remote-only.txt', artifactId: 'art-2' }])
+    })
+
+    test('duplicate remote artifacts for one path pull only once', () => {
+        const records = []
+        const remote = [artifact('art-1', 'docs/a.txt'), artifact('art-2', 'docs/a.txt')]
+        expect(planReconcile(records, remote)).toEqual([{ type: 'pull', path: 'docs/a.txt', artifactId: 'art-2' }])
     })
 })

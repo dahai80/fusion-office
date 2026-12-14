@@ -21,6 +21,7 @@ import { roomForFile, openRoom } from './collab/session.js';
 import { appOptions, appOption, syncAppOptions } from './lib/app-options.js';
 import { installAppOptions } from './lib/apply-options.js';
 import { fileProblem } from './core/filetypes.js';
+import * as S from '@fusion-office/storage';
 
 const appRoot = document.getElementById('app');
 let current = null; // { kind: 'home' | 'editor' | 'gate', view }
@@ -206,8 +207,10 @@ async function route({ reload = false, file = null, draftKey = null } = {}) {
       return;
     }
     // A new workbook starts as the options say: its font, how many sheets, its view and calculation.
-    // A default template set in the picker wins over the blank workbook.
-    if (r === 'new') { templateDoc(getDefaultTemplate() || 'blank'); return; }
+    // A default template set in the picker wins over the blank workbook. The template route owns
+    // the opening logic (custom file or built-in), so forward to it; a bare templateDoc call here
+    // would be a ReferenceError on every fresh open (issue #118 wiring).
+    if (r === 'new') { go(`#/template/${encodeURIComponent(getDefaultTemplate() || 'blank')}`); return; }
     if (r === 'template') {
       const customPath = customTemplatePath(id);
       if (customPath) {
@@ -434,6 +437,23 @@ async function boot() {
   // The person's options (File ▸ Options), with the account's copy when it arrives quickly enough to matter.
   installAppOptions();
   if (session.signedIn) await Promise.race([syncAppOptions().catch(() => {}), new Promise((resolve) => setTimeout(resolve, 800))]);
+  // Issue #120 first spreadsheet consumer of the remote leg: inside the union
+  // shell the session cookie authenticates the artifacts plane, and the
+  // account-derived session id makes files visible across browsers. The
+  // reconciliation sweep pulls files written elsewhere into this library
+  // before the first listing renders; bounded so a slow engine cannot hold
+  // the boot, and inert (fail-soft) outside the shell.
+  S.wireShellRemote({ kvGet: S.get, kvSet: S.set });
+  // Only under a wired remote leg does the sweep run (and the boot wait for
+  // it); standalone and tests keep the boot path unchanged.
+  if (S.remoteEnabled()) await Promise.race([
+    S.reconcileRemote().then((report) => {
+      if (report && (report.pulled || report.errors.length)) {
+        console.log(`[spreadsheet] boot reconcile pulled=${report.pulled} errors=${report.errors.length}`);
+      }
+    }).catch((err) => console.warn('[spreadsheet] boot reconcile failed:', String(err))),
+    new Promise((resolve) => setTimeout(resolve, 2000)),
+  ]);
   // Opened with no address, the app lands on a new workbook, or on the start screen when the options ask for it.
   if (!launchedPath && appOption('startScreen') && /^#?\/?$/.test(location.hash)) history.replaceState(null, '', HOME);
   booted = true;
