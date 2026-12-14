@@ -121,9 +121,31 @@ def test_endpoint_build_bad_template_is_422(client: TestClient) -> None:
     assert response.status_code == 422
 
 
-def test_endpoint_build_requires_template(client: TestClient) -> None:
-    response = client.post("/v1/pptx/build", data={"slides": "[]"})
-    assert response.status_code == 422
+def test_endpoint_build_without_template_uses_bundled_fusion_master(client: TestClient) -> None:
+    # No template uploaded: the bundled Fusion-Master-PPTX is the default style
+    # source (its own example slides still drop; 16:9 token geometry carries).
+    response = client.post(
+        "/v1/pptx/build",
+        data={"slides": '[{"title": "Q4"}]'},
+    )
+    assert response.status_code == 200
+    assert response.headers["X-Office-Slide-Count"] == "1"
+    deck = reopen(response.content)
+    assert len(deck.slides) == 1
+    assert deck.slides[0].shapes.title.text == "Q4"
+    assert deck.slide_width > deck.slide_height  # the master's 16:9 canvas
+
+
+def test_endpoint_build_empty_template_part_falls_back_to_master(client: TestClient) -> None:
+    # A template part with no filename (some clients send an empty field)
+    # means "no template", not "broken template".
+    response = client.post(
+        "/v1/pptx/build",
+        files={"template": ("", b"", "application/octet-stream")},
+        data={"slides": "[]"},
+    )
+    assert response.status_code == 200
+    assert len(reopen(response.content).slides) == 0
 
 
 def test_endpoint_build_cjk_filename_is_rfc5987_not_500(client: TestClient) -> None:

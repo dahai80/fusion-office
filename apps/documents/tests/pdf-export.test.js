@@ -1,5 +1,5 @@
 import { it, expect } from 'vitest';
-import { buildPdf, pageFragments, textLayer, textLayerFace, utf16Hex } from '../src/lib/pdf-export.js';
+import { buildPdf, pageFragments, textLayer, textLayerFace, utf16Hex, fontProgramFor } from '../src/lib/pdf-export.js';
 
 // A 1×1 baseline JPEG (independently written bytes).
 const JPEG = Uint8Array.from(atob('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k='), c => c.charCodeAt(0));
@@ -27,6 +27,27 @@ it('reports the dominant document face as the text-layer font, never a synthetic
   const text = new TextDecoder('latin1').decode(buildPdf([page], { title: 'T' }));
   expect(text).toContain('/BaseFont /PingFangSC');
   expect(text).not.toContain('DocumentsTextLayer');
+});
+
+it('embeds the bundled TrueType program as FontFile2 when the export fetched one (#119)', () => {
+  const page = { widthPx: 816, heightPx: 1056, jpeg: JPEG, imageWidth: 1, imageHeight: 1, fragments: [{ text: 'Body', x: 96, baseline: 120, width: 120, fontSize: 12 }] };
+  const program = { face: 'NotoSans', bytes: Uint8Array.from([1, 2, 3, 4]), compressed: true, uncompressedLength: 2048 };
+  const text = new TextDecoder('latin1').decode(buildPdf([page], { title: 'T', fontProgram: program }));
+  expect(text).toContain('/FontFile2 ');
+  expect(text).toContain('/Length1 2048 /Filter /FlateDecode');
+  // A program fetched for a different face must not ride along.
+  const bare = new TextDecoder('latin1').decode(buildPdf([page], { title: 'T', fontProgram: { ...program, face: 'Montserrat' } }));
+  expect(bare).not.toContain('/FontFile2');
+});
+
+it('maps sanitized faces to bundled TTFs and fails soft otherwise (#119)', async () => {
+  const ttf = Uint8Array.from([0x00, 0x01, 0x00, 0x00]);
+  const fetched = await fontProgramFor('NotoSans', () => Promise.resolve(new Response(new Blob([ttf]))));
+  expect(fetched.face).toBe('NotoSans');
+  expect(fetched.compressed).toBe(true);
+  expect(fetched.uncompressedLength).toBe(ttf.length);
+  expect(await fontProgramFor('PingFangSC', () => Promise.resolve(new Response(new Blob([ttf]))))).toBeNull();
+  expect(await fontProgramFor('NotoSans', () => Promise.resolve(new Response(null, { status: 404 })))).toBeNull();
 });
 
 it('places invisible text at the run\'s baseline, scaled to its painted width', () => {
