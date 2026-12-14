@@ -50,6 +50,10 @@ export function openModal({ title, content, onClose, wide = false }) {
     document.removeEventListener('keydown', onKey, true);
     onClose?.();
     setTimeout(() => {
+      // The environment can be torn down before the exit animation elapses
+      // (a node-env test finishing after a DOM-env modal opened); skip the
+      // cleanup rather than crash the process with an unhandled error.
+      if (typeof document === 'undefined') return;
       // Focus returns to the opener only when nothing else claimed it meanwhile.
       const active = document.activeElement;
       const unclaimed = !active || active === document.body || rootNode.contains(active);
