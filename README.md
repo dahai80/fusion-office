@@ -555,6 +555,22 @@ contract in issue #1:
   `FUSION_OFFICE_TEMPLATES_DIR`; a deployment without the masters fails loud with a
   `404` and the env var name. `tests/test_master_templates.py` pins that the bundled
   masters parse cleanly and build decks on them.
+- Deck compiler (intelligent-office spec, architecture/intelligent-office-20260-1214.md):
+  the service also exposes the deterministic document-engine contract under
+  `/v1/decks/*` for agent callers (cowork / agent-studio). Upstream agents declare
+  a DeckAST (9 semantic layout kinds, no coordinates) and the compiler owns all
+  geometry: `GET /v1/decks/schema` self-describes themes, char budgets, the JSON
+  schema and diagnostic codes; `POST /v1/decks/compile` validates, lints
+  (E_TABLE_DIM_EXCEEDED, W_CHAR_BUDGET_OVERFLOW, W_CONSECUTIVE_LAYOUT,
+  W_MISSING_CITATION, ...), renders native python-pptx primitives (tables,
+  charts, shape connectors) and persists a deck store with revision artifacts;
+  `PATCH /v1/decks/{id}/slides` patches replace/delete/insert/move with
+  optimistic locking (`409 E_REVISION_MISMATCH`); `GET /v1/decks/{id}/manifest`
+  and `GET /v1/decks/{id}/artifact` read state and bytes;
+  `POST /v1/decks/{id}/preview` renders PNG proofs via LibreOffice headless and
+  answers `503 E_RENDER_POOL_UNAVAILABLE` on hosts without soffice. The store
+  lives under `FUSION_OFFICE_API_DECKS_DIR` (default `data/decks` in the deploy
+  root) and keeps the last 5 revisions per deck.
 - Write-through mirror (W3, #90): markdown-mode writes push the markdown
   source into the artifacts-engine store (idempotency key `{fmt}:{sha256}`),
   stamp `X-Office-Artifact-Id` on the response, and degrade to a WARNING when
