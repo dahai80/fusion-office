@@ -8,6 +8,7 @@
 import { newRolloutId } from './outcomes.js';
 import { selectByExecution } from './execution-selection.js';
 import { sampleToolPlan } from './consistency.js';
+import { classifyRisk, needsApproval as gateNeedsApproval, formatConfirmBlock } from './risk-gate.js';
 
 const OLD_RESULT_CHARS = 1500;
 const DEFAULT_BUDGET = 240000;
@@ -81,7 +82,7 @@ export function requestMessages(messages, { system = '', budget = DEFAULT_BUDGET
  * send(text, onEvent) reports { type: 'text' }, { type: 'step' } and
  * { type: 'round' }, and resolves to { stopped, error, steps, empty }.
  */
-export function createAgent({ chat, tools = [], runTool, describe = () => ({}), changes = () => false, approve = async () => true, snapshot = () => '', settings = () => ({}), system = '', model = '', maxRounds = 12, maxOutputTokens = 8192, outcomes = null, consistency = 0, sandbox = null, graders = null }) {
+export function createAgent({ chat, tools = [], runTool, describe = () => ({}), changes = () => false, approve = async () => true, snapshot = () => '', settings = () => ({}), system = '', model = '', maxRounds = 12, maxOutputTokens = 8192, outcomes = null, consistency = 0, sandbox = null, graders = null, promptVersion = '', skillId = '' }) {
     const names = new Set(tools.map(tool => tool.function?.name).filter(Boolean));
     let messages = [];
     let running = null;
@@ -91,8 +92,9 @@ export function createAgent({ chat, tools = [], runTool, describe = () => ({}), 
 
     function needsApproval(name, args, info) {
         if (!changes(name, args)) return false;
+        const risk = classifyRisk(info);
         const mode = settings().approval || 'destructive';
-        return mode === 'always' || (mode === 'destructive' && !!info.destructive);
+        return gateNeedsApproval(risk, mode, info.destructive);
     }
 
     async function exchange(text, onEvent) {
@@ -128,7 +130,7 @@ export function createAgent({ chat, tools = [], runTool, describe = () => ({}), 
         const transcriptForOutcome = () => transcript.map(m => ({ role: m.role, content: typeof m.content === 'string' ? m.content : '' }));
         const report = (signal, detail) => {
             if (!outcomes) return;
-            try { outcomes.report({ signal, detail, model, messages: transcriptForOutcome(), rolloutId: `${rolloutId}:e${++eventSeq}`, usage }); } catch { /* reporting must not stop the turn */ }
+            try { outcomes.report({ signal, detail, model, messages: transcriptForOutcome(), rolloutId: `${rolloutId}:e${++eventSeq}`, usage, promptVersion, skillId }); } catch { /* reporting must not stop the turn */ }
         };
         transcript.push({ role: 'user', content: userContent(text, snapshot()) });
         try {
@@ -205,7 +207,8 @@ export function createAgent({ chat, tools = [], runTool, describe = () => ({}), 
                 }
                 for (const call of calls) {
                     const info = safe(describe, call.name, call.input);
-                    const step = { id: call.id, name: call.name, args: call.input, status: 'running', ...info };
+                    const risk = classifyRisk(info);
+                    const step = { id: call.id, name: call.name, args: call.input, status: 'running', risk, ...info };
                     steps.push(step);
                     emit({ type: 'step', step: { ...step } });
                     let content;
@@ -220,6 +223,15 @@ export function createAgent({ chat, tools = [], runTool, describe = () => ({}), 
                         content = 'Error: the arguments could not be read as JSON.';
                     } else {
                         const wantsApproval = needsApproval(call.name, call.input, info);
+                        if (wantsApproval && risk === 'L2') {
+                            // Structured confirm block (expert doc): the UI shows
+                            // this to the human before an irreversible action.
+                            step.confirmBlock = formatConfirmBlock({
+                                action: call.name,
+                                targets: call.input && (call.input.target || call.input.path || call.input.name) ? [String(call.input.target || call.input.path || call.input.name)] : [],
+                                params: call.input,
+                            });
+                        }
                         const approved = wantsApproval ? await approve(step) : false;
                         if (wantsApproval && !approved) {
                             step.status = 'declined';

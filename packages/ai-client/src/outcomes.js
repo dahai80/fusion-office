@@ -57,7 +57,7 @@ export function createOutcomeReporter({ app, taskId, endpoint = 'http://127.0.0.
     let warned = 0;
     const defaultTaskId = resolveTaskId(taskId);
 
-    function buildRecord({ signal, detail, model, messages = [], rolloutId, taskId: reportTaskId, usage }) {
+    function buildRecord({ signal, detail, model, messages = [], rolloutId, taskId: reportTaskId, usage, promptVersion, skillId }) {
         const maxMessages = contentMode === 'raw' ? RAW_MAX_MESSAGES : REDACT_MAX_MESSAGES;
         const shape = contentMode === 'raw' ? rawContent : redactContent;
         const outcome = { signal, score: outcomeScore(signal), ...(detail ? { detail: String(detail).slice(0, 500) } : {}) };
@@ -79,6 +79,8 @@ export function createOutcomeReporter({ app, taskId, endpoint = 'http://127.0.0.
             outcome,
         };
         if (model) record.model = model;
+        if (promptVersion) record.prompt_version = String(promptVersion);
+        if (skillId) record.skill_id = String(skillId);
         return record;
     }
 
@@ -86,7 +88,7 @@ export function createOutcomeReporter({ app, taskId, endpoint = 'http://127.0.0.
      * Emit one outcome. Idempotent per rolloutId, never throws, never blocks:
      * the caller awaits nothing and a failed POST only logs.
      */
-    function report({ signal, detail, model, messages = [], rolloutId, taskId, usage } = {}) {
+    function report({ signal, detail, model, messages = [], rolloutId, taskId, usage, promptVersion, skillId } = {}) {
         if (!Object.prototype.hasOwnProperty.call(OUTCOME_SIGNALS, signal)) {
             console.warn(`[ai-client] dropped unknown outcome signal "${signal}"`);
             return;
@@ -97,7 +99,7 @@ export function createOutcomeReporter({ app, taskId, endpoint = 'http://127.0.0.
             for (const id of reported) { reported.delete(id); if (reported.size <= 250) break; }
         }
         if (!fetchImpl) return;
-        const record = buildRecord({ signal, detail, model, messages, rolloutId, taskId, usage });
+        const record = buildRecord({ signal, detail, model, messages, rolloutId, taskId, usage, promptVersion, skillId });
         try {
             Promise.resolve(fetchImpl(endpoint, {
                 method: 'POST',
