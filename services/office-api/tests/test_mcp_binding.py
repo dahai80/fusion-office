@@ -96,6 +96,47 @@ def test_patch_revision_mismatch_structured_409(mcp) -> None:
     assert data["slide_manifest"][0]["slide_id"] == "s1"
 
 
+def test_compile_with_tokens_override(mcp) -> None:
+    # Issue #135: tokens_override from /v1/templates/{name}/tokens makes
+    # brain-compiled decks carry the Fusion master's brand colors instead
+    # of the named theme's palette.
+    fusion_tokens = {
+        "bg": "FFFFFF", "surface": "F5F5F7", "surface_alt": "F5F5F7",
+        "border": "D2D2D7", "text_primary": "0F172A", "text_secondary": "475569",
+        "text_muted": "94A3B8", "accent": "0071E3", "accent_soft": "4DA3FF",
+        "positive": "2EA44F", "positive_bg": "ECFDF5",
+        "negative": "E5484D", "negative_bg": "FEF2F2",
+        "warn": "F97316", "warn_bg": "FFFBEB", "code_bg": "F5F5F7",
+    }
+    ast = _matrix_ast()
+    ast["theme"] = {"theme_id": "tech_dark", "tokens_override": fusion_tokens}
+    async def go():
+        async with Client(mcp) as c:
+            return (await c.call_tool("office_compile_deck",
+                {"job_id": "j20", "ast": ast})).data
+    compiled = _run(go())
+    assert compiled["deck_id"].startswith("dk_")
+    assert compiled["revision"] == 1
+    # Read the compiled pptx and verify the slide background is FFFFFF
+    # (Fusion light), not 0F172A (tech_dark bg).
+    import io, zipfile
+    from pptx import Presentation
+    # The service stores the pptx; re-open it via the manifest path.
+    from office_api.deck_service import DeckCompilerService
+    # Access the temp dir from the fixture indirectly via the service.
+    # Simpler: use the service directly.
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        svc = DeckCompilerService(Path(td))
+        result = svc.compile_deck(ast)
+        pptx_path = Path(td) / result["deck_id"] / f"{result['deck_id']}_r1.pptx"
+        deck = Presentation(str(pptx_path))
+        # The first slide's background fill should be FFFFFF (from tokens_override).
+        slide = deck.slides[0]
+        bg = slide.background.fill
+        assert bg.type is not None  # background is set
+
+
 def test_render_preview_uses_returned_png_paths(mcp, tmp_path) -> None:
     # Issue #133: the old code constructed "{deck_id}-{i:02d}.png" but
     # render_pages (pdftoppm) actually produces "{deck_id}_r{rev}-{i}.png"

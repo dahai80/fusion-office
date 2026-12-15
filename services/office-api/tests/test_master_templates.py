@@ -82,6 +82,29 @@ def test_get_tokens_json(client: TestClient) -> None:
     assert tokens["color"]["primary"] == "#0071E3"
 
 
+def test_tokens_endpoint_from_master_name(client: TestClient) -> None:
+    response = client.get("/v1/templates/Fusion-Master-PPTX.pptx/tokens")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["ok"] is True
+    tokens = body["tokens"]
+    assert tokens["accent"] == "0071E3"
+    assert tokens["text_primary"] == "0F172A"
+    assert tokens["bg"] == "FFFFFF"
+
+
+def test_tokens_endpoint_from_tokens_file(client: TestClient) -> None:
+    response = client.get(f"/v1/templates/{TOKENS_NAME}/tokens")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["tokens"]["accent"] == "0071E3"
+
+
+def test_tokens_endpoint_unknown_404(client: TestClient) -> None:
+    response = client.get("/v1/templates/Not-A-Master.pptx/tokens")
+    assert response.status_code == 404
+
+
 def test_get_unknown_template_404_lists_known(client: TestClient) -> None:
     response = client.get("/v1/templates/Not-A-Master.pptx")
     assert response.status_code == 404

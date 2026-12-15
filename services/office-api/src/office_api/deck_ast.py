@@ -269,6 +269,10 @@ class DeckTheme(BaseModel):
     theme_id: ThemeId = "tech_dark"
     accent_hex: str | None = None
     aspect_ratio: Literal["16:9"] = "16:9"
+    # Issue #135: optional ThemeTokens dict from /v1/templates/{name}/tokens
+    # so brain-compiled decks carry the Fusion master's brand colors/fonts.
+    # When set, takes precedence over theme_id for color resolution.
+    tokens_override: dict[str, str] | None = None
 
     @field_validator("accent_hex")
     @classmethod
@@ -281,6 +285,8 @@ class DeckTheme(BaseModel):
     def _wcag(self) -> DeckTheme:
         if self.accent_hex:
             bg = THEME_REGISTRY[self.theme_id].bg
+            if self.tokens_override and "bg" in self.tokens_override:
+                bg = self.tokens_override["bg"]
             ratio = wcag_contrast(self.accent_hex.lstrip("#").upper(), bg)
             if ratio < 4.5:
                 raise ValueError(f"accent_hex {self.accent_hex} contrast {ratio:.2f} below WCAG AA 4.5")

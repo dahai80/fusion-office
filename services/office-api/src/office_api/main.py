@@ -833,6 +833,18 @@ async def template_file(name: str) -> Response:
     return Response(content=data, media_type=meta["mime"], headers=headers)
 
 
+@app.get("/v1/templates/{name}/tokens")
+async def template_tokens(name: str) -> JSONResponse:
+    from .master_templates import extract_tokens
+    tokens = extract_tokens(name)
+    if tokens is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"cannot derive tokens from {name!r}; pass fusion-tokens.json or a bundled master name",
+        )
+    return JSONResponse({"ok": True, "tokens": tokens})
+
+
 # Deterministic OOXML rule scorer (issue #91): fusion-bench (eval) and
 # fusion-trainer (GRPO reward) share this endpoint so reward semantics cannot
 # drift between measuring and training. Pass/fail only; integrity gates the
