@@ -96,7 +96,7 @@ Layer 1/2.
 | Repo | Item | Status |
 |---|---|---|
 | fusion-office | kernels/FSM/skills/risk-gate/agent wiring/tests/design doc | this PR |
-| fusion-office | per-app SYSTEM_PROMPT rebuild on kernel+skill (behavior-preserving) | follow-up PR per app |
+| fusion-office | per-app SYSTEM_PROMPT rebuild on kernel+skill (behavior-preserving) | DONE: pdf #128, pm #129, documents #130, presentation #131, spreadsheet #132 |
 | fusion-office | office-api deterministic engines = `ingest_transform` FSM host (exists) | none |
 | fusion-cowork | host `draft_audit_loop` + `propose_gate_l2` as workflow templates | issue |
 | fusion-eval | per-skill_id TPRT / first-pass aggregation | issue |
