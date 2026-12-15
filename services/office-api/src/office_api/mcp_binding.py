@@ -47,13 +47,15 @@ def build_mcp_server(service: DeckCompilerService) -> FastMCP:
                       for m in manifest["slides"] if not slide_ids or m["slide_id"] in slide_ids}
         cache_hits = sum(1 for v in pngs_exist.values() if v)
         if cache_hits < len(pngs_exist):
-            asyncio.run(render_pages(
+            pngs = asyncio.run(render_pages(
                 service._deck_dir(deck_id) / f"{deck_id}_r{state['revision']}.pptx",
                 out_dir, dpi))
-            for i in range(1, len(manifest["slides"]) + 1):
-                src = out_dir / f"{deck_id}-{i:02d}.png"
-                if src.is_file():
-                    src.rename(out_dir / f"p{i:02d}.png")
+            # render_pages returns the actual pdftoppm paths (stem includes
+            # "_rN", page number not zero-padded); use them directly — the
+            # HTTP route does the same. Guessing the constructed name here
+            # broke the rename glob (issue #133).
+            for i, src in enumerate(pngs, start=1):
+                src.rename(out_dir / f"p{i:02d}.png")
         render_ms = int((time.perf_counter() - started) * 1000)
         renders = []
         for m in manifest["slides"]:

@@ -1,7 +1,10 @@
 # MCP binding tests (spec mcp section): 5 tools, structured 409 payload.
 import asyncio
+import struct
 import tempfile
+import zlib
 from pathlib import Path
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from fastmcp import Client
@@ -22,6 +25,21 @@ def _matrix_ast() -> dict:
             "citations": [{"ref_id": "r1", "label": "来源"}],
         }],
     }
+
+
+def _minimal_png(width=1, height=1, rgb=(30, 30, 50)) -> bytes:
+    raw = b""
+    for _ in range(height):
+        raw += b"\x00" + bytes(rgb) * width
+    compressed = zlib.compress(raw)
+
+    def chunk(ctype, data):
+        c = ctype + data
+        crc = struct.pack(">I", zlib.crc32(c) & 0xFFFFFFFF)
+        return struct.pack(">I", len(data)) + c + crc
+
+    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", compressed) + chunk(b"IEND", b"")
 
 
 @pytest.fixture
@@ -76,3 +94,38 @@ def test_patch_revision_mismatch_structured_409(mcp) -> None:
     assert data["error"] == "E_REVISION_MISMATCH"
     assert data["latest_revision"] == 1
     assert data["slide_manifest"][0]["slide_id"] == "s1"
+
+
+def test_render_preview_uses_returned_png_paths(mcp, tmp_path) -> None:
+    # Issue #133: the old code constructed "{deck_id}-{i:02d}.png" but
+    # render_pages (pdftoppm) actually produces "{deck_id}_r{rev}-{i}.png"
+    # (revision in stem, page number NOT zero-padded). The constructed-name
+    # glob never matched, so no p01.png was created and telemetry crashed
+    # with FileNotFoundError. Fix: use the returned list, same as HTTP route.
+    async def go():
+        async with Client(mcp) as c:
+            compiled = (await c.call_tool("office_compile_deck",
+                {"job_id": "j10", "ast": _matrix_ast()})).data
+            deck_id = compiled["deck_id"]
+            # Mock render_pages to produce pdftoppm-style filenames
+            async def fake_render(pptx_path, out_dir, dpi):
+                out_dir.mkdir(parents=True, exist_ok=True)
+                stem = pptx_path.stem  # e.g. "dk_abc123_r1"
+                paths = []
+                for i in range(1, 2):  # one slide
+                    p = out_dir / f"{stem}-{i}.png"  # NO zero-padding on i
+                    p.write_bytes(_minimal_png())
+                    paths.append(p)
+                return paths
+            with patch("office_api.deck_preview.render_pages", new_callable=AsyncMock, side_effect=fake_render), \
+                 patch("office_api.deck_telemetry.compute_visual_telemetry", return_value={"ok": True}):
+                result = (await c.call_tool("office_render_preview",
+                    {"job_id": "j11", "deck_id": deck_id, "dpi": 96})).data
+                assert result["deck_id"] == deck_id
+                assert len(result["renders"]) == 1
+                assert result["renders"][0]["page_index"] == 1
+                assert "p01.png" in result["renders"][0]["image_uri"]
+            return result
+    result = _run(go())
+    assert result["renders"][0]["visual_telemetry"] == {"ok": True}
+
