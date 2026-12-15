@@ -396,7 +396,13 @@ class PythonPptxBackend:
         self.last_slide_stats: list[SlideRenderStats] = []
 
     def build_pptx(self, ast: DeckAST, auto_shrink: bool = True, min_font_pt: float = 11.0) -> tuple[bytes, list[dict]]:
-        tok = THEME_REGISTRY[ast.theme.theme_id]
+        # Issue #135: tokens_override (from /v1/templates/{name}/tokens)
+        # takes precedence over the named theme so brain-compiled decks
+        # carry the Fusion master's brand colors.
+        if ast.theme.tokens_override:
+            tok = ThemeTokens(**ast.theme.tokens_override)
+        else:
+            tok = THEME_REGISTRY[ast.theme.theme_id]
         if ast.theme.accent_hex:
             tok = tok.with_accent(ast.theme.accent_hex)
         prs = Presentation()

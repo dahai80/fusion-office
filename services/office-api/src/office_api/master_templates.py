@@ -64,3 +64,50 @@ def read_template(name: str) -> tuple[bytes, dict[str, str]] | None:
     if not path.is_file():
         return None
     return path.read_bytes(), meta
+
+
+def extract_tokens(name: str) -> dict | None:
+    """Derive ThemeTokens-equivalent dict from a bundled master's token source.
+    Issue #135: brain-compiled decks (DeckAST) need the Fusion master's brand
+    colors as a ThemeTokens override. The canonical source is fusion-tokens.json
+    (the same file the generators consume). Returns a dict matching the
+    ThemeTokens schema fields (bg, surface, text_primary, accent, ...).
+    """
+    meta = MASTER_FILES.get(name)
+    if meta is None or meta["kind"] != "tokens":
+        # Only the tokens file yields tokens directly; pptx/docx masters
+        # share the same token source, so map them to it.
+        if meta is None:
+            return None
+        tokens_name = "fusion-tokens.json"
+        tokens_path = template_dir() / tokens_name
+        if not tokens_path.is_file():
+            return None
+    else:
+        tokens_path = template_dir() / name
+        if not tokens_path.is_file():
+            return None
+    import json
+    raw = json.loads(tokens_path.read_text(encoding="utf-8"))
+    c = raw.get("color", {})
+    # Map fusion-tokens color roles -> ThemeTokens fields.
+    # bg: white (light) or surfaceDark (dark); the Fusion default is light.
+    bg = c.get("white", "#FFFFFF").lstrip("#")
+    return {
+        "bg": bg,
+        "surface": c.get("surface", "#F5F5F7").lstrip("#"),
+        "surface_alt": c.get("surface", "#F5F5F7").lstrip("#"),
+        "border": c.get("border", "#D2D2D7").lstrip("#"),
+        "text_primary": c.get("ink", "#0F172A").lstrip("#"),
+        "text_secondary": c.get("slate", "#475569").lstrip("#"),
+        "text_muted": c.get("slateLight", "#94A3B8").lstrip("#"),
+        "accent": c.get("primary", "#0071E3").lstrip("#"),
+        "accent_soft": c.get("primaryLight", "#4DA3FF").lstrip("#"),
+        "positive": c.get("green", "#2EA44F").lstrip("#"),
+        "positive_bg": "ECFDF5",
+        "negative": c.get("red", "#E5484D").lstrip("#"),
+        "negative_bg": "FEF2F2",
+        "warn": c.get("orange", "#F97316").lstrip("#"),
+        "warn_bg": "FFFBEB",
+        "code_bg": c.get("surface", "#F5F5F7").lstrip("#"),
+    }
