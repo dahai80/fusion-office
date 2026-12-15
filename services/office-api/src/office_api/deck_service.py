@@ -6,13 +6,14 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import threading
 import time
 import uuid
 from pathlib import Path
 
 from .deck_ast import DeckAST, DeckNotFoundError, RevisionMismatchError, SlideNotFoundError
 from .deck_lint import lint_deck
-from .deck_render import render_deck
+from .deck_render import PythonPptxBackend
 
 log = logging.getLogger("office_api.deck_service")
 
@@ -40,12 +41,20 @@ class DeckCompilerService:
     def __init__(self, workspace_dir: Path) -> None:
         self.workspace = Path(workspace_dir)
         self.workspace.mkdir(parents=True, exist_ok=True)
+        self._locks: dict[str, threading.Lock] = {}
         log.info("deck workspace ready at %s", self.workspace)
 
     def _deck_dir(self, deck_id: str) -> Path:
         d = self.workspace / deck_id
         d.mkdir(parents=True, exist_ok=True)
         return d
+
+    def _lock_for(self, deck_id: str) -> threading.Lock:
+        lock = self._locks.get(deck_id)
+        if lock is None:
+            lock = threading.Lock()
+            self._locks[deck_id] = lock
+        return lock
 
     def _load_state(self, deck_id: str) -> dict:
         state_path = self._deck_dir(deck_id) / "state.json"
@@ -65,7 +74,8 @@ class DeckCompilerService:
             log.warning("deck compile rejected: %s", str(error)[:300])
             raise ValueError(f"E_SCHEMA_INVALID: {str(error)[:600]}") from error
         lint_diags = lint_deck(ast)
-        rendered, render_diags = render_deck(ast, auto_shrink=auto_shrink, min_font_pt=min_font_pt)
+        backend = PythonPptxBackend()
+        rendered, render_diags = backend.build_pptx(ast, auto_shrink=auto_shrink, min_font_pt=min_font_pt)
         diagnostics = lint_diags + [d for d in render_diags if d["severity"] == "error"]
         errors = [d for d in diagnostics if d["severity"] == "error"]
         if errors and strict_mode:
@@ -76,12 +86,17 @@ class DeckCompilerService:
         artifact_path = self._deck_dir(deck_id) / artifact_name
         artifact_path.write_bytes(rendered)
         manifest = _manifest_of(ast)
+        slide_stats = [
+            {"slide_id": m["slide_id"], "min_rendered_font_pt": s.min_rendered_font_pt, "overlap_pairs": s.overlap_pairs}
+            for m, s in zip(manifest, backend.last_slide_stats)
+        ]
         state = {
             "deck_id": deck_id,
             "meta": ast.meta.model_dump(),
             "theme": ast.theme.model_dump(),
             "ast": payload,
             "revision": revision,
+            "slide_stats": slide_stats,
             "updated_at": time.time(),
         }
         self._save_state(deck_id, state)
@@ -136,15 +151,16 @@ class DeckCompilerService:
                 idx = self._index_of(slides, op["target_slide_id"])
                 slides.insert(idx + 1, op["slide"])
                 touched.append(op["slide"]["slide_id"])
-            elif kind == "insert_before":
-                idx = self._index_of(slides, op["target_slide_id"])
-                slides.insert(idx, op["slide"])
-                touched.append(op["slide"]["slide_id"])
-            elif kind == "move_slide":
-                idx = self._index_of(slides, op["slide_id"])
-                moved = slides.pop(idx)
-                slides.insert(op["to_index"], moved)
-                touched.append(op["slide_id"])
+            elif kind == "reorder_slides":
+                ids = op.get("slide_ids")
+                if not isinstance(ids, list) or not ids:
+                    raise ValueError("reorder_slides requires slide_ids")
+                current = [s.get("slide_id") for s in slides]
+                if sorted(ids) != sorted(current) or len(ids) != len(current):
+                    raise ValueError("reorder_slides slide_ids must match all existing slide ids exactly")
+                by_id = {s.get("slide_id"): s for s in slides}
+                slides = [by_id[i] for i in ids]
+                touched = list(ids)
             else:
                 raise ValueError(f"unknown patch op {kind!r}")
         return slides, touched
@@ -156,7 +172,11 @@ class DeckCompilerService:
                 return i
         raise SlideNotFoundError(f"slide {slide_id} not found")
 
-    def patch_slide(self, deck_id: str, expected_revision: int, operations: list[dict], rerender: bool = True) -> dict:
+    def patch_slide(self, deck_id: str, expected_revision: int, operations: list[dict]) -> dict:
+        with self._lock_for(deck_id):
+            return self._patch_slide_locked(deck_id, expected_revision, operations)
+
+    def _patch_slide_locked(self, deck_id: str, expected_revision: int, operations: list[dict]) -> dict:
         state = self._load_state(deck_id)
         if expected_revision != state["revision"]:
             ast = DeckAST.model_validate(state["ast"])
@@ -166,13 +186,19 @@ class DeckCompilerService:
         new_payload["slides"] = new_slides
         ast = DeckAST.model_validate(new_payload)
         lint_diags = lint_deck(ast)
-        rendered, render_diags = render_deck(ast)
+        backend = PythonPptxBackend()
+        rendered, render_diags = backend.build_pptx(ast)
         diagnostics = lint_diags + [d for d in render_diags if d["severity"] == "error"]
         revision = state["revision"] + 1
         artifact_path = self._deck_dir(deck_id) / f"{deck_id}_r{revision}.pptx"
         artifact_path.write_bytes(rendered)
         state["ast"] = new_payload
         state["revision"] = revision
+        manifest = _manifest_of(ast)
+        state["slide_stats"] = [
+            {"slide_id": m["slide_id"], "min_rendered_font_pt": s.min_rendered_font_pt, "overlap_pairs": s.overlap_pairs}
+            for m, s in zip(manifest, backend.last_slide_stats)
+        ]
         state["updated_at"] = time.time()
         self._save_state(deck_id, state)
         self._prune_revisions(deck_id)

@@ -89,9 +89,10 @@ def test_patch_unknown_slide_maps_to_404(client) -> None:
     assert r.json()["code"] == "E_SLIDE_ID_NOT_FOUND"
 
 
-def test_preview_without_soffice_is_503(client) -> None:
+def test_preview_without_soffice_is_503(client, monkeypatch) -> None:
     deck_id = client.post("/v1/decks/compile", json={"ast": _matrix_deck()}).json()["deck_id"]
-    r = client.post(f"/v1/decks/{deck_id}/preview", json={"slide_ids": ["s1"], "dpi": 100})
+    monkeypatch.setattr("office_api.deck_preview.soffice_binary", lambda: None)
+    r = client.post(f"/v1/decks/{deck_id}/preview", json={"slide_ids": ["s1"], "dpi": 150})
     assert r.status_code == 503
     assert r.json()["code"] == "E_RENDER_POOL_UNAVAILABLE"
 

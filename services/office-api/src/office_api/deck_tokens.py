@@ -92,3 +92,8 @@ THEME_REGISTRY: dict[str, ThemeTokens] = {
         warn="A16207", warn_bg="FEFCE8", code_bg="F5F5F4",
     ),
 }
+
+
+def hex_to_rgb(hex_color: str) -> tuple[int, int, int]:
+    h = hex_color.lstrip("#")
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))

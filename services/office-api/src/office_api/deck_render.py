@@ -1,76 +1,37 @@
 # Deterministic DeckAST -> PPTX renderer (spec Stage 3). Upstream agents
-# never send coordinates; every rectangle below is fixed geometry driven by
-# the theme tokens, with auto-shrink font scaling inside the solver.
+# never send coordinates; every rectangle below is fixed geometry from the
+# token safe-grid, with the geometry solver handling overlap + font fitting.
+# Canvas 12.8x7.2in so 150 DPI rasterization is exactly 1920x1080.
 from __future__ import annotations
 
 import io
 import logging
+from dataclasses import dataclass
 
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
-from pptx.enum.chart import XL_CHART_TYPE
+from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
-from .deck_ast import THEME_PALETTE, DeckAST, SlideNode
+from .deck_ast import DeckAST, SlideNode
+from .deck_geometry import BBox, SlideBBoxTracker, fit_font_pt
+from .deck_tokens import (
+    CITATION_H, CITATION_TOP, CONTENT_BOTTOM, CONTENT_H, CONTENT_TOP, CONTENT_W, DEFAULT_FONT_ZH,
+    DIVIDER_Y, MARGIN_TOP, MARGIN_X, SLIDE_H_EMU, SLIDE_H_IN, SLIDE_W_EMU, SLIDE_W_IN,
+    TAKEAWAY_H, TAKEAWAY_TOP, THEME_REGISTRY, TITLE_TOP, ThemeTokens,
+)
 
 log = logging.getLogger("office_api.deck_render")
 
-SLIDE_W_IN = 13.333
-SLIDE_H_IN = 7.5
-MARGIN_IN = 0.6
+FULL_BLEED_LAYOUTS = {"cover", "section_divider"}
 
 
-def _overlap_diags(boxes: list[tuple], slide_id: str, page: int) -> list[dict]:
-    # Pairwise intersection area > 0 between non-background boxes is a hard
-    # error (spec: E_RENDER_OVERLAP blocks pass-through).
-    out: list[dict] = []
-    for i in range(len(boxes)):
-        for j in range(i + 1, len(boxes)):
-            a, b = boxes[i], boxes[j]
-            ox = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])
-            oy = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
-            if ox > 0 and oy > 0:
-                out.append({
-                    "code": "E_RENDER_OVERLAP",
-                    "severity": "error",
-                    "slide_id": slide_id,
-                    "page_index": page,
-                    "json_path": "$.body",
-                    "actual": round(ox * oy, 2),
-                    "limit": 0,
-                    "message": f"bounding boxes {i} and {j} intersect by {ox * oy:.2f} sq in",
-                    "fix_hint": "Reduce content or switch layout kind for this page",
-                })
-    return out
-
-
-def _font_pt(text_len: int, budget: int, base_pt: float, min_pt: float, auto_shrink: bool) -> tuple[float, dict | None]:
-    # Deterministic font ladder: over-budget text scales down proportionally
-    # until min_pt; below the floor the page needs copy edits, not rendering.
-    if text_len <= budget or not auto_shrink:
-        return base_pt, None
-    scale = budget / text_len
-    pt = max(min_pt, base_pt * scale)
-    if pt <= min_pt + 1e-9 and base_pt * scale < min_pt - 1e-9:
-        diag = {
-            "code": "E_FONT_BELOW_FLOOR",
-            "severity": "error",
-            "json_path": "$.body",
-            "actual": round(base_pt * scale, 1),
-            "limit": min_pt,
-            "message": f"text needs {base_pt * scale:.1f}pt, below floor {min_pt}pt",
-            "fix_hint": "Compress the copy; auto-shrink cannot rescue this page",
-        }
-        return min_pt, diag
-    return pt, None
-
-
-def _set_bg(slide, hex_rgb: str) -> None:
-    slide.background.fill.solid()
-    from pptx.dml.color import RGBColor
-    slide.background.fill.fore_color.rgb = RGBColor.from_string(hex_rgb)
+@dataclass
+class SlideRenderStats:
+    min_rendered_font_pt: float = 12.0
+    overlap_pairs: int = 0
 
 
 def _rgb(hex_rgb: str):
@@ -78,10 +39,15 @@ def _rgb(hex_rgb: str):
     return RGBColor.from_string(hex_rgb)
 
 
+def _set_bg(slide, hex_rgb: str) -> None:
+    slide.background.fill.solid()
+    slide.background.fill.fore_color.rgb = _rgb(hex_rgb)
+
+
 def _add_text(
     slide, x: float, y: float, w: float, h: float, text: str,
     pt: float, color: str, bold: bool = False, align=PP_ALIGN.LEFT,
-    anchor=MSO_ANCHOR.TOP, line_spacing: float = 1.15,
+    anchor=MSO_ANCHOR.TOP, line_spacing: float = 1.15, font: str | None = None,
 ):
     box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
     tf = box.text_frame
@@ -97,94 +63,111 @@ def _add_text(
         r.text = line
         r.font.size = Pt(pt)
         r.font.bold = bold
+        r.font.name = font or DEFAULT_FONT_ZH
         r.font.color.rgb = _rgb(color)
     return box
 
 
-def _add_rect(slide, x, y, w, h, fill: str, line: str | None = None, rounded: bool = False):
+def _add_rect(slide, x, y, w, h, fill: str, line: str | None = None, rounded: bool = False, line_pt: float = 0.75):
     shape_type = MSO_SHAPE.ROUNDED_RECTANGLE if rounded else MSO_SHAPE.RECTANGLE
     shp = slide.shapes.add_shape(shape_type, Inches(x), Inches(y), Inches(w), Inches(h))
     shp.fill.solid()
     shp.fill.fore_color.rgb = _rgb(fill)
     if line:
         shp.line.color.rgb = _rgb(line)
-        shp.line.width = Pt(0.75)
+        shp.line.width = Pt(line_pt)
     else:
         shp.line.fill.background()
     shp.shadow.inherit = False
     return shp
 
 
-def _chrome(slide, slide_node: SlideNode, pal: dict, title_pt: float) -> list[tuple]:
-    boxes = []
+def _chrome(slide, slide_node: SlideNode, tok: ThemeTokens, tracker: SlideBBoxTracker, title_pt: float) -> None:
+    # Shared page chrome per spec: kicker 11pt accent bold, 24pt action title,
+    # divider rule, accent takeaway bar, up to 4 citations, page number.
     if slide_node.kicker:
-        _add_text(slide, MARGIN_IN, 0.42, 8.0, 0.32, slide_node.kicker, 12, pal["muted"])
-        boxes.append((MARGIN_IN, 0.42, 8.0, 0.32))
-    _add_text(slide, MARGIN_IN, 0.82, SLIDE_W_IN - 2 * MARGIN_IN, 0.72, slide_node.title, title_pt, pal["text"], bold=True)
-    boxes.append((MARGIN_IN, 0.82, SLIDE_W_IN - 2 * MARGIN_IN, 0.72))
+        _add_text(slide, MARGIN_X, 0.34, CONTENT_W, 0.26, slide_node.kicker, 11, tok.accent, bold=True)
+        tracker.register(BBox(MARGIN_X, 0.34, CONTENT_W, 0.26), 11)
+    _add_text(slide, MARGIN_X, TITLE_TOP, CONTENT_W, 0.62, slide_node.title, title_pt, tok.text_primary, bold=True)
+    tracker.register(BBox(MARGIN_X, TITLE_TOP, CONTENT_W, 0.62), title_pt)
+    _add_rect(slide, MARGIN_X, DIVIDER_Y, CONTENT_W, 0.02, tok.border)
     if slide_node.takeaway:
-        _add_rect(slide, MARGIN_IN, 6.78, SLIDE_W_IN - 2 * MARGIN_IN, 0.5, pal["panel"], rounded=True)
-        _add_text(slide, MARGIN_IN + 0.14, 6.86, SLIDE_W_IN - 2 * MARGIN_IN - 0.28, 0.34,
-                  slide_node.takeaway, 14, pal["accent"], bold=True)
-        boxes.append((MARGIN_IN, 6.78, SLIDE_W_IN - 2 * MARGIN_IN, 0.5))
-    return boxes
+        _add_rect(slide, MARGIN_X, TAKEAWAY_TOP, CONTENT_W, TAKEAWAY_H, tok.accent_soft, line=tok.accent, rounded=True)
+        _add_text(slide, MARGIN_X + 0.14, TAKEAWAY_TOP + 0.06, CONTENT_W - 0.28, 0.30,
+                  f"核心结论 | {slide_node.takeaway}" if slide_node.takeaway else slide_node.takeaway,
+                  12.5, tok.accent, bold=True)
+        tracker.register(BBox(MARGIN_X, TAKEAWAY_TOP, CONTENT_W, TAKEAWAY_H), 12.5)
+    if slide_node.citations:
+        labels = "  ".join(f"[{c.ref_id}] {c.label}" for c in slide_node.citations[:4])
+        _add_text(slide, MARGIN_X, CITATION_TOP, CONTENT_W - 0.7, CITATION_H, f"Sources: {labels}", 11, tok.text_muted)
+        tracker.register(BBox(MARGIN_X, CITATION_TOP, CONTENT_W - 0.7, CITATION_H), 11)
+    page_no = str(tracker.page_index)
+    _add_text(slide, SLIDE_W_IN - MARGIN_X - 0.6, CITATION_TOP, 0.6, CITATION_H, page_no, 11, tok.text_muted, align=PP_ALIGN.RIGHT)
 
 
-def _render_cover(slide, body, slide_node: SlideNode, pal: dict, meta, boxes: list) -> None:
-    _add_text(slide, 1.0, 2.55, 11.33, 1.3, slide_node.title, 34, pal["text"], bold=True, align=PP_ALIGN.CENTER)
-    boxes.append((1.0, 2.55, 11.33, 1.3))
+def _render_cover(slide, body, slide_node: SlideNode, tok: ThemeTokens, meta, tracker: SlideBBoxTracker) -> None:
+    _add_rect(slide, MARGIN_X, 1.7, 0.10, 3.8, tok.accent)
+    if slide_node.kicker:
+        _add_text(slide, 1.0, 2.30, 9.0, 0.34, slide_node.kicker, 14, tok.accent, bold=True)
+        tracker.register(BBox(1.0, 2.30, 9.0, 0.34), 14)
+    _add_text(slide, 1.0, 2.72, 10.6, 1.3, slide_node.title, 38, tok.text_primary, bold=True)
+    tracker.register(BBox(1.0, 2.72, 10.6, 1.3), 38)
     if meta.subtitle:
-        _add_text(slide, 1.0, 4.0, 11.33, 0.5, meta.subtitle, 16, pal["muted"], align=PP_ALIGN.CENTER)
-        boxes.append((1.0, 4.0, 11.33, 0.5))
-    x = 4.17
+        _add_text(slide, 1.0, 4.15, 10.6, 0.5, meta.subtitle, 18, tok.text_muted)
+        tracker.register(BBox(1.0, 4.15, 10.6, 0.5), 18)
+    x = 1.0
     for badge in body.badges[:3]:
-        _add_rect(slide, x, 4.75, 1.6, 0.42, pal["panel"], rounded=True)
-        _add_text(slide, x, 4.82, 1.6, 0.3, badge, 12, pal["accent"], align=PP_ALIGN.CENTER)
-        x += 1.7
+        w = max(1.6, min(2.8, len(badge) * 0.22 + 0.6))
+        _add_rect(slide, x, 4.70, w, 0.42, tok.accent_soft, rounded=True)
+        _add_text(slide, x, 4.78, w, 0.30, badge, 12, tok.accent, align=PP_ALIGN.CENTER)
+        tracker.register(BBox(x, 4.70, w, 0.42), 12)
+        x += w + 0.22
 
 
-def _render_section_divider(slide, body, slide_node: SlideNode, pal: dict, meta, boxes: list) -> None:
-    _add_text(slide, 1.0, 2.2, 3.2, 1.6, body.section_index, 72, pal["accent"], bold=True)
-    boxes.append((1.0, 2.2, 3.2, 1.6))
-    _add_text(slide, 4.6, 2.5, 7.6, 1.4, body.framing_question, 22, pal["text"], bold=True)
-    boxes.append((4.6, 2.5, 7.6, 1.4))
+def _render_section_divider(slide, body, slide_node: SlideNode, tok: ThemeTokens, meta, tracker: SlideBBoxTracker) -> None:
+    _add_text(slide, 1.0, 2.2, 3.2, 1.5, body.section_index, 64, tok.accent, bold=True)
+    tracker.register(BBox(1.0, 2.2, 3.2, 1.5), 64)
+    _add_text(slide, 4.6, 2.5, 6.8, 1.2, slide_node.title, 32, tok.text_primary, bold=True)
+    tracker.register(BBox(4.6, 2.5, 6.8, 1.2), 32)
+    _add_text(slide, 4.6, 3.9, 6.8, 0.7, body.framing_question, 16, tok.text_muted)
+    tracker.register(BBox(4.6, 3.9, 6.8, 0.7), 16)
 
 
-def _render_kpi_grid(slide, body, slide_node: SlideNode, pal: dict, meta, boxes: list) -> None:
+def _render_kpi_grid(slide, body, slide_node: SlideNode, tok: ThemeTokens, meta, tracker: SlideBBoxTracker) -> None:
     n = len(body.cards)
-    gap = 0.25
-    w = (SLIDE_W_IN - 2 * MARGIN_IN - (n - 1) * gap) / n
-    y, h = 2.1, 3.9
+    gap = 0.24
+    w = (CONTENT_W - (n - 1) * gap) / n
+    y, h = CONTENT_TOP + 0.30, 3.85
     for i, card in enumerate(body.cards):
-        x = MARGIN_IN + i * (w + gap)
-        _add_rect(slide, x, y, w, h, pal["panel"], rounded=True)
-        color = pal["warn"] if card.sentiment == "negative" else pal["accent"]
+        x = MARGIN_X + i * (w + gap)
+        _add_rect(slide, x, y, w, h, tok.surface, rounded=True)
+        color = {"positive": tok.positive, "negative": tok.negative}.get(card.sentiment, tok.accent)
+        _add_rect(slide, x, y, w, 0.08, color)
         _add_text(slide, x + 0.2, y + 0.35, w - 0.4, 0.8, card.value, 36, color, bold=True)
-        _add_text(slide, x + 0.2, y + 1.3, w - 0.4, 0.4, card.label, 15, pal["text"], bold=True)
+        _add_text(slide, x + 0.2, y + 1.3, w - 0.4, 0.4, card.label, 15, tok.text_primary, bold=True)
         if card.delta:
-            _add_text(slide, x + 0.2, y + 1.75, w - 0.4, 0.35, card.delta, 12, color)
-        _add_text(slide, x + 0.2, y + 2.3, w - 0.4, 1.3, card.detail, 12, pal["muted"])
-        boxes.append((x, y, w, h))
+            _add_text(slide, x + 0.2, y + 1.75, w - 0.4, 0.35, card.delta, 12.5, color)
+        _add_text(slide, x + 0.2, y + 2.3, w - 0.4, 1.3, card.detail, 12.5, tok.text_muted)
+        tracker.register(BBox(x, y, w, h), 12.5)
 
 
-def _render_comparison_matrix(slide, body, slide_node: SlideNode, pal: dict, meta, boxes: list) -> None:
+def _render_comparison_matrix(slide, body, slide_node: SlideNode, tok: ThemeTokens, meta, tracker: SlideBBoxTracker) -> None:
     n_rows = len(body.rows) + 1
     n_cols = len(body.columns)
-    gfx = slide.shapes.add_table(n_rows, n_cols, Inches(MARGIN_IN), Inches(1.9), Inches(SLIDE_W_IN - 2 * MARGIN_IN), Inches(0.5 + 0.62 * len(body.rows)))
+    table_h = 0.52 + 0.5 * len(body.rows)
+    gfx = slide.shapes.add_table(n_rows, n_cols, Inches(MARGIN_X), Inches(CONTENT_TOP), Inches(CONTENT_W), Inches(table_h))
     table = gfx.table
     for ci, col in enumerate(body.columns):
         cell = table.cell(0, ci)
         cell.text = col.header
         p = cell.text_frame.paragraphs[0]
-        p.runs[0].font.size = Pt(14)
-        p.runs[0].font.bold = True
-        p.runs[0].font.color.rgb = _rgb("FFFFFF")
-        if col.highlight:
-            cell.fill.solid()
-            cell.fill.fore_color.rgb = _rgb(pal["accent"])
-        else:
-            cell.fill.solid()
-            cell.fill.fore_color.rgb = _rgb(pal["panel"])
+        if p.runs:
+            p.runs[0].font.size = Pt(13)
+            p.runs[0].font.bold = True
+            p.runs[0].font.name = DEFAULT_FONT_ZH
+            p.runs[0].font.color.rgb = _rgb(tok.bg)
+        cell.fill.solid()
+        cell.fill.fore_color.rgb = _rgb(tok.accent if col.highlight else tok.surface)
     for ri, row in enumerate(body.rows, start=1):
         for ci, col in enumerate(body.columns):
             val = row.get(col.key, "")
@@ -193,142 +176,185 @@ def _render_comparison_matrix(slide, body, slide_node: SlideNode, pal: dict, met
             p = cell.text_frame.paragraphs[0]
             if p.runs:
                 p.runs[0].font.size = Pt(12)
-                p.runs[0].font.color.rgb = _rgb(pal["text"])
+                p.runs[0].font.name = DEFAULT_FONT_ZH
+                p.runs[0].font.color.rgb = _rgb(tok.text_primary)
             cell.fill.solid()
-            cell.fill.fore_color.rgb = _rgb(pal["bg"]) if ri % 2 else _rgb(pal["panel"])
+            cell.fill.fore_color.rgb = _rgb(tok.surface_alt if ri % 2 else tok.bg)
     if body.footnote:
-        fy = 2.6 + 0.62 * len(body.rows)
-        _add_text(slide, MARGIN_IN, fy, SLIDE_W_IN - 2 * MARGIN_IN, 0.3, body.footnote, 10, pal["muted"])
-    boxes.append((MARGIN_IN, 1.9, SLIDE_W_IN - 2 * MARGIN_IN, 0.5 + 0.62 * len(body.rows)))
+        fy = CONTENT_TOP + table_h + 0.12
+        _add_text(slide, MARGIN_X, fy, CONTENT_W, 0.28, body.footnote, 11, tok.text_muted)
+        tracker.register(BBox(MARGIN_X, fy, CONTENT_W, 0.28), 11)
+    tracker.register(BBox(MARGIN_X, CONTENT_TOP, CONTENT_W, min(table_h, CONTENT_H)), 12)
 
 
-def _render_timeline(slide, body, slide_node: SlideNode, pal: dict, meta, boxes: list) -> None:
+def _render_timeline(slide, body, slide_node: SlideNode, tok: ThemeTokens, meta, tracker: SlideBBoxTracker) -> None:
     n = len(body.milestones)
-    y = 3.9
-    x0, x1 = 1.0, SLIDE_W_IN - 1.0
-    line = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x0), Inches(y), Inches(x1), Inches(y))
-    line.line.color.rgb = _rgb(pal["muted"])
-    line.line.width = Pt(2)
+    axis_y = CONTENT_TOP + 1.05
+    x0, x1 = MARGIN_X + 0.4, SLIDE_W_IN - MARGIN_X - 0.4
+    rail = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x0), Inches(axis_y), Inches(x1), Inches(axis_y))
+    rail.line.color.rgb = _rgb(tok.accent)
+    rail.line.width = Pt(2)
     step = (x1 - x0) / max(n - 1, 1)
+    card_h = 2.95
     for i, m in enumerate(body.milestones):
         cx = x0 + i * step
-        dot = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(cx - 0.09), Inches(y - 0.09), Inches(0.18), Inches(0.18))
+        dot = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(cx - 0.14), Inches(axis_y - 0.14), Inches(0.28), Inches(0.28))
         dot.fill.solid()
-        dot.fill.fore_color.rgb = _rgb(pal["accent"])
-        dot.line.fill.background()
+        dot.fill.fore_color.rgb = _rgb(tok.bg)
+        dot.line.color.rgb = _rgb(tok.accent)
+        dot.line.width = Pt(2.0)
         dot.shadow.inherit = False
-        above = i % 2 == 0
-        ty = y - 1.55 if above else y + 0.35
-        _add_text(slide, cx - 1.1, ty, 2.2, 0.32, m.period, 13, pal["accent"], bold=True, align=PP_ALIGN.CENTER)
-        _add_text(slide, cx - 1.1, ty + 0.36, 2.2, 0.34, m.headline, 14, pal["text"], bold=True, align=PP_ALIGN.CENTER)
-        _add_text(slide, cx - 1.1, ty + 0.74, 2.2, 0.6, m.summary, 11, pal["muted"], align=PP_ALIGN.CENTER)
-        boxes.append((cx - 1.1, ty, 2.2, 1.34))
+        top = axis_y + 0.42
+        _add_rect(slide, cx - 1.05, top, 2.1, card_h, tok.surface, rounded=True)
+        _add_text(slide, cx - 0.95, top + 0.14, 1.9, 0.34, m.period, 16, tok.accent, bold=True, align=PP_ALIGN.CENTER)
+        _add_text(slide, cx - 0.95, top + 0.56, 1.9, 0.36, m.headline, 14, tok.text_primary, bold=True, align=PP_ALIGN.CENTER)
+        _add_text(slide, cx - 0.95, top + 1.0, 1.9, 1.0, m.summary, 12, tok.text_muted, align=PP_ALIGN.CENTER)
+        tracker.register(BBox(cx - 1.05, top, 2.1, card_h), 12)
 
 
-def _render_pane(slide, pane, x, y, w, h, pal, tone_color: str) -> list:
-    boxes = [(x, y, w, h)]
-    _add_rect(slide, x, y, w, h, pal["panel"], rounded=True)
-    _add_text(slide, x + 0.25, y + 0.25, w - 0.5, 0.45, pane.heading, 17, tone_color, bold=True)
-    cy = y + 0.9
-    for item in (pane.items or [])[:6]:
-        _add_text(slide, x + 0.25, cy, w - 0.5, 0.34, item.label, 13, pal["text"], bold=True)
-        _add_text(slide, x + 0.25, cy + 0.36, w - 0.5, 0.5, item.detail, 11, pal["muted"])
-        cy += 1.0
+def _render_pane(slide, pane, x, y, w, h, tok: ThemeTokens, tone_color: str, tone_bg: str, border: str | None) -> list:
+    _add_rect(slide, x, y, w, h, tone_bg, line=border, rounded=True, line_pt=1.25)
+    _add_text(slide, x + 0.25, y + 0.18, w - 0.5, 0.50, pane.heading, 14.5, tone_color, bold=True)
+    cy = y + 0.82
+    for item in (pane.items or [])[:5]:
+        _add_text(slide, x + 0.25, cy, w - 0.5, 0.32, f"▪ {item.label}", 12.5, tok.text_primary, bold=True)
+        _add_text(slide, x + 0.32, cy + 0.34, w - 0.57, 0.5, item.detail, 12.5, tok.text_muted)
+        cy += 0.94
     if pane.code_block:
-        _add_rect(slide, x + 0.25, cy, w - 0.5, h - (cy - y) - 0.25, pal["bg"])
-        _add_text(slide, x + 0.4, cy + 0.12, w - 0.8, h - (cy - y) - 0.45, pane.code_block.code, 10, pal["text"])
-    return boxes
+        ch = y + h - cy - 0.22
+        _add_rect(slide, x + 0.25, cy, w - 0.5, max(ch, 0.4), tok.code_bg)
+        _add_text(slide, x + 0.4, cy + 0.10, w - 0.8, max(ch - 0.2, 0.2), pane.code_block.code, 11, tok.text_secondary, font="JetBrains Mono")
+    return BBox(x, y, w, h)
 
 
-def _render_two_column(slide, body, slide_node: SlideNode, pal: dict, meta, boxes: list) -> None:
-    y, h = 1.85, 4.55
-    left_color = pal["warn"] if body.variant == "contrast" else pal["accent"]
-    right_color = pal["accent"]
-    boxes += _render_pane(slide, body.left, MARGIN_IN, y, 5.92, h, pal, left_color)
-    boxes += _render_pane(slide, body.right, 6.82, y, 5.92, h, pal, right_color)
+def _render_two_column(slide, body, slide_node: SlideNode, tok: ThemeTokens, meta, tracker: SlideBBoxTracker) -> None:
+    gap = 0.30
+    w = (CONTENT_W - gap) / 2
+    y, h = CONTENT_TOP, CONTENT_H
+    contrast = body.variant == "contrast"
+    left_color = tok.negative if contrast else tok.accent
+    right_color = tok.positive if contrast else tok.accent
+    lb = tok.negative_bg if contrast else tok.surface
+    rb = tok.positive_bg if contrast else tok.surface
+    border = tok.negative if contrast else None
+    tracker.register(_render_pane(slide, body.left, MARGIN_X, y, w, h, tok, left_color, lb, border), 12.5)
+    tracker.register(_render_pane(slide, body.right, MARGIN_X + w + gap, y, w, h, tok, right_color, rb, None), 12.5)
 
 
-def _render_card_grid(slide, body, slide_node: SlideNode, pal: dict, meta, boxes: list) -> None:
-    grid = body.grid
-    cols, rows = {"2x2": (2, 2), "1x3": (3, 1), "2x3": (3, 2)}[grid]
-    gap = 0.25
-    w = (SLIDE_W_IN - 2 * MARGIN_IN - (cols - 1) * gap) / cols
-    h = (5.0 - (rows - 1) * gap) / rows
+def _render_card_grid(slide, body, slide_node: SlideNode, tok: ThemeTokens, meta, tracker: SlideBBoxTracker) -> None:
+    cols, rows = {"2x2": (2, 2), "1x3": (3, 1), "2x3": (3, 2)}[body.grid]
+    gap_x, gap_y = 0.24, 0.22
+    w = (CONTENT_W - (cols - 1) * gap_x) / cols
+    h = (CONTENT_H - (rows - 1) * gap_y) / rows
     for i, card in enumerate(body.cards):
         cx, cy = i % cols, i // cols
-        x = MARGIN_IN + cx * (w + gap)
-        y = 1.85 + cy * (h + gap)
-        _add_rect(slide, x, y, w, h, pal["panel"], rounded=True)
+        x = MARGIN_X + cx * (w + gap_x)
+        y = CONTENT_TOP + cy * (h + gap_y)
+        _add_rect(slide, x, y, w, h, tok.surface, rounded=True)
         if card.tag:
-            _add_text(slide, x + 0.22, y + 0.18, w - 0.44, 0.3, card.tag, 11, pal["accent"], bold=True)
-        _add_text(slide, x + 0.22, y + 0.52, w - 0.44, 0.4, card.heading, 15, pal["text"], bold=True)
-        pts = "\n".join("- " + p for p in card.points[:3])
-        _add_text(slide, x + 0.22, y + 1.0, w - 0.44, h - 1.2, pts, 12, pal["muted"])
-        boxes.append((x, y, w, h))
+            _add_text(slide, x + 0.22, y + 0.16, w - 0.44, 0.28, card.tag.upper(), 11, tok.accent, bold=True)
+        _add_text(slide, x + 0.22, y + 0.48, w - 0.44, 0.4, card.heading, 14, tok.text_primary, bold=True)
+        pts = "\n".join("• " + p for p in card.points[:3])
+        _add_text(slide, x + 0.22, y + 0.95, w - 0.44, h - 1.15, pts, 12, tok.text_muted)
+        tracker.register(BBox(x, y, w, h), 12)
 
 
-def _render_architecture(slide, body, slide_node: SlideNode, pal: dict, meta, boxes: list) -> None:
-    y, h = 1.85, 4.55
+def _render_architecture(slide, body, slide_node: SlideNode, tok: ThemeTokens, meta, tracker: SlideBBoxTracker) -> None:
     layers = body.layers
     n = len(layers)
-    gap = 0.3
-    w = (SLIDE_W_IN - 2 * MARGIN_IN - (n - 1) * gap) / n
     centers: dict[str, tuple] = {}
-    for li, layer in enumerate(layers):
-        x = MARGIN_IN + li * (w + gap)
-        _add_text(slide, x, y, w, 0.32, layer.label, 13, pal["muted"], bold=True)
-        nodes = layer.nodes
-        nh = 0.85
-        ngap = 0.22
-        total = len(nodes) * nh + (len(nodes) - 1) * ngap
-        ny = y + 0.5 + max((4.0 - total) / 2, 0)
-        for node in nodes:
-            tone = {"primary": pal["accent"], "warn": pal["warn"], "neutral": pal["panel"]}[node.tone]
-            fill = tone if node.tone != "neutral" else pal["panel"]
-            txt = "FFFFFF" if node.tone != "neutral" else pal["text"]
-            _add_rect(slide, x, ny, w, nh, fill, rounded=True)
-            _add_text(slide, x + 0.12, ny + 0.14, w - 0.24, 0.34, node.label, 13, txt, bold=True)
-            if node.sublabel:
-                _add_text(slide, x + 0.12, ny + 0.5, w - 0.24, 0.28, node.sublabel, 10, txt)
-            centers[node.id] = (x + w / 2, ny + nh / 2)
-            ny += nh + ngap
-        boxes.append((x, y, w, h - y + 1.0))
+    if body.direction == "LR":
+        gap_x = 0.36
+        w = (CONTENT_W - (n - 1) * gap_x) / n
+        for li, layer in enumerate(layers):
+            x = MARGIN_X + li * (w + gap_x)
+            _add_text(slide, x, CONTENT_TOP, w, 0.32, layer.label, 12, tok.text_muted, bold=True)
+            nodes = layer.nodes
+            nh, ngap = min(1.15, 3.0 / max(len(nodes), 1)), 0.18
+            total = len(nodes) * nh + (len(nodes) - 1) * ngap
+            ny = CONTENT_TOP + 0.48 + max((CONTENT_H - 0.48 - total) / 2, 0)
+            for node in nodes:
+                filled = node.tone != "neutral"
+                fill = {"primary": tok.accent, "warn": tok.warn}.get(node.tone, tok.surface)
+                txt = tok.bg if filled else tok.text_primary
+                _add_rect(slide, x, ny, w, nh, fill, line=None if filled else tok.border, rounded=True, line_pt=1.25)
+                _add_text(slide, x + 0.12, ny + 0.12, w - 0.24, 0.34, node.label, 13, txt, bold=True)
+                if node.sublabel:
+                    _add_text(slide, x + 0.12, ny + 0.5, w - 0.24, 0.28, node.sublabel, 10, txt)
+                centers[node.id] = (x + w / 2, ny + nh / 2)
+                tracker.register(BBox(x, ny, w, nh), 13)
+                ny += nh + ngap
+    else:
+        gap_y = 0.26
+        h = (CONTENT_H - (n - 1) * gap_y) / n
+        for li, layer in enumerate(layers):
+            y = CONTENT_TOP + li * (h + gap_y)
+            _add_text(slide, MARGIN_X, y + h / 2 - 0.15, 1.65, 0.30, layer.label, 12, tok.text_muted, bold=True)
+            nodes = layer.nodes
+            nw, ngap = min(1.9, (CONTENT_W - 1.65 - 0.3 - (len(nodes) - 1) * 0.20) / max(len(nodes), 1)), 0.20
+            nx = MARGIN_X + 1.65 + 0.30
+            for node in nodes:
+                filled = node.tone != "neutral"
+                fill = {"primary": tok.accent, "warn": tok.warn}.get(node.tone, tok.surface)
+                txt = tok.bg if filled else tok.text_primary
+                nh = min(h, 0.95)
+                _add_rect(slide, nx, y + (h - nh) / 2, nw, nh, fill, line=None if filled else tok.border, rounded=True, line_pt=1.25)
+                _add_text(slide, nx + 0.10, y + (h - nh) / 2 + 0.10, nw - 0.20, 0.32, node.label, 13, txt, bold=True)
+                if node.sublabel:
+                    _add_text(slide, nx + 0.10, y + (h - nh) / 2 + 0.44, nw - 0.20, 0.26, node.sublabel, 10, txt)
+                centers[node.id] = (nx + nw / 2, y + h / 2)
+                tracker.register(BBox(nx, y + (h - nh) / 2, nw, nh), 13)
+                nx += nw + ngap
     for edge in body.edges:
-        a = centers.get(edge.from_node)
-        b = centers.get(edge.to_node)
+        a, b = centers.get(edge.from_node), centers.get(edge.to_node)
         if not a or not b:
             continue
         conn = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(a[0]), Inches(a[1]), Inches(b[0]), Inches(b[1]))
-        conn.line.color.rgb = _rgb(pal["muted"])
+        conn.line.color.rgb = _rgb(tok.accent)
         conn.line.width = Pt(1.5)
+        ln = conn.line._get_or_add_ln()
+        from pptx.oxml.ns import qn
+        tail = ln.makeelement(qn("a:tailEnd"), {"type": "triangle", "w": "med", "len": "med"})
+        ln.append(tail)
         if edge.style == "dashed":
-            from pptx.oxml.ns import qn
-            ln = conn.line._get_or_add_ln()
-            d = ln.makeelement(qn("a:prstDash"), {"val": "dash"})
-            ln.append(d)
+            dash = ln.makeelement(qn("a:prstDash"), {"val": "dash"})
+            ln.append(dash)
+        if edge.label:
+            mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+            _add_text(slide, mx - 0.45, my - 0.16, 0.90, 0.26, edge.label, 11, tok.text_secondary)
 
 
-def _render_chart_callout(slide, body, slide_node: SlideNode, pal: dict, meta, boxes: list) -> None:
+def _render_chart_callout(slide, body, slide_node: SlideNode, tok: ThemeTokens, meta, tracker: SlideBBoxTracker) -> None:
     spec = body.chart
-    ctype = {"bar": XL_CHART_TYPE.COLUMN_CLUSTERED, "line": XL_CHART_TYPE.LINE, "scatter": XL_CHART_TYPE.XY_SCATTER}[spec.chart_type]
+    ctype = {
+        "bar": XL_CHART_TYPE.COLUMN_CLUSTERED,
+        "line": XL_CHART_TYPE.LINE_MARKERS,
+        "scatter": XL_CHART_TYPE.XY_SCATTER,
+    }[spec.chart_type]
+    chart_w = CONTENT_W * 0.62
     data = CategoryChartData()
     data.categories = spec.categories
     for s in spec.series:
         data.add_series(s.name, s.values)
-    gfx = slide.shapes.add_chart(ctype, Inches(MARGIN_IN), Inches(1.9), Inches(7.4), Inches(4.5), data)
+    gfx = slide.shapes.add_chart(ctype, Inches(MARGIN_X), Inches(CONTENT_TOP), Inches(chart_w), Inches(CONTENT_H), data)
     chart = gfx.chart
     chart.has_legend = len(spec.series) > 1
+    if chart.has_legend:
+        chart.legend.position = XL_LEGEND_POSITION.BOTTOM
+        chart.legend.include_in_layout = False
+        chart.legend.font.size = Pt(11)
     if spec.unit:
         chart.category_axis.axis_title.text_frame.text = spec.unit
-    boxes.append((MARGIN_IN, 1.9, 7.4, 4.5))
-    x = 8.35
-    w = SLIDE_W_IN - MARGIN_IN - x
+    tracker.register(BBox(MARGIN_X, CONTENT_TOP, chart_w, CONTENT_H), 11)
+    x = MARGIN_X + chart_w + 0.28
+    w = SLIDE_W_IN - MARGIN_X - x
+    ih = (CONTENT_H - 0.18 * (len(body.insights[:3]) - 1)) / len(body.insights[:3])
     for i, ins in enumerate(body.insights[:3]):
-        y = 1.9 + i * 1.55
-        _add_rect(slide, x, y, w, 1.35, pal["panel"], rounded=True)
-        _add_text(slide, x + 0.18, y + 0.16, w - 0.36, 0.34, ins.heading, 14, pal["accent"], bold=True)
-        _add_text(slide, x + 0.18, y + 0.58, w - 0.36, 0.65, ins.detail, 11, pal["muted"])
-        boxes.append((x, y, w, 1.35))
+        y = CONTENT_TOP + i * (ih + 0.18)
+        _add_rect(slide, x, y, w, ih, tok.surface, rounded=True)
+        _add_text(slide, x + 0.18, y + 0.14, w - 0.36, 0.34, ins.heading, 13.5, tok.accent, bold=True)
+        _add_text(slide, x + 0.18, y + 0.52, w - 0.36, ih - 0.66, ins.detail, 12, tok.text_muted)
+        tracker.register(BBox(x, y, w, ih), 12)
 
 
 _RENDERERS = {
@@ -344,34 +370,60 @@ _RENDERERS = {
 }
 
 
+def _title_font_pt(slide_node: SlideNode, tok: ThemeTokens, auto_shrink: bool, min_font_pt: float) -> float:
+    pt, _ = fit_font_pt(slide_node.title, CONTENT_W, 0.62, start_pt=24.0, min_pt=min_font_pt, auto_shrink=auto_shrink)
+    return pt
+
+
+class PythonPptxBackend:
+    # Spec PptxBackend protocol implementation: 100% native editable output
+    # (textboxes, tables, connectors, chart XML). last_slide_stats exposes
+    # per-slide min font and overlap pair counts for visual telemetry.
+    def __init__(self) -> None:
+        self.last_slide_stats: list[SlideRenderStats] = []
+
+    def build_pptx(self, ast: DeckAST, auto_shrink: bool = True, min_font_pt: float = 11.0) -> tuple[bytes, list[dict]]:
+        tok = THEME_REGISTRY[ast.theme.theme_id]
+        if ast.theme.accent_hex:
+            tok = tok.with_accent(ast.theme.accent_hex)
+        prs = Presentation()
+        prs.slide_width = SLIDE_W_EMU
+        prs.slide_height = SLIDE_H_EMU
+        blank = prs.slide_layouts[6]
+        diagnostics: list[dict] = []
+        stats: list[SlideRenderStats] = []
+        for page, slide_node in enumerate(ast.slides, start=1):
+            slide = prs.slides.add_slide(blank)
+            _set_bg(slide, tok.bg)
+            tracker = SlideBBoxTracker(slide_node.slide_id, page)
+            title_pt = _title_font_pt(slide_node, tok, auto_shrink, min_font_pt)
+            if title_pt <= min_font_pt + 1e-9 and len(slide_node.title) > 28 and auto_shrink:
+                diagnostics.append({
+                    "code": "E_FONT_BELOW_FLOOR", "severity": "error",
+                    "slide_id": slide_node.slide_id, "page_index": page,
+                    "json_path": "$.title", "actual": title_pt, "limit": min_font_pt,
+                    "message": f"title needs {title_pt}pt at floor {min_font_pt}pt",
+                    "fix_hint": "Compress the title copy to 28 zh units or fewer",
+                })
+            _chrome(slide, slide_node, tok, tracker, title_pt)
+            body = slide_node.body
+            _RENDERERS[body.kind](slide, body, slide_node, tok, ast.meta, tracker)
+            diags = tracker.detect_overlaps()
+            diagnostics += diags
+            stats.append(SlideRenderStats(
+                min_rendered_font_pt=tracker.min_font_pt if tracker.min_font_pt < 90 else 12.0,
+                overlap_pairs=len(diags),
+            ))
+            if slide_node.speaker_notes:
+                slide.notes_slide.notes_text_frame.text = slide_node.speaker_notes
+        buf = io.BytesIO()
+        prs.save(buf)
+        data = buf.getvalue()
+        self.last_slide_stats = stats
+        log.info("rendered deck %s: %d slides, %d bytes, %d render diagnostics", ast.meta.title, len(ast.slides), len(data), len(diagnostics))
+        return data, diagnostics
+
+
 def render_deck(ast: DeckAST, auto_shrink: bool = True, min_font_pt: float = 11.0) -> tuple[bytes, list[dict]]:
-    pal = dict(THEME_PALETTE[ast.theme.theme_id])
-    if ast.theme.accent_hex:
-        pal["accent"] = ast.theme.accent_hex.lstrip("#").upper()
-    prs = Presentation()
-    prs.slide_width = Inches(SLIDE_W_IN)
-    prs.slide_height = Inches(SLIDE_H_IN)
-    blank = prs.slide_layouts[6]
-    diagnostics: list[dict] = []
-    for page, slide_node in enumerate(ast.slides, start=1):
-        slide = prs.slides.add_slide(blank)
-        _set_bg(slide, pal["bg"])
-        boxes: list[tuple] = []
-        title_len = len(slide_node.title)
-        title_pt, diag = _font_pt(title_len, 28, 28.0, min_font_pt, auto_shrink)
-        if diag:
-            diag.update({"slide_id": slide_node.slide_id, "page_index": page, "json_path": "$.title"})
-            diagnostics.append(diag)
-        boxes += _chrome(slide, slide_node, pal, title_pt)
-        body = slide_node.body
-        renderer = _RENDERERS[body.kind]
-        renderer(slide, body, slide_node, pal, ast.meta, boxes)
-        boxes.append((0.0, 0.0, 0.01, 0.01))
-        diagnostics += _overlap_diags(boxes[:-1], slide_node.slide_id, page)
-        if slide_node.speaker_notes:
-            slide.notes_slide.notes_text_frame.text = slide_node.speaker_notes
-    buf = io.BytesIO()
-    prs.save(buf)
-    data = buf.getvalue()
-    log.info("rendered deck %s: %d slides, %d bytes, %d render diagnostics", ast.meta.title, len(ast.slides), len(data), len(diagnostics))
-    return data, diagnostics
+    # Backwards-compatible facade over the backend class.
+    return PythonPptxBackend().build_pptx(ast, auto_shrink=auto_shrink, min_font_pt=min_font_pt)

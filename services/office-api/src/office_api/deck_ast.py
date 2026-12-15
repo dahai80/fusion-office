@@ -8,6 +8,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from .deck_tokens import THEME_REGISTRY
+
 LayoutType = Literal[
     "cover", "section_divider", "kpi_grid", "comparison_matrix", "timeline",
     "two_column_split", "card_grid", "architecture_flow", "chart_callout",
@@ -15,21 +17,6 @@ LayoutType = Literal[
 
 ThemeId = Literal["exec_light", "tech_dark", "academic_clean"]
 LanguageCode = Literal["zh-CN", "en-US"]
-
-THEME_PALETTE: dict[str, dict[str, str]] = {
-    "exec_light": {
-        "bg": "FFFFFF", "panel": "F1F5F9", "text": "0F172A", "muted": "64748B",
-        "accent": "4F46E5", "warn": "B91C1C",
-    },
-    "tech_dark": {
-        "bg": "0B1220", "panel": "111C2E", "text": "E2E8F0", "muted": "94A3B8",
-        "accent": "38BDF8", "warn": "F87171",
-    },
-    "academic_clean": {
-        "bg": "F8FAFC", "panel": "EEF2F6", "text": "1C1917", "muted": "78716C",
-        "accent": "0F766E", "warn": "9F1239",
-    },
-}
 
 
 def wcag_contrast(hex1: str, hex2: str) -> float:
@@ -49,15 +36,19 @@ LAYOUT_BUDGETS: dict[str, dict[str, int]] = {
         "max_takeaway_chars_zh": 52,
         "max_consecutive_same_layout": 1,
     },
+    "kpi_grid": {"min_cards": 3, "max_cards": 4, "max_detail_chars_zh": 36},
     "comparison_matrix": {"max_columns": 5, "max_rows": 6, "max_cell_chars_zh": 36},
+    "timeline": {"min_milestones": 3, "max_milestones": 5, "max_summary_chars_zh": 40},
+    "two_column_split": {"max_items_per_pane": 5, "max_code_lines": 14},
     "card_grid": {"max_cards": 6, "max_points_per_card": 3, "max_point_chars_zh": 42},
     "architecture_flow": {"max_layers": 4, "max_nodes": 12, "max_node_label_chars_zh": 16},
+    "chart_callout": {"max_series": 4, "max_categories": 8},
 }
 
 DIAGNOSTIC_CODES = [
     "E_SCHEMA_INVALID", "E_TABLE_DIM_EXCEEDED", "E_FONT_BELOW_FLOOR",
     "E_RENDER_OVERLAP", "W_CHAR_BUDGET_OVERFLOW", "W_CONSECUTIVE_LAYOUT",
-    "W_WHITESPACE_EXTREME", "W_MISSING_CITATION",
+    "W_LOW_DENSITY", "W_MISSING_CITATION",
 ]
 
 
@@ -289,7 +280,7 @@ class DeckTheme(BaseModel):
     @model_validator(mode="after")
     def _wcag(self) -> DeckTheme:
         if self.accent_hex:
-            bg = THEME_PALETTE[self.theme_id]["bg"]
+            bg = THEME_REGISTRY[self.theme_id].bg
             ratio = wcag_contrast(self.accent_hex.lstrip("#").upper(), bg)
             if ratio < 4.5:
                 raise ValueError(f"accent_hex {self.accent_hex} contrast {ratio:.2f} below WCAG AA 4.5")

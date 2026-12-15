@@ -125,7 +125,9 @@ def test_chart_produces_native_chart() -> None:
 
 
 def test_overlap_error_on_forced_collision() -> None:
-    from office_api.deck_render import _overlap_diags
-    boxes = [(0.0, 0.0, 4.0, 4.0), (1.0, 1.0, 4.0, 4.0)]
-    diags = _overlap_diags(boxes, slide_id="s1", page=1)
+    from office_api.deck_geometry import SlideBBoxTracker, BBox
+    tr = SlideBBoxTracker(slide_id="s1", page_index=1)
+    tr.register(BBox(0.0, 0.0, 4.0, 4.0), 12.0)
+    tr.register(BBox(1.0, 1.0, 4.0, 4.0), 12.0)
+    diags = tr.detect_overlaps()
     assert any(d["code"] == "E_RENDER_OVERLAP" for d in diags)

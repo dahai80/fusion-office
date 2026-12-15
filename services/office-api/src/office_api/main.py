@@ -8,6 +8,8 @@ import hashlib
 import json
 import logging
 import re
+import time
+import uuid
 import urllib.parse
 import zipfile
 from collections.abc import Iterator
@@ -40,8 +42,11 @@ from .deck_ast import (
     RevisionMismatchError,
     SlideNotFoundError,
 )
-from .deck_preview import MAX_DPI, RenderPoolUnavailableError, render_pages
+from .deck_preview import ALLOWED_DPI, RenderPoolUnavailableError, render_pages
 from .deck_service import RETAINED_REVISIONS, DeckCompilerService
+from .deck_tokens import THEME_REGISTRY, hex_to_rgb
+from .deck_render import FULL_BLEED_LAYOUTS
+from .deck_telemetry import compute_visual_telemetry
 from .docx import fill_document, parse_document
 from .extract import UnsupportedFormat, detect_format, extract_text
 from .graph import derive_graph
@@ -251,36 +256,58 @@ async def deck_preview_route(deck_id: str, request: Request) -> JSONResponse:
         raise HTTPException(status_code=409, detail=f"revision {revision} stale; latest {state['revision']}")
     slide_ids = body.get("slide_ids") or []
     dpi = int(body.get("dpi", 150))
-    dpi = max(50, min(dpi, MAX_DPI))
+    if dpi not in ALLOWED_DPI:
+        raise HTTPException(status_code=422, detail=f"dpi must be one of {sorted(ALLOWED_DPI)}")
     manifest = deck_service.get_manifest(deck_id)
-    pages = [m for m in manifest["slides"] if not slide_ids or m["slide_id"] in slide_ids]
     missing = set(slide_ids) - {m["slide_id"] for m in manifest["slides"]}
     if missing:
         raise SlideNotFoundError(f"slide ids not in deck: {sorted(missing)}")
+    requested = [m for m in manifest["slides"] if not slide_ids or m["slide_id"] in slide_ids]
+    theme_id = state["theme"]["theme_id"]
+    bg_rgb = hex_to_rgb(THEME_REGISTRY[theme_id].bg)
+    out_dir = Path(deck_service._deck_dir(deck_id)) / "previews" / f"r{revision}" / f"dpi{dpi}"
     artifact_path = Path(deck_service._deck_dir(deck_id)) / f"{deck_id}_r{revision}.pptx"
-    out_dir = Path(deck_service._deck_dir(deck_id)) / f"previews_r{revision}" / f"dpi{dpi}"
-    import time as _time
-    started = _time.perf_counter()
-    pngs = render_pages(artifact_path, out_dir, dpi)
-    render_ms = int((_time.perf_counter() - started) * 1000)
-    by_page = {f"{deck_id}-{i + 1:02d}": p for i, p in enumerate(pngs)}
+    stats_by_id = {s["slide_id"]: s for s in state.get("slide_stats", [])}
+    started = time.perf_counter()
+    pngs_exist = {}
+    for m in requested:
+        png = out_dir / f"p{m['page_index']:02d}.png"
+        pngs_exist[m["slide_id"]] = png.is_file()
+    cache_hits = sum(1 for v in pngs_exist.values() if v)
+    need_render = not all(pngs_exist.values())
+    if need_render:
+        pngs = await render_pages(artifact_path, out_dir, dpi)
+        for i, src in enumerate(pngs, start=1):
+            src.rename(out_dir / f"p{i:02d}.png")
+    render_ms = int((time.perf_counter() - started) * 1000)
+    job_id = uuid.uuid4().hex[:12]
     renders = []
-    for m in pages:
-        png = by_page.get(f"{deck_id}-{m['page_index']:02d}")
+    for m in requested:
+        png = out_dir / f"p{m['page_index']:02d}.png"
+        with png.open("rb") as fh:
+            tel = compute_visual_telemetry(
+                fh.read(), bg_rgb,
+                full_bleed=m["layout"] in FULL_BLEED_LAYOUTS,
+                overlap_pairs=stats_by_id.get(m["slide_id"], {}).get("overlap_pairs", 0),
+                min_font=stats_by_id.get(m["slide_id"], {}).get("min_rendered_font_pt", 12.0),
+            )
         renders.append({
             "page_index": m["page_index"],
             "slide_id": m["slide_id"],
             "content_hash": m["content_hash"],
-            "image_uri": str(png) if png else None,
+            "image_uri": str(png) if png.is_file() else None,
+            "visual_telemetry": tel,
         })
-    log.info("preview deck %s r%d: %d pages, %d ms", deck_id, revision, len(renders), render_ms)
-    return JSONResponse({
-        "deck_id": deck_id,
-        "revision": revision,
-        "cache_hits": 0,
-        "render_ms": render_ms,
-        "renders": renders,
-    })
+    render_ms = int((time.perf_counter() - started) * 1000)
+    log.info("preview deck %s r%d: %d pages, %d ms, cache_hits %d", deck_id, revision, len(renders), render_ms, cache_hits)
+    return JSONResponse(
+        {
+            "deck_id": deck_id, "revision": revision, "cache_hits": cache_hits,
+            "render_ms": render_ms, "width_px": int(12.8 * dpi),
+            "renders": renders,
+        },
+        headers={"X-Job-Id": job_id},
+    )
 
 
 @app.get("/v1/decks/{deck_id}/artifact")
