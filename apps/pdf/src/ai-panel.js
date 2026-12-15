@@ -1,7 +1,7 @@
 import { el } from './lib/ui.js';
 import * as AI from '@fusion-office/ai-client';
 import { createAgent, createOutcomeReporter } from '@fusion-office/ai-client';
-import { TOOLS, SYSTEM_PROMPT, changesDocument, describeCall, pdfSnapshot, runTool } from './ai-tools.js';
+import { TOOLS, SYSTEM_PROMPT, PROMPT_VERSION, SKILL_ID, changesDocument, describeCall, pdfSnapshot, runTool } from './ai-tools.js';
 
 function aiError(error) {
     const message = String(error?.message || error || '');
@@ -62,6 +62,8 @@ export function createAiPanel({ commands, name = () => '', isConfigured = () => 
         chat: (messages, options) => AI.chatStreamEvents({ messages, tools: options.tools, model: options.model, maxTokens: options.maxTokens }),
         tools: TOOLS,
         system: SYSTEM_PROMPT,
+        promptVersion: PROMPT_VERSION,
+        skillId: SKILL_ID,
         snapshot: () => pdfSnapshot(commands, { name: name() }),
         settings: () => ({ approval: 'never' }),
         changes: changesDocument,
