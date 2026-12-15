@@ -70,6 +70,17 @@ only works inside this monorepo.
   `task_id` tags the office task the run belongs to and is never the
   execution id; a replay of the same editing intent mints a fresh
   `rollout_id` and counts as a new attempt.
+- Role kernels, skills, FSMs, risk gate (office-agent-1215): `ROLE_KERNELS` /
+  `kernelPrompt(id)` — six static, versioned, radix-cacheable role prompts;
+  `defineSkill(pack)` / `skillPrompt(id)` — declarative scenario packs
+  (kernel + FSM + tool whitelist + rubric); `EXECUTION_FSMS` /
+  `assertTransition(fsmId, from, to)` — four universal execution flows with a
+  code-enforced `AWAIT_HUMAN_L2` gate; `classifyRisk` / `needsApproval` /
+  `formatConfirmBlock` — the L0/L1/L2 action gate. `createAgent` accepts
+  `promptVersion` and `skillId` and stamps them on every outcome record;
+  tools declare `fusion.risk` (`L0`/`L1`/`L2`), and `L2` tools are gated for
+  approval in every approval mode with a structured confirm block.
+
 - `resolvedModel` chain: explicit `opts.model`, per-app picker
   (`fusion-office.ai-model` localStorage), shell handoff
   (`fusion.shell.model`), gateway model policy (`/api/v1/shell/model-policy`,
