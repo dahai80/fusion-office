@@ -12,7 +12,7 @@ import { toast } from '../ui/toast.js';
 import * as P from '../lib/puter.js';
 import { createAgent, createModelPicker, parseMarkdownTable, createOutcomeReporter, newRolloutId } from '@fusion-office/ai-client';
 import { SUGGESTIONS } from '../lib/assistant.js';
-import { TOOLS, SYSTEM_PROMPT, changesDocument, describeCallFor, documentSnapshot, runTool } from '../lib/assistant-tools.js';
+import { TOOLS, SYSTEM_PROMPT, PROMPT_VERSION, SKILL_ID, changesDocument, describeCallFor, documentSnapshot, runTool } from '../lib/assistant-tools.js';
 import { isNoopEdit, readGroupKey } from '../lib/assistant-steps.js';
 import { sidePane, hint } from './review-ui.js';
 import { commandIconEl } from '../ui/ribbon.js';
@@ -75,6 +75,8 @@ export function createAssistantPane({ editor, pkg, error, available = () => P.ca
     chat: (messages, options) => chat(messages, options),
     tools: TOOLS,
     system: SYSTEM_PROMPT,
+    promptVersion: PROMPT_VERSION,
+    skillId: SKILL_ID,
     snapshot: () => documentSnapshot(editor(), { docName: pkg()?.name }),
     settings: () => ({ approval: 'destructive' }),
     changes: name => changesDocument(name),
