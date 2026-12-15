@@ -177,6 +177,7 @@ class DeckCompilerService:
             return self._patch_slide_locked(deck_id, expected_revision, operations)
 
     def _patch_slide_locked(self, deck_id: str, expected_revision: int, operations: list[dict]) -> dict:
+        started = time.perf_counter()
         state = self._load_state(deck_id)
         if expected_revision != state["revision"]:
             ast = DeckAST.model_validate(state["ast"])
@@ -202,7 +203,8 @@ class DeckCompilerService:
         state["updated_at"] = time.time()
         self._save_state(deck_id, state)
         self._prune_revisions(deck_id)
-        log.info("patched deck %s: revision %d, %d ops, %d diagnostics", deck_id, revision, len(operations), len(diagnostics))
+        elapsed_ms = int((time.perf_counter() - started) * 1000)
+        log.info("patched deck %s: revision %d, %d ops, %d diagnostics, %d ms", deck_id, revision, len(operations), len(diagnostics), elapsed_ms)
         return {
             "deck_id": deck_id,
             "previous_revision": expected_revision,
@@ -210,6 +212,8 @@ class DeckCompilerService:
             "artifact": {"pptx_uri": str(artifact_path), "sha256": hashlib.sha256(rendered).hexdigest()},
             "affected_slide_ids": touched,
             "diagnostics": diagnostics,
+            "previews": [],
+            "compile_and_render_ms": elapsed_ms,
         }
 
     def _prune_revisions(self, deck_id: str) -> None:
