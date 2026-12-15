@@ -8,7 +8,7 @@ import { openModal } from './modal.js';
 import { store } from '../lib/store.js';
 import * as AI from '@fusion-office/ai-client';
 import { createAgent, parseMarkdownTableParts, createOutcomeReporter } from '@fusion-office/ai-client';
-import { TOOLS, SYSTEM_PROMPT, changesProject, describeCall, projectSnapshot, runTool } from '../lib/ai-tools.js';
+import { TOOLS, SYSTEM_PROMPT, PROMPT_VERSION, SKILL_ID, changesProject, describeCall, projectSnapshot, runTool } from '../lib/ai-tools.js';
 
 const STATUS_TEXT = { running: 'Working…', done: 'Done', error: 'Failed', declined: 'Skipped', skipped: 'Stopped' };
 
@@ -56,6 +56,8 @@ export function openProjectAssistant(projectId) {
         chat: (messages, options) => AI.chatStreamEvents({ messages, tools: options.tools, model: options.model, maxTokens: options.maxTokens }),
         tools: TOOLS,
         system: SYSTEM_PROMPT,
+        promptVersion: PROMPT_VERSION,
+        skillId: SKILL_ID,
         snapshot: () => projectSnapshot(store, projectId),
         settings: () => ({ approval: 'destructive' }),
         changes: changesProject,
