@@ -1,3 +1,24 @@
+---
+doc_id: fusion-office/office-agent-architecture
+product: fusion-office
+class: app
+entry: developer
+doc_type: guide
+title: { zh: "Office Agent 架构：角色内核、FSM、技能包、风险门禁", en: "Office agent architecture: role kernels, FSMs, skills, risk gate" }
+audience: engineer
+status: draft
+version: 0.1.0
+created: 2026-12-15
+updated: 2026-12-15
+owner: "@dahai"
+source_of_truth:
+  - packages/ai-client/src/role-kernels.js
+  - packages/ai-client/src/fsm.js
+  - packages/ai-client/src/skills.js
+  - packages/ai-client/src/risk-gate.js
+  - packages/ai-client/src/agent.js
+---
+
 # Office Agent Architecture (2026-12-15)
 
 Landing plan for `architecture/office-agent-1215.md` (expert panel): 6 role
