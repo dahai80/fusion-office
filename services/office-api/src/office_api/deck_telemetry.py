@@ -41,13 +41,17 @@ def compute_visual_telemetry(
 
     margin_violation = False
     if not full_bleed:
+        # Crop 1px from each edge to eliminate rasterization border artifacts
+        # (LibreOffice draws a 1px line on the last row/column at some DPIs).
+        inset_w = w - 2
+        inset_h = h - 2
         band_w = max(int(w * SAFE_MARGIN_PCT), 1)
         band_h = max(int(h * SAFE_MARGIN_PCT), 1)
         bands = [
-            mask.crop((0, 0, w, band_h)),
-            mask.crop((0, h - band_h, w, h)),
-            mask.crop((0, 0, band_w, h)),
-            mask.crop((w - band_w, 0, w, h)),
+            mask.crop((1, 1, 1 + inset_w, 1 + band_h)),
+            mask.crop((1, h - 1 - band_h, 1 + inset_w, h - 1)),
+            mask.crop((1, 1, 1 + band_w, 1 + inset_h)),
+            mask.crop((w - 1 - band_w, 1, w - 1, 1 + inset_h)),
         ]
         band_total = sum(b.size[0] * b.size[1] for b in bands)
         band_fg = sum(b.histogram()[255] for b in bands)
