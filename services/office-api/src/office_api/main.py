@@ -79,6 +79,11 @@ DECKS_DIR = Path(
 )
 deck_service = DeckCompilerService(workspace_dir=DECKS_DIR)
 
+from .mcp_binding import build_mcp_server
+_mcp_server = build_mcp_server(deck_service)
+app.mount("/mcp", _mcp_server.http_app(transport="streamable-http"))
+log.info("MCP deck tools mounted at /mcp")
+
 
 @app.on_event("startup")
 def warn_unstamped_deploy() -> None:
