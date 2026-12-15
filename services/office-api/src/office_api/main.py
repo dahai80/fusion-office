@@ -9,10 +9,11 @@ import json
 import logging
 import re
 import time
-import uuid
 import urllib.parse
+import uuid
 import zipfile
 from collections.abc import Iterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
@@ -43,10 +44,10 @@ from .deck_ast import (
     SlideNotFoundError,
 )
 from .deck_preview import ALLOWED_DPI, RenderPoolUnavailableError, render_pages
-from .deck_service import RETAINED_REVISIONS, DeckCompilerService
-from .deck_tokens import THEME_REGISTRY, hex_to_rgb
 from .deck_render import FULL_BLEED_LAYOUTS
+from .deck_service import RETAINED_REVISIONS, DeckCompilerService
 from .deck_telemetry import compute_visual_telemetry
+from .deck_tokens import THEME_REGISTRY, hex_to_rgb
 from .docx import fill_document, parse_document
 from .extract import UnsupportedFormat, detect_format, extract_text
 from .graph import derive_graph
@@ -70,8 +71,6 @@ MAX_BYTES = get_env("FUSION_OFFICE_API_MAX_BYTES", 100 * 1024 * 1024, cast=int)
 DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 PPTX_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
 
-app = FastAPI(title="fusion-office", version=__version__)
-
 # Deck compiler store (intelligent-office spec): deck state + revision
 # artifacts live outside the code tree; the path is deploy-configurable.
 DECKS_DIR = Path(
@@ -80,12 +79,24 @@ DECKS_DIR = Path(
 deck_service = DeckCompilerService(workspace_dir=DECKS_DIR)
 
 from .mcp_binding import build_mcp_server
+
 _mcp_server = build_mcp_server(deck_service)
-app.mount("/mcp", _mcp_server.http_app(transport="streamable-http"))
+_mcp_app = _mcp_server.http_app(path="/", transport="streamable-http")
+
+
+@asynccontextmanager
+async def _lifespan(app: FastAPI):
+    warn_unstamped_deploy()
+    async with _mcp_app.lifespan(_mcp_app):
+        yield
+
+
+app = FastAPI(title="fusion-office", version=__version__, lifespan=_lifespan)
+app.mount("/mcp", _mcp_app)
 log.info("MCP deck tools mounted at /mcp")
 
 
-@app.on_event("startup")
+
 def warn_unstamped_deploy() -> None:
     # Deploy identity contract (docs/deploy.md): a service that comes up
     # without a DEPLOY_ID stamp counts as an incomplete deploy — the

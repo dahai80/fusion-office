@@ -18,9 +18,22 @@ from pptx.util import Inches, Pt
 from .deck_ast import DeckAST, SlideNode
 from .deck_geometry import BBox, SlideBBoxTracker, fit_font_pt
 from .deck_tokens import (
-    CITATION_H, CITATION_TOP, CONTENT_BOTTOM, CONTENT_H, CONTENT_TOP, CONTENT_W, DEFAULT_FONT_ZH,
-    DIVIDER_Y, MARGIN_TOP, MARGIN_X, SLIDE_H_EMU, SLIDE_H_IN, SLIDE_W_EMU, SLIDE_W_IN,
-    TAKEAWAY_H, TAKEAWAY_TOP, THEME_REGISTRY, TITLE_TOP, ThemeTokens,
+    CITATION_H,
+    CITATION_TOP,
+    CONTENT_H,
+    CONTENT_TOP,
+    CONTENT_W,
+    DEFAULT_FONT_ZH,
+    DIVIDER_Y,
+    MARGIN_X,
+    SLIDE_H_EMU,
+    SLIDE_W_EMU,
+    SLIDE_W_IN,
+    TAKEAWAY_H,
+    TAKEAWAY_TOP,
+    THEME_REGISTRY,
+    TITLE_TOP,
+    ThemeTokens,
 )
 
 log = logging.getLogger("office_api.deck_render")
@@ -190,7 +203,7 @@ def _render_comparison_matrix(slide, body, slide_node: SlideNode, tok: ThemeToke
 def _render_timeline(slide, body, slide_node: SlideNode, tok: ThemeTokens, meta, tracker: SlideBBoxTracker) -> None:
     n = len(body.milestones)
     axis_y = CONTENT_TOP + 1.05
-    x0, x1 = MARGIN_X + 0.4, SLIDE_W_IN - MARGIN_X - 0.4
+    x0, x1 = MARGIN_X + 1.05, SLIDE_W_IN - MARGIN_X - 1.05
     rail = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(x0), Inches(axis_y), Inches(x1), Inches(axis_y))
     rail.line.color.rgb = _rgb(tok.accent)
     rail.line.width = Pt(2)

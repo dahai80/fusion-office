@@ -62,7 +62,7 @@ class ThemeTokens(BaseModel):
     warn_bg: str
     code_bg: str
 
-    def with_accent(self, accent_hex: str) -> "ThemeTokens":
+    def with_accent(self, accent_hex: str) -> ThemeTokens:
         return self.model_copy(update={"accent": accent_hex.lstrip("#").upper()})
 
 

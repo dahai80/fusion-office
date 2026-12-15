@@ -1,5 +1,8 @@
 from office_api.deck_geometry import (
-    BBox, SlideBBoxTracker, estimate_wrapped_height_in, fit_font_pt,
+    BBox,
+    SlideBBoxTracker,
+    estimate_wrapped_height_in,
+    fit_font_pt,
 )
 
 
@@ -25,7 +28,7 @@ def test_estimate_wrapped_height_multiline():
 
 
 def test_fit_font_pt_shrinks_in_half_steps():
-    pt, est = fit_font_pt("长" * 120, 2.0, 0.6, start_pt=14.0, min_pt=11.0, auto_shrink=True)
+    pt, _est = fit_font_pt("长" * 120, 2.0, 0.6, start_pt=14.0, min_pt=11.0, auto_shrink=True)
     assert pt >= 11.0
     assert pt < 14.0
     assert abs(pt * 2 - round(pt * 2)) < 1e-9

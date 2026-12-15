@@ -7,13 +7,15 @@ doc_type: guide
 title: { zh: "DeckAST 确定性编译器 API", en: "DeckAST deterministic compiler API" }
 audience: developer
 status: stable
-version: 1.0.0
+version: 1.1.0
 created: 2026-12-14
-updated: 2026-12-14
+updated: 2026-12-15
 owner: "@dahai"
 source_of_truth:
   - services/office-api/src/office_api/deck_ast.py
   - services/office-api/src/office_api/deck_service.py
+  - services/office-api/src/office_api/deck_tokens.py
+  - services/office-api/src/office_api/mcp_binding.py
 ---
 
 # DeckAST deterministic compiler API
@@ -34,22 +36,50 @@ declared slide semantics into PPTX deterministically.
    slide_manifest with per-slide content hashes, diagnostics and metrics.
 3. `GET /v1/decks/{deck_id}/manifest` — latest revision + per-slide hashes.
 4. `PATCH /v1/decks/{deck_id}/slides` — body `{expected_revision, operations}`.
-   Ops: `replace_slide`, `delete_slide`, `insert_after`, `insert_before`,
-   `move_slide`. Conflicts answer `409 E_REVISION_MISMATCH` with the live
-   manifest; unknown slide ids answer `404 E_SLIDE_ID_NOT_FOUND`.
-5. `POST /v1/decks/{deck_id}/preview` — renders PNG proofs for selected
-   slide ids through LibreOffice headless + pdftoppm. Hosts without the
-   binaries answer `503 E_RENDER_POOL_UNAVAILABLE` honestly.
+   Exactly 4 ops: `replace_slide`, `delete_slide`, `insert_after`,
+   `reorder_slides` (slide_ids must match the existing set exactly).
+   Envelope maxItems 10. Conflicts answer `409 E_REVISION_MISMATCH` with the
+   live manifest; unknown slide ids answer `404 E_SLIDE_ID_NOT_FOUND`.
+   Patches are serialized per deck by an internal lock; candidate ASTs are
+   validated on a copy, the stored AST is never polluted by a failed patch.
+5. `POST /v1/decks/{deck_id}/preview` — renders PNG proofs through
+   LibreOffice headless + pdftoppm (async pool, 2 concurrent conversions,
+   10 s cap, throwaway profile per call). `dpi` is whitelisted to
+   96/150/200 (else 422). Cached per (revision, dpi) page file; the
+   response carries `cache_hits`, `render_ms`, `width_px`, an `X-Job-Id`
+   header and per-slide `visual_telemetry`
+   (whitespace_ratio, margin_violation, estimated_overlap_pairs,
+   min_rendered_font_pt). Hosts without the binaries answer
+   `503 E_RENDER_POOL_UNAVAILABLE` honestly.
 6. `GET /v1/decks/{deck_id}/artifact` — download the compiled pptx bytes.
+
+## MCP binding
+
+The same capability is exposed as MCP tools on the FastMCP server
+`fusion-office`, mounted at `/mcp` (streamable HTTP). Tools, each taking
+`job_id` first for tracing:
+
+| Tool | Purpose |
+|------|---------|
+| `office_get_deck_schema` | budgets + diagnostic codes |
+| `office_compile_deck` | AST → deck, same options as HTTP |
+| `office_render_preview` | PNG proofs + visual telemetry |
+| `office_patch_slide` | revision-locked patch; stale revisions return a structured `{error: E_REVISION_MISMATCH, latest_revision, slide_manifest}` payload instead of an error |
+| `office_get_manifest` | latest revision + per-slide hashes |
 
 ## Guarantees
 
 - Upstream ASTs never carry coordinates; the renderer fixes all geometry
-  from theme tokens (`exec_light`, `tech_dark`, `academic_clean`) with
-  WCAG AA accent validation at schema level.
-- Deterministic lint before render: dimension caps, char budgets,
+  from 16-slot theme tokens (`exec_light`, `tech_dark`, `academic_clean`)
+  on the spec canvas 12.8 x 7.2 in (1920 x 1080 @ 150 dpi, 1:1), with
+  WCAG AA accent contrast validation at schema level.
+- Deterministic lint before render: layout dimension floors and caps
+  (kpi 3-4 cards, timeline 3-5 milestones, two-column 5 items/pane,
+  chart values == categories, arch edges must reference declared nodes),
+  char budgets with 1.6x escalation to `E_FONT_BELOW_FLOOR`,
   consecutive-layout runs, citation presence on data layouts.
 - Overlap detection: pairwise bounding-box intersection on every page is a
-  hard `E_RENDER_OVERLAP`.
+  hard `E_RENDER_OVERLAP`; per-slide render stats (min font, overlap
+  pairs) feed the preview visual telemetry.
 - Store: state + artifacts under `FUSION_OFFICE_API_DECKS_DIR` (default
   `data/decks` in the deploy root), last 5 revisions retained per deck.

@@ -1,9 +1,19 @@
 import sys
 
 from office_api.deck_tokens import (
-    CITATION_TOP, CONTENT_BOTTOM, CONTENT_H, CONTENT_TOP, DEFAULT_FONT_ZH,
-    MARGIN_TOP, MARGIN_X, SLIDE_H_IN, SLIDE_W_IN, TAKEAWAY_TOP, THEME_REGISTRY,
-    ThemeTokens, wcag_contrast,
+    CITATION_TOP,
+    CONTENT_BOTTOM,
+    CONTENT_H,
+    CONTENT_TOP,
+    DEFAULT_FONT_ZH,
+    MARGIN_TOP,
+    MARGIN_X,
+    SLIDE_H_IN,
+    SLIDE_W_IN,
+    TAKEAWAY_TOP,
+    THEME_REGISTRY,
+    ThemeTokens,
+    wcag_contrast,
 )
 
 
@@ -31,7 +41,7 @@ def test_theme_registry_slots():
         "negative", "negative_bg", "warn", "warn_bg", "code_bg",
     }
     assert set(THEME_REGISTRY) == {"exec_light", "tech_dark", "academic_clean"}
-    for tid, tok in THEME_REGISTRY.items():
+    for tok in THEME_REGISTRY.values():
         assert isinstance(tok, ThemeTokens)
         assert set(tok.model_dump()) == slots
 

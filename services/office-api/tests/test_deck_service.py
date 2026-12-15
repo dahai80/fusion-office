@@ -1,10 +1,9 @@
 # DeckCompilerService tests: compile/manifest/patch lifecycle with revision
 # locking and on-disk deck store (spec sections two + four).
-import json
 
 import pytest
 
-from office_api.deck_ast import DeckAST, RevisionMismatchError, SlideNotFoundError
+from office_api.deck_ast import RevisionMismatchError, SlideNotFoundError
 from office_api.deck_service import DeckCompilerService
 
 

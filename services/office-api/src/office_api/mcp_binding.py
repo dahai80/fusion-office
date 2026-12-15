@@ -7,7 +7,7 @@ import logging
 
 from fastmcp import FastMCP
 
-from .deck_ast import DeckNotFoundError, RevisionMismatchError, SlideNotFoundError
+from .deck_ast import RevisionMismatchError
 from .deck_service import DeckCompilerService
 
 log = logging.getLogger("office_api.mcp_binding")
@@ -32,13 +32,13 @@ def build_mcp_server(service: DeckCompilerService) -> FastMCP:
         log.info("mcp office_render_preview job_id=%s deck=%s", job_id, deck_id)
         manifest = service.get_manifest(deck_id)
         state = service._load_state(deck_id)
-        from .deck_tokens import THEME_REGISTRY, hex_to_rgb
+        import asyncio
+        import time
+
+        from .deck_preview import render_pages
         from .deck_render import FULL_BLEED_LAYOUTS
         from .deck_telemetry import compute_visual_telemetry
-        from .deck_preview import render_pages, RenderPoolUnavailableError
-        import asyncio
-        from pathlib import Path
-        import time
+        from .deck_tokens import THEME_REGISTRY, hex_to_rgb
         theme_id = state["theme"]["theme_id"]
         bg_rgb = hex_to_rgb(THEME_REGISTRY[theme_id].bg)
         out_dir = service._deck_dir(deck_id) / "previews" / f"r{state['revision']}" / f"dpi{dpi}"

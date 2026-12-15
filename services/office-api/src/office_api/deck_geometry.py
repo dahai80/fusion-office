@@ -20,7 +20,7 @@ class BBox:
     w: float
     h: float
 
-    def intersection_area(self, other: "BBox") -> float:
+    def intersection_area(self, other: BBox) -> float:
         ox = min(self.x + self.w, other.x + other.w) - max(self.x, other.x)
         oy = min(self.y + self.h, other.y + other.h) - max(self.y, other.y)
         if ox <= TOLERANCE_IN or oy <= TOLERANCE_IN:
@@ -73,8 +73,7 @@ class SlideBBoxTracker:
 
     def register(self, box: BBox, font_pt: float = 12.0) -> None:
         self._boxes.append((box, font_pt))
-        if font_pt < self.min_font_pt:
-            self.min_font_pt = font_pt
+        self.min_font_pt = min(self.min_font_pt, font_pt)
 
     def detect_overlaps(self) -> list[dict]:
         diags: list[dict] = []

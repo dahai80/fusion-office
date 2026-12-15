@@ -1,9 +1,8 @@
 # Renderer structural tests: every layout kind must produce a real slide
 # with the expected primitive (table, chart, shapes) and no overlap errors
 # on sane input.
-import pytest
 
-from office_api.deck_ast import DeckAST, SlideNode
+from office_api.deck_ast import DeckAST
 from office_api.deck_render import render_deck
 
 
@@ -102,9 +101,10 @@ def test_compile_all_nine_layouts() -> None:
 
 def test_matrix_produces_native_table() -> None:
     deck = _deck([_slide("comparison_matrix", _matrix())])
-    data, diags = render_deck(deck)
+    data, _diags = render_deck(deck)
     assert data[:2] == b"PK"
     import io
+
     from pptx import Presentation
     prs = Presentation(io.BytesIO(data))
     shapes = list(prs.slides[0].shapes)
@@ -116,8 +116,9 @@ def test_matrix_produces_native_table() -> None:
 
 def test_chart_produces_native_chart() -> None:
     deck = _deck([_slide("chart_callout", _chart())])
-    data, diags = render_deck(deck)
+    data, _diags = render_deck(deck)
     import io
+
     from pptx import Presentation
     prs = Presentation(io.BytesIO(data))
     charts = [s for s in prs.slides[0].shapes if s.has_chart]
@@ -125,7 +126,7 @@ def test_chart_produces_native_chart() -> None:
 
 
 def test_overlap_error_on_forced_collision() -> None:
-    from office_api.deck_geometry import SlideBBoxTracker, BBox
+    from office_api.deck_geometry import BBox, SlideBBoxTracker
     tr = SlideBBoxTracker(slide_id="s1", page_index=1)
     tr.register(BBox(0.0, 0.0, 4.0, 4.0), 12.0)
     tr.register(BBox(1.0, 1.0, 4.0, 4.0), 12.0)

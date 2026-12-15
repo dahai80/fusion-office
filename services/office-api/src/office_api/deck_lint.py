@@ -127,7 +127,6 @@ def _lint_arch_dim(body, slide, page, out):
 def lint_deck(ast: DeckAST, require_citations: list[str] | None = None) -> list[dict]:
     require_citations = require_citations or ["comparison_matrix", "kpi_grid", "chart_callout"]
     out: list[dict] = []
-    b = LAYOUT_BUDGETS
     prev_layout: str | None = None
     run_len = 1
     for page, slide in enumerate(ast.slides, start=1):
