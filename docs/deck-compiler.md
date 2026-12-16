@@ -53,6 +53,11 @@ declared slide semantics into PPTX deterministically.
    `503 E_RENDER_POOL_UNAVAILABLE` honestly.
 6. `GET /v1/decks/{deck_id}/artifact` — download the compiled pptx bytes.
 
+Canonical cross-repository wire schemas are available separately at
+`GET /v1/contracts/{name}`. They come byte-for-byte from the `fusion-contracts`
+package manifest allowlist; unknown names return `404`. They do not replace the
+stricter local compiler models or `/v1/decks/schema` above.
+
 ## MCP binding
 
 The same capability is exposed as MCP tools on the FastMCP server

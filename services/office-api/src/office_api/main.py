@@ -59,6 +59,7 @@ from .outcomes import append_record, default_sink, grep_sink, validate_record
 from .pdf_write import write_pdf_from_markdown
 from .pptx import build_deck, parse_deck, write_deck, write_deck_from_markdown
 from .rewards import score_rules
+from .wire_contracts import read_contract
 from .xlsx import parse_workbook, sketch_workbook, write_workbook_from_markdown
 
 logging.basicConfig(
@@ -197,6 +198,14 @@ async def _handle_slide_not_found(_: Request, exc: SlideNotFoundError) -> JSONRe
 @app.exception_handler(RenderPoolUnavailableError)
 async def _handle_render_unavailable(_: Request, exc: RenderPoolUnavailableError) -> JSONResponse:
     return JSONResponse(status_code=503, content={"code": "E_RENDER_POOL_UNAVAILABLE", "message": str(exc)})
+
+
+@app.get("/v1/contracts/{name}")
+def canonical_contract(name: str) -> Response:
+    data = read_contract(name)
+    if data is None:
+        raise HTTPException(status_code=404, detail=f"unknown contract {name!r}")
+    return Response(content=data, media_type="application/json")
 
 
 @app.get("/v1/decks/schema")

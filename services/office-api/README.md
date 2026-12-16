@@ -28,6 +28,7 @@ in the consuming application (`dahai80/envipermit` is the first consumer).
 | POST | `/v1/rewards/check` | Multipart `file` (.xlsx) + `rules` JSON array → deterministic rule score `{results, integrity, score}` (issue #91) |
 | POST | `/v1/extract` | Multipart `file` (.pptx/.docx/.xlsx) → `{name, chars, truncated, outline, text, pages}` for chat-context reads; 10 MB cap, 50k-char text cap (issue #93) |
 | POST | `/v1/outcomes` | Rollout-tap outcome record (schema v1 or v2) appended to the JSONL sink |
+| GET | `/v1/contracts/{name}` | Serve the byte-identical canonical JSON Schema packaged by `fusion-contracts`; names are allowlisted by its manifest, unknown names return `404` |
 | GET | `/v1/rollouts/grep` | Regex retrieval (`q`, `limit` 1-100) over the JSONL sink, zero new storage (issue #45) |
 
 Responses:
