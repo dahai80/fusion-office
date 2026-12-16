@@ -347,16 +347,24 @@ def deck_artifact(deck_id: str, revision: Annotated[int | None, Query()] = None)
 
 
 def _deploy_id() -> str:
-    # Deploy-time identity (issue: stale prod instances are invisible). The
-    # deploy runbook stamps FUSION_OFFICE_DEPLOY_ID (or a DEPLOY_ID file at
-    # the repo root) with the deployed git SHA; without either this is a
-    # dev-style checkout and we say so honestly.
+    # Wheel installs move this file below .venv, so locate the checkout root
+    # from either layout instead of relying on a fixed number of parents.
     env = get_env("FUSION_OFFICE_DEPLOY_ID", "")
     if env:
         return env.strip()[:64]
-    stamp = Path(__file__).resolve().parents[4] / "DEPLOY_ID"
-    if stamp.is_file():
-        return stamp.read_text(encoding="utf-8").strip()[:64] or "unknown"
+    explicit = get_env("FUSION_OFFICE_DEPLOY_ID_FILE", "")
+    source = Path(__file__).resolve()
+    candidates = [Path(explicit)] if explicit else []
+    if ".venv" in source.parts:
+        candidates.append(
+            source.parents[len(source.parts) - source.parts.index(".venv") - 1] / "DEPLOY_ID"
+        )
+    else:
+        candidates.append(source.parents[4] / "DEPLOY_ID")
+    for stamp in candidates:
+        if stamp.is_file():
+            return stamp.read_text(encoding="utf-8").strip()[:64] or "unknown"
+    log.debug("no deploy identity stamp found; candidates=%s", candidates)
     return "dev"
 
 
@@ -845,6 +853,7 @@ async def template_file(name: str) -> Response:
 @app.get("/v1/templates/{name}/tokens")
 async def template_tokens(name: str) -> JSONResponse:
     from .master_templates import extract_tokens
+
     tokens = extract_tokens(name)
     if tokens is None:
         raise HTTPException(

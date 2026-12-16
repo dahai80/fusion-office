@@ -119,13 +119,14 @@ def test_compile_with_tokens_override(mcp) -> None:
     assert compiled["revision"] == 1
     # Read the compiled pptx and verify the slide background is FFFFFF
     # (Fusion light), not 0F172A (tech_dark bg).
-    import io, zipfile
-    from pptx import Presentation
-    # The service stores the pptx; re-open it via the manifest path.
-    from office_api.deck_service import DeckCompilerService
     # Access the temp dir from the fixture indirectly via the service.
     # Simpler: use the service directly.
     import tempfile
+
+    from pptx import Presentation
+
+    # The service stores the pptx; re-open it via the manifest path.
+    from office_api.deck_service import DeckCompilerService
     with tempfile.TemporaryDirectory() as td:
         svc = DeckCompilerService(Path(td))
         result = svc.compile_deck(ast)
