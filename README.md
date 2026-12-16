@@ -66,7 +66,13 @@ apps/documents  apps/spreadsheet  apps/presentation  apps/pdf  apps/pm
   `@fusion-office/ai-client`, gateway contract documented in
   `packages/ai-client/README.md`; downstream packages extend the shell-served port
   set via `VITE_FUSION_SHELL_PORTS`. `createAgent` in the same package runs the tool
-  loop shared by the documents, PDF, and project assistants. When a tool-bearing
+  loop shared by the documents, PDF, and project assistants. Role kernels,
+  execution FSMs, skill packs, app prompt assembly, and the L0/L1/L2 risk gate
+  live in the separate
+  [`@fusion/prompt-kernels`](https://github.com/dahai80/fusion-prompt-kernels)
+  repository (issue #139); all five apps and `createAgent` consume its pinned
+  `v0.1.0` tag. No brain-layer prompt module is kept or re-exported by
+  `packages/ai-client`. When a tool-bearing
   stream ends with no tool calls despite the model spending tokens (some
   Anthropic-protocol relays drop the tool-call deltas), `chatStreamEvents` retries
   the request once without streaming and recovers the tool calls.
@@ -394,6 +400,11 @@ npm run build -w apps/pdf
 npm test -w apps/pdf
 npm test -w apps/pdf -- tests/ai-panel.test.js
 ```
+
+The root test runner limits each Vitest lane to four workers by default to avoid
+CPU oversubscription on large local suites. Set `VITEST_MAX_WORKERS` to override
+that default. On Node 25 and newer it also propagates
+`--no-experimental-webstorage` so Vitest workers use jsdom `localStorage`.
 
 `npm install` runs `patch-package` for the presentation app and links shared test
 dependencies. Browser end-to-end suites exist in all five apps and require Playwright

@@ -501,11 +501,6 @@ export async function listModels() {
 export { createAgent, requestMessages, userContent, userText } from './agent.js'
 export { argSignature, planSignature, sampleToolPlan } from './consistency.js'
 export { selectByExecution } from './execution-selection.js'
-export { buildAppPrompt } from './app-prompt.js'
-export { kernelPrompt, listRoleKernels, ROLE_KERNELS } from './role-kernels.js'
-export { defineSkill, skillPrompt, listSkills, getSkill } from './skills.js'
-export { EXECUTION_FSMS, assertTransition, fsmStates } from './fsm.js'
-export { classifyRisk, needsApproval, formatConfirmBlock } from './risk-gate.js'
 export { parseMarkdownTable, parseMarkdownTableParts } from './markdown-table.js'
 export { createOutcomeReporter, newRolloutId, outcomeScore, OUTCOME_SIGNALS } from './outcomes.js'
 

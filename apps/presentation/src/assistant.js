@@ -21,7 +21,8 @@ import {
   displayShapeText,
 } from "./model.js";
 import { TOOLS, TOOL_NAMES, changesDeck } from "./assistant-tools.js";
-import { newRolloutId, buildAppPrompt } from "@fusion-office/ai-client";
+import { newRolloutId } from "@fusion-office/ai-client";
+import { buildAppPrompt } from "@fusion/prompt-kernels";
 
 /** The model the assistant runs on, served by fusion-gateway. Null (no
  * VITE_FUSION_MODEL at build time) defers to the ai-client resolution chain:

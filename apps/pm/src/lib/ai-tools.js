@@ -5,7 +5,7 @@
 
 import { PRIORITIES } from './store.js';
 import { todayISO, isValidISO } from './dates.js';
-import { buildAppPrompt } from '@fusion-office/ai-client';
+import { buildAppPrompt } from '@fusion/prompt-kernels';
 
 const str = (description, extra = {}) => ({ type: 'string', description, ...extra });
 const num = description => ({ type: 'number', description });

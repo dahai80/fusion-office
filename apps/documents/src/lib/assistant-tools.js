@@ -6,7 +6,7 @@
 import { tableCells } from '../engine/tables.js';
 import { paragraphText, paragraphLength } from '../engine/model.js';
 import { hasMarkdown, parseMarkdownBlocks } from './markdown-doc.js';
-import { buildAppPrompt } from '@fusion-office/ai-client';
+import { buildAppPrompt } from '@fusion/prompt-kernels';
 
 const MAX_READ = 20000;
 const MAX_ROWS = 500;

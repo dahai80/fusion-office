@@ -8,7 +8,7 @@
 import { newRolloutId } from './outcomes.js';
 import { selectByExecution } from './execution-selection.js';
 import { sampleToolPlan } from './consistency.js';
-import { classifyRisk, needsApproval as gateNeedsApproval, formatConfirmBlock } from './risk-gate.js';
+import { classifyRisk, needsApproval as gateNeedsApproval, formatConfirmBlock } from '@fusion/prompt-kernels';
 
 const OLD_RESULT_CHARS = 1500;
 const DEFAULT_BUDGET = 240000;
