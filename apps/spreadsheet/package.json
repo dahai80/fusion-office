@@ -27,6 +27,7 @@
   "homepage": "https://github.com/HeyPuter/spreadsheet#readme",
   "dependencies": {
     "@fusion-office/ai-client": "*",
+    "@fusion/prompt-kernels": "github:dahai80/fusion-prompt-kernels#v0.1.0",
     "@fusion-office/storage": "*",
     "@noble/hashes": "^2.4.0",
     "@xmldom/xmldom": "0.9.12",

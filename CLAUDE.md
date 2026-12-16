@@ -136,6 +136,11 @@ python -m pytest tests -q         # Python capability-service suite
 ./start.sh start                  # 127.0.0.1:11492; also stop|status|log
 ```
 
+The root test runner limits each Vitest lane to four workers by default to avoid
+CPU oversubscription on large local suites. Set `VITEST_MAX_WORKERS` to override
+that default. On Node 25 and newer it also propagates
+`--no-experimental-webstorage` so Vitest workers use jsdom `localStorage`.
+
 `verify:ai` needs `FUSION_GATEWAY_KEY`. `shell:serve` needs
 `FUSION_ADMIN_KEY`. `shell:smoke` additionally needs
 `FUSION_GATEWAY_MASTER_KEY`, which is used only to derive a short-lived shell session
@@ -247,6 +252,12 @@ npm workspaces: `apps/*` and `packages/*`.
   `isConfigured()` is true inside the shell even with no baked key.
   `ensureModelLoaded` cannot load models through the session-gated surface — it
   throws an actionable error when the model is not loaded and no key is present.
+- Shared prompt contracts (issue #139): role kernels, execution FSMs, skill
+  packs, app prompt assembly, and the L0/L1/L2 risk gate live only in the
+  external [`@fusion/prompt-kernels`](https://github.com/dahai80/fusion-prompt-kernels)
+  repository. All five apps import `buildAppPrompt` directly from it;
+  `packages/ai-client/src/agent.js` imports its risk gate. The workspace pins
+  the external `v0.1.0` tag. `ai-client` does not re-export brain-layer APIs.
 - Test-only compatibility: documents and spreadsheet use a stubbed `globalThis.puter`
   when `import.meta.env.MODE === 'test'`. Production code paths never touch it.
 - Vite uses a relative `base` in every app so the same build runs standalone and behind

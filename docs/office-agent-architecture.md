@@ -12,10 +12,6 @@ created: 2026-12-15
 updated: 2026-12-15
 owner: "@dahai"
 source_of_truth:
-  - packages/ai-client/src/role-kernels.js
-  - packages/ai-client/src/fsm.js
-  - packages/ai-client/src/skills.js
-  - packages/ai-client/src/risk-gate.js
   - packages/ai-client/src/agent.js
 ---
 

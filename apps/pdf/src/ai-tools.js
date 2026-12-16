@@ -2,7 +2,7 @@
 // find text, move around, change the zoom and add a bookmark. Reading never
 // changes the file; a bookmark is the one change, and it is undoable.
 
-import { buildAppPrompt } from '@fusion-office/ai-client';
+import { buildAppPrompt } from '@fusion/prompt-kernels';
 
 const str = (description, extra = {}) => ({ type: 'string', description, ...extra });
 const num = description => ({ type: 'number', description });

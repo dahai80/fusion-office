@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "@fusion-office/ai-client": "*",
+    "@fusion/prompt-kernels": "github:dahai80/fusion-prompt-kernels#v0.1.0",
     "@fusion-office/storage": "*",
     "lucide": "^1.28.0"
   }

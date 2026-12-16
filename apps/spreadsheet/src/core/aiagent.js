@@ -15,7 +15,8 @@ import { dataBounds, describeRange } from './aiformula.js';
 import { TOOLS, TOOL_NAMES, changesWorkbook, qualified } from './aitools.js';
 import { attachmentsIntro, attachmentsGone, attachmentWeight, attachmentsFit, sentBytes } from './aiattach.js';
 import { newRolloutId } from './aioutcomes.js';
-import { selectByExecution, sampleToolPlan, buildAppPrompt } from '@fusion-office/ai-client';
+import { selectByExecution, sampleToolPlan } from '@fusion-office/ai-client';
+import { buildAppPrompt } from '@fusion/prompt-kernels';
 
 /** The model the assistant runs on is left to the chat adapter (the model
  *  picker, the shell's model policy, then the build-time default): a hard

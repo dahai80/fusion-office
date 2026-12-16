@@ -19,13 +19,21 @@ source_of_truth:
 All notable changes to fusion-office are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.1.57]
 
-### Added
-- Adopted the fusion docs-system v1.0 contract (P1 pilot, grid position app x guided-ui):
-  `docs/product-page.md`, `docs/get-started.md` (with real screenshots from the running
-  documents app), `docs/troubleshooting.md`, and CI validation via `ci/validate_docs.py`
-  gating markdown PRs.
+### Changed
+- Migrated brain-layer prompt kernels (role kernels, execution FSMs, skill packs,
+  risk gate, app prompt assembly) to the external `@fusion/prompt-kernels` package
+  pinned at v0.1.0. All five apps now import `buildAppPrompt` directly from the
+  shared package; local implementations and duplicate tests are deleted. (#139)
+- Root test runner defaults to 4 Vitest workers per app lane to prevent CPU
+  oversubscription on large suites. `VITEST_MAX_WORKERS` overrides the default.
+- On Node 25+, the root test runner propagates `--no-experimental-webstorage`
+  so Vitest workers use jsdom `localStorage`.
+
+### Fixed
+- Presentation E2E assistant spec now matches the SDK's omission of falsy model
+  values in request options.
 
 ## [0.1.0]
 

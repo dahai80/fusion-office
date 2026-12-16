@@ -64,6 +64,10 @@ apps/documents  apps/spreadsheet  apps/presentation  apps/pdf  apps/pm
   它是可安装的包（issue #65）：以 `@fusion-office/ai-client` 发布到 npm，
   网关契约见 `packages/ai-client/README.md`；下游包通过 `VITE_FUSION_SHELL_PORTS`
   扩展 shell 托管端口集合。同包的 `createAgent` 提供文档、PDF、项目三个助手共用的工具循环。
+  角色内核、执行状态机、技能包、应用提示词组装及 L0/L1/L2 风险门控位于独立的
+  [`@fusion/prompt-kernels`](https://github.com/dahai80/fusion-prompt-kernels)
+  仓库（issue #139）；五个应用和 `createAgent` 均使用固定的 `v0.1.0` tag。
+  `packages/ai-client` 不再保留或转发这些编排层提示词模块。
   当带工具的流式响应结束时没有任何工具调用（部分 Anthropic 协议中转层会丢弃
   工具调用增量），`chatStreamEvents` 会以非流式方式重试一次并恢复工具调用。
 - AI 请求由网关 API Key 管控。浏览器构建在编译期读取 `VITE_FUSION_GATEWAY_KEY`。
@@ -334,6 +338,11 @@ npm run build -w apps/pdf
 npm test -w apps/pdf
 npm test -w apps/pdf -- tests/ai-panel.test.js
 ```
+
+根测试脚本默认把每个 Vitest lane 限制为 4 个 worker，避免大型本地测试套件
+过度争用 CPU。可通过 `VITEST_MAX_WORKERS` 覆盖该默认值。在 Node 25 及更高版本上，
+脚本还会传递 `--no-experimental-webstorage`，让 Vitest worker 使用 jsdom 的
+`localStorage`。
 
 `npm install` 会为演示应用执行 `patch-package`，并链接共享测试依赖。五个应用都有
 浏览器端到端套件，需要安装 Playwright 浏览器：

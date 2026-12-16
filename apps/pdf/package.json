@@ -26,7 +26,8 @@
     "pdfjs-dist": "6.3.289",
     "tesseract.js": "7.0.0",
     "tesseract.js-core": "7.0.0",
-    "@fusion-office/ai-client": "*"
+    "@fusion-office/ai-client": "*",
+    "@fusion/prompt-kernels": "github:dahai80/fusion-prompt-kernels#v0.1.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.11.1",

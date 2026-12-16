@@ -23,6 +23,9 @@
     "scripts": {
         "test": "vitest run"
     },
+    "dependencies": {
+        "@fusion/prompt-kernels": "github:dahai80/fusion-prompt-kernels#v0.1.0"
+    },
     "devDependencies": {
         "vitest": "^4.1.10"
     }

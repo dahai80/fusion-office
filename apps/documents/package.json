@@ -22,6 +22,7 @@
   },
   "dependencies": {
     "@fusion-office/ai-client": "*",
+    "@fusion/prompt-kernels": "github:dahai80/fusion-prompt-kernels#v0.1.0",
     "@fusion-office/storage": "*",
     "@zip.js/zip.js": "2.14.1",
     "bidi-js": "1.0.3",
