@@ -30,8 +30,9 @@ must be detectable with one command.
 `GET /healthz` returns `deploy_id` — the deployed git SHA:
 
 1. `FUSION_OFFICE_DEPLOY_ID` env (checked first), else
-2. `DEPLOY_ID` stamp file at the repo root (`/opt/fusion-office/DEPLOY_ID`), else
-3. `"dev"` (local checkout — honest, not a fake version).
+2. `FUSION_OFFICE_DEPLOY_ID_FILE` explicit stamp path, else
+3. `DEPLOY_ID` at the checkout root (`/opt/fusion-office/DEPLOY_ID`), found from either a source checkout or a wheel installed under `/opt/fusion-office/.venv`, else
+4. `"dev"` (local checkout — honest, not a fake version).
 
 ## Deploy steps (VPS)
 
@@ -43,13 +44,19 @@ ssh <host> 'sudo rsync -a /tmp/office_api_new/ /opt/fusion-office/services/offic
     && sudo mkdir -p /opt/fusion-office/templates \
     && sudo rsync -a /tmp/office_templates_new/ /opt/fusion-office/templates/'
 
-# 2. stamp the deployed SHA (mandatory, not optional)
+# 2. install the complete declared service dependency set (mandatory).
+# The office package is installed non-editable; only updating individual Python
+# files leaves dependencies such as fastmcp and fusion-contracts stale or absent.
+ssh <host> 'sudo /opt/fusion-office/.venv/bin/python -m pip install \
+    --index-url https://pypi.org/simple /opt/fusion-office/services/office-api'
+
+# 3. stamp the deployed SHA (mandatory, not optional)
 printf "$(git rev-parse --short HEAD)" > /tmp/DEPLOY_ID
 scp /tmp/DEPLOY_ID <host>:/tmp/
 ssh <host> 'sudo cp /tmp/DEPLOY_ID /opt/fusion-office/DEPLOY_ID \
     && sudo systemctl restart fusion-office-api'
 
-# 3. verify identity + parity (fails on drift)
+# 4. verify identity + parity (fails on drift)
 python3 scripts/check_deploy.py
 ```
 

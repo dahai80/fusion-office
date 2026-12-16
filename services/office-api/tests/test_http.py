@@ -56,22 +56,17 @@ def test_healthz_deploy_id_from_env(client: TestClient, monkeypatch: pytest.Monk
     assert client.get("/healthz").json()["deploy_id"] == "abc1234"
 
 
-def test_deploy_id_from_wheel_install_stamp(
-    monkeypatch: pytest.MonkeyPatch, tmp_path
-) -> None:
+def test_deploy_id_from_wheel_install_stamp(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
     root = tmp_path / "fusion-office"
     installed = root / ".venv/lib/python3.12/site-packages/office_api/main.py"
     installed.parent.mkdir(parents=True)
     (root / "DEPLOY_ID").write_text("7b9e7e4e\n", encoding="utf-8")
     monkeypatch.delenv("FUSION_OFFICE_DEPLOY_ID", raising=False)
-    monkeypatch.setattr(main.Path, "cwd", lambda: root / "unrelated")
     monkeypatch.setattr(main, "__file__", str(installed))
     assert main._deploy_id() == "7b9e7e4e"
 
 
-def test_deploy_id_from_source_checkout_stamp(
-    monkeypatch: pytest.MonkeyPatch, tmp_path
-) -> None:
+def test_deploy_id_from_source_checkout_stamp(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
     root = tmp_path / "fusion-office"
     source = root / "services/office-api/src/office_api/main.py"
     source.parent.mkdir(parents=True)
@@ -81,9 +76,7 @@ def test_deploy_id_from_source_checkout_stamp(
     assert main._deploy_id() == "source-sha"
 
 
-def test_deploy_id_from_explicit_stamp_path(
-    monkeypatch: pytest.MonkeyPatch, tmp_path
-) -> None:
+def test_deploy_id_from_explicit_stamp_path(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
     stamp = tmp_path / "DEPLOY_ID"
     stamp.write_text("explicit-sha\n", encoding="utf-8")
     monkeypatch.delenv("FUSION_OFFICE_DEPLOY_ID", raising=False)
