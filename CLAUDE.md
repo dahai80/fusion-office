@@ -95,7 +95,11 @@ fusion-office-templates token pipeline): `GET /v1/templates` lists them,
 `GET /v1/templates/{name}` serves the bytes for consumers that then POST to
 `/v1/pptx/build` (template upload stays required); dir override
 `FUSION_OFFICE_TEMPLATES_DIR`, missing-masters 404 fails loud,
-`tests/test_master_templates.py` pins parse + build compatibility.
+`tests/test_master_templates.py` pins parse + build compatibility. Canonical
+cross-repository wire schemas come from the `fusion-contracts` package:
+`GET /v1/contracts/{name}` serves the manifest-allowlisted JSON Schema bytes unchanged
+and answers unknown names 404; these do not replace the stricter office-local DeckAST
+compiler models or `/v1/decks/schema`.
 
 ## Repository Rules
 

@@ -17,6 +17,7 @@ dependencies = [
     "reportlab>=4",
     "fastmcp>=4.2",
     "Pillow>=11",
+    "fusion-contracts>=0.1.0,<0.2",
     "fusion-core",
     "setproctitle>=1.3",
 ]

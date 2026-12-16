@@ -566,6 +566,10 @@ contract in issue #1:
   `FUSION_OFFICE_TEMPLATES_DIR`; a deployment without the masters fails loud with a
   `404` and the env var name. `tests/test_master_templates.py` pins that the bundled
   masters parse cleanly and build decks on them.
+- Canonical wire contracts: `GET /v1/contracts/{name}` serves the byte-identical JSON
+  Schema packaged by `fusion-contracts` for a name in its manifest; unlisted names
+  return `404`. These cross-repository wire schemas do not replace the stricter
+  office-local DeckAST compiler schema at `/v1/decks/schema`.
 - Deck compiler (intelligent-office spec, architecture/intelligent-office-20260-1214.md):
   the service also exposes the deterministic document-engine contract under
   `/v1/decks/*` for agent callers (cowork / agent-studio). Upstream agents declare

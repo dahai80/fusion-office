@@ -469,6 +469,9 @@ python -m pytest tests -q
   ——或直接省略上传，由 build 默认落到内置 Fusion-Master-PPTX。目录默认取仓库检出内的 `templates/`，可用
   `FUSION_OFFICE_TEMPLATES_DIR` 挪动；部署缺母板时以 `404` 显性报错并提示环境变量名。
   `tests/test_master_templates.py` 钉住内置母板可被无损解析并能跑通 build_deck。
+- 跨仓 wire 契约：`GET /v1/contracts/{name}` 返回 `fusion-contracts` 包内 manifest
+  允许清单中的原始 JSON Schema，字节与包内文件完全一致；未列出的名称返回 `404`。
+  这些跨仓契约不会替换 `/v1/decks/schema` 中更严格的 Office 本地编译器 DeckAST 模型。
 - 直写镜像（W3，#90）：markdown 写出把源 markdown 推入 artifacts-engine
   存储（幂等键 `{fmt}:{sha256}`），响应带 `X-Office-Artifact-Id`；引擎不可达
   时降级为 WARNING——镜像失败从不打断写出本身。
