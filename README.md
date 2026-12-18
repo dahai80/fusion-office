@@ -584,7 +584,8 @@ contract in issue #1:
   optimistic locking (`409 E_REVISION_MISMATCH`); `GET /v1/decks/{id}/manifest`
   and `GET /v1/decks/{id}/artifact` read state and bytes;
   `POST /v1/decks/{id}/preview` renders PNG proofs via LibreOffice headless
-  (async pool: 2 concurrent conversions, 10 s cap, throwaway profile per call;
+  (async pool: 2 concurrent conversions, 60 s default cap configurable with
+  `FUSION_OFFICE_API_RENDER_TIMEOUT_S`, throwaway profile per call;
   dpi whitelist 96/150/200; per-page content-hash cache with `cache_hits`;
   per-slide visual telemetry: whitespace_ratio, margin_violation,
   estimated_overlap_pairs, min_rendered_font_pt) and answers
@@ -594,6 +595,15 @@ contract in issue #1:
   `office_get_manifest`; job_id first param) on the FastMCP server mounted at
   `/mcp`. The store lives under `FUSION_OFFICE_API_DECKS_DIR` (default
   `data/decks` in the deploy root) and keeps the last 5 revisions per deck.
+  Issue #143 binds each record to `tenant_id`, `owner_id`, `created_at`, and
+  `acl`. Every stateful HTTP/MCP operation requires the server-minted signed
+  `X-Fusion-Caller` header (`tenant_id`, `owner_id`, `role`, `exp`); owner/ACL
+  access is same-tenant, with explicit admin override and legacy-record
+  quarantine. Missing/invalid identity returns `401`, cross-tenant access `403`
+  with caller/deck/op/timestamp audit logs. `start.sh` requires a random
+  `FUSION_OFFICE_IDENTITY_HMAC_KEY` of at least 32 bytes from the environment
+  or gitignored `services/office-api/.env.local`; never expose it to browsers.
+  Upstream site stamping is tracked in dahai80/fusion-site#258.
 - Write-through mirror (W3, #90): markdown-mode writes push the markdown
   source into the artifacts-engine store (idempotency key `{fmt}:{sha256}`),
   stamp `X-Office-Artifact-Id` on the response, and degrade to a WARNING when

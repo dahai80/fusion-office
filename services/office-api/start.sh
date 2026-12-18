@@ -57,6 +57,18 @@ PY
             echo "no artifacts api key found; mirror write-through stays unauthenticated (will 401)"
         fi
     fi
+    # shellcheck disable=SC1091
+    if [ -f "$here/.env.local" ]; then
+        set -a
+        source "$here/.env.local"
+        set +a
+    fi
+    identity_key="${FUSION_OFFICE_IDENTITY_HMAC_KEY:-}"
+    if [ "${#identity_key}" -lt 32 ]; then
+        echo "FUSION_OFFICE_IDENTITY_HMAC_KEY must contain at least 32 bytes; set it in $here/.env.local" >&2
+        return 1
+    fi
+    export FUSION_OFFICE_IDENTITY_HMAC_KEY
     PYTHONPATH=src nohup python -m office_api.main >>"$log_file" 2>&1 &
     echo $! >"$pid_file"
     for _ in $(seq 1 50); do

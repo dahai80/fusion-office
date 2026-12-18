@@ -99,7 +99,17 @@ fusion-office-templates token pipeline): `GET /v1/templates` lists them,
 cross-repository wire schemas come from the `fusion-contracts` package:
 `GET /v1/contracts/{name}` serves the manifest-allowlisted JSON Schema bytes unchanged
 and answers unknown names 404; these do not replace the stricter office-local DeckAST
-compiler models or `/v1/decks/schema`.
+compiler models or `/v1/decks/schema`. Deck state is tenant-bound (#143):
+all stateful deck HTTP routes and MCP tools require a server-minted HMAC-signed
+`X-Fusion-Caller` carrying `tenant_id`, `owner_id`, `role`, and `exp`. Compile
+persists tenant/owner/created_at/acl; reads and writes check the owner or ACL
+within the tenant, with explicit admin override. Legacy records without
+tenant/owner are quarantined, including from admins, until a claim flow exists.
+Missing/invalid identity returns `401`, cross-tenant access `403`, and denied
+access logs caller/deck/op/ts. `services/office-api/start.sh` fails without a
+32-byte-or-longer `FUSION_OFFICE_IDENTITY_HMAC_KEY` from the environment or its
+gitignored `.env.local`; never expose the key to browsers. Upstream site
+identity stamping is tracked in dahai80/fusion-site#258.
 
 ## Repository Rules
 

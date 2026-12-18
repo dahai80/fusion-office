@@ -19,6 +19,23 @@ source_of_truth:
 All notable changes to fusion-office are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Security
+- Bound deck records to tenant and owner identity on creation. All stateful deck
+  HTTP routes and MCP tools now verify a server-minted HMAC-signed caller on
+  every read, preview, patch, and artifact download. Same-tenant ACL and
+  explicit admin override are supported; legacy records without ownership are
+  quarantined. Denials emit caller/deck/operation/timestamp audit logs. (#143)
+- Startup now requires `FUSION_OFFICE_IDENTITY_HMAC_KEY` with at least 32
+  bytes, sourced from the environment or gitignored service `.env.local`.
+
+### Fixed
+- Increased LibreOffice preview conversion timeout from 10 to 60 seconds by
+  default and added `FUSION_OFFICE_API_RENDER_TIMEOUT_S`; fresh font profiles
+  on the production macOS host exceeded the old bound.
+- Invalid deck ids no longer create workspace directories before a 404.
+
 ## [0.1.57]
 
 ### Changed

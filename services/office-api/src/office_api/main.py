@@ -51,6 +51,7 @@ from .deck_tokens import THEME_REGISTRY, hex_to_rgb
 from .docx import fill_document, parse_document
 from .extract import UnsupportedFormat, detect_format, extract_text
 from .graph import derive_graph
+from .identity import DeckAccessError, IdentityConfigurationError, authenticate
 from .ingest import iter_sections, office_format, parse_office_markdown, validate_office
 from .markdown import parse_blocks, write_docx_from_markdown
 from .master_templates import MASTER_FILES, list_templates, read_template
@@ -172,6 +173,19 @@ def healthz() -> dict[str, str]:
 # agents (cowork / agent-studio) call these; the site GUI stays untouched.
 # ---------------------------------------------------------------------------
 
+@app.exception_handler(DeckAccessError)
+async def _handle_deck_access(_: Request, exc: DeckAccessError) -> JSONResponse:
+    status = 401 if exc.code.startswith("E_CALLER_IDENTITY") else 403
+    log.info("deck request rejected status=%d code=%s", status, exc.code)
+    return JSONResponse(status_code=status, content={"code": exc.code, "message": str(exc)})
+
+
+@app.exception_handler(IdentityConfigurationError)
+async def _handle_identity_configuration(_: Request, exc: IdentityConfigurationError) -> JSONResponse:
+    log.error("deck identity configuration invalid: %s", exc)
+    return JSONResponse(status_code=503, content={"code": "E_IDENTITY_CONFIGURATION", "message": str(exc)})
+
+
 @app.exception_handler(RevisionMismatchError)
 async def _handle_revision_mismatch(_: Request, exc: RevisionMismatchError) -> JSONResponse:
     return JSONResponse(
@@ -241,6 +255,7 @@ async def deck_compile(request: Request) -> JSONResponse:
             strict_mode=bool(options.get("strict_mode", False)),
             auto_shrink=bool(options.get("auto_shrink_font", True)),
             min_font_pt=float(options.get("min_font_pt", 11.0)),
+            caller=authenticate(request.headers),
         )
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
@@ -248,8 +263,8 @@ async def deck_compile(request: Request) -> JSONResponse:
 
 
 @app.get("/v1/decks/{deck_id}/manifest")
-def deck_manifest(deck_id: str) -> JSONResponse:
-    return JSONResponse(deck_service.get_manifest(deck_id))
+def deck_manifest(deck_id: str, request: Request) -> JSONResponse:
+    return JSONResponse(deck_service.get_manifest(deck_id, authenticate(request.headers)))
 
 
 @app.patch("/v1/decks/{deck_id}/slides")
@@ -263,7 +278,7 @@ async def deck_patch(deck_id: str, request: Request) -> JSONResponse:
     if not isinstance(expected, int) or not isinstance(operations, list):
         raise HTTPException(status_code=422, detail="body must be {expected_revision, operations}")
     try:
-        result = deck_service.patch_slide(deck_id, expected, operations)
+        result = deck_service.patch_slide(deck_id, expected, operations, authenticate(request.headers))
     except (ValueError, KeyError) as error:
         raise HTTPException(status_code=422, detail=f"invalid patch op: {error}") from error
     return JSONResponse(result)
@@ -275,7 +290,7 @@ async def deck_preview_route(deck_id: str, request: Request) -> JSONResponse:
         body = await request.json()
     except Exception as error:
         raise HTTPException(status_code=422, detail=f"body is not JSON: {error}") from error
-    state = deck_service._load_state(deck_id)
+    state = deck_service._load_state_for(deck_id, authenticate(request.headers), "render_preview")
     revision = body.get("revision") or state["revision"]
     if revision != state["revision"]:
         raise HTTPException(status_code=409, detail=f"revision {revision} stale; latest {state['revision']}")
@@ -283,7 +298,7 @@ async def deck_preview_route(deck_id: str, request: Request) -> JSONResponse:
     dpi = int(body.get("dpi", 150))
     if dpi not in ALLOWED_DPI:
         raise HTTPException(status_code=422, detail=f"dpi must be one of {sorted(ALLOWED_DPI)}")
-    manifest = deck_service.get_manifest(deck_id)
+    manifest = deck_service.get_manifest(deck_id, authenticate(request.headers))
     missing = set(slide_ids) - {m["slide_id"] for m in manifest["slides"]}
     if missing:
         raise SlideNotFoundError(f"slide ids not in deck: {sorted(missing)}")
@@ -320,7 +335,7 @@ async def deck_preview_route(deck_id: str, request: Request) -> JSONResponse:
             "page_index": m["page_index"],
             "slide_id": m["slide_id"],
             "content_hash": m["content_hash"],
-            "image_uri": str(png) if png.is_file() else None,
+            "image_uri": f"/v1/decks/{deck_id}/preview/r{revision}/dpi{dpi}/p{m['page_index']:02d}.png" if png.is_file() else None,
             "visual_telemetry": tel,
         })
     render_ms = int((time.perf_counter() - started) * 1000)
@@ -336,8 +351,8 @@ async def deck_preview_route(deck_id: str, request: Request) -> JSONResponse:
 
 
 @app.get("/v1/decks/{deck_id}/artifact")
-def deck_artifact(deck_id: str, revision: Annotated[int | None, Query()] = None) -> Response:
-    data = deck_service.read_artifact(deck_id, revision)
+def deck_artifact(deck_id: str, request: Request, revision: Annotated[int | None, Query()] = None) -> Response:
+    data = deck_service.read_artifact(deck_id, revision, authenticate(request.headers))
     filename = f"{deck_id}_r{revision}.pptx" if revision else f"{deck_id}.pptx"
     headers = {
         "X-Office-Doc-SHA256": hashlib.sha256(data).hexdigest(),

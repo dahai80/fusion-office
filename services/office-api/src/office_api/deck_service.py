@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 import threading
 import time
 import uuid
@@ -14,6 +15,7 @@ from pathlib import Path
 from .deck_ast import DeckAST, DeckNotFoundError, RevisionMismatchError, SlideNotFoundError
 from .deck_lint import lint_deck
 from .deck_render import PythonPptxBackend
+from .identity import CallerContext, DeckAccessError
 
 log = logging.getLogger("office_api.deck_service")
 
@@ -41,12 +43,19 @@ class DeckCompilerService:
     def __init__(self, workspace_dir: Path) -> None:
         self.workspace = Path(workspace_dir)
         self.workspace.mkdir(parents=True, exist_ok=True)
+        self.workspace.chmod(0o700)
+        if (self.workspace.stat().st_mode & 0o077) != 0:
+            raise PermissionError(f"deck workspace {self.workspace} has unsafe permissions")
         self._locks: dict[str, threading.Lock] = {}
-        log.info("deck workspace ready at %s", self.workspace)
+        log.info("deck workspace ready at %s (mode 0700)", self.workspace)
 
-    def _deck_dir(self, deck_id: str) -> Path:
+    def _deck_dir(self, deck_id: str, create: bool = True) -> Path:
+        if not re.fullmatch(r"dk_[a-f0-9]{10}", deck_id):
+            raise DeckNotFoundError(f"deck {deck_id!r} not found")
         d = self.workspace / deck_id
-        d.mkdir(parents=True, exist_ok=True)
+        if create:
+            d.mkdir(parents=True, exist_ok=True)
+            d.chmod(0o700)
         return d
 
     def _lock_for(self, deck_id: str) -> threading.Lock:
@@ -57,7 +66,7 @@ class DeckCompilerService:
         return lock
 
     def _load_state(self, deck_id: str) -> dict:
-        state_path = self._deck_dir(deck_id) / "state.json"
+        state_path = self._deck_dir(deck_id, create=False) / "state.json"
         if not state_path.is_file():
             raise DeckNotFoundError(f"deck {deck_id} not found")
         return json.loads(state_path.read_text(encoding="utf-8"))
@@ -65,8 +74,34 @@ class DeckCompilerService:
     def _save_state(self, deck_id: str, state: dict) -> None:
         state_path = self._deck_dir(deck_id) / "state.json"
         state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        state_path.chmod(0o600)
 
-    def compile_deck(self, payload: dict, strict_mode: bool = False, auto_shrink: bool = True, min_font_pt: float = 11.0) -> dict:
+    def _authorize(self, deck_id: str, state: dict, caller: CallerContext, operation: str) -> None:
+        if not state.get("tenant_id") or not state.get("owner_id"):
+            self._deny(deck_id, caller, operation, "quarantined")
+        allowed = caller.is_admin or (
+            caller.tenant_id == state["tenant_id"]
+            and (caller.owner_id == state["owner_id"] or caller.owner_id in state.get("acl", []))
+        )
+        if not allowed:
+            self._deny(deck_id, caller, operation, "forbidden")
+
+    def _deny(self, deck_id: str, caller: CallerContext, operation: str, reason: str) -> None:
+        code = "E_DECK_QUARANTINED" if reason == "quarantined" else "E_DECK_FORBIDDEN"
+        log.warning(
+            "deck access denied caller_tenant=%s caller_owner=%s deck_id=%s operation=%s ts=%d reason=%s",
+            caller.tenant_id, caller.owner_id, deck_id, operation, int(time.time()), reason,
+        )
+        raise DeckAccessError(f"deck access denied: {reason}", code)
+
+    def _load_state_for(self, deck_id: str, caller: CallerContext, operation: str) -> dict:
+        state = self._load_state(deck_id)
+        self._authorize(deck_id, state, caller, operation)
+        return state
+
+    def compile_deck(self, payload: dict, strict_mode: bool = False, auto_shrink: bool = True, min_font_pt: float = 11.0, caller: CallerContext | None = None) -> dict:
+        if caller is None:
+            raise DeckAccessError("caller identity required", "E_CALLER_IDENTITY_REQUIRED")
         started = time.perf_counter()
         try:
             ast = DeckAST.model_validate(payload)
@@ -85,6 +120,7 @@ class DeckCompilerService:
         artifact_name = f"{deck_id}_r{revision}.pptx"
         artifact_path = self._deck_dir(deck_id) / artifact_name
         artifact_path.write_bytes(rendered)
+        artifact_path.chmod(0o600)
         manifest = _manifest_of(ast)
         slide_stats = [
             {"slide_id": m["slide_id"], "min_rendered_font_pt": s.min_rendered_font_pt, "overlap_pairs": s.overlap_pairs}
@@ -92,6 +128,10 @@ class DeckCompilerService:
         ]
         state = {
             "deck_id": deck_id,
+            "tenant_id": caller.tenant_id,
+            "owner_id": caller.owner_id,
+            "created_at": int(time.time()),
+            "acl": [],
             "meta": ast.meta.model_dump(),
             "theme": ast.theme.model_dump(),
             "ast": payload,
@@ -112,7 +152,7 @@ class DeckCompilerService:
             "revision": revision,
             "status": status,
             "artifact": {
-                "pptx_uri": str(artifact_path),
+                "pptx_uri": f"/v1/decks/{deck_id}/artifact",
                 "size_bytes": len(rendered),
                 "sha256": hashlib.sha256(rendered).hexdigest(),
             },
@@ -127,8 +167,8 @@ class DeckCompilerService:
             },
         }
 
-    def get_manifest(self, deck_id: str) -> dict:
-        state = self._load_state(deck_id)
+    def get_manifest(self, deck_id: str, caller: CallerContext) -> dict:
+        state = self._load_state_for(deck_id, caller, "get_manifest")
         ast = DeckAST.model_validate(state["ast"])
         manifest = _manifest_of(ast)
         log.info("manifest deck %s: revision %d, %d slides", deck_id, state["revision"], len(manifest))
@@ -172,13 +212,13 @@ class DeckCompilerService:
                 return i
         raise SlideNotFoundError(f"slide {slide_id} not found")
 
-    def patch_slide(self, deck_id: str, expected_revision: int, operations: list[dict]) -> dict:
+    def patch_slide(self, deck_id: str, expected_revision: int, operations: list[dict], caller: CallerContext) -> dict:
         with self._lock_for(deck_id):
-            return self._patch_slide_locked(deck_id, expected_revision, operations)
+            return self._patch_slide_locked(deck_id, expected_revision, operations, caller)
 
-    def _patch_slide_locked(self, deck_id: str, expected_revision: int, operations: list[dict]) -> dict:
+    def _patch_slide_locked(self, deck_id: str, expected_revision: int, operations: list[dict], caller: CallerContext) -> dict:
         started = time.perf_counter()
-        state = self._load_state(deck_id)
+        state = self._load_state_for(deck_id, caller, "patch_slide")
         if expected_revision != state["revision"]:
             ast = DeckAST.model_validate(state["ast"])
             raise RevisionMismatchError(state["revision"], _manifest_of(ast))
@@ -193,6 +233,7 @@ class DeckCompilerService:
         revision = state["revision"] + 1
         artifact_path = self._deck_dir(deck_id) / f"{deck_id}_r{revision}.pptx"
         artifact_path.write_bytes(rendered)
+        artifact_path.chmod(0o600)
         state["ast"] = new_payload
         state["revision"] = revision
         manifest = _manifest_of(ast)
@@ -209,7 +250,7 @@ class DeckCompilerService:
             "deck_id": deck_id,
             "previous_revision": expected_revision,
             "new_revision": revision,
-            "artifact": {"pptx_uri": str(artifact_path), "sha256": hashlib.sha256(rendered).hexdigest()},
+            "artifact": {"pptx_uri": f"/v1/decks/{deck_id}/artifact", "sha256": hashlib.sha256(rendered).hexdigest()},
             "affected_slide_ids": touched,
             "diagnostics": diagnostics,
             "previews": [],
@@ -222,10 +263,12 @@ class DeckCompilerService:
             old.unlink(missing_ok=True)
             log.info("pruned old revision artifact %s", old.name)
 
-    def read_artifact(self, deck_id: str, revision: int | None = None) -> bytes:
-        state = self._load_state(deck_id)
+    def read_artifact(self, deck_id: str, revision: int | None = None, caller: CallerContext | None = None) -> bytes:
+        if caller is None:
+            raise DeckAccessError("caller identity required", "E_CALLER_IDENTITY_REQUIRED")
+        state = self._load_state_for(deck_id, caller, "read_artifact")
         rev = revision if revision is not None else state["revision"]
-        path = self._deck_dir(deck_id) / f"{deck_id}_r{rev}.pptx"
+        path = self._deck_dir(deck_id, create=False) / f"{deck_id}_r{rev}.pptx"
         if not path.is_file():
             raise DeckNotFoundError(f"artifact for deck {deck_id} revision {rev} not found")
         return path.read_bytes()

@@ -14,6 +14,7 @@ owner: "@dahai"
 source_of_truth:
   - services/office-api/src/office_api/deck_ast.py
   - services/office-api/src/office_api/deck_service.py
+  - services/office-api/src/office_api/identity.py
   - services/office-api/src/office_api/deck_tokens.py
   - services/office-api/src/office_api/mcp_binding.py
 ---
@@ -44,7 +45,7 @@ declared slide semantics into PPTX deterministically.
    validated on a copy, the stored AST is never polluted by a failed patch.
 5. `POST /v1/decks/{deck_id}/preview` — renders PNG proofs through
    LibreOffice headless + pdftoppm (async pool, 2 concurrent conversions,
-   10 s cap, throwaway profile per call). `dpi` is whitelisted to
+   60 s default cap (`FUSION_OFFICE_API_RENDER_TIMEOUT_S`), throwaway profile per call). `dpi` is whitelisted to
    96/150/200 (else 422). Cached per (revision, dpi) page file; the
    response carries `cache_hits`, `render_ms`, `width_px`, an `X-Job-Id`
    header and per-slide `visual_telemetry`
@@ -57,6 +58,24 @@ Canonical cross-repository wire schemas are available separately at
 `GET /v1/contracts/{name}`. They come byte-for-byte from the `fusion-contracts`
 package manifest allowlist; unknown names return `404`. They do not replace the
 stricter local compiler models or `/v1/decks/schema` above.
+
+## Tenant-bound caller identity
+
+All routes above except `GET /v1/decks/schema`, and all stateful MCP tools,
+require `X-Fusion-Caller`: `<base64url-json>.<hex-hmac-sha256>`. Claims are
+`tenant_id`, `owner_id`, `role`, and integer `exp`; HMAC key comes from
+`FUSION_OFFICE_IDENTITY_HMAC_KEY` (minimum 32 bytes). The trusted BFF/shell
+mints the header server-side after authentication; browser headers are not an
+identity source. Missing/invalid/expired credentials return `401`; cross-tenant
+access returns `403` and an audit event with caller, deck id, operation, and
+timestamp.
+
+Compilation binds `tenant_id`, `owner_id`, `created_at`, and `acl` to the deck.
+The same-tenant owner or ACL member may access it; explicit `role=admin` allows
+cross-tenant operations. Records missing tenant/owner are quarantined from
+every caller, including admins, until a future claim flow exists. Start-up
+fails without the HMAC key; use environment secrets or the gitignored
+`services/office-api/.env.local`, never a browser bundle.
 
 ## MCP binding
 

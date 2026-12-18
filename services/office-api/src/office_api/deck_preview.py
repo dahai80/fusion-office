@@ -1,11 +1,12 @@
 # Preview renderer (spec render_preview): LibreOffice headless -> pdf ->
 # png per page, cached by (revision, slide content hash, dpi). The pool is
 # absent on hosts without soffice and the route must say so with 503.
-# Pool: asyncio.Semaphore(2), 10s cap, throwaway profile dir per call.
+# Pool: asyncio.Semaphore(2), 60s default cap, throwaway profile dir per call.
 from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import shutil
 import subprocess
 import sys
@@ -14,13 +15,17 @@ from pathlib import Path
 
 log = logging.getLogger("office_api.deck_preview")
 
-RENDER_TIMEOUT_S = 10
+RENDER_TIMEOUT_S = int(os.environ.get("FUSION_OFFICE_API_RENDER_TIMEOUT_S", "60"))
 MAX_WORKERS = 2
 MAX_DPI = 200
 ALLOWED_DPI = {96, 150, 200}
 PROFILE_PREFIX = "fusion_lo_profile_"
 
 _pool = asyncio.Semaphore(MAX_WORKERS)
+
+
+def _render_timeout() -> int:
+    return int(os.environ.get("FUSION_OFFICE_API_RENDER_TIMEOUT_S", str(RENDER_TIMEOUT_S)))
 
 
 class RenderPoolUnavailableError(Exception):
@@ -53,11 +58,12 @@ async def render_pages(pptx_path: Path, out_dir: Path, dpi: int) -> list[Path]:
 def _convert_blocking(binary: str, pptx_path: Path, out_dir: Path, dpi: int) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     profile = Path(tempfile.mkdtemp(prefix=PROFILE_PREFIX))
+    timeout_s = _render_timeout()
     try:
         subprocess.run(
             [binary, "--headless", f"-env:UserInstallation=file://{profile}",
              "--convert-to", "pdf", "--outdir", str(out_dir), str(pptx_path)],
-            check=True, timeout=RENDER_TIMEOUT_S, capture_output=True,
+            check=True, timeout=timeout_s, capture_output=True,
         )
         pdf_path = out_dir / (pptx_path.stem + ".pdf")
         if not pdf_path.is_file():
@@ -68,7 +74,7 @@ def _convert_blocking(binary: str, pptx_path: Path, out_dir: Path, dpi: int) -> 
                 "no pdftoppm on this host; PNG previews unavailable")
         subprocess.run(
             [pdftoppm, "-png", "-r", str(dpi), str(pdf_path), str(out_dir / pptx_path.stem)],
-            check=True, timeout=RENDER_TIMEOUT_S, capture_output=True,
+            check=True, timeout=timeout_s, capture_output=True,
         )
         pages = sorted(out_dir.glob(pptx_path.stem + "-*.png"))
         log.info("rendered %d preview pages at %d dpi", len(pages), dpi)
@@ -77,7 +83,7 @@ def _convert_blocking(binary: str, pptx_path: Path, out_dir: Path, dpi: int) -> 
         log.error("preview conversion failed: %s", error.stderr[-400:] if error.stderr else error)
         raise RenderPoolUnavailableError("LibreOffice conversion failed") from error
     except subprocess.TimeoutExpired as error:
-        log.error("preview conversion timed out after %ds", RENDER_TIMEOUT_S)
+        log.error("preview conversion timed out after %ds", timeout_s)
         raise RenderPoolUnavailableError("LibreOffice conversion timed out") from error
     finally:
         shutil.rmtree(profile, ignore_errors=True)

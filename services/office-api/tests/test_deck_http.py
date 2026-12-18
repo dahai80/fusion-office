@@ -3,12 +3,16 @@ import pytest
 from fastapi.testclient import TestClient
 
 from office_api import main
+from office_api.identity import caller_headers
+
+TEST_SECRET = "test-secret-32-byte-minimum-value"
 
 
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("FUSION_OFFICE_IDENTITY_HMAC_KEY", TEST_SECRET)
     monkeypatch.setattr(main, "deck_service", main.DeckCompilerService(workspace_dir=tmp_path))
-    return TestClient(main.app)
+    return TestClient(main.app, headers=caller_headers(TEST_SECRET, "tenant-a", "user-a"))
 
 
 def _matrix_deck() -> dict:

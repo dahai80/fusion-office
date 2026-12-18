@@ -8,9 +8,14 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from fastmcp import Client
+from fastmcp.client.transports import StreamableHttpTransport
+from httpx import ASGITransport, AsyncClient
 
 from office_api.deck_service import DeckCompilerService
+from office_api.identity import CallerContext, caller_headers
 from office_api.mcp_binding import build_mcp_server
+
+TEST_SECRET = "test-secret-32-byte-minimum-value"
 
 
 def _matrix_ast() -> dict:
@@ -43,7 +48,8 @@ def _minimal_png(width=1, height=1, rgb=(30, 30, 50)) -> bytes:
 
 
 @pytest.fixture
-def mcp():
+def mcp(monkeypatch):
+    monkeypatch.setattr("office_api.mcp_binding._caller", lambda: CallerContext("tenant-a", "user-a"))
     with tempfile.TemporaryDirectory() as td:
         yield build_mcp_server(DeckCompilerService(Path(td)))
 
@@ -67,6 +73,41 @@ def test_schema_tool_returns_budgets(mcp) -> None:
             return (await c.call_tool("office_get_deck_schema", {"job_id": "j1"})).data
     data = _run(go())
     assert "kpi_grid" in data["layout_budgets"]
+
+
+def test_http_transport_enforces_cross_tenant_identity(mcp, monkeypatch) -> None:
+    monkeypatch.undo()
+    monkeypatch.setenv("FUSION_OFFICE_IDENTITY_HMAC_KEY", TEST_SECRET)
+    http_app = mcp.http_app(path="/", transport="streamable-http")
+
+    def factory(**kwargs):
+        kwargs["transport"] = ASGITransport(app=http_app)
+        kwargs["base_url"] = "http://office"
+        return AsyncClient(**kwargs)
+
+    async def go():
+        async with http_app.lifespan(http_app):
+            owner = Client(StreamableHttpTransport("http://office/", headers=caller_headers(TEST_SECRET, "tenant-a", "user-a"), httpx_client_factory=factory))
+            async with owner as client:
+                compiled = (await client.call_tool("office_compile_deck", {"job_id": "j-owner", "ast": _matrix_ast()})).data
+                manifest = (await client.call_tool("office_get_manifest", {"job_id": "j-owner-read", "deck_id": compiled["deck_id"]})).data
+                with patch("office_api.deck_preview.render_pages", new_callable=AsyncMock, side_effect=RuntimeError("cross-tenant render must not start")) as render:
+                    attacker = Client(StreamableHttpTransport("http://office/", headers=caller_headers(TEST_SECRET, "tenant-b", "user-b"), httpx_client_factory=factory))
+                    async with attacker as client:
+                        denied = await client.call_tool("office_get_manifest", {"job_id": "j-attacker", "deck_id": compiled["deck_id"]}, raise_on_error=False)
+                        denied_preview = await client.call_tool("office_render_preview", {"job_id": "j-attacker-preview", "deck_id": compiled["deck_id"]}, raise_on_error=False)
+                        denied_patch = await client.call_tool("office_patch_slide", {
+                            "job_id": "j-attacker-patch", "deck_id": compiled["deck_id"], "expected_revision": 1,
+                            "operations": [{"op": "delete_slide", "slide_id": "s1"}],
+                        }, raise_on_error=False)
+                assert render.await_count == 0
+            return manifest, denied, denied_preview, denied_patch
+
+    manifest, denied, denied_preview, denied_patch = _run(go())
+    assert manifest["slides"][0]["slide_id"] == "s1"
+    for result in (denied, denied_preview, denied_patch):
+        assert result.is_error is True
+        assert "forbidden" in result.content[0].text
 
 
 def test_compile_and_manifest_roundtrip(mcp) -> None:
@@ -129,7 +170,7 @@ def test_compile_with_tokens_override(mcp) -> None:
     from office_api.deck_service import DeckCompilerService
     with tempfile.TemporaryDirectory() as td:
         svc = DeckCompilerService(Path(td))
-        result = svc.compile_deck(ast)
+        result = svc.compile_deck(ast, caller=CallerContext("tenant-a", "user-a"))
         pptx_path = Path(td) / result["deck_id"] / f"{result['deck_id']}_r1.pptx"
         deck = Presentation(str(pptx_path))
         # The first slide's background fill should be FFFFFF (from tokens_override).
