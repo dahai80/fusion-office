@@ -6,11 +6,17 @@ from __future__ import annotations
 import logging
 
 from fastmcp import FastMCP
+from fastmcp.server.dependencies import get_http_headers
 
 from .deck_ast import RevisionMismatchError
 from .deck_service import DeckCompilerService
+from .identity import authenticate
 
 log = logging.getLogger("office_api.mcp_binding")
+
+
+def _caller():
+    return authenticate(get_http_headers())
 
 
 def build_mcp_server(service: DeckCompilerService) -> FastMCP:
@@ -25,13 +31,13 @@ def build_mcp_server(service: DeckCompilerService) -> FastMCP:
     @mcp.tool
     def office_compile_deck(job_id: str, ast: dict, strict_mode: bool = False, auto_shrink: bool = True, min_font_pt: float = 11.0) -> dict:
         log.info("mcp office_compile_deck job_id=%s", job_id)
-        return service.compile_deck(ast, strict_mode=strict_mode, auto_shrink=auto_shrink, min_font_pt=min_font_pt)
+        return service.compile_deck(ast, strict_mode=strict_mode, auto_shrink=auto_shrink, min_font_pt=min_font_pt, caller=_caller())
 
     @mcp.tool
     def office_render_preview(job_id: str, deck_id: str, slide_ids: list[str] | None = None, dpi: int = 150) -> dict:
         log.info("mcp office_render_preview job_id=%s deck=%s", job_id, deck_id)
-        manifest = service.get_manifest(deck_id)
-        state = service._load_state(deck_id)
+        state = service._load_state_for(deck_id, _caller(), "render_preview")
+        manifest = service.get_manifest(deck_id, _caller())
         import asyncio
         import time
 
@@ -75,7 +81,7 @@ def build_mcp_server(service: DeckCompilerService) -> FastMCP:
     def office_patch_slide(job_id: str, deck_id: str, expected_revision: int, operations: list[dict]) -> dict:
         log.info("mcp office_patch_slide job_id=%s deck=%s", job_id, deck_id)
         try:
-            return service.patch_slide(deck_id, expected_revision, operations)
+            return service.patch_slide(deck_id, expected_revision, operations, _caller())
         except RevisionMismatchError as error:
             return {
                 "error": "E_REVISION_MISMATCH",
@@ -86,6 +92,6 @@ def build_mcp_server(service: DeckCompilerService) -> FastMCP:
     @mcp.tool
     def office_get_manifest(job_id: str, deck_id: str) -> dict:
         log.info("mcp office_get_manifest job_id=%s deck=%s", job_id, deck_id)
-        return service.get_manifest(deck_id)
+        return service.get_manifest(deck_id, _caller())
 
     return mcp
