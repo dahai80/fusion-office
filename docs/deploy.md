@@ -50,13 +50,26 @@ ssh <host> 'sudo rsync -a /tmp/office_api_new/ /opt/fusion-office/services/offic
 ssh <host> 'sudo /opt/fusion-office/.venv/bin/python -m pip install \
     --index-url https://pypi.org/simple /opt/fusion-office/services/office-api'
 
-# 3. stamp the deployed SHA (mandatory, not optional)
+# 3. configure deck caller signing (shared with the trusted site/BFF only)
+# The key file is the single source of truth: it holds the KEY=VALUE line
+# systemd's EnvironmentFile consumes, and it is created in one step without
+# printing the value. Do not write a bare openssl secret into the file.
+ssh <host> 'sudo mkdir -p /etc/fusion-office && \
+    sudo sh -c "grep -q FUSION_OFFICE_IDENTITY_HMAC_KEY \
+      /etc/fusion-office/identity-hmac-key 2>/dev/null || \
+      (umask 077; echo FUSION_OFFICE_IDENTITY_HMAC_KEY=\$(openssl rand -base64 48) \
+      > /etc/fusion-office/identity-hmac-key)"'
+# Put this in /etc/systemd/system/fusion-office-api.service.d/identity.conf:
+# [Service]
+# EnvironmentFile=/etc/fusion-office/identity-hmac-key
+
+# 4. stamp the deployed SHA (mandatory, not optional)
 printf "$(git rev-parse --short HEAD)" > /tmp/DEPLOY_ID
 scp /tmp/DEPLOY_ID <host>:/tmp/
 ssh <host> 'sudo cp /tmp/DEPLOY_ID /opt/fusion-office/DEPLOY_ID \
-    && sudo systemctl restart fusion-office-api'
+    && sudo systemctl daemon-reload && sudo systemctl restart fusion-office-api'
 
-# 4. verify identity + parity (fails on drift)
+# 5. verify identity + parity (fails on drift)
 python3 scripts/check_deploy.py
 ```
 

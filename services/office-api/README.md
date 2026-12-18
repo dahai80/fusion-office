@@ -183,6 +183,35 @@ Responses:
   producer wrote no cache. `fmt` is `xlsx` only in v1; `docx`/`pptx` answer
   `422` rather than score an ungraded format.
 
+## Deck identity and tenant isolation
+
+All deck state routes (`compile`, `manifest`, `preview`, `slides`, `artifact`) and
+all stateful deck MCP tools require `X-Fusion-Caller`. Only the public deck
+schema tool/route is anonymous. The trusted shell or BFF must mint this header
+server-side after authenticating the caller; browsers never choose identity.
+
+The value is `<base64url-json>.<lowercase-hex-hmac-sha256>`, where the JSON has
+`tenant_id`, `owner_id`, `role`, and integer `exp` (Unix seconds). The signature
+covers the exact encoded JSON bytes and uses `FUSION_OFFICE_IDENTITY_HMAC_KEY`.
+Set a random secret of at least 32 bytes in the environment or the gitignored
+`services/office-api/.env.local`; `start.sh` refuses to start without one.
+Never commit or expose that key to a browser. Consumers can use the test/helper
+`office_api.identity.caller_headers` to mint integration-test headers, not as a
+public token endpoint.
+
+Creation persists `tenant_id`, `owner_id`, `created_at`, and `acl`. Reads and
+writes allow the same-tenant owner, a same-tenant owner id in `acl`, or an
+explicit `admin` role. Legacy records missing tenant/owner are quarantined even
+from admins; no claim endpoint exists yet. Missing/invalid/expired identity is
+`401`, cross-tenant access is `403 E_DECK_FORBIDDEN`, quarantine is
+`403 E_DECK_QUARANTINED`, and missing key configuration is
+`503 E_IDENTITY_CONFIGURATION` on the HTTP routes (over MCP the same
+misconfiguration surfaces as a generic tool error, still fail-closed). Denied
+access logs caller tenant, caller owner,
+deck id, operation, integer timestamp, and reason without logging tokens or
+document content. Upstream shell integration is tracked in
+[dahai80/fusion-site#258](https://github.com/dahai80/fusion-site/issues/258).
+
 ## Run
 
 ```bash
@@ -203,6 +232,8 @@ Environment (resolved through `fusion_core.config`, per `architecture/config-con
 - `FUSION_OFFICE_API_PORT` (default `11492`, registered as `fusion-office-api` in `architecture/port-registry.yaml`)
 - `FUSION_OFFICE_API_MAX_BYTES` (default `104857600`)
 - `FUSION_OFFICE_API_LOG_LEVEL` (default `INFO`)
+- `FUSION_OFFICE_API_RENDER_TIMEOUT_S` (default `60`; per-process LibreOffice and pdftoppm cap, raised from 10 seconds because fresh macOS font profiles exceeded that bound)
+- `FUSION_OFFICE_IDENTITY_HMAC_KEY` (required for startup; random secret of at least 32 bytes)
 
 The service binds to the loopback interface only. It makes no outbound calls.
 The process titles itself `fusion-office-api serve :<port>` via `setproctitle`.

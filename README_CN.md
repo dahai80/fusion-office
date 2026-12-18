@@ -472,6 +472,16 @@ python -m pytest tests -q
 - 跨仓 wire 契约：`GET /v1/contracts/{name}` 返回 `fusion-contracts` 包内 manifest
   允许清单中的原始 JSON Schema，字节与包内文件完全一致；未列出的名称返回 `404`。
   这些跨仓契约不会替换 `/v1/decks/schema` 中更严格的 Office 本地编译器 DeckAST 模型。
+- DeckAST 确定性编译器（issue #143 强制租户隔离）：`/v1/decks/*` 的
+  编译、manifest、预览、patch、工件下载，以及有状态的 deck MCP 工具都要求
+  服务端签发的 `X-Fusion-Caller`（`tenant_id`、`owner_id`、`role`、`exp`）。
+  记录创建时绑定租户、所有者、创建时间和 ACL；仅同租户所有者/ACL 成员可访问，
+  显式 admin 可跨租户；缺租户/所有者的旧记录隔离，claim 流程尚未提供。
+  缺失或无效身份返回 `401`，跨租户访问返回 `403` 并记录调用方、deck、操作、
+  时间戳。`start.sh` 要求至少 32 字节的随机
+  `FUSION_OFFICE_IDENTITY_HMAC_KEY`，从环境或已忽略的
+  `services/office-api/.env.local` 读取；密钥绝不进入浏览器。上游站点签名
+  接线跟踪于 dahai80/fusion-site#258。详见 `docs/deck-compiler.md`。
 - 直写镜像（W3，#90）：markdown 写出把源 markdown 推入 artifacts-engine
   存储（幂等键 `{fmt}:{sha256}`），响应带 `X-Office-Artifact-Id`；引擎不可达
   时降级为 WARNING——镜像失败从不打断写出本身。
