@@ -335,7 +335,7 @@ async def deck_preview_route(deck_id: str, request: Request) -> JSONResponse:
             "page_index": m["page_index"],
             "slide_id": m["slide_id"],
             "content_hash": m["content_hash"],
-            "image_uri": str(png) if png.is_file() else None,
+            "image_uri": f"/v1/decks/{deck_id}/preview/r{revision}/dpi{dpi}/p{m['page_index']:02d}.png" if png.is_file() else None,
             "visual_telemetry": tel,
         })
     render_ms = int((time.perf_counter() - started) * 1000)

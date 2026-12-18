@@ -43,8 +43,11 @@ class DeckCompilerService:
     def __init__(self, workspace_dir: Path) -> None:
         self.workspace = Path(workspace_dir)
         self.workspace.mkdir(parents=True, exist_ok=True)
+        self.workspace.chmod(0o700)
+        if (self.workspace.stat().st_mode & 0o077) != 0:
+            raise PermissionError(f"deck workspace {self.workspace} has unsafe permissions")
         self._locks: dict[str, threading.Lock] = {}
-        log.info("deck workspace ready at %s", self.workspace)
+        log.info("deck workspace ready at %s (mode 0700)", self.workspace)
 
     def _deck_dir(self, deck_id: str, create: bool = True) -> Path:
         if not re.fullmatch(r"dk_[a-f0-9]{10}", deck_id):
@@ -52,6 +55,7 @@ class DeckCompilerService:
         d = self.workspace / deck_id
         if create:
             d.mkdir(parents=True, exist_ok=True)
+            d.chmod(0o700)
         return d
 
     def _lock_for(self, deck_id: str) -> threading.Lock:
@@ -70,6 +74,7 @@ class DeckCompilerService:
     def _save_state(self, deck_id: str, state: dict) -> None:
         state_path = self._deck_dir(deck_id) / "state.json"
         state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        state_path.chmod(0o600)
 
     def _authorize(self, deck_id: str, state: dict, caller: CallerContext, operation: str) -> None:
         if not state.get("tenant_id") or not state.get("owner_id"):
@@ -115,6 +120,7 @@ class DeckCompilerService:
         artifact_name = f"{deck_id}_r{revision}.pptx"
         artifact_path = self._deck_dir(deck_id) / artifact_name
         artifact_path.write_bytes(rendered)
+        artifact_path.chmod(0o600)
         manifest = _manifest_of(ast)
         slide_stats = [
             {"slide_id": m["slide_id"], "min_rendered_font_pt": s.min_rendered_font_pt, "overlap_pairs": s.overlap_pairs}
@@ -146,7 +152,7 @@ class DeckCompilerService:
             "revision": revision,
             "status": status,
             "artifact": {
-                "pptx_uri": str(artifact_path),
+                "pptx_uri": f"/v1/decks/{deck_id}/artifact",
                 "size_bytes": len(rendered),
                 "sha256": hashlib.sha256(rendered).hexdigest(),
             },
@@ -227,6 +233,7 @@ class DeckCompilerService:
         revision = state["revision"] + 1
         artifact_path = self._deck_dir(deck_id) / f"{deck_id}_r{revision}.pptx"
         artifact_path.write_bytes(rendered)
+        artifact_path.chmod(0o600)
         state["ast"] = new_payload
         state["revision"] = revision
         manifest = _manifest_of(ast)
@@ -243,7 +250,7 @@ class DeckCompilerService:
             "deck_id": deck_id,
             "previous_revision": expected_revision,
             "new_revision": revision,
-            "artifact": {"pptx_uri": str(artifact_path), "sha256": hashlib.sha256(rendered).hexdigest()},
+            "artifact": {"pptx_uri": f"/v1/decks/{deck_id}/artifact", "sha256": hashlib.sha256(rendered).hexdigest()},
             "affected_slide_ids": touched,
             "diagnostics": diagnostics,
             "previews": [],

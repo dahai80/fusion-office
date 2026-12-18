@@ -45,7 +45,7 @@ def test_compile_returns_manifest_and_artifact(svc) -> None:
     assert resp["revision"] == 1
     assert resp["deck_id"].startswith("dk_")
     assert resp["artifact"]["size_bytes"] > 0
-    assert resp["artifact"]["pptx_uri"].endswith(".pptx")
+    assert resp["artifact"]["pptx_uri"] == f"/v1/decks/{resp['deck_id']}/artifact"
     assert resp["slide_manifest"][0]["slide_id"] == "s1"
     assert resp["slide_manifest"][0]["content_hash"]
     assert resp["metrics"]["slide_count"] == 1
@@ -99,3 +99,38 @@ def test_patch_unknown_slide_and_ops(svc) -> None:
     assert out["new_revision"] == 2
     ids = [m["slide_id"] for m in svc.get_manifest(deck_id, _caller())["slides"]]
     assert ids == ["s1", "s3"]
+
+
+def test_workspace_permissions_are_private(tmp_path) -> None:
+    import os
+    import stat
+    ws = tmp_path / "decks"
+    ws.mkdir(mode=0o755)
+    ws.chmod(0o755)
+    svc = DeckCompilerService(workspace_dir=ws)
+    mode = stat.S_IMODE(os.stat(ws).st_mode)
+    assert mode == 0o700, f"workspace mode {oct(mode)} != 0o700"
+
+
+def test_deck_dir_and_artifact_permissions(tmp_path) -> None:
+    import os
+    import stat
+    svc = DeckCompilerService(workspace_dir=tmp_path)
+    resp = svc.compile_deck(_deck([_matrix_slide()]), caller=_caller())
+    deck_id = resp["deck_id"]
+    deck_dir = tmp_path / deck_id
+    dir_mode = stat.S_IMODE(os.stat(deck_dir).st_mode)
+    assert dir_mode == 0o700, f"deck dir mode {oct(dir_mode)} != 0o700"
+    state_path = deck_dir / "state.json"
+    state_mode = stat.S_IMODE(os.stat(state_path).st_mode)
+    assert state_mode == 0o600, f"state mode {oct(state_mode)} != 0o600"
+    artifact = deck_dir / f"{deck_id}_r1.pptx"
+    art_mode = stat.S_IMODE(os.stat(artifact).st_mode)
+    assert art_mode == 0o600, f"artifact mode {oct(art_mode)} != 0o600"
+
+
+def test_pptx_uri_is_not_a_local_path(svc) -> None:
+    resp = svc.compile_deck(_deck([_matrix_slide()]), caller=_caller())
+    uri = resp["artifact"]["pptx_uri"]
+    assert uri.startswith("/v1/decks/"), "pptx_uri must be a resource URL, not a filesystem path"
+    assert uri.endswith("/artifact"), "pptx_uri must point to the artifact endpoint"
