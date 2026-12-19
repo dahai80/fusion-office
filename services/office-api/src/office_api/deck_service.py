@@ -10,8 +10,12 @@ import re
 import threading
 import time
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
+from urllib.parse import urlencode
 
+from .artifact_blobs import ArtifactAccessError, ArtifactIntegrityError, signed_artifact_query
 from .deck_ast import DeckAST, DeckNotFoundError, RevisionMismatchError, SlideNotFoundError
 from .deck_lint import lint_deck
 from .deck_render import PythonPptxBackend
@@ -47,6 +51,11 @@ class DeckCompilerService:
         if (self.workspace.stat().st_mode & 0o077) != 0:
             raise PermissionError(f"deck workspace {self.workspace} has unsafe permissions")
         self._locks: dict[str, threading.Lock] = {}
+        self._locks_guard = threading.Lock()
+        self._artifact_locations: dict[str, str] = {}
+        self._artifact_index_complete = False
+        self._artifact_index_building = False
+        self._artifact_index_condition = threading.Condition(self._locks_guard)
         log.info("deck workspace ready at %s (mode 0700)", self.workspace)
 
     def _deck_dir(self, deck_id: str, create: bool = True) -> Path:
@@ -59,11 +68,12 @@ class DeckCompilerService:
         return d
 
     def _lock_for(self, deck_id: str) -> threading.Lock:
-        lock = self._locks.get(deck_id)
-        if lock is None:
-            lock = threading.Lock()
-            self._locks[deck_id] = lock
-        return lock
+        with self._locks_guard:
+            lock = self._locks.get(deck_id)
+            if lock is None:
+                lock = threading.RLock()
+                self._locks[deck_id] = lock
+            return lock
 
     def _load_state(self, deck_id: str) -> dict:
         state_path = self._deck_dir(deck_id, create=False) / "state.json"
@@ -75,6 +85,169 @@ class DeckCompilerService:
         state_path = self._deck_dir(deck_id) / "state.json"
         state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
         state_path.chmod(0o600)
+
+    def _read_deck_state(self, deck_id: str) -> dict:
+        state_path = self._deck_dir(deck_id, create=False) / "state.json"
+        if not state_path.is_file():
+            raise DeckNotFoundError(f"deck {deck_id} not found")
+        return json.loads(state_path.read_text(encoding="utf-8"))
+
+    def _ensure_artifact_index(self) -> None:
+        with self._artifact_index_condition:
+            while not self._artifact_index_complete and self._artifact_index_building:
+                self._artifact_index_condition.wait()
+            if self._artifact_index_complete:
+                return
+            self._artifact_index_building = True
+        try:
+            locations: dict[str, str] = {}
+            for deck_dir in self.workspace.glob("dk_*"):
+                if not re.fullmatch(r"dk_[a-f0-9]{10}", deck_dir.name):
+                    continue
+                deck_id = deck_dir.name
+                try:
+                    with self._lock_for(deck_id):
+                        state = self._read_deck_state(deck_id)
+                except (OSError, ValueError, DeckNotFoundError):
+                    log.warning("artifact index skipped invalid deck state %s", deck_id)
+                    continue
+                for artifact_id in state.get("artifacts", {}):
+                    if re.fullmatch(r"[a-f0-9]{32}", artifact_id):
+                        locations[artifact_id] = deck_id
+            with self._artifact_index_condition:
+                self._artifact_locations.update(locations)
+                self._artifact_index_complete = True
+                log.info("artifact index snapshot ready with %d descriptors", len(self._artifact_locations))
+        finally:
+            with self._artifact_index_condition:
+                self._artifact_index_building = False
+                self._artifact_index_condition.notify_all()
+
+    def _index_artifact(self, artifact_id: str, deck_id: str) -> None:
+        with self._artifact_index_condition:
+            self._artifact_locations[artifact_id] = deck_id
+
+    @contextmanager
+    def _find_artifact(self, artifact_id: str, tenant_id: str) -> Iterator[tuple[dict, dict]]:
+        if not re.fullmatch(r"[a-f0-9]{32}", artifact_id):
+            raise DeckNotFoundError("artifact not found")
+        self._ensure_artifact_index()
+        with self._artifact_index_condition:
+            deck_id = self._artifact_locations.get(artifact_id)
+        if deck_id is None:
+            raise DeckNotFoundError("artifact not found")
+        with self._lock_for(deck_id):
+            try:
+                state = self._read_deck_state(deck_id)
+            except (OSError, ValueError) as error:
+                log.error("artifact state unreadable artifact_id=%s deck_id=%s", artifact_id, deck_id)
+                raise ArtifactIntegrityError("artifact state unreadable") from error
+            descriptor = state.get("artifacts", {}).get(artifact_id)
+            if descriptor is None:
+                with self._artifact_index_condition:
+                    self._artifact_locations.pop(artifact_id, None)
+                raise DeckNotFoundError("artifact not found")
+            if descriptor.get("tenant_id") != tenant_id:
+                log.warning("artifact access denied artifact_id=%s caller_tenant=%s reason=tenant_mismatch ts=%d", artifact_id, tenant_id, int(time.time()))
+                raise ArtifactAccessError("artifact tenant mismatch", "E_ARTIFACT_TENANT_MISMATCH")
+            if descriptor.get("deck_id") != deck_id or descriptor.get("revision") is None or descriptor.get("kind") not in {"pptx", "png"}:
+                log.error("artifact descriptor invalid artifact_id=%s deck_id=%s", artifact_id, deck_id)
+                raise ArtifactIntegrityError("artifact descriptor binding mismatch")
+            yield state, descriptor
+
+    def _artifact_descriptor(self, deck_id: str, revision: int, kind: str, relative_path: str, tenant_id: str, owner_id: str, digest: str, size_bytes: int, dpi: int | None = None, page_index: int | None = None) -> dict:
+        descriptor = {
+            "artifact_id": uuid.uuid4().hex,
+            "deck_id": deck_id,
+            "revision": revision,
+            "kind": kind,
+            "tenant_id": tenant_id,
+            "owner_id": owner_id,
+            "path": relative_path,
+            "sha256": digest,
+            "size_bytes": size_bytes,
+            "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation" if kind == "pptx" else "image/png",
+        }
+        if dpi is not None:
+            descriptor["dpi"] = dpi
+        if page_index is not None:
+            descriptor["page_index"] = page_index
+        return descriptor
+
+    def register_artifact(self, deck_id: str, revision: int, kind: str, path: Path, tenant_id: str, owner_id: str, dpi: int | None = None, page_index: int | None = None) -> dict:
+        if kind not in {"pptx", "png"}:
+            raise ValueError(f"unsupported artifact kind {kind!r}")
+        source = Path(path)
+        deck_dir = self._deck_dir(deck_id, create=False)
+        try:
+            relative = source.resolve().relative_to(deck_dir.resolve())
+        except ValueError as error:
+            raise ArtifactIntegrityError("artifact path escapes deck workspace") from error
+        if source.is_symlink() or not source.is_file():
+            raise DeckNotFoundError("artifact source file not found")
+        data = source.read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        relative_path = f"{deck_id}/{relative.as_posix()}"
+        with self._lock_for(deck_id):
+            state = self._load_state(deck_id)
+            for existing in state.get("artifacts", {}).values():
+                if (
+                    existing.get("path") == relative_path
+                    and existing.get("kind") == kind
+                    and existing.get("revision") == revision
+                    and existing.get("tenant_id") == tenant_id
+                    and existing.get("owner_id") == owner_id
+                    and existing.get("sha256") == digest
+                    and existing.get("size_bytes") == len(data)
+                    and existing.get("dpi") == dpi
+                    and existing.get("page_index") == page_index
+                ):
+                    log.info("reused artifact %s deck=%s revision=%d kind=%s bytes=%d", existing["artifact_id"], deck_id, revision, kind, len(data))
+                    return existing
+            descriptor = self._artifact_descriptor(deck_id, revision, kind, relative_path, tenant_id, owner_id, digest, len(data), dpi, page_index)
+            state.setdefault("artifacts", {})[descriptor["artifact_id"]] = descriptor
+            self._save_state(deck_id, state)
+            self._index_artifact(descriptor["artifact_id"], deck_id)
+        log.info("registered artifact %s deck=%s revision=%d kind=%s bytes=%d", descriptor["artifact_id"], deck_id, revision, kind, len(data))
+        return descriptor
+
+    def artifact_response_fields(self, descriptor: dict, tenant_id: str) -> dict:
+        if descriptor.get("tenant_id") != tenant_id:
+            raise ArtifactAccessError("artifact tenant mismatch")
+        artifact_id = descriptor["artifact_id"]
+        query = signed_artifact_query(artifact_id, tenant_id)
+        kind = descriptor["kind"]
+        return {
+            f"{kind}_artifact_id": artifact_id,
+            f"{kind}_url": f"/v1/artifacts/{artifact_id}?{urlencode(query)}",
+            "sha256": descriptor["sha256"],
+            "size_bytes": descriptor["size_bytes"],
+        }
+
+    def read_blob(self, artifact_id: str, tenant_id: str, caller: CallerContext | None = None) -> tuple[dict, bytes]:
+        with self._find_artifact(artifact_id, tenant_id) as (state, descriptor):
+            deck_id = descriptor["deck_id"]
+            if caller is not None:
+                if caller.tenant_id != tenant_id:
+                    log.warning("artifact caller tenant mismatch artifact_id=%s caller_tenant=%s signed_tenant=%s ts=%d", artifact_id, caller.tenant_id, tenant_id, int(time.time()))
+                    raise ArtifactAccessError("artifact caller tenant mismatch", "E_ARTIFACT_TENANT_MISMATCH")
+                self._authorize(deck_id, state, caller, "read_blob")
+            elif not state.get("tenant_id") or not state.get("owner_id"):
+                self._deny(deck_id, CallerContext(tenant_id, "signed-url"), "read_blob", "quarantined")
+            deck_dir = self._deck_dir(deck_id, create=False).resolve()
+            path = self.workspace / descriptor["path"]
+            try:
+                path.resolve().relative_to(deck_dir)
+            except ValueError as error:
+                log.error("artifact path escaped deck artifact_id=%s deck_id=%s", artifact_id, deck_id)
+                raise ArtifactIntegrityError("artifact path escapes deck workspace") from error
+            if path.is_symlink() or not path.is_file():
+                raise DeckNotFoundError("artifact blob not found")
+            data = path.read_bytes()
+            if not hashlib.sha256(data).hexdigest() == descriptor["sha256"] or len(data) != descriptor["size_bytes"]:
+                log.error("artifact storage digest mismatch artifact_id=%s deck_id=%s", artifact_id, deck_id)
+                raise ArtifactIntegrityError("artifact storage digest mismatch")
+            return descriptor, data
 
     def _authorize(self, deck_id: str, state: dict, caller: CallerContext, operation: str) -> None:
         if not state.get("tenant_id") or not state.get("owner_id"):
@@ -138,8 +311,10 @@ class DeckCompilerService:
             "revision": revision,
             "slide_stats": slide_stats,
             "updated_at": time.time(),
+            "artifacts": {},
         }
         self._save_state(deck_id, state)
+        descriptor = self.register_artifact(deck_id, revision, "pptx", artifact_path, caller.tenant_id, caller.owner_id)
         elapsed_ms = int((time.perf_counter() - started) * 1000)
         status = "compiled" if not errors else ("compiled_with_warnings" if not errors else "compiled_with_errors")
         if not errors and any(d["severity"] == "warning" for d in diagnostics):
@@ -153,8 +328,7 @@ class DeckCompilerService:
             "status": status,
             "artifact": {
                 "pptx_uri": f"/v1/decks/{deck_id}/artifact",
-                "size_bytes": len(rendered),
-                "sha256": hashlib.sha256(rendered).hexdigest(),
+                **self.artifact_response_fields(descriptor, caller.tenant_id),
             },
             "slide_manifest": manifest,
             "diagnostics": diagnostics,
@@ -242,26 +416,56 @@ class DeckCompilerService:
             for m, s in zip(manifest, backend.last_slide_stats)
         ]
         state["updated_at"] = time.time()
+        relative_path = f"{deck_id}/{artifact_path.name}"
+        descriptor = self._artifact_descriptor(
+            deck_id, revision, "pptx", relative_path, state["tenant_id"], state["owner_id"],
+            hashlib.sha256(rendered).hexdigest(), len(rendered),
+        )
+        state.setdefault("artifacts", {})[descriptor["artifact_id"]] = descriptor
         self._save_state(deck_id, state)
-        self._prune_revisions(deck_id)
+        self._index_artifact(descriptor["artifact_id"], deck_id)
+        self._prune_revisions(deck_id, state)
         elapsed_ms = int((time.perf_counter() - started) * 1000)
         log.info("patched deck %s: revision %d, %d ops, %d diagnostics, %d ms", deck_id, revision, len(operations), len(diagnostics), elapsed_ms)
         return {
             "deck_id": deck_id,
             "previous_revision": expected_revision,
             "new_revision": revision,
-            "artifact": {"pptx_uri": f"/v1/decks/{deck_id}/artifact", "sha256": hashlib.sha256(rendered).hexdigest()},
+            "artifact": {
+                "pptx_uri": f"/v1/decks/{deck_id}/artifact",
+                **self.artifact_response_fields(descriptor, state["tenant_id"]),
+            },
             "affected_slide_ids": touched,
             "diagnostics": diagnostics,
             "previews": [],
             "compile_and_render_ms": elapsed_ms,
         }
 
-    def _prune_revisions(self, deck_id: str) -> None:
-        artifacts = sorted(self._deck_dir(deck_id).glob(f"{deck_id}_r*.pptx"))
+    def _prune_revisions(self, deck_id: str, state: dict | None = None) -> None:
+        artifacts = sorted(
+            self._deck_dir(deck_id).glob(f"{deck_id}_r*.pptx"),
+            key=lambda path: int(path.stem.rsplit("_r", 1)[1]),
+        )
+        pruned: set[Path] = set()
         for old in artifacts[:-RETAINED_REVISIONS]:
             old.unlink(missing_ok=True)
+            pruned.add(old.resolve())
             log.info("pruned old revision artifact %s", old.name)
+        if not pruned:
+            return
+        state = state if state is not None else self._load_state(deck_id)
+        retained = {
+            artifact_id: descriptor
+            for artifact_id, descriptor in state.get("artifacts", {}).items()
+            if (self.workspace / descriptor["path"]).resolve() not in pruned
+        }
+        if len(retained) != len(state.get("artifacts", {})):
+            removed = set(state.get("artifacts", {})) - set(retained)
+            state["artifacts"] = retained
+            with self._artifact_index_condition:
+                for artifact_id in removed:
+                    self._artifact_locations.pop(artifact_id, None)
+            self._save_state(deck_id, state)
 
     def read_artifact(self, deck_id: str, revision: int | None = None, caller: CallerContext | None = None) -> bytes:
         if caller is None:

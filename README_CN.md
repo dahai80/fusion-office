@@ -481,7 +481,14 @@ python -m pytest tests -q
   时间戳。`start.sh` 要求至少 32 字节的随机
   `FUSION_OFFICE_IDENTITY_HMAC_KEY`，从环境或已忽略的
   `services/office-api/.env.local` 读取；密钥绝不进入浏览器。上游站点签名
-  接线跟踪于 dahai80/fusion-site#258。详见 `docs/deck-compiler.md`。
+  接线跟踪于 dahai80/fusion-site#258。issue #142 为编译、patch 和 HTTP/MCP
+  预览新增不透明 `pptx_artifact_id`/`png_artifact_id`、默认 5 分钟有效的签名
+  `pptx_url`/`png_url`、摘要和大小；原 `pptx_uri`/`image_uri` 保留为兼容别名。
+  `GET /v1/artifacts/{id}` 支持签名查询参数或 Bearer 凭证，响应带准确 MIME、
+  `Content-SHA256`、deck/revision 头及 `Cache-Control: private, no-store`；
+  下载方校验摘要，不匹配时重试一次再抛出 `ArtifactIntegrityError`，绝不暴露
+  宿主机路径。上游 fusion-site 的 VisualQA 消费方仍需在对应仓库完成迁移。
+  详见 `docs/deck-compiler.md`。
 - 直写镜像（W3，#90）：markdown 写出把源 markdown 推入 artifacts-engine
   存储（幂等键 `{fmt}:{sha256}`），响应带 `X-Office-Artifact-Id`；引擎不可达
   时降级为 WARNING——镜像失败从不打断写出本身。

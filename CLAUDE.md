@@ -110,6 +110,14 @@ access logs caller/deck/op/ts. `services/office-api/start.sh` fails without a
 32-byte-or-longer `FUSION_OFFICE_IDENTITY_HMAC_KEY` from the environment or its
 gitignored `.env.local`; never expose the key to browsers. Upstream site
 identity stamping is tracked in dahai80/fusion-site#258.
+Deck artifacts are opaque, tenant-bound blobs (#142): compile/patch return
+`pptx_artifact_id` and five-minute signed `pptx_url`; HTTP/MCP previews return
+`png_artifact_id` and signed `png_url`, plus digest and size. Legacy
+`pptx_uri`/`image_uri` aliases remain, but no host path is exposed.
+`GET /v1/artifacts/{id}` accepts signed query or Bearer credentials, enforces
+tenant/caller authorization, and returns `Content-SHA256`, deck/revision
+headers and `Cache-Control: private, no-store`. `download_verified` retries
+one digest mismatch then raises `ArtifactIntegrityError`.
 
 ## Repository Rules
 

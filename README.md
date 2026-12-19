@@ -604,6 +604,14 @@ contract in issue #1:
   `FUSION_OFFICE_IDENTITY_HMAC_KEY` of at least 32 bytes from the environment
   or gitignored `services/office-api/.env.local`; never expose it to browsers.
   Upstream site stamping is tracked in dahai80/fusion-site#258.
+  Issue #142 adds opaque `pptx_artifact_id`/`png_artifact_id` descriptors and
+  five-minute signed `pptx_url`/`png_url` fields to compile/patch and HTTP/MCP
+  previews, with digests and sizes; `pptx_uri`/`image_uri` stay as aliases.
+  `GET /v1/artifacts/{id}` accepts signed query or Bearer credentials and returns
+  the exact MIME, `Content-SHA256`, deck/revision headers and
+  `Cache-Control: private, no-store`; verified downloads retry one digest
+  mismatch then fail with `ArtifactIntegrityError`. Host paths are never
+  exposed. Upstream fusion-site VisualQA migration remains required.
 - Write-through mirror (W3, #90): markdown-mode writes push the markdown
   source into the artifacts-engine store (idempotency key `{fmt}:{sha256}`),
   stamp `X-Office-Artifact-Id` on the response, and degrade to a WARNING when

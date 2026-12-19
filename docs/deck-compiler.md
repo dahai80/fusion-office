@@ -33,8 +33,9 @@ declared slide semantics into PPTX deterministically.
    Agents call this before generating an AST.
 2. `POST /v1/decks/compile` — body `{ast, options}`. Options:
    `strict_mode` (reject on any error diagnostic), `auto_shrink_font`,
-   `min_font_pt`. Returns deck_id, revision, artifact (path, size, sha256),
-   slide_manifest with per-slide content hashes, diagnostics and metrics.
+   `min_font_pt`. Returns deck_id, revision, `pptx_artifact_id`, signed `pptx_url`,
+   `sha256`, `size_bytes`, slide_manifest with per-slide content hashes,
+   diagnostics and metrics. `pptx_uri` remains a compatibility alias.
 3. `GET /v1/decks/{deck_id}/manifest` — latest revision + per-slide hashes.
 4. `PATCH /v1/decks/{deck_id}/slides` — body `{expected_revision, operations}`.
    Exactly 4 ops: `replace_slide`, `delete_slide`, `insert_after`,
@@ -50,9 +51,24 @@ declared slide semantics into PPTX deterministically.
    response carries `cache_hits`, `render_ms`, `width_px`, an `X-Job-Id`
    header and per-slide `visual_telemetry`
    (whitespace_ratio, margin_violation, estimated_overlap_pairs,
-   min_rendered_font_pt). Hosts without the binaries answer
-   `503 E_RENDER_POOL_UNAVAILABLE` honestly.
-6. `GET /v1/decks/{deck_id}/artifact` — download the compiled pptx bytes.
+   min_rendered_font_pt). Each render also carries `png_artifact_id`, signed
+   `png_url`, `sha256` and `size_bytes`; `image_uri` remains a compatibility
+   alias. Hosts without the binaries answer `503 E_RENDER_POOL_UNAVAILABLE`
+   honestly.
+6. `GET /v1/decks/{deck_id}/artifact` — authenticated compiled pptx bytes.
+7. `GET /v1/artifacts/{artifact_id}` — signed, tenant-bound blob access for
+   registered revision PPTX and preview PNG files. Accept either the returned
+   `?tenant_id=...&expires=...&signature=...` query (default lifetime 300
+   seconds) or `Authorization: Bearer <artifact-token>`. If `X-Fusion-Caller`
+   accompanies signed credentials it must match the same tenant and pass current
+   owner/ACL/admin checks. Quarantined legacy records stay denied. Responses
+   carry the exact MIME, `Content-SHA256`, `X-Artifact-Deck-Id`,
+   `X-Artifact-Revision`, and `Cache-Control: private, no-store`; consumers
+   verify the body against the digest. `office_api.artifact_blobs.download_verified`
+   retries one digest mismatch and then raises `ArtifactIntegrityError`. Invalid
+   or expired credentials answer `401 E_ARTIFACT_AUTH`, tenant mismatch `403`,
+   unknown ids `404`, and stored-content integrity failures `409
+   E_ARTIFACT_INTEGRITY`. No host filesystem path is returned.
 
 Canonical cross-repository wire schemas are available separately at
 `GET /v1/contracts/{name}`. They come byte-for-byte from the `fusion-contracts`

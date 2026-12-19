@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import logging
@@ -35,6 +36,7 @@ from .artifact import (
     wants_envelope,
     xlsx_preview_text,
 )
+from .artifact_blobs import ArtifactAccessError, ArtifactIntegrityError, verify_artifact_token, verify_signed_query
 from .deck_ast import (
     DIAGNOSTIC_CODES,
     LAYOUT_BUDGETS,
@@ -180,6 +182,21 @@ async def _handle_deck_access(_: Request, exc: DeckAccessError) -> JSONResponse:
     return JSONResponse(status_code=status, content={"code": exc.code, "message": str(exc)})
 
 
+@app.exception_handler(ArtifactAccessError)
+async def _handle_artifact_access(_: Request, exc: ArtifactAccessError) -> JSONResponse:
+    tenant_mismatch = exc.code == "E_ARTIFACT_TENANT_MISMATCH"
+    status = 403 if tenant_mismatch else 401
+    code = "E_ARTIFACT_AUTH" if tenant_mismatch else exc.code
+    log.info("artifact request rejected status=%d code=%s", status, exc.code)
+    return JSONResponse(status_code=status, content={"code": code, "message": str(exc)})
+
+
+@app.exception_handler(ArtifactIntegrityError)
+async def _handle_artifact_integrity(_: Request, exc: ArtifactIntegrityError) -> JSONResponse:
+    log.error("artifact integrity failure: %s", exc)
+    return JSONResponse(status_code=409, content={"code": "E_ARTIFACT_INTEGRITY", "message": str(exc)})
+
+
 @app.exception_handler(IdentityConfigurationError)
 async def _handle_identity_configuration(_: Request, exc: IdentityConfigurationError) -> JSONResponse:
     log.error("deck identity configuration invalid: %s", exc)
@@ -319,6 +336,9 @@ async def deck_preview_route(deck_id: str, request: Request) -> JSONResponse:
         pngs = await render_pages(artifact_path, out_dir, dpi)
         for i, src in enumerate(pngs, start=1):
             src.rename(out_dir / f"p{i:02d}.png")
+    out_dir.chmod(0o700)
+    for png in out_dir.glob("p*.png"):
+        png.chmod(0o600)
     render_ms = int((time.perf_counter() - started) * 1000)
     job_id = uuid.uuid4().hex[:12]
     renders = []
@@ -335,6 +355,13 @@ async def deck_preview_route(deck_id: str, request: Request) -> JSONResponse:
             "page_index": m["page_index"],
             "slide_id": m["slide_id"],
             "content_hash": m["content_hash"],
+            **deck_service.artifact_response_fields(
+                deck_service.register_artifact(
+                    deck_id, revision, "png", png,
+                    state["tenant_id"], state["owner_id"], dpi=dpi, page_index=m["page_index"],
+                ),
+                state["tenant_id"],
+            ),
             "image_uri": f"/v1/decks/{deck_id}/preview/r{revision}/dpi{dpi}/p{m['page_index']:02d}.png" if png.is_file() else None,
             "visual_telemetry": tel,
         })
@@ -348,6 +375,54 @@ async def deck_preview_route(deck_id: str, request: Request) -> JSONResponse:
         },
         headers={"X-Job-Id": job_id},
     )
+
+
+@app.get("/v1/decks/{deck_id}/preview/r{revision}/dpi{dpi}/p{page_index}.png")
+def deck_preview_blob(deck_id: str, revision: int, dpi: int, page_index: int, request: Request) -> Response:
+    state = deck_service._load_state_for(deck_id, authenticate(request.headers), "read_preview")
+    for descriptor in state.get("artifacts", {}).values():
+        if descriptor.get("kind") == "png" and descriptor.get("revision") == revision and descriptor.get("dpi") == dpi and descriptor.get("page_index") == page_index:
+            resolved, data = deck_service.read_blob(descriptor["artifact_id"], state["tenant_id"], authenticate(request.headers))
+            return Response(content=data, media_type=resolved["mime"], headers={
+                "Content-SHA256": hashlib.sha256(data).hexdigest(),
+                "X-Artifact-Deck-Id": deck_id,
+                "X-Artifact-Revision": str(revision),
+                "Cache-Control": "private, no-store",
+            })
+    raise DeckNotFoundError("preview artifact not found")
+
+
+@app.get("/v1/artifacts/{artifact_id}")
+def artifact_blob(artifact_id: str, request: Request) -> Response:
+    tenant_id = request.query_params.get("tenant_id", "")
+    authorization = request.headers.get("Authorization", "")
+    if authorization.startswith("Bearer "):
+        token = authorization.removeprefix("Bearer ").strip()
+        if not tenant_id:
+            try:
+                encoded = token.split(".", 1)[0]
+                claims = json.loads(base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)))
+                tenant_id = claims["tenant_id"]
+                if not isinstance(tenant_id, str):
+                    raise ValueError("tenant claim type")
+            except (ValueError, KeyError, TypeError, UnicodeError, json.JSONDecodeError) as error:
+                raise ArtifactAccessError("invalid artifact token") from error
+        verify_artifact_token(token, artifact_id, tenant_id)
+    else:
+        raw_expires = request.query_params.get("expires", "")
+        try:
+            expires = int(raw_expires)
+        except (TypeError, ValueError) as error:
+            raise ArtifactAccessError("invalid artifact expiry") from error
+        verify_signed_query(artifact_id, tenant_id, expires, request.query_params.get("signature", ""))
+    caller = authenticate(request.headers) if "X-Fusion-Caller" in request.headers or "x-fusion-caller" in request.headers else None
+    descriptor, data = deck_service.read_blob(artifact_id, tenant_id, caller)
+    return Response(content=data, media_type=descriptor["mime"], headers={
+        "Content-SHA256": hashlib.sha256(data).hexdigest(),
+        "X-Artifact-Deck-Id": descriptor["deck_id"],
+        "X-Artifact-Revision": str(descriptor["revision"]),
+        "Cache-Control": "private, no-store",
+    })
 
 
 @app.get("/v1/decks/{deck_id}/artifact")

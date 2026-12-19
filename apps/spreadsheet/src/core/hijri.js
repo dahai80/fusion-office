@@ -63,14 +63,19 @@ function monthNames(locale, umalqura) {
       // leap cycle; no Intl calendar arithmetic enters displayed date fields.
       return Array.from({ length: 12 }, (_, m) => formatter.formatToParts(new Date(EPOCH + (Math.ceil(29.5 * m) + 14) * DAY_MS)).find(p => p.type === 'month').value);
     };
-    long = language === 'ca' ? CA_MONTHS : labels('long');
+    // Excel uses Hebrew maqaf in these month names; newer ICU releases emit
+    // an ASCII hyphen instead. Preserve Excel's locale vocabulary.
+    const excelLabels = width => language === 'he'
+      ? labels(width).map(name => name.replace(/(?<=[א-ת])-(?=[א-ת])/g, '־'))
+      : labels(width);
+    long = language === 'ca' ? CA_MONTHS : excelLabels('long');
     if (traditionalChinese) long = long.map(name => name.replace(/ (I{1,2})$/, '$1'));
     if (language === 'bn') long = long.map((name, m) => m === 0 ? 'মহররম' : name);
     if (language === 'tr' && !umalqura) long = long.map((name, m) => m === 2 ? 'Rebiyülevvel' : m === 3 ? 'Rebiyülahir' : name);
     if (DEFAULT_SHORT_LANGUAGES.has(language) || traditionalChinese) short = DEFAULT_SHORT_MONTHS;
     else if (['sv', 'fi', 'bn'].includes(language) || (!umalqura && ['tr', 'id'].includes(language))) short = long;
     else {
-      short = labels('short');
+      short = excelLabels('short');
       if (language === 'pl') short = short.map((name, m) => [0, 1, 2, 3, 8].includes(m) ? DEFAULT_SHORT_MONTHS[m] : name);
       if (language === 'hu') short = short.map((name, m) => m === 2 ? 'Rébi I' : m === 3 ? 'Rébi II' : name);
     }
