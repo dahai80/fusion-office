@@ -62,6 +62,9 @@ ssh <host> 'sudo mkdir -p /etc/fusion-office && \
 # Put this in /etc/systemd/system/fusion-office-api.service.d/identity.conf:
 # [Service]
 # EnvironmentFile=/etc/fusion-office/identity-hmac-key
+# The same key signs both X-Fusion-Caller and the 300-second deck artifact blob
+# URLs. Keep the EnvironmentFile root-readable only; never copy it to browser
+# configuration, application bundles, logs, or DEPLOY_ID.
 
 # 4. stamp the deployed SHA (mandatory, not optional)
 printf "$(git rev-parse --short HEAD)" > /tmp/DEPLOY_ID

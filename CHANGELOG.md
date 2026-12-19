@@ -29,6 +29,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   quarantined. Denials emit caller/deck/operation/timestamp audit logs. (#143)
 - Startup now requires `FUSION_OFFICE_IDENTITY_HMAC_KEY` with at least 32
   bytes, sourced from the environment or gitignored service `.env.local`.
+- Compile, patch and HTTP/MCP preview responses now expose opaque artifact ids
+  and five-minute signed HTTP blob URLs, never host filesystem paths.
+  `GET /v1/artifacts/{id}` supports signed query or Bearer credentials, exact
+  MIME/integrity/revision headers, tenant-bound authorization and no-store
+  caching. Verified downloads retry one digest mismatch; tampering answers
+  `409 E_ARTIFACT_INTEGRITY`. Compatibility URI aliases remain. (#142)
 
 ### Fixed
 - Increased LibreOffice preview conversion timeout from 10 to 60 seconds by

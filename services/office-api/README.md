@@ -212,6 +212,30 @@ deck id, operation, integer timestamp, and reason without logging tokens or
 document content. Upstream shell integration is tracked in
 [dahai80/fusion-site#258](https://github.com/dahai80/fusion-site/issues/258).
 
+## Signed deck artifact blobs
+
+Compile and patch responses expose `pptx_artifact_id`, `pptx_url`, `sha256` and
+`size_bytes`; HTTP and MCP previews expose `png_artifact_id`, `png_url`,
+`sha256` and `size_bytes`. Existing `pptx_uri` and `image_uri` fields remain
+compatibility aliases. The new ids are opaque and responses never expose host
+filesystem paths.
+
+`GET /v1/artifacts/{artifact_id}` accepts the signed query parameters in the
+returned URL (default lifetime 300 seconds) or `Authorization: Bearer <token>`.
+A supplied `X-Fusion-Caller` must match the signed tenant and pass current
+owner/ACL/admin authorization. The response has the artifact MIME,
+`Content-SHA256`, `X-Artifact-Deck-Id`, `X-Artifact-Revision`, and
+`Cache-Control: private, no-store`. Consumers must verify the downloaded bytes;
+`office_api.artifact_blobs.download_verified` retries one digest mismatch then
+raises `ArtifactIntegrityError`. Invalid/expired credentials are `401`,
+tenant mismatch `403`, unknown artifacts `404`, and storage digest mismatch
+`409 E_ARTIFACT_INTEGRITY`.
+
+The shared HMAC key must reach the service through systemd's protected
+`EnvironmentFile` as documented in `docs/deploy.md`. Migration of fusion-site's
+VisualQA consumers to these fields must be completed in the upstream site
+repository; it cannot be wired from this checkout.
+
 ## Run
 
 ```bash
