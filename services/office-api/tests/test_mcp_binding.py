@@ -1,5 +1,8 @@
 # MCP binding tests (spec mcp section): 5 tools, structured 409 payload.
 import asyncio
+import hashlib
+import json
+import re
 import struct
 import tempfile
 import zlib
@@ -49,6 +52,7 @@ def _minimal_png(width=1, height=1, rgb=(30, 30, 50)) -> bytes:
 
 @pytest.fixture
 def mcp(monkeypatch):
+    monkeypatch.setenv("FUSION_OFFICE_IDENTITY_HMAC_KEY", TEST_SECRET)
     monkeypatch.setattr("office_api.mcp_binding._caller", lambda: CallerContext("tenant-a", "user-a"))
     with tempfile.TemporaryDirectory() as td:
         yield build_mcp_server(DeckCompilerService(Path(td)))
@@ -207,7 +211,12 @@ def test_render_preview_uses_returned_png_paths(mcp, tmp_path) -> None:
                 assert result["deck_id"] == deck_id
                 assert len(result["renders"]) == 1
                 assert result["renders"][0]["page_index"] == 1
-                assert "p01.png" in result["renders"][0]["image_uri"]
+                rendered = result["renders"][0]
+                assert re.fullmatch(r"[a-f0-9]{32}", rendered["png_artifact_id"])
+                assert rendered["png_url"].startswith(f"/v1/artifacts/{rendered['png_artifact_id']}?")
+                assert rendered["sha256"] == hashlib.sha256(_minimal_png()).hexdigest()
+                assert rendered["image_uri"] == f"/v1/decks/{deck_id}/preview/r1/dpi96/p01.png"
+                assert str(tmp_path) not in json.dumps(result)
             return result
     result = _run(go())
     assert result["renders"][0]["visual_telemetry"] == {"ok": True}

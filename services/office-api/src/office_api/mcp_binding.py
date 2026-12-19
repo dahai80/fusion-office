@@ -62,6 +62,9 @@ def build_mcp_server(service: DeckCompilerService) -> FastMCP:
             # broke the rename glob (issue #133).
             for i, src in enumerate(pngs, start=1):
                 src.rename(out_dir / f"p{i:02d}.png")
+        out_dir.chmod(0o700)
+        for png in out_dir.glob("p*.png"):
+            png.chmod(0o600)
         render_ms = int((time.perf_counter() - started) * 1000)
         renders = []
         for m in manifest["slides"]:
@@ -71,8 +74,14 @@ def build_mcp_server(service: DeckCompilerService) -> FastMCP:
             with png.open("rb") as fh:
                 tel = compute_visual_telemetry(fh.read(), bg_rgb,
                     full_bleed=m["layout"] in FULL_BLEED_LAYOUTS)
+            descriptor = service.register_artifact(
+                deck_id, state["revision"], "png", png,
+                state["tenant_id"], state["owner_id"], dpi=dpi, page_index=m["page_index"],
+            )
             renders.append({"page_index": m["page_index"], "slide_id": m["slide_id"],
-                            "image_uri": str(png), "visual_telemetry": tel})
+                            **service.artifact_response_fields(descriptor, state["tenant_id"]),
+                            "image_uri": f"/v1/decks/{deck_id}/preview/r{state['revision']}/dpi{dpi}/p{m['page_index']:02d}.png",
+                            "visual_telemetry": tel})
         log.info("mcp preview job_id=%s: %d pages %d ms", job_id, len(renders), render_ms)
         return {"deck_id": deck_id, "revision": state["revision"], "cache_hits": cache_hits,
                 "render_ms": render_ms, "width_px": int(12.8 * dpi), "renders": renders}
