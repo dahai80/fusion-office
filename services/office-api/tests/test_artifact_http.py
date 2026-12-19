@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from office_api import main
-from office_api.artifact_blobs import create_artifact_token, signed_artifact_query
+from office_api.artifact_blobs import ArtifactAccessError, create_artifact_token, signed_artifact_query
 from office_api.identity import caller_headers
 
 TEST_SECRET = "test-secret-32-byte-minimum-value"
@@ -144,6 +144,63 @@ def test_contradictory_caller_tenant_is_403(client) -> None:
     created = _create(client)
     response = client.get(created["artifact"]["pptx_url"], headers=_headers(tenant="tenant-b"))
     assert response.status_code == 403
+
+
+def test_missing_artifact_credentials_are_401(client) -> None:
+    created = _create(client)
+    response = client.get(f"/v1/artifacts/{created['artifact']['pptx_artifact_id']}")
+    assert response.status_code == 401
+    assert response.json()["code"] == "E_ARTIFACT_AUTH"
+
+
+def test_artifact_auth_error_uses_explicit_status() -> None:
+    import asyncio
+    result = asyncio.run(main._handle_artifact_access(None, ArtifactAccessError("invalid artifact tenant")))
+    assert result.status_code == 401
+
+
+def test_legacy_preview_uri_downloads_png(client, monkeypatch) -> None:
+    created = _create(client)
+    import io
+    from PIL import Image
+    buffer = io.BytesIO()
+    Image.new("RGB", (16, 16), (240, 240, 240)).save(buffer, format="PNG")
+    png_bytes = buffer.getvalue()
+
+    async def fake_render(_path: Path, out_dir: Path, _dpi: int):
+        out_dir.mkdir(parents=True)
+        source = out_dir / "source-1.png"
+        source.write_bytes(png_bytes)
+        return [source]
+
+    monkeypatch.setattr(main, "render_pages", fake_render)
+    preview = client.post(f"/v1/decks/{created['deck_id']}/preview", headers=_headers(), json={"slide_ids": ["s1"], "dpi": 150})
+    rendered = preview.json()["renders"][0]
+    response = client.get(rendered["image_uri"], headers=_headers())
+    assert response.status_code == 200
+    assert response.content == png_bytes
+    assert response.headers["Content-SHA256"] == hashlib.sha256(png_bytes).hexdigest()
+
+
+def test_cached_preview_reuses_artifact_descriptor(client, monkeypatch) -> None:
+    created = _create(client)
+    import io
+    from PIL import Image
+    buffer = io.BytesIO()
+    Image.new("RGB", (16, 16), (240, 240, 240)).save(buffer, format="PNG")
+
+    async def fake_render(_path: Path, out_dir: Path, _dpi: int):
+        out_dir.mkdir(parents=True)
+        source = out_dir / "source-1.png"
+        source.write_bytes(buffer.getvalue())
+        return [source]
+
+    monkeypatch.setattr(main, "render_pages", fake_render)
+    first = client.post(f"/v1/decks/{created['deck_id']}/preview", headers=_headers(), json={"slide_ids": ["s1"], "dpi": 150}).json()
+    second = client.post(f"/v1/decks/{created['deck_id']}/preview", headers=_headers(), json={"slide_ids": ["s1"], "dpi": 150}).json()
+    assert second["cache_hits"] == 1
+    assert second["renders"][0]["png_artifact_id"] == first["renders"][0]["png_artifact_id"]
+    assert len(main.deck_service._load_state(created["deck_id"])["artifacts"]) == 2
 
 
 def test_preview_returns_signed_png_blob(client, monkeypatch, tmp_path) -> None:

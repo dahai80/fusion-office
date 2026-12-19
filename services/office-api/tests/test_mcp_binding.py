@@ -12,6 +12,7 @@ from unittest.mock import AsyncMock, patch
 import pytest
 from fastmcp import Client
 from fastmcp.client.transports import StreamableHttpTransport
+from fastapi.testclient import TestClient
 from httpx import ASGITransport, AsyncClient
 
 from office_api.deck_service import DeckCompilerService
@@ -55,7 +56,8 @@ def mcp(monkeypatch):
     monkeypatch.setenv("FUSION_OFFICE_IDENTITY_HMAC_KEY", TEST_SECRET)
     monkeypatch.setattr("office_api.mcp_binding._caller", lambda: CallerContext("tenant-a", "user-a"))
     with tempfile.TemporaryDirectory() as td:
-        yield build_mcp_server(DeckCompilerService(Path(td)))
+        service = DeckCompilerService(Path(td))
+        yield build_mcp_server(service), service
 
 
 def _run(coro):
@@ -63,8 +65,10 @@ def _run(coro):
 
 
 def test_five_tools_registered(mcp) -> None:
+    server, _ = mcp
+
     async def go():
-        async with Client(mcp) as c:
+        async with Client(server) as c:
             return [t.name for t in await c.list_tools()]
     names = _run(go())
     assert names == ["office_get_deck_schema", "office_compile_deck",
@@ -72,17 +76,20 @@ def test_five_tools_registered(mcp) -> None:
 
 
 def test_schema_tool_returns_budgets(mcp) -> None:
+    server, _ = mcp
+
     async def go():
-        async with Client(mcp) as c:
+        async with Client(server) as c:
             return (await c.call_tool("office_get_deck_schema", {"job_id": "j1"})).data
     data = _run(go())
     assert "kpi_grid" in data["layout_budgets"]
 
 
 def test_http_transport_enforces_cross_tenant_identity(mcp, monkeypatch) -> None:
+    server, _ = mcp
     monkeypatch.undo()
     monkeypatch.setenv("FUSION_OFFICE_IDENTITY_HMAC_KEY", TEST_SECRET)
-    http_app = mcp.http_app(path="/", transport="streamable-http")
+    http_app = server.http_app(path="/", transport="streamable-http")
 
     def factory(**kwargs):
         kwargs["transport"] = ASGITransport(app=http_app)
@@ -115,8 +122,10 @@ def test_http_transport_enforces_cross_tenant_identity(mcp, monkeypatch) -> None
 
 
 def test_compile_and_manifest_roundtrip(mcp) -> None:
+    server, _ = mcp
+
     async def go():
-        async with Client(mcp) as c:
+        async with Client(server) as c:
             compiled = (await c.call_tool("office_compile_deck",
                 {"job_id": "j2", "ast": _matrix_ast()})).data
             manifest = (await c.call_tool("office_get_manifest",
@@ -128,8 +137,10 @@ def test_compile_and_manifest_roundtrip(mcp) -> None:
 
 
 def test_patch_revision_mismatch_structured_409(mcp) -> None:
+    server, _ = mcp
+
     async def go():
-        async with Client(mcp) as c:
+        async with Client(server) as c:
             compiled = (await c.call_tool("office_compile_deck",
                 {"job_id": "j4", "ast": _matrix_ast()})).data
             return (await c.call_tool("office_patch_slide",
@@ -155,8 +166,10 @@ def test_compile_with_tokens_override(mcp) -> None:
     }
     ast = _matrix_ast()
     ast["theme"] = {"theme_id": "tech_dark", "tokens_override": fusion_tokens}
+    server, _ = mcp
+
     async def go():
-        async with Client(mcp) as c:
+        async with Client(server) as c:
             return (await c.call_tool("office_compile_deck",
                 {"job_id": "j20", "ast": ast})).data
     compiled = _run(go())
@@ -183,14 +196,16 @@ def test_compile_with_tokens_override(mcp) -> None:
         assert bg.type is not None  # background is set
 
 
-def test_render_preview_uses_returned_png_paths(mcp, tmp_path) -> None:
+def test_render_preview_uses_returned_png_paths(mcp, tmp_path, monkeypatch) -> None:
+    server, service = mcp
+
     # Issue #133: the old code constructed "{deck_id}-{i:02d}.png" but
     # render_pages (pdftoppm) actually produces "{deck_id}_r{rev}-{i}.png"
     # (revision in stem, page number NOT zero-padded). The constructed-name
     # glob never matched, so no p01.png was created and telemetry crashed
     # with FileNotFoundError. Fix: use the returned list, same as HTTP route.
     async def go():
-        async with Client(mcp) as c:
+        async with Client(server) as c:
             compiled = (await c.call_tool("office_compile_deck",
                 {"job_id": "j10", "ast": _matrix_ast()})).data
             deck_id = compiled["deck_id"]
@@ -220,4 +235,11 @@ def test_render_preview_uses_returned_png_paths(mcp, tmp_path) -> None:
             return result
     result = _run(go())
     assert result["renders"][0]["visual_telemetry"] == {"ok": True}
+    from office_api import main
+    monkeypatch.setattr(main, "deck_service", service)
+    image_uri = result["renders"][0]["image_uri"]
+    response = TestClient(main.app).get(image_uri, headers=caller_headers(TEST_SECRET, "tenant-a", "user-a"))
+    assert response.status_code == 200
+    assert response.content == _minimal_png()
+    assert response.headers["Content-SHA256"] == hashlib.sha256(_minimal_png()).hexdigest()
 

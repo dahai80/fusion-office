@@ -184,9 +184,11 @@ async def _handle_deck_access(_: Request, exc: DeckAccessError) -> JSONResponse:
 
 @app.exception_handler(ArtifactAccessError)
 async def _handle_artifact_access(_: Request, exc: ArtifactAccessError) -> JSONResponse:
-    status = 403 if "tenant" in str(exc) else 401
+    tenant_mismatch = exc.code == "E_ARTIFACT_TENANT_MISMATCH"
+    status = 403 if tenant_mismatch else 401
+    code = "E_ARTIFACT_AUTH" if tenant_mismatch else exc.code
     log.info("artifact request rejected status=%d code=%s", status, exc.code)
-    return JSONResponse(status_code=status, content={"code": exc.code, "message": str(exc)})
+    return JSONResponse(status_code=status, content={"code": code, "message": str(exc)})
 
 
 @app.exception_handler(ArtifactIntegrityError)
@@ -373,6 +375,21 @@ async def deck_preview_route(deck_id: str, request: Request) -> JSONResponse:
         },
         headers={"X-Job-Id": job_id},
     )
+
+
+@app.get("/v1/decks/{deck_id}/preview/r{revision}/dpi{dpi}/p{page_index}.png")
+def deck_preview_blob(deck_id: str, revision: int, dpi: int, page_index: int, request: Request) -> Response:
+    state = deck_service._load_state_for(deck_id, authenticate(request.headers), "read_preview")
+    for descriptor in state.get("artifacts", {}).values():
+        if descriptor.get("kind") == "png" and descriptor.get("revision") == revision and descriptor.get("dpi") == dpi and descriptor.get("page_index") == page_index:
+            resolved, data = deck_service.read_blob(descriptor["artifact_id"], state["tenant_id"], authenticate(request.headers))
+            return Response(content=data, media_type=resolved["mime"], headers={
+                "Content-SHA256": hashlib.sha256(data).hexdigest(),
+                "X-Artifact-Deck-Id": deck_id,
+                "X-Artifact-Revision": str(revision),
+                "Cache-Control": "private, no-store",
+            })
+    raise DeckNotFoundError("preview artifact not found")
 
 
 @app.get("/v1/artifacts/{artifact_id}")
