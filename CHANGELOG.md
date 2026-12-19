@@ -19,7 +19,7 @@ source_of_truth:
 All notable changes to fusion-office are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.1.59] - 2026-12-19
 
 ### Security
 - Bound deck records to tenant and owner identity on creation. All stateful deck
