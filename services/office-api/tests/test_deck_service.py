@@ -232,6 +232,46 @@ def test_concurrent_artifact_registration_preserves_every_descriptor(svc, monkey
     assert {descriptor["artifact_id"] for descriptor in descriptors} <= set(state["artifacts"])
 
 
+def test_read_blob_waits_for_same_deck_state_write(svc, monkeypatch) -> None:
+    created = svc.compile_deck(_deck([_matrix_slide()]), caller=_caller())
+    deck_id = created["deck_id"]
+    artifact_id = created["artifact"]["pptx_artifact_id"]
+    source = svc.workspace / deck_id / f"{deck_id}_r1.pptx"
+    partial_written = threading.Event()
+    finish_write = threading.Event()
+    save_state = svc._save_state
+
+    def paused_save(requested_deck_id, state):
+        (svc.workspace / requested_deck_id / "state.json").write_text('{"revision":')
+        partial_written.set()
+        if not finish_write.wait(timeout=5):
+            raise TimeoutError("test did not release state writer")
+        save_state(requested_deck_id, state)
+
+    monkeypatch.setattr(svc, "_save_state", paused_save)
+    registration_error = []
+    read_result = []
+
+    def register():
+        try:
+            svc.register_artifact(deck_id, 1, "png", source, "tenant-a", "user-a")
+        except Exception as error:
+            registration_error.append(error)
+
+    writer = threading.Thread(target=register)
+    writer.start()
+    assert partial_written.wait(timeout=5)
+    reader = threading.Thread(target=lambda: read_result.append(svc.read_blob(artifact_id, "tenant-a")))
+    reader.start()
+    finish_write.set()
+    writer.join(timeout=10)
+    reader.join(timeout=10)
+    assert not writer.is_alive()
+    assert not reader.is_alive()
+    assert not registration_error
+    assert read_result[0][0]["artifact_id"] == artifact_id
+
+
 def test_quarantined_artifact_is_denied_even_for_admin(svc) -> None:
     created = svc.compile_deck(_deck([_matrix_slide()]), caller=_caller())
     state_path = svc.workspace / created["deck_id"] / "state.json"

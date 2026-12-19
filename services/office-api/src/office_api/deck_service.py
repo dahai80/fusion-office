@@ -10,6 +10,8 @@ import re
 import threading
 import time
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from .artifact_blobs import ArtifactAccessError, ArtifactIntegrityError, signed_artifact_query
@@ -77,30 +79,33 @@ class DeckCompilerService:
         state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
         state_path.chmod(0o600)
 
-    def _find_artifact(self, artifact_id: str, tenant_id: str) -> tuple[dict, dict]:
+    @contextmanager
+    def _find_artifact(self, artifact_id: str, tenant_id: str) -> Iterator[tuple[dict, dict]]:
         if not re.fullmatch(r"[a-f0-9]{32}", artifact_id):
             raise DeckNotFoundError("artifact not found")
         for deck_dir in self.workspace.glob("dk_*"):
             if not re.fullmatch(r"dk_[a-f0-9]{10}", deck_dir.name):
                 continue
-            state_path = deck_dir / "state.json"
-            if not state_path.is_file():
-                continue
-            try:
-                state = json.loads(state_path.read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                log.warning("artifact lookup skipped invalid deck state %s", deck_dir.name)
-                continue
-            descriptor = state.get("artifacts", {}).get(artifact_id)
-            if descriptor is None:
-                continue
-            if descriptor.get("tenant_id") != tenant_id:
-                log.warning("artifact access denied artifact_id=%s caller_tenant=%s reason=tenant_mismatch ts=%d", artifact_id, tenant_id, int(time.time()))
-                raise ArtifactAccessError("artifact tenant mismatch")
-            if descriptor.get("deck_id") != deck_dir.name or descriptor.get("revision") is None or descriptor.get("kind") not in {"pptx", "png"}:
-                log.error("artifact descriptor invalid artifact_id=%s deck_id=%s", artifact_id, deck_dir.name)
-                raise ArtifactIntegrityError("artifact descriptor binding mismatch")
-            return state, descriptor
+            with self._lock_for(deck_dir.name):
+                state_path = deck_dir / "state.json"
+                if not state_path.is_file():
+                    continue
+                try:
+                    state = json.loads(state_path.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    log.warning("artifact lookup skipped invalid deck state %s", deck_dir.name)
+                    continue
+                descriptor = state.get("artifacts", {}).get(artifact_id)
+                if descriptor is None:
+                    continue
+                if descriptor.get("tenant_id") != tenant_id:
+                    log.warning("artifact access denied artifact_id=%s caller_tenant=%s reason=tenant_mismatch ts=%d", artifact_id, tenant_id, int(time.time()))
+                    raise ArtifactAccessError("artifact tenant mismatch")
+                if descriptor.get("deck_id") != deck_dir.name or descriptor.get("revision") is None or descriptor.get("kind") not in {"pptx", "png"}:
+                    log.error("artifact descriptor invalid artifact_id=%s deck_id=%s", artifact_id, deck_dir.name)
+                    raise ArtifactIntegrityError("artifact descriptor binding mismatch")
+                yield state, descriptor
+                return
         raise DeckNotFoundError("artifact not found")
 
     def register_artifact(self, deck_id: str, revision: int, kind: str, path: Path, tenant_id: str, owner_id: str, dpi: int | None = None, page_index: int | None = None) -> dict:
@@ -152,29 +157,29 @@ class DeckCompilerService:
         }
 
     def read_blob(self, artifact_id: str, tenant_id: str, caller: CallerContext | None = None) -> tuple[dict, bytes]:
-        state, descriptor = self._find_artifact(artifact_id, tenant_id)
-        deck_id = descriptor["deck_id"]
-        if caller is not None:
-            if caller.tenant_id != tenant_id:
-                log.warning("artifact caller tenant mismatch artifact_id=%s caller_tenant=%s signed_tenant=%s ts=%d", artifact_id, caller.tenant_id, tenant_id, int(time.time()))
-                raise ArtifactAccessError("artifact caller tenant mismatch")
-            self._authorize(deck_id, state, caller, "read_blob")
-        elif not state.get("tenant_id") or not state.get("owner_id"):
-            self._deny(deck_id, CallerContext(tenant_id, "signed-url"), "read_blob", "quarantined")
-        deck_dir = self._deck_dir(deck_id, create=False).resolve()
-        path = self.workspace / descriptor["path"]
-        try:
-            path.resolve().relative_to(deck_dir)
-        except ValueError as error:
-            log.error("artifact path escaped deck artifact_id=%s deck_id=%s", artifact_id, deck_id)
-            raise ArtifactIntegrityError("artifact path escapes deck workspace") from error
-        if path.is_symlink() or not path.is_file():
-            raise DeckNotFoundError("artifact blob not found")
-        data = path.read_bytes()
-        if not hashlib.sha256(data).hexdigest() == descriptor["sha256"] or len(data) != descriptor["size_bytes"]:
-            log.error("artifact storage digest mismatch artifact_id=%s deck_id=%s", artifact_id, deck_id)
-            raise ArtifactIntegrityError("artifact storage digest mismatch")
-        return descriptor, data
+        with self._find_artifact(artifact_id, tenant_id) as (state, descriptor):
+            deck_id = descriptor["deck_id"]
+            if caller is not None:
+                if caller.tenant_id != tenant_id:
+                    log.warning("artifact caller tenant mismatch artifact_id=%s caller_tenant=%s signed_tenant=%s ts=%d", artifact_id, caller.tenant_id, tenant_id, int(time.time()))
+                    raise ArtifactAccessError("artifact caller tenant mismatch")
+                self._authorize(deck_id, state, caller, "read_blob")
+            elif not state.get("tenant_id") or not state.get("owner_id"):
+                self._deny(deck_id, CallerContext(tenant_id, "signed-url"), "read_blob", "quarantined")
+            deck_dir = self._deck_dir(deck_id, create=False).resolve()
+            path = self.workspace / descriptor["path"]
+            try:
+                path.resolve().relative_to(deck_dir)
+            except ValueError as error:
+                log.error("artifact path escaped deck artifact_id=%s deck_id=%s", artifact_id, deck_id)
+                raise ArtifactIntegrityError("artifact path escapes deck workspace") from error
+            if path.is_symlink() or not path.is_file():
+                raise DeckNotFoundError("artifact blob not found")
+            data = path.read_bytes()
+            if not hashlib.sha256(data).hexdigest() == descriptor["sha256"] or len(data) != descriptor["size_bytes"]:
+                log.error("artifact storage digest mismatch artifact_id=%s deck_id=%s", artifact_id, deck_id)
+                raise ArtifactIntegrityError("artifact storage digest mismatch")
+            return descriptor, data
 
     def _authorize(self, deck_id: str, state: dict, caller: CallerContext, operation: str) -> None:
         if not state.get("tenant_id") or not state.get("owner_id"):
