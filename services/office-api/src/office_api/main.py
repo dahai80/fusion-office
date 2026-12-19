@@ -386,6 +386,8 @@ def artifact_blob(artifact_id: str, request: Request) -> Response:
                 encoded = token.split(".", 1)[0]
                 claims = json.loads(base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4)))
                 tenant_id = claims["tenant_id"]
+                if not isinstance(tenant_id, str):
+                    raise ValueError("tenant claim type")
             except (ValueError, KeyError, TypeError, UnicodeError, json.JSONDecodeError) as error:
                 raise ArtifactAccessError("invalid artifact token") from error
         verify_artifact_token(token, artifact_id, tenant_id)

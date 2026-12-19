@@ -4,6 +4,8 @@
 import json
 import re
 
+import threading
+
 import pytest
 
 from office_api.artifact_blobs import ArtifactAccessError, ArtifactIntegrityError, signed_artifact_query, verify_signed_query
@@ -199,6 +201,35 @@ def test_caller_must_match_signed_tenant_and_deck_acl(svc) -> None:
     admin = CallerContext("tenant-a", "admin", "admin")
     descriptor, _ = svc.read_blob(artifact_id, "tenant-a", admin)
     assert descriptor["owner_id"] == "user-a"
+
+
+def test_concurrent_artifact_registration_preserves_every_descriptor(svc, monkeypatch) -> None:
+    created = svc.compile_deck(_deck([_matrix_slide()]), caller=_caller())
+    deck_id = created["deck_id"]
+    source = svc.workspace / deck_id / f"{deck_id}_r1.pptx"
+    barrier = threading.Barrier(2)
+    save_state = svc._save_state
+
+    def synchronized_save(requested_deck_id, state):
+        try:
+            barrier.wait(timeout=1)
+        except threading.BrokenBarrierError:
+            pass
+        save_state(requested_deck_id, state)
+
+    monkeypatch.setattr(svc, "_save_state", synchronized_save)
+    descriptors = []
+    def register():
+        descriptors.append(svc.register_artifact(deck_id, 1, "png", source, "tenant-a", "user-a"))
+
+    threads = [threading.Thread(target=register) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(timeout=10)
+    assert not any(thread.is_alive() for thread in threads)
+    state = json.loads((svc.workspace / deck_id / "state.json").read_text())
+    assert {descriptor["artifact_id"] for descriptor in descriptors} <= set(state["artifacts"])
 
 
 def test_quarantined_artifact_is_denied_even_for_admin(svc) -> None:

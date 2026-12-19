@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import json
 import re
@@ -97,6 +98,30 @@ def test_cross_tenant_credentials_are_403(client) -> None:
     response = client.get(f"/v1/artifacts/{artifact_id}", params=signed_artifact_query(artifact_id, "tenant-b"))
     assert response.status_code == 403
     assert response.json()["code"] == "E_ARTIFACT_AUTH"
+
+
+@pytest.mark.parametrize("token", [
+    "",
+    "invalid",
+    "W30.sig",
+    base64.urlsafe_b64encode(b"null").decode("ascii").rstrip("=") + ".sig",
+    base64.urlsafe_b64encode(b'{"tenant_id":null}').decode("ascii").rstrip("=") + ".sig",
+])
+def test_malformed_bearer_is_controlled_401(client, token) -> None:
+    response = client.get(f"/v1/artifacts/{'f' * 32}", headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 401
+    assert response.json()["code"] == "E_ARTIFACT_AUTH"
+
+
+def test_missing_artifact_is_404(client) -> None:
+    created = _create(client)
+    artifact_id = created["artifact"]["pptx_artifact_id"]
+    state_path = Path(main.deck_service.workspace) / created["deck_id"] / "state.json"
+    descriptor = json.loads(state_path.read_text())["artifacts"][artifact_id]
+    (Path(main.deck_service.workspace) / descriptor["path"]).unlink()
+    response = client.get(created["artifact"]["pptx_url"])
+    assert response.status_code == 404
+    assert str(main.deck_service.workspace) not in response.text
 
 
 def test_unknown_artifact_is_404(client) -> None:

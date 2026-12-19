@@ -62,7 +62,7 @@ class DeckCompilerService:
     def _lock_for(self, deck_id: str) -> threading.Lock:
         lock = self._locks.get(deck_id)
         if lock is None:
-            lock = threading.Lock()
+            lock = threading.RLock()
             self._locks[deck_id] = lock
         return lock
 
@@ -131,9 +131,10 @@ class DeckCompilerService:
             descriptor["dpi"] = dpi
         if page_index is not None:
             descriptor["page_index"] = page_index
-        state = self._load_state(deck_id)
-        state.setdefault("artifacts", {})[descriptor["artifact_id"]] = descriptor
-        self._save_state(deck_id, state)
+        with self._lock_for(deck_id):
+            state = self._load_state(deck_id)
+            state.setdefault("artifacts", {})[descriptor["artifact_id"]] = descriptor
+            self._save_state(deck_id, state)
         log.info("registered artifact %s deck=%s revision=%d kind=%s bytes=%d", descriptor["artifact_id"], deck_id, revision, kind, len(data))
         return descriptor
 
