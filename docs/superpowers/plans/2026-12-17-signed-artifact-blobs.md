@@ -1,3 +1,19 @@
+---
+doc_id: fusion-office/guide
+product: fusion-office
+class: app
+entry: developer
+doc_type: guide
+title: { zh: "签名制品 Blob 实施计划", en: "Signed Artifact Blobs Implementation Plan" }
+audience: maintainer
+status: draft
+version: 0.1.0
+updated: 2026-12-17
+owner: "@dahai"
+source_of_truth:
+  - docs/superpowers/plans/2026-12-17-signed-artifact-blobs.md
+---
+
 # Signed Artifact Blobs Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

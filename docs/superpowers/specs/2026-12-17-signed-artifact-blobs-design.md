@@ -1,3 +1,19 @@
+---
+doc_id: fusion-office/guide
+product: fusion-office
+class: app
+entry: developer
+doc_type: guide
+title: { zh: "签名制品 Blob 设计", en: "Signed Artifact Blob Design" }
+audience: maintainer
+status: draft
+version: 0.1.0
+updated: 2026-12-17
+owner: "@dahai"
+source_of_truth:
+  - docs/superpowers/specs/2026-12-17-signed-artifact-blobs-design.md
+---
+
 # Signed Artifact Blob Design
 
 Date: 2026-12-17
