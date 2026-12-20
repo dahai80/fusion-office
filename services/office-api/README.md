@@ -269,7 +269,20 @@ Environment (resolved through `fusion_core.config`, per `architecture/config-con
 - `FUSION_OFFICE_API_MAX_BYTES` (default `104857600`)
 - `FUSION_OFFICE_API_LOG_LEVEL` (default `INFO`)
 - `FUSION_OFFICE_API_RENDER_TIMEOUT_S` (default `60`; per-process LibreOffice and pdftoppm cap, raised from 10 seconds because fresh macOS font profiles exceeded that bound)
+- `FUSION_OFFICE_API_RENDER_MEMORY_FLOOR_BYTES` (default `1073741824`; previews queue while free memory sits below the floor and fail loud after the render timeout)
 - `FUSION_OFFICE_IDENTITY_HMAC_KEY` (required for startup; random secret of at least 32 bytes)
+
+Preview rendering is hardened (issue #144): the throwaway LibreOffice profile
+starts with macro execution disabled (`DisableMacrosExecution`), the uploaded
+deck is sanitized before rendering — `Basic/`, `Scripts/`, and
+`vbaProject.bin` parts stripped, external `http(s)/file/ftp` relationships
+removed so the renderer cannot fetch remote content — soffice runs with
+`--norestore --nolockcheck --nofirststartwizard`, on Linux inside a user+net
+namespace via `unshare` when the host supports it (fail-soft to
+sanitization-only otherwise), and both soffice and pdftoppm run in their own
+process group so a timeout SIGKILLs the whole tree with no zombies. Each
+concurrent render still gets its own `UserInstallation` profile, removed
+afterwards.
 
 The service binds to the loopback interface only. It makes no outbound calls.
 The process titles itself `fusion-office-api serve :<port>` via `setproctitle`.
