@@ -1,3 +1,20 @@
+---
+doc_id: fusion-office/pptx-compliance-manual-gate
+product: fusion-office
+class: app
+entry: developer
+doc_type: guide
+title: { zh: "PPTX 合规手动门（issue #145）", en: "PPTX compliance manual gate (issue #145)" }
+audience: operator
+status: stable
+version: 1.0.0
+created: 2026-12-20
+updated: 2026-12-20
+owner: "@dahai"
+source_of_truth:
+  - docs/pptx-compliance-manual-gate.md
+---
+
 # PPTX Compliance Manual Gate (issue #145)
 
 The automated gate (`.github/workflows/test.yml` → `office-api-compliance`)
