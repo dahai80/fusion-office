@@ -188,7 +188,8 @@ def test_compile_with_tokens_override(mcp) -> None:
     with tempfile.TemporaryDirectory() as td:
         svc = DeckCompilerService(Path(td))
         result = svc.compile_deck(ast, caller=CallerContext("tenant-a", "user-a"))
-        pptx_path = Path(td) / result["deck_id"] / f"{result['deck_id']}_r1.pptx"
+        pptx_path = Path(td) / "compiled.pptx"
+        pptx_path.write_bytes(svc.read_artifact(result["deck_id"], 1, CallerContext("tenant-a", "user-a")))
         deck = Presentation(str(pptx_path))
         # The first slide's background fill should be FFFFFF (from tokens_override).
         slide = deck.slides[0]

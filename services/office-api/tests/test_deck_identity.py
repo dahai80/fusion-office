@@ -97,12 +97,19 @@ def test_cross_tenant_preview_and_artifact_are_forbidden(client):
         assert response.status_code == 403
 
 
+def _store_state(deck_id: str) -> dict:
+    return main.deck_service.load_state(deck_id)
+
+
+def _write_store_state(deck_id: str, state: dict) -> None:
+    main.deck_service.store.patch(deck_id, state["revision"], state)
+
+
 def test_legacy_deck_is_quarantined(client, tmp_path):
     created = client.post("/v1/decks/compile", json={"ast": _matrix_deck()}, headers=identity_headers()).json()
-    state_path = tmp_path / created["deck_id"] / "state.json"
-    state = json.loads(state_path.read_text())
+    state = _store_state(created["deck_id"])
     state.pop("tenant_id")
-    state_path.write_text(json.dumps(state))
+    _write_store_state(created["deck_id"], state)
     response = client.get(f"/v1/decks/{created['deck_id']}/manifest", headers=identity_headers())
     assert response.status_code == 403
     assert response.json()["code"] == "E_DECK_QUARANTINED"
@@ -110,10 +117,9 @@ def test_legacy_deck_is_quarantined(client, tmp_path):
 
 def test_acl_member_can_read_but_other_owner_cannot(client, tmp_path):
     created = client.post("/v1/decks/compile", json={"ast": _matrix_deck()}, headers=identity_headers()).json()
-    state_path = tmp_path / created["deck_id"] / "state.json"
-    state = json.loads(state_path.read_text())
+    state = _store_state(created["deck_id"])
     state["acl"] = ["user-b"]
-    state_path.write_text(json.dumps(state))
+    _write_store_state(created["deck_id"], state)
     allowed = client.get(f"/v1/decks/{created['deck_id']}/manifest", headers=identity_headers(owner="user-b"))
     assert allowed.status_code == 200
     denied = client.get(f"/v1/decks/{created['deck_id']}/manifest", headers=identity_headers(owner="user-c"))
@@ -122,10 +128,9 @@ def test_acl_member_can_read_but_other_owner_cannot(client, tmp_path):
 
 def test_admin_cannot_read_quarantined_legacy_deck(client, tmp_path):
     created = client.post("/v1/decks/compile", json={"ast": _matrix_deck()}, headers=identity_headers()).json()
-    state_path = tmp_path / created["deck_id"] / "state.json"
-    state = json.loads(state_path.read_text())
+    state = _store_state(created["deck_id"])
     state.pop("tenant_id")
-    state_path.write_text(json.dumps(state))
+    _write_store_state(created["deck_id"], state)
     response = client.get(f"/v1/decks/{created['deck_id']}/manifest", headers=identity_headers(role="admin"))
     assert response.status_code == 403
     assert response.json()["code"] == "E_DECK_QUARANTINED"
@@ -135,7 +140,9 @@ def test_admin_cannot_read_quarantined_legacy_deck(client, tmp_path):
 def test_invalid_deck_id_does_not_create_workspace_entries(client, tmp_path, deck_id):
     response = client.get(f"/v1/decks/{deck_id}/manifest", headers=identity_headers())
     assert response.status_code == 404
-    assert not list(tmp_path.iterdir())
+    # Issue #141: only the SQLite store files live in the workspace root;
+    # no per-deck directories are created for invalid ids.
+    assert [p.name for p in tmp_path.iterdir() if not p.name.startswith("decks.db")] == []
 
 
 def test_service_level_none_caller_is_rejected(tmp_path, monkeypatch):

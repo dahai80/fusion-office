@@ -47,7 +47,8 @@ from .deck_ast import (
 )
 from .deck_preview import ALLOWED_DPI, RenderPoolUnavailableError, render_pages
 from .deck_render import FULL_BLEED_LAYOUTS
-from .deck_service import RETAINED_REVISIONS, DeckCompilerService
+from .deck_service import DeckCompilerService
+from .deck_store import retained_revisions
 from .deck_telemetry import compute_visual_telemetry
 from .deck_tokens import THEME_REGISTRY, hex_to_rgb
 from .docx import fill_document, parse_document
@@ -253,7 +254,7 @@ def deck_schema() -> dict[str, object]:
         "json_schema": DeckAST.model_json_schema(),
         "diagnostic_codes": DIAGNOSTIC_CODES,
         "patch_operations": ["replace_slide", "delete_slide", "insert_after", "insert_before", "move_slide"],
-        "retained_revisions": RETAINED_REVISIONS,
+        "retained_revisions": retained_revisions(),
     }
 
 
