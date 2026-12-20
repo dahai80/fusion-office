@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "title": "Golden Deck 2: Compliance Gate",
+    "language": "zh-CN"
+  },
+  "theme": {
+    "theme_id": "tech_dark"
+  },
+  "slides": [
+    {
+      "slide_id": "cover2",
+      "layout": "cover",
+      "title": "Golden Deck 2: Compliance Gate",
+      "kicker": "fusion-office",
+      "takeaway": "Deterministic compile output",
+      "citations": [
+        {
+          "ref_id": "R1",
+          "label": "ECMA-376 5th ed."
+        }
+      ],
+      "body": {
+        "kind": "cover",
+        "badges": [
+          "issue #145"
+        ]
+      }
+    },
+    {
+      "slide_id": "s2",
+      "layout": "two_column_split",
+      "title": "Columns 2",
+      "citations": [
+        {
+          "ref_id": "R1",
+          "label": "spec"
+        }
+      ],
+      "body": {
+        "kind": "two_column_split",
+        "variant": "balanced",
+        "left": {
+          "heading": "Pros",
+          "items": [
+            {
+              "label": "fast",
+              "detail": "native"
+            }
+          ]
+        },
+        "right": {
+          "heading": "Cons",
+          "items": [
+            {
+              "label": "cost",
+              "detail": "memory"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

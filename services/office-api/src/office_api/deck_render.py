@@ -388,6 +388,31 @@ def _title_font_pt(slide_node: SlideNode, tok: ThemeTokens, auto_shrink: bool, m
     return pt
 
 
+_CHART_NS = "{http://schemas.openxmlformats.org/drawingml/2006/chart}"
+
+
+def _fix_unsigned_axids(prs: Presentation) -> int:
+    # python-pptx's chart XML templates hardcode negative axis ids in both
+    # c:axId and c:crossAx (upstream scanny/python-pptx), but ECMA-376 types
+    # both as xs:unsignedInt (issue #145). Map every negative id to its
+    # two's-complement unsigned value; plot-area references use the same
+    # values, so axis pairing survives the rewrite.
+    unsigned_tags = {f"{_CHART_NS}axId", f"{_CHART_NS}crossAx"}
+    fixed = 0
+    for slide in prs.slides:
+        for shape in slide.shapes:
+            if not shape.has_chart:
+                continue
+            for node in shape.chart._chartSpace.iter():
+                if node.tag not in unsigned_tags:
+                    continue
+                raw = node.get("val")
+                if raw and int(raw) < 0:
+                    node.set("val", str(int(raw) & 0xFFFFFFFF))
+                    fixed += 1
+    return fixed
+
+
 class PythonPptxBackend:
     # Spec PptxBackend protocol implementation: 100% native editable output
     # (textboxes, tables, connectors, chart XML). last_slide_stats exposes
@@ -436,10 +461,11 @@ class PythonPptxBackend:
             if slide_node.speaker_notes:
                 slide.notes_slide.notes_text_frame.text = slide_node.speaker_notes
         buf = io.BytesIO()
+        fixed_ids = _fix_unsigned_axids(prs)
         prs.save(buf)
         data = buf.getvalue()
         self.last_slide_stats = stats
-        log.info("rendered deck %s: %d slides, %d bytes, %d render diagnostics", ast.meta.title, len(ast.slides), len(data), len(diagnostics))
+        log.info("rendered deck %s: %d slides, %d bytes, %d render diagnostics, %d unsigned axIds", ast.meta.title, len(ast.slides), len(data), len(diagnostics), fixed_ids)
         return data, diagnostics
 
 

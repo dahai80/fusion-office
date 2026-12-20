@@ -1,0 +1,186 @@
+{
+  "ast": {
+    "schema_version": "1.0",
+    "meta": {
+      "title": "Golden Deck 4: Compliance Gate",
+      "language": "zh-CN"
+    },
+    "theme": {
+      "theme_id": "tech_dark"
+    },
+    "slides": [
+      {
+        "slide_id": "cover4",
+        "layout": "cover",
+        "title": "Golden Deck 4: Compliance Gate",
+        "kicker": "fusion-office",
+        "takeaway": "Deterministic compile output",
+        "citations": [
+          {
+            "ref_id": "R1",
+            "label": "ECMA-376 5th ed."
+          }
+        ],
+        "body": {
+          "kind": "cover",
+          "badges": [
+            "issue #145"
+          ]
+        }
+      },
+      {
+        "slide_id": "m4",
+        "layout": "comparison_matrix",
+        "title": "Matrix 4",
+        "citations": [
+          {
+            "ref_id": "R1",
+            "label": "spec"
+          }
+        ],
+        "body": {
+          "kind": "comparison_matrix",
+          "columns": [
+            {
+              "key": "m",
+              "header": "Approach"
+            },
+            {
+              "key": "v",
+              "header": "Verdict",
+              "highlight": true
+            }
+          ],
+          "rows": [
+            {
+              "m": "STaR",
+              "v": "filter"
+            },
+            {
+              "m": "SRM",
+              "v": "judge"
+            },
+            {
+              "m": "ReST",
+              "v": "loop"
+            }
+          ],
+          "footnote": "sample 4"
+        }
+      },
+      {
+        "slide_id": "c4",
+        "layout": "chart_callout",
+        "title": "Chart 4",
+        "citations": [
+          {
+            "ref_id": "R1",
+            "label": "spec"
+          }
+        ],
+        "body": {
+          "kind": "chart_callout",
+          "chart": {
+            "chart_type": "bar",
+            "categories": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "name": "tok/s",
+                "values": [
+                  12.5,
+                  14.0,
+                  13.2,
+                  15.8
+                ]
+              }
+            ],
+            "unit": "tok/s"
+          },
+          "insights": [
+            {
+              "heading": "Uptrend",
+              "detail": "Q4 leads the four quarters"
+            }
+          ]
+        }
+      },
+      {
+        "slide_id": "k4",
+        "layout": "kpi_grid",
+        "title": "KPI 4",
+        "citations": [
+          {
+            "ref_id": "R1",
+            "label": "spec"
+          }
+        ],
+        "body": {
+          "kind": "kpi_grid",
+          "cards": [
+            {
+              "value": "4x",
+              "label": "throughput",
+              "delta": "+12%",
+              "sentiment": "positive",
+              "detail": "measured"
+            },
+            {
+              "value": "40ms",
+              "label": "latency",
+              "sentiment": "neutral",
+              "detail": "p50"
+            }
+          ]
+        }
+      },
+      {
+        "slide_id": "t4",
+        "layout": "timeline",
+        "title": "Timeline 4",
+        "citations": [
+          {
+            "ref_id": "R1",
+            "label": "spec"
+          }
+        ],
+        "body": {
+          "kind": "timeline",
+          "milestones": [
+            {
+              "period": "2026-01",
+              "headline": "Milestone 1",
+              "summary": "step 1"
+            },
+            {
+              "period": "2026-02",
+              "headline": "Milestone 2",
+              "summary": "step 2"
+            },
+            {
+              "period": "2026-03",
+              "headline": "Milestone 3",
+              "summary": "step 3"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "patch_ops": [
+    {
+      "op": "reorder_slides",
+      "slide_ids": [
+        "cover4",
+        "k4",
+        "m4",
+        "c4",
+        "t4"
+      ]
+    }
+  ]
+}

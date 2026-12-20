@@ -609,6 +609,15 @@ contract in issue #1:
   deck, and stores artifact bytes content-addressed under `blobs/<xx>/<sha256>`
   (deduplicated, refcounted, mode 0600); pre-existing per-deck `state.json`
   workspaces import on first read and stay readable.
+  Issue #145 adds the OOXML compliance gate: `pptx_validate` lints every
+  emitted `.pptx` package (duplicate entries, dangling relationships,
+  `[Content_Types].xml` coverage, unsafe names) and, when the ECMA-376 5th
+  edition XSD bundle is fetched (`scripts/fetch-ecma376-xsds.py`,
+  `FUSION_OFFICE_ECMA376_XSD_DIR`), validates each
+  PresentationML/DrawingML/ChartML part via lxml; CI
+  (`office-api-compliance`) runs zip lint + XSD + a LibreOffice
+  round-trip over 20 deterministic golden decks, and PowerPoint / Keynote /
+  WPS stay a documented manual gate (`docs/pptx-compliance-manual-gate.md`).
   Issue #143 binds each record to `tenant_id`, `owner_id`, `created_at`, and
   `acl`. Every stateful HTTP/MCP operation requires the server-minted signed
   `X-Fusion-Caller` header (`tenant_id`, `owner_id`, `role`, `exp`); owner/ACL

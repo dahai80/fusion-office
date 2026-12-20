@@ -1,0 +1,194 @@
+{
+  "ast": {
+    "schema_version": "1.0",
+    "meta": {
+      "title": "Golden Deck 5: Compliance Gate",
+      "language": "zh-CN"
+    },
+    "theme": {
+      "theme_id": "tech_dark"
+    },
+    "slides": [
+      {
+        "slide_id": "cover5",
+        "layout": "cover",
+        "title": "Golden Deck 5: Compliance Gate",
+        "kicker": "fusion-office",
+        "takeaway": "Deterministic compile output",
+        "citations": [
+          {
+            "ref_id": "R1",
+            "label": "ECMA-376 5th ed."
+          }
+        ],
+        "body": {
+          "kind": "cover",
+          "badges": [
+            "issue #145"
+          ]
+        }
+      },
+      {
+        "slide_id": "m5",
+        "layout": "comparison_matrix",
+        "title": "Matrix 5",
+        "citations": [
+          {
+            "ref_id": "R1",
+            "label": "spec"
+          }
+        ],
+        "body": {
+          "kind": "comparison_matrix",
+          "columns": [
+            {
+              "key": "m",
+              "header": "Approach"
+            },
+            {
+              "key": "v",
+              "header": "Verdict",
+              "highlight": true
+            }
+          ],
+          "rows": [
+            {
+              "m": "STaR",
+              "v": "filter"
+            },
+            {
+              "m": "SRM",
+              "v": "judge"
+            },
+            {
+              "m": "ReST",
+              "v": "loop"
+            }
+          ],
+          "footnote": "sample 5"
+        }
+      },
+      {
+        "slide_id": "c5",
+        "layout": "chart_callout",
+        "title": "Chart 5",
+        "citations": [
+          {
+            "ref_id": "R1",
+            "label": "spec"
+          }
+        ],
+        "body": {
+          "kind": "chart_callout",
+          "chart": {
+            "chart_type": "bar",
+            "categories": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "name": "tok/s",
+                "values": [
+                  12.5,
+                  14.0,
+                  13.2,
+                  15.8
+                ]
+              }
+            ],
+            "unit": "tok/s"
+          },
+          "insights": [
+            {
+              "heading": "Uptrend",
+              "detail": "Q4 leads the four quarters"
+            }
+          ]
+        }
+      },
+      {
+        "slide_id": "k5",
+        "layout": "kpi_grid",
+        "title": "KPI 5",
+        "citations": [
+          {
+            "ref_id": "R1",
+            "label": "spec"
+          }
+        ],
+        "body": {
+          "kind": "kpi_grid",
+          "cards": [
+            {
+              "value": "5x",
+              "label": "throughput",
+              "delta": "+12%",
+              "sentiment": "positive",
+              "detail": "measured"
+            },
+            {
+              "value": "50ms",
+              "label": "latency",
+              "sentiment": "neutral",
+              "detail": "p50"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "patch_ops": [
+    {
+      "op": "delete_slide",
+      "slide_id": "m5"
+    },
+    {
+      "op": "insert_after",
+      "target_slide_id": "c5",
+      "slide": {
+        "slide_id": "c9",
+        "layout": "chart_callout",
+        "title": "Chart 9",
+        "citations": [
+          {
+            "ref_id": "R1",
+            "label": "spec"
+          }
+        ],
+        "body": {
+          "kind": "chart_callout",
+          "chart": {
+            "chart_type": "bar",
+            "categories": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "series": [
+              {
+                "name": "tok/s",
+                "values": [
+                  12.5,
+                  14.0,
+                  13.2,
+                  15.8
+                ]
+              }
+            ],
+            "unit": "tok/s"
+          },
+          "insights": [
+            {
+              "heading": "Uptrend",
+              "detail": "Q4 leads the four quarters"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
