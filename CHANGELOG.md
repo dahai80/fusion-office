@@ -19,7 +19,7 @@ source_of_truth:
 All notable changes to fusion-office are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.1.60] - 2026-12-20
 
 ### Fixed
 - `GET /health` now answers the same liveness payload as `/healthz`, matching
