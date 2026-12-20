@@ -19,6 +19,37 @@ source_of_truth:
 All notable changes to fusion-office are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.61] - 2026-12-20
+
+### Added
+- Deck records moved into a SQLite WAL store: `services/office-api`'s
+  `workspace/decks.db` is now the single source of truth, with an
+  `expected_revision` compare-and-swap inside `BEGIN IMMEDIATE` so concurrent
+  workers fail loud with `409 E_REVISION_MISMATCH` instead of losing updates,
+  a `FUSION_OFFICE_DECK_REVISION_TTL` (default 10) revision window, and
+  content-addressed artifact blobs under `workspace/blobs/<xx>/<sha256>`
+  (deduplicated, refcounted, mode 0600). Legacy per-deck `state.json`
+  workspaces import on first read and stay readable. (#141)
+- OOXML compliance gate for emitted pptx packages: `pptx_validate` lints every
+  package (duplicate entries, dangling relationships, `[Content_Types].xml`
+  coverage, unsafe names) and validates PresentationML/DrawingML/ChartML
+  parts against the ECMA-376 5th edition transitional XSDs via lxml whenever
+  the bundle is fetched (`scripts/fetch-ecma376-xsds.py` +
+  `FUSION_OFFICE_ECMA376_XSD_DIR`); the new `office-api-compliance` CI job
+  runs zip lint + XSD + a real LibreOffice round-trip over 20 deterministic
+  golden decks. PowerPoint / Keynote / WPS stay a documented pre-release
+  manual gate (`docs/pptx-compliance-manual-gate.md`). (#145)
+
+### Security
+- LibreOffice headless preview rendering hardened: the throwaway profile
+  seeds `DisableMacrosExecution`, macro/script parts and external
+  http(s)/file/ftp relationships are stripped from the input before soffice
+  runs with `--norestore --nolockcheck --nofirststartwizard` (inside a Linux
+  user+net namespace when `unshare` supports it), each renderer is SIGKILLed
+  as a whole process group on timeout with no zombies, and a 1 GiB memory
+  floor (`FUSION_OFFICE_API_RENDER_MEMORY_FLOOR_BYTES`) queues renders while
+  free memory sits below it. (#144)
+
 ## [0.1.60] - 2026-12-20
 
 ### Fixed
