@@ -56,6 +56,13 @@ def test_healthz_deploy_id_from_env(client: TestClient, monkeypatch: pytest.Monk
     assert client.get("/healthz").json()["deploy_id"] == "abc1234"
 
 
+def test_health_alias_matches_healthz(client: TestClient) -> None:
+    # Issue #150: the rest of the loopback plane answers /health; /healthz
+    # alone made convention-following probes mark a healthy service down.
+    assert client.get("/health").json() == client.get("/healthz").json()
+    assert client.get("/health").status_code == 200
+
+
 def test_deploy_id_from_wheel_install_stamp(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
     root = tmp_path / "fusion-office"
     installed = root / ".venv/lib/python3.12/site-packages/office_api/main.py"

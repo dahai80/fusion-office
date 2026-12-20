@@ -500,7 +500,7 @@ python -m pytest tests -q
   outcome detail，tap jsonl 里可见 `consistency k=3 samples=N agreement=<bool>`；
   贪心计划始终执行（尚无工作区沙箱，候选只比较不执行），只读回合保持单次采样
   延迟。面板测试中采样器关闭（与 puter 桩相同的 `MODE === 'test'` 门）。
-- `GET /healthz`、`GET /readyz`。
+- `GET /healthz`（别名 `GET /health`，issue #150）、`GET /readyz`。
 - 工件信封（issue #53）：每个文档端点都接受可选的 `artifact_mode` 表单字段。
   默认响应保持上面的二进制/内容形态不变。传 `artifact_mode=index+preview` 时，
   写端点改答 JSON —— `{"ok": true, "artifact": {"kind", "name", "size",

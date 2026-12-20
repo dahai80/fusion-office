@@ -16,7 +16,9 @@ dependencies = [
     "python-pptx>=1.0",
     "reportlab>=4",
     "fastmcp>=4.2",
-    "Pillow>=11",
+    # reportlab>=5 requires pillow>=13 (issue #149); keep the floor aligned
+    # so a shared-venv resolve never pins an older Pillow under us.
+    "Pillow>=13",
     "fusion-contracts>=0.1.0,<0.2",
     "fusion-core",
     "setproctitle>=1.3",

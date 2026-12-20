@@ -10,7 +10,7 @@ in the consuming application (`dahai80/envipermit` is the first consumer).
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| GET | `/healthz` | Liveness, returns the service version |
+| GET | `/healthz` | Liveness, returns the service version (`/health` is an alias, issue #150) |
 | GET | `/readyz` | Readiness |
 | POST | `/v1/xlsx/parse` | Multipart `file` (.xlsx) → sheets, tables, merged cells, unparsed regions; `mode=sketch` returns structure only, `sheet`+`region` parse one bounded region (issue #45) |
 | POST | `/v1/docx/fill` | Multipart `file` (.docx) + `values` JSON → filled .docx |
