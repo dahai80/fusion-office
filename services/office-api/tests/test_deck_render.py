@@ -125,6 +125,25 @@ def test_chart_produces_native_chart() -> None:
     assert len(charts) == 1
 
 
+def test_chart_axis_ids_are_unsigned() -> None:
+    # Issue #145: python-pptx's chart XML templates hardcode negative axis
+    # ids, but ECMA-376 types c:axId/@val as xs:unsignedInt — the emitted
+    # package must carry non-negative ids or the XSD gate fails.
+    deck = _deck([_slide("chart_callout", _chart())])
+    data, _diags = render_deck(deck)
+    import io
+    import re
+    import zipfile
+
+    zf = zipfile.ZipFile(io.BytesIO(data))
+    chart_parts = [n for n in zf.namelist() if re.fullmatch(r"ppt/charts/chart\d+\.xml", n)]
+    assert chart_parts
+    for name in chart_parts:
+        ids = [int(v) for v in re.findall(r'axId val="(-?\d+)"', zf.read(name).decode())]
+        assert ids, name
+        assert all(v >= 0 for v in ids), f"{name}: negative axId {ids}"
+
+
 def test_overlap_error_on_forced_collision() -> None:
     from office_api.deck_geometry import BBox, SlideBBoxTracker
     tr = SlideBBoxTracker(slide_id="s1", page_index=1)

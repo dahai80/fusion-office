@@ -501,7 +501,15 @@ python -m pytest tests -q
   user+net 命名空间（不支持则仅靠输入净化，fail-soft），soffice/pdftoppm
   各自独立进程组，超时整组 SIGKILL 不留僵尸，另有 1 GiB 内存地板
   `FUSION_OFFICE_API_RENDER_MEMORY_FLOOR_BYTES`——可用内存不足时渲染排队。
-  详见 `docs/deck-compiler.md`。
+  详见 `docs/deck-compiler.md`。issue #145 增加 OOXML 合规门
+  （`pptx_validate`）：对每个产出的 `.pptx` 做 zip 结构 lint（重复条目、
+  悬空关系、`[Content_Types].xml` 覆盖、危险路径），并在取得 ECMA-376
+  第 5 版 XSD 包后（`scripts/fetch-ecma376-xsds.py` 下载到本地缓存，
+  经 `FUSION_OFFICE_ECMA376_XSD_DIR` 指向）用 lxml 逐部件校验
+  PresentationML/DrawingML/ChartML；CI 的 `office-api-compliance` job
+  在 20 个确定性 golden deck 上跑 zip lint + XSD + LibreOffice 往返，
+  PowerPoint / Keynote / WPS 无 CI 主机，按
+  `docs/pptx-compliance-manual-gate.md` 的清单在发布前手动验证。
 - 直写镜像（W3，#90）：markdown 写出把源 markdown 推入 artifacts-engine
   存储（幂等键 `{fmt}:{sha256}`），响应带 `X-Office-Artifact-Id`；引擎不可达
   时降级为 WARNING——镜像失败从不打断写出本身。

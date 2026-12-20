@@ -50,6 +50,39 @@ jobs:
         run: python -m pytest tests -q
         working-directory: services/office-api
 
+  office-api-compliance:
+    # Issue #145: OOXML compliance gate with the ECMA-376 XSD bundle and a
+    # real LibreOffice round-trip leg; local runs without those skip loud.
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Install LibreOffice and poppler
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice poppler-utils
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cache ECMA-376 XSD bundle
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.cache/fusion-office/ecma376-xsd
+          key: ecma376-xsd-5th-edition-2016
+      - name: Fetch ECMA-376 XSDs and export directory
+        run: echo "FUSION_OFFICE_ECMA376_XSD_DIR=$(python scripts/fetch-ecma376-xsds.py | tail -1)" >> "$GITHUB_ENV"
+        working-directory: services/office-api
+      - name: Install fusion-core
+        run: pip install "git+https://github.com/dahai80/fusion-core.git"
+      - name: Install office-api with test extras
+        run: pip install -e "services/office-api[test]"
+      - name: Compliance suite (zip lint + XSD + soffice round-trip)
+        run: python -m pytest tests/test_pptx_compliance.py -q
+        working-directory: services/office-api
+      - name: Full office-api suite
+        run: python -m pytest tests -q
+        working-directory: services/office-api
+
   packages:
     runs-on: ubuntu-latest
     timeout-minutes: 30

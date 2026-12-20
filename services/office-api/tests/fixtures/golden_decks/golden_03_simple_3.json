@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "title": "Golden Deck 3: Compliance Gate",
+    "language": "zh-CN"
+  },
+  "theme": {
+    "theme_id": "tech_dark"
+  },
+  "slides": [
+    {
+      "slide_id": "cover3",
+      "layout": "cover",
+      "title": "Golden Deck 3: Compliance Gate",
+      "kicker": "fusion-office",
+      "takeaway": "Deterministic compile output",
+      "citations": [
+        {
+          "ref_id": "R1",
+          "label": "ECMA-376 5th ed."
+        }
+      ],
+      "body": {
+        "kind": "cover",
+        "badges": [
+          "issue #145"
+        ]
+      }
+    },
+    {
+      "slide_id": "s3",
+      "layout": "kpi_grid",
+      "title": "KPI 3",
+      "citations": [
+        {
+          "ref_id": "R1",
+          "label": "spec"
+        }
+      ],
+      "body": {
+        "kind": "kpi_grid",
+        "cards": [
+          {
+            "value": "3x",
+            "label": "throughput",
+            "delta": "+12%",
+            "sentiment": "positive",
+            "detail": "measured"
+          },
+          {
+            "value": "30ms",
+            "label": "latency",
+            "sentiment": "neutral",
+            "detail": "p50"
+          }
+        ]
+      }
+    }
+  ]
+}

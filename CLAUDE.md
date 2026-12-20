@@ -135,7 +135,19 @@ user+net namespace when `unshare` supports it (fail-soft to sanitization
 only), `_run_sandboxed` runs each renderer in its own process group and
 SIGKILLs the whole group on timeout (the raised error carries `pgid`), and
 `FUSION_OFFICE_API_RENDER_MEMORY_FLOOR_BYTES` (default 1 GiB) queues
-renders while free memory sits below the floor.
+renders while free memory sits below the floor. OOXML compliance gate
+(#145): `pptx_validate.py` lints every emitted `.pptx` (duplicate entries,
+dangling relationships, `[Content_Types].xml` coverage, unsafe names) and
+validates PresentationML/DrawingML/ChartML parts against the ECMA-376 5th
+edition XSDs via lxml when the bundle is fetched with
+`scripts/fetch-ecma376-xsds.py` and pointed at by
+`FUSION_OFFICE_ECMA376_XSD_DIR` (absent bundle = XSD leg skips loud, zip
+lint still runs; lxml lives in the `test` extra with a loud runtime guard).
+CI runs zip lint + XSD + a LibreOffice `--convert-to pptx` round-trip over
+the 20 deterministic golden decks (`tests/fixtures/golden_decks/`, built by
+`scripts/build-golden-decks.py`) in the `office-api-compliance` job;
+PowerPoint/Keynote/WPS have no CI host —
+`docs/pptx-compliance-manual-gate.md` is the pre-release checklist.
 
 ## Repository Rules
 

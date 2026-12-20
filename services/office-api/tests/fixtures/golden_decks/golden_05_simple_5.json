@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "meta": {
+    "title": "Golden Deck 5: Compliance Gate",
+    "language": "zh-CN"
+  },
+  "theme": {
+    "theme_id": "tech_dark"
+  },
+  "slides": [
+    {
+      "slide_id": "cover5",
+      "layout": "cover",
+      "title": "Golden Deck 5: Compliance Gate",
+      "kicker": "fusion-office",
+      "takeaway": "Deterministic compile output",
+      "citations": [
+        {
+          "ref_id": "R1",
+          "label": "ECMA-376 5th ed."
+        }
+      ],
+      "body": {
+        "kind": "cover",
+        "badges": [
+          "issue #145"
+        ]
+      }
+    },
+    {
+      "slide_id": "s5",
+      "layout": "architecture_flow",
+      "title": "Architecture 5",
+      "citations": [
+        {
+          "ref_id": "R1",
+          "label": "spec"
+        }
+      ],
+      "body": {
+        "kind": "architecture_flow",
+        "direction": "LR",
+        "layers": [
+          {
+            "layer_id": "l1",
+            "label": "Edge",
+            "nodes": [
+              {
+                "id": "gw",
+                "label": "Gateway"
+              }
+            ]
+          },
+          {
+            "layer_id": "l2",
+            "label": "Core",
+            "nodes": [
+              {
+                "id": "api",
+                "label": "office-api"
+              },
+              {
+                "id": "mlx",
+                "label": "fusion-mlx"
+              }
+            ]
+          }
+        ],
+        "edges": [
+          {
+            "from": "gw",
+            "to": "api",
+            "label": "http"
+          }
+        ]
+      }
+    }
+  ]
+}
