@@ -19,6 +19,55 @@ running() {
     [ -f "$pid_file" ] && kill -0 "$(cat "$pid_file")" 2>/dev/null
 }
 
+check_port() {
+    # Issue #152: refuse ports owned by another registry entry and ports
+    # already held by a live process (a stale manual uvicorn on 11493 once
+    # blocked fusion-design). Fail open when the registry is absent.
+    local registry="${FUSION_OFFICE_PORT_REGISTRY:-$root/architecture/port-registry.yaml}"
+    local owner=""
+    if [ -f "$registry" ]; then
+        local py=""
+        if [ -x "$root/.venv/bin/python" ]; then
+            py="$root/.venv/bin/python"
+        else
+            py="$(command -v python3 || true)"
+        fi
+        if [ -n "$py" ]; then
+            owner="$("$py" - "$PORT" "$registry" <<'PY'
+import sys
+try:
+    import yaml
+except ImportError:
+    sys.exit(0)
+port, path = int(sys.argv[1]), sys.argv[2]
+try:
+    with open(path) as fh:
+        data = yaml.safe_load(fh) or {}
+except OSError:
+    sys.exit(0)
+for name, entry in (data.get("services") or {}).items():
+    if isinstance(entry, dict) and entry.get("port") == port:
+        print(name)
+        break
+PY
+)" || owner=""
+        fi
+    fi
+    if [ -n "$owner" ] && [ "$owner" != "fusion-office-api" ]; then
+        echo "refusing to bind port $PORT: registered to $owner in architecture/port-registry.yaml" >&2
+        return 1
+    fi
+    local holder
+    # lsof exits 1 on a free port; under pipefail the plain pipeline would
+    # fail the assignment and set -e would exit silently.
+    holder="$(lsof -nP -iTCP:"$PORT" -sTCP:LISTEN 2>/dev/null | tail -n +2 | awk '{print $1, $2}' | head -n 1 || true)"
+    if [ -n "$holder" ]; then
+        echo "refusing to bind port $PORT: already held by $holder; stop it or set FUSION_OFFICE_API_PORT" >&2
+        return 1
+    fi
+    return 0
+}
+
 start() {
     if running; then
         echo "office-api already running (pid $(cat "$pid_file"))"
@@ -27,6 +76,7 @@ start() {
     # shellcheck disable=SC1090
     source "$venv"
     cd "$here"
+    check_port || return 1
     # office_api.main.run resolves the port via fusion_core.config and sets
     # the process title to fusion-office-api (issue #3); uvicorn CLI would skip both.
     export FUSION_OFFICE_API_PORT="$PORT"
@@ -108,6 +158,7 @@ case "${1:-start}" in
     restart) stop; start ;;
     status) status ;;
     log) tail -n "${2:-50}" "$log_file" ;;
+    check-port) check_port ;;
     *)
         echo "usage: $0 {start|stop|restart|status|log [lines]}" >&2
         exit 2

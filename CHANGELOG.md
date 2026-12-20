@@ -19,6 +19,19 @@ source_of_truth:
 All notable changes to fusion-office are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Fixed
+- `GET /health` now answers the same liveness payload as `/healthz`, matching
+  the `/health` convention of the other loopback services (issue #150).
+- `services/office-api/start.sh` gained a `check-port` guard: it refuses to
+  bind a port registered to another service in `architecture/port-registry.yaml`
+  or a port already held by a live process, so a stale manual launch can no
+  longer squat on fusion-design's 11493 (issue #152).
+- Aligned the Pillow floor with reportlab's requirement: office-api now
+  declares `Pillow>=13` and the shared venv runs Pillow 13.0.0, clearing the
+  `pip check` conflict (issue #149).
+
 ## [0.1.59] - 2026-12-19
 
 ### Security

@@ -165,7 +165,10 @@ def graph() -> dict[str, object]:
 
 
 @app.get("/healthz")
+@app.get("/health")
 def healthz() -> dict[str, str]:
+    # Issue #150: /health keeps the loopback-plane convention (mlx/identity/
+    # cowork answer /health); /healthz stays for existing probes.
     return {"status": "ok", "version": __version__, "deploy_id": _deploy_id()}
 
 

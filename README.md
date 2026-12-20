@@ -616,7 +616,7 @@ contract in issue #1:
   source into the artifacts-engine store (idempotency key `{fmt}:{sha256}`),
   stamp `X-Office-Artifact-Id` on the response, and degrade to a WARNING when
   the engine is unreachable — the write itself never fails on mirror errors.
-- `GET /healthz`, `GET /readyz`.
+- `GET /healthz` (alias `GET /health`, issue #150), `GET /readyz`.
 - Plan-consistency selection (issue #57, SheetAlign arXiv 2611.26069): the documents,
   spreadsheet, and pdf agent loops re-sample a write-class round 2 extra times at
   temperature 0.7 and compare the proposed tool plans (key-order- and
