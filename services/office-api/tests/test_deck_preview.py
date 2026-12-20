@@ -1,5 +1,6 @@
 import io
 import os
+import shutil
 import subprocess
 import zipfile
 from pathlib import Path
@@ -121,6 +122,11 @@ def test_convert_uses_configured_timeout(monkeypatch, tmp_path):
             png = Path(str(command[-1]) + "-1.png")
             png.write_bytes(b"\x89PNG fake")
 
+    real_which = shutil.which
+    monkeypatch.setattr(
+        deck_preview.shutil, "which",
+        lambda name: "/usr/bin/pdftoppm" if name == "pdftoppm" else real_which(name),
+    )
     monkeypatch.setenv("FUSION_OFFICE_API_RENDER_TIMEOUT_S", "45")
     monkeypatch.setattr(deck_preview, "_run_sandboxed", fake_run)
     source = tmp_path / "deck.pptx"
