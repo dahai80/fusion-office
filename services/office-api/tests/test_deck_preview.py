@@ -2,6 +2,7 @@ import io
 import os
 import subprocess
 import zipfile
+from pathlib import Path
 
 import pytest
 
@@ -113,6 +114,12 @@ def test_convert_uses_configured_timeout(monkeypatch, tmp_path):
         if "--convert-to" in command:
             pdf = tmp_path / "out" / (os.path.basename(str(command[-1])).rsplit(".", 1)[0] + ".pdf")
             pdf.write_bytes(b"%PDF-1.4 fake")
+        elif "pdftoppm" in command:
+            # Stub the rasterizer too: CI runners have no poppler and the
+            # timeout under test belongs to the runner contract, not to
+            # pdftoppm's presence.
+            png = Path(str(command[-1]) + "-1.png")
+            png.write_bytes(b"\x89PNG fake")
 
     monkeypatch.setenv("FUSION_OFFICE_API_RENDER_TIMEOUT_S", "45")
     monkeypatch.setattr(deck_preview, "_run_sandboxed", fake_run)
