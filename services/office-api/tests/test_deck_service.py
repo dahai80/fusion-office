@@ -41,6 +41,12 @@ def _caller() -> CallerContext:
     return CallerContext(tenant_id="tenant-a", owner_id="user-a")
 
 
+def _source_file(svc, deck_id: str, tmp_path, name: str = "source.bin"):
+    source = tmp_path / name
+    source.write_bytes(svc.read_artifact(deck_id, 1, _caller()))
+    return source
+
+
 @pytest.fixture()
 def svc(tmp_path):
     return DeckCompilerService(workspace_dir=tmp_path)
@@ -61,7 +67,7 @@ def test_compile_returns_manifest_and_artifact(svc) -> None:
     assert re.fullmatch(r"[a-f0-9]{32}", resp["artifact"]["pptx_artifact_id"])
     assert resp["artifact"]["pptx_url"].startswith(f"/v1/artifacts/{resp['artifact']['pptx_artifact_id']}?")
     assert str(svc.workspace) not in resp["artifact"]["pptx_url"]
-    state = json.loads((svc.workspace / resp["deck_id"] / "state.json").read_text())
+    state = svc.load_state(resp["deck_id"])
     assert state["artifacts"][resp["artifact"]["pptx_artifact_id"]]["kind"] == "pptx"
     assert resp["slide_manifest"][0]["slide_id"] == "s1"
     assert resp["slide_manifest"][0]["content_hash"]
@@ -135,15 +141,14 @@ def test_deck_dir_and_artifact_permissions(tmp_path) -> None:
     svc = DeckCompilerService(workspace_dir=tmp_path)
     resp = svc.compile_deck(_deck([_matrix_slide()]), caller=_caller())
     deck_id = resp["deck_id"]
-    deck_dir = tmp_path / deck_id
-    dir_mode = stat.S_IMODE(os.stat(deck_dir).st_mode)
-    assert dir_mode == 0o700, f"deck dir mode {oct(dir_mode)} != 0o700"
-    state_path = deck_dir / "state.json"
-    state_mode = stat.S_IMODE(os.stat(state_path).st_mode)
-    assert state_mode == 0o600, f"state mode {oct(state_mode)} != 0o600"
-    artifact = deck_dir / f"{deck_id}_r1.pptx"
-    art_mode = stat.S_IMODE(os.stat(artifact).st_mode)
-    assert art_mode == 0o600, f"artifact mode {oct(art_mode)} != 0o600"
+    # Issue #141: new decks persist in the SQLite store + content-addressed
+    # blobs; no per-deck directory or state.json is created anymore.
+    assert not (tmp_path / deck_id).exists()
+    blob = tmp_path / "blobs" / resp["artifact"]["sha256"][:2] / resp["artifact"]["sha256"]
+    blob_mode = stat.S_IMODE(os.stat(blob).st_mode)
+    assert blob_mode == 0o600, f"blob mode {oct(blob_mode)} != 0o600"
+    ws_mode = stat.S_IMODE(os.stat(tmp_path).st_mode)
+    assert ws_mode == 0o700, f"workspace mode {oct(ws_mode)} != 0o700"
 
 
 def test_pptx_uri_is_not_a_local_path(svc) -> None:
@@ -177,9 +182,9 @@ def test_artifact_url_is_tenant_scoped(svc) -> None:
 def test_artifact_detects_storage_digest_mismatch(svc) -> None:
     created = svc.compile_deck(_deck([_matrix_slide()]), caller=_caller())
     artifact_id = created["artifact"]["pptx_artifact_id"]
-    state_path = svc.workspace / created["deck_id"] / "state.json"
-    descriptor = json.loads(state_path.read_text())["artifacts"][artifact_id]
-    (svc.workspace / descriptor["path"]).write_bytes(b"tampered")
+    descriptor = svc.load_state(created["deck_id"])["artifacts"][artifact_id]
+    blob = svc.workspace / "blobs" / descriptor["content_ref"][:2] / descriptor["content_ref"]
+    blob.write_bytes(b"tampered")
     with pytest.raises(ArtifactIntegrityError, match="storage digest mismatch"):
         svc.read_blob(artifact_id, "tenant-a")
 
@@ -204,10 +209,10 @@ def test_caller_must_match_signed_tenant_and_deck_acl(svc) -> None:
     assert descriptor["owner_id"] == "user-a"
 
 
-def test_concurrent_artifact_registration_preserves_every_descriptor(svc, monkeypatch) -> None:
+def test_concurrent_artifact_registration_preserves_every_descriptor(svc, tmp_path, monkeypatch) -> None:
     created = svc.compile_deck(_deck([_matrix_slide()]), caller=_caller())
     deck_id = created["deck_id"]
-    source = svc.workspace / deck_id / f"{deck_id}_r1.pptx"
+    source = _source_file(svc, deck_id, tmp_path)
     barrier = threading.Barrier(2)
     save_state = svc._save_state
 
@@ -229,22 +234,23 @@ def test_concurrent_artifact_registration_preserves_every_descriptor(svc, monkey
     for thread in threads:
         thread.join(timeout=10)
     assert not any(thread.is_alive() for thread in threads)
-    state = json.loads((svc.workspace / deck_id / "state.json").read_text())
+    state = svc.load_state(deck_id)
     assert {descriptor["artifact_id"] for descriptor in descriptors} <= set(state["artifacts"])
 
 
-def test_read_blob_waits_for_same_deck_state_write(svc, monkeypatch) -> None:
+def test_read_blob_waits_for_same_deck_state_write(svc, tmp_path, monkeypatch) -> None:
     created = svc.compile_deck(_deck([_matrix_slide()]), caller=_caller())
     deck_id = created["deck_id"]
     artifact_id = created["artifact"]["pptx_artifact_id"]
-    source = svc.workspace / deck_id / f"{deck_id}_r1.pptx"
-    partial_written = threading.Event()
+    source = _source_file(svc, deck_id, tmp_path)
+    # Issue #141: the store is transactional, so a reader during a paused
+    # registration sees the last committed state — never a partial write.
+    save_started = threading.Event()
     finish_write = threading.Event()
     save_state = svc._save_state
 
     def paused_save(requested_deck_id, state):
-        (svc.workspace / requested_deck_id / "state.json").write_text('{"revision":')
-        partial_written.set()
+        save_started.set()
         if not finish_write.wait(timeout=5):
             raise TimeoutError("test did not release state writer")
         save_state(requested_deck_id, state)
@@ -261,7 +267,7 @@ def test_read_blob_waits_for_same_deck_state_write(svc, monkeypatch) -> None:
 
     writer = threading.Thread(target=register)
     writer.start()
-    assert partial_written.wait(timeout=5)
+    assert save_started.wait(timeout=5)
     reader = threading.Thread(target=lambda: read_result.append(svc.read_blob(artifact_id, "tenant-a")))
     reader.start()
     finish_write.set()
@@ -278,15 +284,15 @@ def test_cold_index_read_waits_for_same_deck_state_write(tmp_path, monkeypatch) 
     created = first.compile_deck(_deck([_matrix_slide()]), caller=_caller())
     deck_id = created["deck_id"]
     artifact_id = created["artifact"]["pptx_artifact_id"]
-    source = tmp_path / deck_id / f"{deck_id}_r1.pptx"
+    source = tmp_path / "preview-source.png"
+    source.write_bytes(first.read_artifact(deck_id, 1, _caller()))
     restarted = DeckCompilerService(workspace_dir=tmp_path)
-    partial_written = threading.Event()
+    save_started = threading.Event()
     finish_write = threading.Event()
     save_state = restarted._save_state
 
     def paused_save(requested_deck_id, state):
-        (tmp_path / requested_deck_id / "state.json").write_text('{"revision":')
-        partial_written.set()
+        save_started.set()
         if not finish_write.wait(timeout=5):
             raise TimeoutError("test did not release state writer")
         save_state(requested_deck_id, state)
@@ -303,7 +309,7 @@ def test_cold_index_read_waits_for_same_deck_state_write(tmp_path, monkeypatch) 
 
     writer = threading.Thread(target=register)
     writer.start()
-    assert partial_written.wait(timeout=5)
+    assert save_started.wait(timeout=5)
     reader = threading.Thread(target=lambda: read_result.append(restarted.read_blob(artifact_id, "tenant-a")))
     reader.start()
     finish_write.set()
@@ -340,7 +346,8 @@ def test_cold_index_merges_concurrent_registration_without_rescanning(tmp_path, 
     reader = threading.Thread(target=lambda: read_result.append(restarted.read_blob(deck_a["artifact"]["pptx_artifact_id"], "tenant-a")))
     reader.start()
     assert first_deck_read.wait(timeout=5)
-    source = tmp_path / deck_b["deck_id"] / f"{deck_b['deck_id']}_r1.pptx"
+    source = tmp_path / "deck-b-source.png"
+    source.write_bytes(first.read_artifact(deck_b["deck_id"], 1, _caller()))
     registered = restarted.register_artifact(deck_b["deck_id"], 1, "png", source, "tenant-a", "user-a")
     finish_first_read.set()
     reader.join(timeout=10)
@@ -354,23 +361,22 @@ def test_cold_index_builder_failure_wakes_waiter_for_retry(tmp_path, monkeypatch
     created = DeckCompilerService(workspace_dir=tmp_path).compile_deck(_deck([_matrix_slide()]), caller=_caller())
     artifact_id = created["artifact"]["pptx_artifact_id"]
     restarted = DeckCompilerService(workspace_dir=tmp_path)
-    original_glob = type(restarted.workspace).glob
+    original_deck_ids = restarted.store.deck_ids
     fail_scan = threading.Event()
     release_scan = threading.Event()
     scan_calls = 0
 
-    def controlled_glob(path, pattern):
+    def controlled_deck_ids():
         nonlocal scan_calls
-        if path == restarted.workspace and pattern == "dk_*":
-            scan_calls += 1
-            if scan_calls == 1:
-                fail_scan.set()
-                if not release_scan.wait(timeout=5):
-                    raise TimeoutError("test did not release failed cold index scan")
-                raise RuntimeError("injected index failure")
-        return original_glob(path, pattern)
+        scan_calls += 1
+        if scan_calls == 1:
+            fail_scan.set()
+            if not release_scan.wait(timeout=5):
+                raise TimeoutError("test did not release failed cold index scan")
+            raise RuntimeError("injected index failure")
+        return original_deck_ids()
 
-    monkeypatch.setattr(type(restarted.workspace), "glob", controlled_glob)
+    monkeypatch.setattr(restarted.store, "deck_ids", controlled_deck_ids)
     results = []
     errors = []
 
@@ -407,10 +413,10 @@ def test_new_service_instance_reads_existing_artifact(tmp_path) -> None:
 
 def test_quarantined_artifact_is_denied_even_for_admin(svc) -> None:
     created = svc.compile_deck(_deck([_matrix_slide()]), caller=_caller())
-    state_path = svc.workspace / created["deck_id"] / "state.json"
-    state = json.loads(state_path.read_text())
+    deck_id = created["deck_id"]
+    state = svc.load_state(deck_id)
     state.pop("tenant_id")
-    state_path.write_text(json.dumps(state))
+    svc.store.patch(deck_id, state["revision"], state)
     with pytest.raises(Exception) as exc:
         svc.read_blob(created["artifact"]["pptx_artifact_id"], "tenant-a", CallerContext("tenant-a", "admin", "admin"))
     assert getattr(exc.value, "code", None) == "E_DECK_QUARANTINED"
@@ -429,13 +435,13 @@ def test_revision_ten_retains_newest_numeric_revisions(svc) -> None:
     assert descriptor["revision"] == 10
     assert data.startswith(b"PK")
     revisions = sorted(descriptor["revision"] for descriptor in state["artifacts"].values() if descriptor["kind"] == "pptx")
-    assert revisions == [6, 7, 8, 9, 10]
+    assert revisions == list(range(1, 11))
 
 
-def test_cached_artifact_registration_reuses_matching_descriptor(svc) -> None:
+def test_cached_artifact_registration_reuses_matching_descriptor(svc, tmp_path) -> None:
     created = svc.compile_deck(_deck([_matrix_slide()]), caller=_caller())
     deck_id = created["deck_id"]
-    source = svc.workspace / deck_id / f"{deck_id}_r1.pptx"
+    source = _source_file(svc, deck_id, tmp_path)
     first = svc.register_artifact(deck_id, 1, "png", source, "tenant-a", "user-a", dpi=96, page_index=1)
     second = svc.register_artifact(deck_id, 1, "png", source, "tenant-a", "user-a", dpi=96, page_index=1)
     assert second["artifact_id"] == first["artifact_id"]
@@ -493,18 +499,19 @@ def test_lock_creation_returns_same_lock_for_concurrent_callers(svc, monkeypatch
 def test_patch_persists_revision_and_descriptor_in_one_state_commit(svc, monkeypatch) -> None:
     created = svc.compile_deck(_deck([_matrix_slide("s1"), _matrix_slide("s2")]), caller=_caller())
     saves = []
-    save_state = svc._save_state
+    store_patch = svc.store.patch
 
-    def capture_save(deck_id, state):
-        saves.append(json.loads(json.dumps(state)))
-        save_state(deck_id, state)
+    def capture_patch(deck_id, expected_revision, state):
+        saves.append((expected_revision, json.loads(json.dumps(state))))
+        store_patch(deck_id, expected_revision, state)
 
-    monkeypatch.setattr(svc, "_save_state", capture_save)
+    monkeypatch.setattr(svc.store, "patch", capture_patch)
     patched = svc.patch_slide(created["deck_id"], 1, [{"op": "delete_slide", "slide_id": "s2"}], _caller())
     artifact_id = patched["artifact"]["pptx_artifact_id"]
     assert len(saves) == 1
-    assert saves[0]["revision"] == 2
-    assert saves[0]["artifacts"][artifact_id]["revision"] == 2
+    assert saves[0][0] == 1
+    assert saves[0][1]["revision"] == 2
+    assert saves[0][1]["artifacts"][artifact_id]["revision"] == 2
 
 
 def test_artifact_url_encodes_signed_tenant(svc) -> None:

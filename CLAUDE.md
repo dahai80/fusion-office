@@ -117,7 +117,16 @@ Deck artifacts are opaque, tenant-bound blobs (#142): compile/patch return
 `GET /v1/artifacts/{id}` accepts signed query or Bearer credentials, enforces
 tenant/caller authorization, and returns `Content-SHA256`, deck/revision
 headers and `Cache-Control: private, no-store`. `download_verified` retries
-one digest mismatch then raises `ArtifactIntegrityError`.
+one digest mismatch then raises `ArtifactIntegrityError`. Deck records live in
+a SQLite WAL store (issue #141): `deck_store.py` owns `workspace/decks.db` as
+the single source of truth — `expected_revision` CAS inside `BEGIN IMMEDIATE`
+so concurrent workers fail loud with 409 instead of losing updates,
+`FUSION_OFFICE_DECK_REVISION_TTL` (default 10) trims the newest revision
+descriptors per record, and artifact bytes are content-addressed under
+`workspace/blobs/<xx>/<sha256>` (dedup by digest, refcount table, 0600).
+Legacy per-deck `state.json` imports on first read and stays as backup;
+its path-based descriptors keep working through the legacy branch in
+`read_blob`/`read_artifact`.
 
 ## Repository Rules
 

@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from office_api import main
 from office_api.artifact_blobs import ArtifactAccessError, create_artifact_token, signed_artifact_query
-from office_api.identity import caller_headers
+from office_api.identity import CallerContext, caller_headers
 
 TEST_SECRET = "test-secret-32-byte-minimum-value"
 
@@ -60,7 +60,7 @@ def test_signed_pptx_url_downloads_verified_blob(client, tmp_path) -> None:
     response = client.get(artifact["pptx_url"])
     assert str(tmp_path) not in artifact["pptx_url"]
     assert re.fullmatch(r"[a-f0-9]{32}", artifact["pptx_artifact_id"])
-    expected = (tmp_path / created["deck_id"] / f"{created['deck_id']}_r1.pptx").read_bytes()
+    expected = main.deck_service.read_artifact(created["deck_id"], 1, CallerContext("tenant-a", "user-a"))
     _assert_blob_headers(response, created, expected)
     assert response.headers["Content-Type"].startswith(main.PPTX_MIME)
     descriptor, _ = main.deck_service.read_blob(artifact["pptx_artifact_id"], "tenant-a")
@@ -113,12 +113,15 @@ def test_malformed_bearer_is_controlled_401(client, token) -> None:
     assert response.json()["code"] == "E_ARTIFACT_AUTH"
 
 
+def _blob_path(workspace: Path, digest: str) -> Path:
+    return workspace / "blobs" / digest[:2] / digest
+
+
 def test_missing_artifact_is_404(client) -> None:
     created = _create(client)
     artifact_id = created["artifact"]["pptx_artifact_id"]
-    state_path = Path(main.deck_service.workspace) / created["deck_id"] / "state.json"
-    descriptor = json.loads(state_path.read_text())["artifacts"][artifact_id]
-    (Path(main.deck_service.workspace) / descriptor["path"]).unlink()
+    descriptor = main.deck_service.load_state(created["deck_id"])["artifacts"][artifact_id]
+    _blob_path(Path(main.deck_service.workspace), descriptor["content_ref"]).unlink()
     response = client.get(created["artifact"]["pptx_url"])
     assert response.status_code == 404
     assert str(main.deck_service.workspace) not in response.text
@@ -132,8 +135,8 @@ def test_unknown_artifact_is_404(client) -> None:
 def test_storage_tampering_is_409(client, tmp_path) -> None:
     created = _create(client)
     artifact_id = created["artifact"]["pptx_artifact_id"]
-    descriptor = json.loads((tmp_path / created["deck_id"] / "state.json").read_text())["artifacts"][artifact_id]
-    (tmp_path / descriptor["path"]).write_bytes(b"tampered")
+    descriptor = main.deck_service.load_state(created["deck_id"])["artifacts"][artifact_id]
+    _blob_path(tmp_path, descriptor["content_ref"]).write_bytes(b"tampered")
     response = client.get(created["artifact"]["pptx_url"])
     assert response.status_code == 409
     assert response.json()["code"] == "E_ARTIFACT_INTEGRITY"
@@ -227,7 +230,7 @@ def test_preview_returns_signed_png_blob(client, monkeypatch, tmp_path) -> None:
     response = client.get(rendered["png_url"])
     _assert_blob_headers(response, created, png_bytes)
     assert response.headers["Content-Type"].startswith("image/png")
-    descriptor = json.loads((tmp_path / created["deck_id"] / "state.json").read_text())["artifacts"][rendered["png_artifact_id"]]
+    descriptor = main.deck_service.load_state(created["deck_id"])["artifacts"][rendered["png_artifact_id"]]
     assert descriptor["dpi"] == 150
     assert descriptor["page_index"] == 1
-    assert (tmp_path / descriptor["path"]).stat().st_mode & 0o077 == 0
+    assert _blob_path(tmp_path, descriptor["content_ref"]).stat().st_mode & 0o077 == 0

@@ -477,6 +477,12 @@ python -m pytest tests -q
   服务端签发的 `X-Fusion-Caller`（`tenant_id`、`owner_id`、`role`、`exp`）。
   记录创建时绑定租户、所有者、创建时间和 ACL；仅同租户所有者/ACL 成员可访问，
   显式 admin 可跨租户；缺租户/所有者的旧记录隔离，claim 流程尚未提供。
+  issue #141 将 deck 记迁入 SQLite WAL 存储（`decks.db` 为唯一事实源，
+  `expected_revision` 在 `BEGIN IMMEDIATE` 事务内做 CAS，并发 worker 冲突时
+  返回 `409 E_REVISION_MISMATCH` 而非互相覆盖），每 deck 仅保留最近
+  `FUSION_OFFICE_DECK_REVISION_TTL`（默认 `10`）个修订描述符，工件字节按
+  内容寻址存放于 `blobs/<xx>/<sha256>`（按摘要去重、引用计数、0600 权限）；
+  旧版每 deck `state.json` 工作区在首次读取时导入存储并保持可读。
   缺失或无效身份返回 `401`，跨租户访问返回 `403` 并记录调用方、deck、操作、
   时间戳。`start.sh` 要求至少 32 字节的随机
   `FUSION_OFFICE_IDENTITY_HMAC_KEY`，从环境或已忽略的

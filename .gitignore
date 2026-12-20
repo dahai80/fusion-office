@@ -19,3 +19,6 @@ dev/*.pid
 dist-sea/
 sea-config.json
 .sea-node/
+
+# office-api runtime state (decks store, outcomes sink)
+data/

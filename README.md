@@ -594,7 +594,14 @@ contract in issue #1:
   `office_compile_deck`, `office_render_preview`, `office_patch_slide`,
   `office_get_manifest`; job_id first param) on the FastMCP server mounted at
   `/mcp`. The store lives under `FUSION_OFFICE_API_DECKS_DIR` (default
-  `data/decks` in the deploy root) and keeps the last 5 revisions per deck.
+  `data/decks` in the deploy root); issue #141 moves deck records into a
+  SQLite WAL store (`decks.db`, the single source of truth with
+  `expected_revision` compare-and-swap so concurrent workers get
+  `409 E_REVISION_MISMATCH` instead of losing updates), keeps the last
+  `FUSION_OFFICE_DECK_REVISION_TTL` (default `10`) revision descriptors per
+  deck, and stores artifact bytes content-addressed under `blobs/<xx>/<sha256>`
+  (deduplicated, refcounted, mode 0600); pre-existing per-deck `state.json`
+  workspaces import on first read and stay readable.
   Issue #143 binds each record to `tenant_id`, `owner_id`, `created_at`, and
   `acl`. Every stateful HTTP/MCP operation requires the server-minted signed
   `X-Fusion-Caller` header (`tenant_id`, `owner_id`, `role`, `exp`); owner/ACL

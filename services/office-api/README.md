@@ -201,7 +201,19 @@ public token endpoint.
 
 Creation persists `tenant_id`, `owner_id`, `created_at`, and `acl`. Reads and
 writes allow the same-tenant owner, a same-tenant owner id in `acl`, or an
-explicit `admin` role. Legacy records missing tenant/owner are quarantined even
+explicit `admin` role. Deck records live in a SQLite WAL store
+(`workspace/decks.db`, issue #141): the single source of truth for deck
+metadata, with `expected_revision` compare-and-swap applied inside a
+`BEGIN IMMEDIATE` transaction so concurrent workers fail loud with
+`RevisionMismatchError` (HTTP 409) instead of overwriting each other.
+`FUSION_OFFICE_DECK_REVISION_TTL` (default `10`) caps how many newest
+revision descriptors each record retains; released blobs are refcounted and
+unlinked at zero. Artifact bytes are content-addressed under
+`workspace/blobs/<xx>/<sha256>` (deduplicated by digest, mode 0600). Deck
+workspaces written by earlier versions keep their per-deck `state.json`;
+the first read imports it into the store and the file stays as a backup,
+and its path-based artifact descriptors remain readable. Legacy records
+missing tenant/owner are quarantined even
 from admins; no claim endpoint exists yet. Missing/invalid/expired identity is
 `401`, cross-tenant access is `403 E_DECK_FORBIDDEN`, quarantine is
 `403 E_DECK_QUARANTINED`, and missing key configuration is
