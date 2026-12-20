@@ -494,6 +494,13 @@ python -m pytest tests -q
   `Content-SHA256`、deck/revision 头及 `Cache-Control: private, no-store`；
   下载方校验摘要，不匹配时重试一次再抛出 `ArtifactIntegrityError`，绝不暴露
   宿主机路径。上游 fusion-site 的 VisualQA 消费方仍需在对应仓库完成迁移。
+  issue #144 加固 PNG 预览渲染：一次性 LibreOffice profile 预置禁用宏执行，
+  渲染前剥离输入包内的 `Basic/`、`Scripts/`、`vbaProject.bin` 与外部
+  http(s)/file 关系（阻断渲染期外联），soffice 以 `--norestore
+  --nolockcheck --nofirststartwizard` 运行，Linux 上可用 `unshare` 时套
+  user+net 命名空间（不支持则仅靠输入净化，fail-soft），soffice/pdftoppm
+  各自独立进程组，超时整组 SIGKILL 不留僵尸，另有 1 GiB 内存地板
+  `FUSION_OFFICE_API_RENDER_MEMORY_FLOOR_BYTES`——可用内存不足时渲染排队。
   详见 `docs/deck-compiler.md`。
 - 直写镜像（W3，#90）：markdown 写出把源 markdown 推入 artifacts-engine
   存储（幂等键 `{fmt}:{sha256}`），响应带 `X-Office-Artifact-Id`；引擎不可达

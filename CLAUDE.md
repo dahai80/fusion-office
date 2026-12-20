@@ -126,7 +126,16 @@ descriptors per record, and artifact bytes are content-addressed under
 `workspace/blobs/<xx>/<sha256>` (dedup by digest, refcount table, 0600).
 Legacy per-deck `state.json` imports on first read and stays as backup;
 its path-based descriptors keep working through the legacy branch in
-`read_blob`/`read_artifact`.
+`read_blob`/`read_artifact`. Preview rendering is hardened (#144): the
+throwaway LibreOffice profile seeds `DisableMacrosExecution`, `_sanitize_pptx`
+strips `Basic/`/`Scripts/`/`vbaProject.bin` parts and external
+http(s)/file/ftp relationships before soffice sees the file, soffice runs
+with `--norestore --nolockcheck --nofirststartwizard` inside a Linux
+user+net namespace when `unshare` supports it (fail-soft to sanitization
+only), `_run_sandboxed` runs each renderer in its own process group and
+SIGKILLs the whole group on timeout (the raised error carries `pgid`), and
+`FUSION_OFFICE_API_RENDER_MEMORY_FLOOR_BYTES` (default 1 GiB) queues
+renders while free memory sits below the floor.
 
 ## Repository Rules
 

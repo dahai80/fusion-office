@@ -588,7 +588,14 @@ contract in issue #1:
   `FUSION_OFFICE_API_RENDER_TIMEOUT_S`, throwaway profile per call;
   dpi whitelist 96/150/200; per-page content-hash cache with `cache_hits`;
   per-slide visual telemetry: whitespace_ratio, margin_violation,
-  estimated_overlap_pairs, min_rendered_font_pt) and answers
+  estimated_overlap_pairs, min_rendered_font_pt; issue #144 hardening:
+  macro execution disabled in the profile, macro/script parts and external
+  http(s)/file relationships stripped from the input zip, `--norestore
+  --nolockcheck --nofirststartwizard`, Linux user+net namespace via
+  `unshare` when available, process-group SIGKILL on timeout with no
+  zombies, and a 1 GiB memory floor
+  `FUSION_OFFICE_API_RENDER_MEMORY_FLOOR_BYTES` that queues renders while
+  free memory sits below it) and answers
   `503 E_RENDER_POOL_UNAVAILABLE` on hosts without soffice. The same
   capability is exposed as 5 MCP tools (`office_get_deck_schema`,
   `office_compile_deck`, `office_render_preview`, `office_patch_slide`,
