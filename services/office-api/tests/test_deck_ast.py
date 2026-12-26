@@ -53,11 +53,15 @@ def test_deck_rejects_duplicate_slide_ids() -> None:
         DeckAST.model_validate(payload)
 
 
-def test_body_rejects_unknown_fields() -> None:
+def test_body_ignores_unknown_fields() -> None:
+    # integration acceptance 2026-12-26: upstream producers on the canonical
+    # contracts (SlideNode extra=allow) legitimately emit extended body fields
+    # (e.g. CoverBody.subtitle from the studio editor role). The compiler owns
+    # geometry, so unknown fields are dropped, not a hard 422 on the whole deck.
     body = _matrix_body()
     body["bogus_field"] = 1
-    with pytest.raises(ValidationError):
-        SlideNode.model_validate(_slide("comparison_matrix", body))
+    slide = SlideNode.model_validate(_slide("comparison_matrix", body))
+    assert not hasattr(slide.body, "bogus_field")
 
 
 def test_theme_rejects_low_contrast_accent() -> None:
