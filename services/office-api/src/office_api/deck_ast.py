@@ -60,20 +60,20 @@ class SlideNotFoundError(Exception):
     pass
 
 class CoverBody(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     kind: Literal["cover"] = "cover"
     badges: list[str] = Field(default_factory=list, max_length=3)
 
 
 class SectionDividerBody(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     kind: Literal["section_divider"] = "section_divider"
     section_index: str
     framing_question: str
 
 
 class KpiCard(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     value: str
     label: str
     delta: str | None = None
@@ -82,20 +82,20 @@ class KpiCard(BaseModel):
 
 
 class KpiGridBody(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     kind: Literal["kpi_grid"] = "kpi_grid"
     cards: list[KpiCard] = Field(min_length=1, max_length=4)
 
 
 class MatrixColumn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     key: str
     header: str
     highlight: bool = False
 
 
 class ComparisonMatrixBody(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     kind: Literal["comparison_matrix"] = "comparison_matrix"
     columns: list[MatrixColumn] = Field(min_length=2, max_length=8)
     rows: list[dict[str, str]] = Field(min_length=1, max_length=12)
@@ -103,7 +103,7 @@ class ComparisonMatrixBody(BaseModel):
 
 
 class TimelineMilestone(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     period: str
     headline: str
     summary: str
@@ -111,19 +111,19 @@ class TimelineMilestone(BaseModel):
 
 
 class TimelineBody(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     kind: Literal["timeline"] = "timeline"
     milestones: list[TimelineMilestone] = Field(min_length=2, max_length=5)
 
 
 class CodeBlock(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     language: str
     code: str = Field(max_length=4000)
 
 
 class ColumnPane(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     heading: str
     tone: Literal["positive", "negative", "neutral"] = "neutral"
     items: list[ColumnItem] | None = None
@@ -131,13 +131,13 @@ class ColumnPane(BaseModel):
 
 
 class ColumnItem(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     label: str
     detail: str
 
 
 class TwoColumnSplitBody(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     kind: Literal["two_column_split"] = "two_column_split"
     variant: Literal["contrast", "text_plus_code", "balanced"] = "balanced"
     left: ColumnPane
@@ -145,21 +145,21 @@ class TwoColumnSplitBody(BaseModel):
 
 
 class ContentCard(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     tag: str | None = None
     heading: str
     points: list[str] = Field(min_length=1, max_length=3)
 
 
 class CardGridBody(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     kind: Literal["card_grid"] = "card_grid"
     grid: Literal["2x2", "1x3", "2x3"]
     cards: list[ContentCard] = Field(min_length=1, max_length=6)
 
 
 class ArchNode(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     id: str
     label: str
     sublabel: str | None = None
@@ -167,7 +167,7 @@ class ArchNode(BaseModel):
 
 
 class ArchLayer(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     layer_id: str
     label: str
     nodes: list[ArchNode] = Field(min_length=1, max_length=16)
@@ -190,13 +190,13 @@ class ArchitectureFlowBody(BaseModel):
 
 
 class ChartSeries(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     name: str
     values: list[float] = Field(min_length=1, max_length=12)
 
 
 class ChartSpec(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     chart_type: Literal["bar", "line", "scatter"] = "bar"
     categories: list[str] = Field(min_length=1, max_length=12)
     series: list[ChartSeries] = Field(min_length=1, max_length=4)
@@ -204,13 +204,13 @@ class ChartSpec(BaseModel):
 
 
 class ChartInsight(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     heading: str
     detail: str
 
 
 class ChartCalloutBody(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     kind: Literal["chart_callout"] = "chart_callout"
     chart: ChartSpec
     insights: list[ChartInsight] = Field(min_length=1, max_length=3)
@@ -224,7 +224,7 @@ class Citation(BaseModel):
 
 
 class SlideNode(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     slide_id: str = Field(pattern=r"^[a-zA-Z0-9_-]{2,48}$")
     layout: LayoutType
     kicker: str | None = None
@@ -256,7 +256,7 @@ class SlideNode(BaseModel):
 
 
 class DeckMeta(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     title: str
     subtitle: str | None = None
     author: str | None = None
@@ -265,7 +265,7 @@ class DeckMeta(BaseModel):
 
 
 class DeckTheme(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     theme_id: ThemeId = "tech_dark"
     accent_hex: str | None = None
     aspect_ratio: Literal["16:9"] = "16:9"
@@ -294,7 +294,7 @@ class DeckTheme(BaseModel):
 
 
 class DeckAST(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     schema_version: Literal["1.0"] = "1.0"
     meta: DeckMeta
     theme: DeckTheme = Field(default_factory=DeckTheme)
