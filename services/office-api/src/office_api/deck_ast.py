@@ -174,7 +174,7 @@ class ArchLayer(BaseModel):
 
 
 class ArchEdge(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    model_config = ConfigDict(extra="ignore", populate_by_name=True)
     from_node: str = Field(alias="from")
     to_node: str = Field(alias="to")
     label: str | None = None
@@ -182,7 +182,7 @@ class ArchEdge(BaseModel):
 
 
 class ArchitectureFlowBody(BaseModel):
-    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    model_config = ConfigDict(extra="ignore", populate_by_name=True)
     kind: Literal["architecture_flow"] = "architecture_flow"
     direction: Literal["LR", "TB"] = "LR"
     layers: list[ArchLayer] = Field(min_length=1, max_length=8)
