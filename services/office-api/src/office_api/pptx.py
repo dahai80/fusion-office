@@ -45,6 +45,39 @@ def _load_deck(content: bytes):
         return part.presentation
 
 
+def inspect_layouts(content: bytes) -> dict[str, Any]:
+    # Layout inventory for an uploaded master (site export mapping): the
+    # caller needs the template's REAL layout names to address slides, instead
+    # of hardcoding English names that localized masters never match
+    # (2026-12-27 user report: a Huawei master with Chinese layout names fell
+    # back to the generic picker and every page landed on the cover layout).
+    deck = _load_deck(content)
+    layouts: list[dict[str, Any]] = []
+    for index, layout in enumerate(deck.slide_layouts):
+        has_title = False
+        title_kind = ""
+        has_content = False
+        for placeholder in layout.placeholders:
+            if not placeholder.has_text_frame:
+                continue
+            fmt = placeholder.placeholder_format
+            if fmt.idx == 0:
+                has_title = True
+                title_kind = str(fmt.type).split(".")[-1].split(" ")[0]
+            elif fmt.type in (PP_PLACEHOLDER.BODY, PP_PLACEHOLDER.OBJECT, PP_PLACEHOLDER.VERTICAL_BODY):
+                has_content = True
+        layouts.append(
+            {
+                "index": index,
+                "name": layout.name,
+                "has_title": has_title,
+                "title_kind": title_kind,
+                "has_content": has_content,
+            }
+        )
+    return {"layout_count": len(layouts), "layouts": layouts}
+
+
 def _paragraph_lines(text_frame: Any) -> list[str]:
     lines: list[str] = []
     for paragraph in text_frame.paragraphs:

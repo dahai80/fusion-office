@@ -61,7 +61,7 @@ from .master_templates import MASTER_FILES, list_templates, read_template
 from .mppx_write import write_mppx_from_markdown
 from .outcomes import append_record, default_sink, grep_sink, validate_record
 from .pdf_write import write_pdf_from_markdown
-from .pptx import build_deck, parse_deck, write_deck, write_deck_from_markdown
+from .pptx import build_deck, inspect_layouts, parse_deck, write_deck, write_deck_from_markdown
 from .rewards import score_rules
 from .wire_contracts import read_contract
 from .xlsx import parse_workbook, sketch_workbook, write_workbook_from_markdown
@@ -852,6 +852,29 @@ async def pptx_write(
 # template is uploaded the bundled Fusion-Master-PPTX is used as the default
 # style source (16:9, Fusion tokens) — a build without any master at all
 # remains /v1/pptx/write's job, and a missing bundled master fails loud 404.
+@app.post("/v1/pptx/layouts")
+async def pptx_layouts(template: Annotated[UploadFile, File()] = None) -> JSONResponse:
+    # Layout inventory of an uploaded master: real layout names plus title /
+    # content placeholder structure, so callers can address slides without
+    # guessing English names a localized master never matches.
+    if template is None or not template.filename:
+        bundled = read_template("Fusion-Master-PPTX.pptx")
+        if bundled is None:
+            raise HTTPException(
+                status_code=404,
+                detail="no template uploaded and the bundled Fusion-Master-PPTX.pptx is unavailable; set FUSION_OFFICE_TEMPLATES_DIR to the templates directory",
+            )
+        content, _meta = bundled
+    else:
+        content = await _read_limited(template)
+    try:
+        inventory = inspect_layouts(content)
+    except (PackageNotFoundError, PptxPackageNotFoundError, zipfile.BadZipFile, KeyError, ValueError) as error:
+        raise _invalid("pptx", error) from error
+    log.info("pptx/layouts: %d layouts inventoried", inventory["layout_count"])
+    return JSONResponse(inventory)
+
+
 @app.post("/v1/pptx/build")
 async def pptx_build(
     template: Annotated[UploadFile, File()] = None,
