@@ -19,6 +19,15 @@ source_of_truth:
 All notable changes to fusion-office are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.62] - 2026-12-27
+
+### Fixed
+- Deck AST compile no longer rejects editor output that carries unknown
+  fields: the top-level deck body (#159) and, now, `ArchEdge` and
+  `ArchitectureFlowBody` all use `extra="ignore"`, so additional edge/flow
+  fields compile instead of failing with `extra_forbidden`; `from`/`to`
+  alias handling is unaffected. (#158, #159)
+
 ## [0.1.61] - 2026-12-20
 
 ### Added
