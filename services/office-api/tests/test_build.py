@@ -381,3 +381,33 @@ def test_endpoint_build_keep_template_slides_flag(client: TestClient) -> None:
     )
     assert response.status_code == 200
     assert titles(reopen(response.content)) == ["Example A", "Example B", "Insight"]
+
+
+def test_inspect_layouts_reports_names_and_placeholders() -> None:
+    from office_api.pptx import inspect_layouts
+
+    inventory = inspect_layouts(template_bytes())
+    assert inventory["layout_count"] >= 1
+    first = inventory["layouts"][0]
+    assert isinstance(first["name"], str) and first["name"]
+    assert first["has_title"] is True
+    assert {"index", "name", "has_title", "title_kind", "has_content"} <= set(first)
+
+
+def test_endpoint_layouts_roundtrip(client: TestClient) -> None:
+    res = client.post(
+        "/v1/pptx/layouts",
+        files={"template": ("master.pptx", template_bytes(), "application/vnd.openxmlformats-officedocument.presentationml.presentation")},
+    )
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["layout_count"] >= 1
+    assert body["layouts"][0]["has_title"] is True
+
+
+def test_endpoint_layouts_rejects_garbage(client: TestClient) -> None:
+    res = client.post(
+        "/v1/pptx/layouts",
+        files={"template": ("bad.pptx", b"not a pptx", "application/octet-stream")},
+    )
+    assert res.status_code == 422
