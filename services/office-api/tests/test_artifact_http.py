@@ -185,6 +185,33 @@ def test_legacy_preview_uri_downloads_png(client, monkeypatch) -> None:
     assert response.headers["Content-SHA256"] == hashlib.sha256(png_bytes).hexdigest()
 
 
+def test_preview_materializes_blob_artifact_for_renderer(client, monkeypatch, tmp_path) -> None:
+    # Blob-storage regression (2026-12-27): compile stores the pptx in the
+    # content-addressed blob store, but the preview renderer needs a real
+    # file on disk. The route must materialize it before rendering.
+    created = _create(client)
+    seen = {}
+    import io
+    from PIL import Image
+    buffer = io.BytesIO()
+    Image.new("RGB", (16, 16), (240, 240, 240)).save(buffer, format="PNG")
+
+    async def fake_render(path: Path, out_dir: Path, _dpi: int):
+        seen["path"] = path
+        out_dir.mkdir(parents=True)
+        source = out_dir / "source-1.png"
+        source.write_bytes(buffer.getvalue())
+        return [source]
+
+    monkeypatch.setattr(main, "render_pages", fake_render)
+    response = client.post(f"/v1/decks/{created['deck_id']}/preview", headers=_headers(), json={"slide_ids": ["s1"], "dpi": 150})
+    assert response.status_code == 200
+    render_input = seen["path"]
+    assert render_input.is_file()
+    assert render_input.stat().st_size > 0
+    assert str(tmp_path) not in str(render_input) or render_input.is_relative_to(tmp_path)
+
+
 def test_cached_preview_reuses_artifact_descriptor(client, monkeypatch) -> None:
     created = _create(client)
     import io

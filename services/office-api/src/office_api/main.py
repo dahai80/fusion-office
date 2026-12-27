@@ -328,6 +328,12 @@ async def deck_preview_route(deck_id: str, request: Request) -> JSONResponse:
     bg_rgb = hex_to_rgb(THEME_REGISTRY[theme_id].bg)
     out_dir = Path(deck_service._deck_dir(deck_id)) / "previews" / f"r{revision}" / f"dpi{dpi}"
     artifact_path = Path(deck_service._deck_dir(deck_id)) / f"{deck_id}_r{revision}.pptx"
+    if not artifact_path.is_file():
+        # Blob-storage migration: compiled pptx lives in the content-addressed
+        # blob store; materialize it for the local renderer on demand.
+        data = deck_service.read_artifact(deck_id, revision, authenticate(request.headers))
+        artifact_path.parent.mkdir(parents=True, exist_ok=True)
+        artifact_path.write_bytes(data)
     stats_by_id = {s["slide_id"]: s for s in state.get("slide_stats", [])}
     started = time.perf_counter()
     pngs_exist = {}
