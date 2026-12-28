@@ -3,6 +3,7 @@
 # first principles (CJK/ASCII width weights), and the auto-shrink font ladder.
 from __future__ import annotations
 
+import logging
 import math
 from dataclasses import dataclass
 
@@ -11,6 +12,8 @@ LINE_SPACING = 1.25
 PAD_Y = 0.08
 ASCII_W = 0.56
 CJK_W = 1.02
+
+log = logging.getLogger("office_api.deck_geometry")
 
 
 @dataclass(frozen=True)
@@ -69,11 +72,24 @@ class SlideBBoxTracker:
         self.page_index = page_index
         self.tolerance = tolerance
         self._boxes: list[tuple[BBox, float]] = []
+        self._text_overflows: list[dict] = []
         self.min_font_pt = 99.0
 
     def register(self, box: BBox, font_pt: float = 12.0) -> None:
         self._boxes.append((box, font_pt))
         self.min_font_pt = min(self.min_font_pt, font_pt)
+
+    def register_text(self, box: BBox, font_pt: float, text: str) -> None:
+        self.min_font_pt = min(self.min_font_pt, font_pt)
+        if box.y < 6.10 and estimate_wrapped_height_in(text, font_pt, box.w) > box.h + 0.02:
+            log.error("slide %s text exceeds box height: %.3f required, %.3f available", self.slide_id, estimate_wrapped_height_in(text, font_pt, box.w), box.h)
+            self._text_overflows.append({
+                "code": "E_FONT_BELOW_FLOOR", "severity": "error",
+                "slide_id": self.slide_id, "page_index": self.page_index,
+                "json_path": "$.body", "actual": estimate_wrapped_height_in(text, font_pt, box.w), "limit": box.h,
+                "message": "Text requires more height than its allocated box",
+                "fix_hint": "Shorten the copy or split the content across slides",
+            })
 
     def detect_overlaps(self) -> list[dict]:
         diags: list[dict] = []
@@ -94,3 +110,16 @@ class SlideBBoxTracker:
                     "fix_hint": "Trim copy or split the page via patch_slide insert_after",
                 })
         return diags
+
+    def detect_overflow(self) -> list[dict]:
+        for i, (box, _font_pt) in enumerate(self._boxes):
+            if box.y < 6.10 and box.y + box.h > 6.12:
+                log.error("slide %s content box %d exceeds bottom boundary: %.3f", self.slide_id, i, box.y + box.h)
+                self._text_overflows.append({
+                    "code": "E_FONT_BELOW_FLOOR", "severity": "error",
+                    "slide_id": self.slide_id, "page_index": self.page_index,
+                    "json_path": "$.body", "actual": round(box.y + box.h, 4), "limit": 6.10,
+                    "message": f"content box {i} extends below the safe content area",
+                    "fix_hint": "Shorten the copy or split the content across slides",
+                })
+        return list(self._text_overflows)

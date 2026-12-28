@@ -151,3 +151,95 @@ def test_overlap_error_on_forced_collision() -> None:
     tr.register(BBox(1.0, 1.0, 4.0, 4.0), 12.0)
     diags = tr.detect_overlaps()
     assert any(d["code"] == "E_RENDER_OVERLAP" for d in diags)
+
+
+def test_architecture_long_sublabel_fits_node_without_overflow() -> None:
+    body = _arch()
+    body["layers"] = [
+        {"layer_id": "L1", "label": "查询改写", "nodes": [{"id": "q1", "label": "英文关键词改写", "sublabel": "推理引擎/LLM serving 白名单", "tone": "primary"}]},
+        {"layer_id": "L2", "label": "补充采集", "nodes": [
+            {"id": "n1", "label": "搜索引擎补采", "sublabel": "中文技术资料入口" * 5},
+            {"id": "n2", "label": "部署与量化方案", "sublabel": "博客/对比资料" * 5},
+            {"id": "n3", "label": "工程来源核验", "sublabel": "生产部署与运维记录" * 5},
+        ]},
+        {"layer_id": "L3", "label": "相关性过滤", "nodes": [{"id": "f1", "label": "技术相关性过滤", "sublabel": "逐条核验", "tone": "primary"}]},
+        {"layer_id": "L4", "label": "准入校验", "nodes": [{"id": "g1", "label": "量化事实核验", "tone": "primary"}]},
+    ]
+    body["edges"] = []
+    deck = _deck([_slide("architecture_flow", body)])
+    data, diagnostics = render_deck(deck)
+    assert not [d for d in diagnostics if d["code"] == "E_RENDER_OVERLAP"]
+    import io
+
+    from pptx import Presentation
+    prs = Presentation(io.BytesIO(data))
+    for slide in prs.slides:
+        for shape in slide.shapes:
+            if shape.has_text_frame and shape.text and not shape.text.isdigit():
+                assert (shape.top + shape.height) / 914400 <= 6.10
+    boxes = {s.text: s for s in prs.slides[0].shapes if s.has_text_frame}
+    sublabel = boxes["推理引擎/LLM serving 白名单"]
+    assert sublabel.height / 914400 >= 0.49
+    assert sublabel.height / 914400 <= 0.62
+
+
+def test_text_boxes_use_fixed_geometry_with_text_autofit() -> None:
+    from pptx.enum.text import MSO_AUTO_SIZE
+
+    deck = _deck([_slide("architecture_flow", _arch())])
+    data, _ = render_deck(deck)
+    import io
+
+    from pptx import Presentation
+    prs = Presentation(io.BytesIO(data))
+    for slide in prs.slides:
+        for shape in slide.shapes:
+            if shape.has_text_frame and shape.text:
+                assert shape.text_frame.auto_size == MSO_AUTO_SIZE.TEXT_TO_FIT_SHAPE
+
+
+def test_top_bottom_architecture_sublabels_stay_in_content_bounds() -> None:
+    body = _arch()
+    body["direction"] = "TB"
+    body["layers"] = [
+        {"layer_id": "L1", "label": "检索", "nodes": [
+            {"id": "n1", "label": "论文检索", "sublabel": "推理引擎/LLM serving 白名单"},
+            {"id": "n2", "label": "网页检索", "sublabel": "工程文档与基准测试"},
+        ]},
+        {"layer_id": "L2", "label": "校验", "nodes": [
+            {"id": "n3", "label": "来源过滤", "sublabel": "剔除导航与辞书页面"},
+            {"id": "n4", "label": "证据核验", "sublabel": "量化事实来源可追溯"},
+        ]},
+    ]
+    body["edges"] = []
+    data, diagnostics = render_deck(_deck([_slide("architecture_flow", body)]))
+    assert not [d for d in diagnostics if d["severity"] == "error"]
+    import io
+
+    from pptx import Presentation
+    prs = Presentation(io.BytesIO(data))
+    for shape in prs.slides[0].shapes:
+        if shape.has_text_frame and shape.text and not shape.text.isdigit():
+            assert (shape.top + shape.height) / 914400 <= 6.10
+
+
+def test_architecture_overflow_is_an_explicit_error() -> None:
+    body = _arch()
+    body["layers"][1]["nodes"] = [
+        {"id": f"n{i}", "label": "工程来源核验", "sublabel": "生产部署与运维记录" * 30}
+        for i in range(3)
+    ]
+    data, diagnostics = render_deck(_deck([_slide("architecture_flow", body)]))
+    assert data[:2] == b"PK"
+    assert any(d["code"] == "E_FONT_BELOW_FLOOR" for d in diagnostics)
+
+
+def test_all_zero_chart_is_not_rendered_as_real_measurements() -> None:
+    body = _chart()
+    body["chart"] = {"chart_type": "bar", "categories": ["tokens/s", "TTFT", "P99 延迟", "显存占用"],
+                     "series": [{"name": "源池可核验数值", "values": [0, 0, 0, 0]}], "unit": "个"}
+    from office_api.deck_lint import lint_deck
+
+    deck = _deck([_slide("chart_callout", body)])
+    diagnostics = lint_deck(deck)
+    assert any(d["code"] == "E_MISSING_EVIDENCE" for d in diagnostics)

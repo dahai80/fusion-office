@@ -92,3 +92,16 @@ def test_arch_edge_dangling_is_schema_error() -> None:
             "edges": [{"from": "n1", "to": "ghost"}]}
     deck = _deck([SlideNode.model_validate(_slide("architecture_flow", body))])
     assert "E_SCHEMA_INVALID" in [d["code"] for d in lint_deck(deck)]
+
+
+def test_arch_long_sublabel_requiring_font_floor_is_error() -> None:
+    body = {"kind": "architecture_flow", "direction": "LR",
+            "layers": [
+                {"layer_id": "L1", "label": "层", "nodes": [{"id": "n1", "label": "节点", "sublabel": "s"}]},
+                {"layer_id": "L2", "label": "层", "nodes": [{"id": "n2", "label": "节点"}]},
+                {"layer_id": "L3", "label": "层", "nodes": [{"id": "n3", "label": "节点"}]},
+                {"layer_id": "L4", "label": "层", "nodes": [{"id": "n4", "label": "节点", "sublabel": "推理引擎/LLM serving 白名单以及网关配额路由和多租户隔离策略" * 3}]},
+            ], "edges": []}
+    deck = _deck([SlideNode.model_validate(_slide("architecture_flow", body))])
+    errors = [d for d in lint_deck(deck) if d["json_path"].endswith(".sublabel")]
+    assert errors and errors[0]["code"] == "E_FONT_BELOW_FLOOR"

@@ -6,6 +6,8 @@ from __future__ import annotations
 import logging
 
 from .deck_ast import LAYOUT_BUDGETS, DeckAST
+from .deck_geometry import estimate_wrapped_height_in
+from .deck_tokens import CONTENT_H, CONTENT_W
 
 log = logging.getLogger("office_api.deck_lint")
 
@@ -87,6 +89,10 @@ def _lint_chart(body, slide, page, out):
             len(body.chart.series), b["max_series"],
             f"Chart has {len(body.chart.series)} series over {b['max_series']}",
             "Split into two charts or aggregate"))
+    if all(value == 0 for series in body.chart.series for value in series.values):
+        out.append(_diag("E_MISSING_EVIDENCE", "error", slide, page, "$.body.chart",
+            0, 1, "Chart contains no non-zero measured values",
+            "Remove the chart and use an explicit data-unavailable callout"))
     for si, s in enumerate(body.chart.series):
         if len(s.values) != len(body.chart.categories):
             out.append(_diag("E_SCHEMA_INVALID", "error", slide, page,
@@ -104,6 +110,21 @@ def _lint_arch(body, slide, page, out):
                 out.append(_budget_diag(slide, page, f"$.body.layers[{li}].nodes[{ni}].label",
                     len(node.label), b["max_node_label_chars_zh"],
                     "Node label over budget", "Shorten the node label"))
+            if node.sublabel:
+                direction = getattr(body, "direction", "LR")
+                if direction == "LR":
+                    width = (CONTENT_W - (len(body.layers) - 1) * 0.36) / len(body.layers) - 0.24
+                    available = min(1.15, 3.0 / max(len(layer.nodes), 1)) - 0.58
+                else:
+                    node_count = max(len(layer.nodes), 1)
+                    width = min(1.9, (CONTENT_W - 1.65 - 0.3 - (node_count - 1) * 0.20) / node_count) - 0.20
+                    available = min((CONTENT_H - (len(body.layers) - 1) * 0.26) / len(body.layers), 0.95) - 0.52
+                needed = estimate_wrapped_height_in(node.sublabel, 10, width)
+                if needed > available:
+                    out.append(_diag("E_FONT_BELOW_FLOOR", "error", slide, page,
+                        f"$.body.layers[{li}].nodes[{ni}].sublabel", needed, round(available, 4),
+                        "Node sublabel needs more height than the node provides",
+                        "Shorten the sublabel or use fewer nodes per layer"))
     for ei, edge in enumerate(body.edges):
         for field, attr in (("from", "from_node"), ("to", "to_node")):
             node_id = getattr(edge, attr)

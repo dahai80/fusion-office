@@ -13,13 +13,16 @@ from pptx.chart.data import CategoryChartData
 from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+from pptx.oxml import parse_xml
+from pptx.oxml.ns import nsdecls, qn
 from pptx.util import Inches, Pt
 
 from .deck_ast import DeckAST, SlideNode
-from .deck_geometry import BBox, SlideBBoxTracker, fit_font_pt
+from .deck_geometry import BBox, SlideBBoxTracker, estimate_wrapped_height_in, fit_font_pt
 from .deck_tokens import (
     CITATION_H,
     CITATION_TOP,
+    CONTENT_BOTTOM,
     CONTENT_H,
     CONTENT_TOP,
     CONTENT_W,
@@ -67,6 +70,10 @@ def _add_text(
     tf.word_wrap = True
     tf.vertical_anchor = anchor
     tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    for child in list(tf._txBody.bodyPr):
+        if child.tag in (qn("a:spAutoFit"), qn("a:normAutofit"), qn("a:noAutofit")):
+            tf._txBody.bodyPr.remove(child)
+    tf._txBody.bodyPr.append(parse_xml(f'<a:normAutofit {nsdecls("a")}/>'))
     lines = text.split("\n")
     for li, line in enumerate(lines):
         p = tf.paragraphs[0] if li == 0 else tf.add_paragraph()
@@ -186,6 +193,7 @@ def _render_comparison_matrix(slide, body, slide_node: SlideNode, tok: ThemeToke
             val = row.get(col.key, "")
             cell = table.cell(ri, ci)
             cell.text = val
+            cell.text_frame._txBody.bodyPr.append(parse_xml(f'<a:normAutofit {nsdecls("a")}/>'))
             p = cell.text_frame.paragraphs[0]
             if p.runs:
                 p.runs[0].font.size = Pt(12)
@@ -279,24 +287,48 @@ def _render_architecture(slide, body, slide_node: SlideNode, tok: ThemeTokens, m
     if body.direction == "LR":
         gap_x = 0.36
         w = (CONTENT_W - (n - 1) * gap_x) / n
+        min_node_h = 0.52
+        min_node_gap = 0.10
+        layer_heights: list[list[float]] = []
+        for layer in layers:
+            nominal_h = min(1.15, 3.0 / max(len(layer.nodes), 1))
+            heights = []
+            for node in layer.nodes:
+                sublabel_height = estimate_wrapped_height_in(node.sublabel, 10, w - 0.24) if node.sublabel else 0
+                label_height = estimate_wrapped_height_in(node.label, 13, w - 0.24)
+                heights.append(max(min_node_h, 0.12 + max(0.34, label_height), nominal_h if node.sublabel else label_height + 0.20, 0.58 + sublabel_height if node.sublabel else 0))
+            total = sum(heights) + min_node_gap * max(len(layer.nodes) - 1, 0)
+            if total > CONTENT_H - 0.48:
+                available = max((CONTENT_H - 0.48) - min_node_gap * max(len(layer.nodes) - 1, 0), min_node_h * len(layer.nodes))
+                scale = min(available / max(sum(heights), 0.01), 1.0)
+                heights = [max(min_node_h, height * scale) for height in heights]
+                log.warning("architecture layer %s scaled node heights from %.3f to %.3f inches", layer.layer_id, sum(heights) / len(heights), scale)
+            layer_heights.append(heights)
         for li, layer in enumerate(layers):
             x = MARGIN_X + li * (w + gap_x)
             _add_text(slide, x, CONTENT_TOP, w, 0.32, layer.label, 12, tok.text_muted, bold=True)
             nodes = layer.nodes
-            nh, ngap = min(1.15, 3.0 / max(len(nodes), 1)), 0.18
-            total = len(nodes) * nh + (len(nodes) - 1) * ngap
+            heights = layer_heights[li]
+            ngap = min(0.18, max(min_node_gap, (CONTENT_H - 0.48 - sum(heights)) / max(len(nodes) - 1, 1)))
+            total = sum(heights) + ngap * (len(nodes) - 1)
             ny = CONTENT_TOP + 0.48 + max((CONTENT_H - 0.48 - total) / 2, 0)
-            for node in nodes:
+            for ni, node in enumerate(nodes):
                 filled = node.tone != "neutral"
                 fill = {"primary": tok.accent, "warn": tok.warn}.get(node.tone, tok.surface)
                 txt = tok.bg if filled else tok.text_primary
-                _add_rect(slide, x, ny, w, nh, fill, line=None if filled else tok.border, rounded=True, line_pt=1.25)
+                node_h = heights[ni]
+                sublabel_height = estimate_wrapped_height_in(node.sublabel, 10, w - 0.24) if node.sublabel else 0
+                if node.sublabel and sublabel_height > node_h - 0.58 + 1e-4:
+                    log.warning("architecture node %s sublabel requires %.3f inches but only %.3f available", node.id, sublabel_height, node_h - 0.58)
+                _add_rect(slide, x, ny, w, node_h, fill, line=None if filled else tok.border, rounded=True, line_pt=1.25)
                 _add_text(slide, x + 0.12, ny + 0.12, w - 0.24, 0.34, node.label, 13, txt, bold=True)
                 if node.sublabel:
-                    _add_text(slide, x + 0.12, ny + 0.5, w - 0.24, 0.28, node.sublabel, 10, txt)
-                centers[node.id] = (x + w / 2, ny + nh / 2)
-                tracker.register(BBox(x, ny, w, nh), 13)
-                ny += nh + ngap
+                    _add_text(slide, x + 0.12, ny + 0.5, w - 0.24, max(node_h - 0.58, 0.04), node.sublabel, 10, txt)
+                centers[node.id] = (x + w / 2, ny + node_h / 2)
+                tracker.register(BBox(x, ny, w, node_h), 13)
+                if node.sublabel:
+                    tracker.register_text(BBox(x + 0.12, ny + 0.5, w - 0.24, max(node_h - 0.58, 0.04)), 10, node.sublabel)
+                ny += node_h + ngap
     else:
         gap_y = 0.26
         h = (CONTENT_H - (n - 1) * gap_y) / n
@@ -314,7 +346,8 @@ def _render_architecture(slide, body, slide_node: SlideNode, tok: ThemeTokens, m
                 _add_rect(slide, nx, y + (h - nh) / 2, nw, nh, fill, line=None if filled else tok.border, rounded=True, line_pt=1.25)
                 _add_text(slide, nx + 0.10, y + (h - nh) / 2 + 0.10, nw - 0.20, 0.32, node.label, 13, txt, bold=True)
                 if node.sublabel:
-                    _add_text(slide, nx + 0.10, y + (h - nh) / 2 + 0.44, nw - 0.20, 0.26, node.sublabel, 10, txt)
+                    sublabel_h = fit_font_pt(node.sublabel, nw - 0.20, nh - 0.52, 10, 10, True)[1]
+                    _add_text(slide, nx + 0.10, y + (h - nh) / 2 + 0.44, nw - 0.20, sublabel_h, node.sublabel, 10, txt)
                 centers[node.id] = (nx + nw / 2, y + h / 2)
                 tracker.register(BBox(nx, y + (h - nh) / 2, nw, nh), 13)
                 nx += nw + ngap
@@ -452,7 +485,21 @@ class PythonPptxBackend:
             _chrome(slide, slide_node, tok, tracker, title_pt)
             body = slide_node.body
             _RENDERERS[body.kind](slide, body, slide_node, tok, ast.meta, tracker)
-            diags = tracker.detect_overlaps()
+            if body.kind not in FULL_BLEED_LAYOUTS:
+                for shape in slide.shapes:
+                    bottom = (shape.top + shape.height) / 914400
+                    if shape.top / 914400 >= TAKEAWAY_TOP:
+                        continue
+                    if bottom > CONTENT_BOTTOM + 0.001:
+                        log.error("slide %s content exceeds bottom boundary: %.3f", slide_node.slide_id, bottom)
+                        diagnostics.append({
+                            "code": "E_FONT_BELOW_FLOOR", "severity": "error",
+                            "slide_id": slide_node.slide_id, "page_index": page,
+                            "json_path": "$.body", "actual": round(bottom, 4), "limit": CONTENT_BOTTOM,
+                            "message": f"Content extends to {bottom:.3f} inches below safe boundary {CONTENT_BOTTOM:.3f}",
+                            "fix_hint": "Shorten the copy or split the content across slides",
+                        })
+            diags = tracker.detect_overlaps() + tracker.detect_overflow()
             diagnostics += diags
             stats.append(SlideRenderStats(
                 min_rendered_font_pt=tracker.min_font_pt if tracker.min_font_pt < 90 else 12.0,
