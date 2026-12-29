@@ -107,6 +107,38 @@ def test_memory_floor_skips_when_unknown(monkeypatch):
     assert deck_preview._await_memory_floor(1) is True
 
 
+def test_parse_meminfo_prefers_memavailable():
+    text = (
+        "MemTotal:       3919000 kB\n"
+        "MemFree:         223000 kB\n"
+        "MemAvailable:   1977000 kB\n"
+        "Buffers:         100000 kB\n"
+    )
+    assert deck_preview._parse_meminfo_available_bytes(text) == 1977000 * 1024
+
+
+def test_parse_meminfo_falls_back_to_free_plus_reclaimable():
+    text = (
+        "MemTotal:  1000000 kB\n"
+        "MemFree:    223000 kB\n"
+        "Buffers:     50000 kB\n"
+        "Cached:     300000 kB\n"
+    )
+    assert deck_preview._parse_meminfo_available_bytes(text) == (223000 + 50000 + 300000) * 1024
+
+
+def test_parse_meminfo_garbage_returns_none():
+    assert deck_preview._parse_meminfo_available_bytes("not a meminfo") is None
+
+
+def test_available_memory_reads_proc_meminfo(tmp_path, monkeypatch):
+    fake_proc = tmp_path / "meminfo"
+    fake_proc.write_text("MemFree:  100 kB\nMemAvailable:  1977000 kB\n")
+    monkeypatch.setattr(deck_preview, "_MEMINFO_PATH", fake_proc)
+    monkeypatch.delenv("FUSION_OFFICE_API_RENDER_MEMORY_FLOOR_BYTES", raising=False)
+    assert deck_preview._available_memory_bytes() == 1977000 * 1024
+
+
 def test_convert_uses_configured_timeout(monkeypatch, tmp_path):
     calls = []
 
