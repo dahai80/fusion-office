@@ -70,7 +70,36 @@ def soffice_binary() -> str | None:
     return None
 
 
+_MEMINFO_PATH = Path("/proc/meminfo")
+
+
+def _parse_meminfo_available_bytes(text: str) -> int | None:
+    # Linux: SC_AVPHYS_PAGES approximates MemFree and excludes reclaimable
+    # page cache, so a healthy host can look starved. /proc/meminfo's
+    # MemAvailable is the value the floor check actually wants.
+    values: dict[str, int] = {}
+    for line in text.splitlines():
+        key, _, rest = line.partition(":")
+        fields = rest.split()
+        if len(fields) >= 2 and fields[1] == "kB":
+            try:
+                values[key.strip()] = int(fields[0])
+            except ValueError:
+                continue
+    if "MemAvailable" in values:
+        return values["MemAvailable"] * 1024
+    if {"MemFree", "Buffers", "Cached"} <= values.keys():
+        return (values["MemFree"] + values["Buffers"] + values["Cached"]) * 1024
+    return None
+
+
 def _available_memory_bytes() -> int | None:
+    try:
+        parsed = _parse_meminfo_available_bytes(_MEMINFO_PATH.read_text())
+    except OSError:
+        parsed = None
+    if parsed is not None:
+        return parsed
     try:
         return os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
     except (ValueError, OSError, AttributeError):
