@@ -21,6 +21,7 @@
         "build": "node scripts/build-all.mjs",
         "test": "node scripts/test-all.mjs",
         "verify:ai": "node scripts/verify-ai.mjs",
+        "harmony:build": "node scripts/build-hap.mjs",
         "shell:serve": "node scripts/shell-serve.cjs",
         "shell:smoke": "node scripts/shell-serve.cjs --smoke",
         "sea:build": "node scripts/build-sea.mjs && node --build-sea sea-config.json",

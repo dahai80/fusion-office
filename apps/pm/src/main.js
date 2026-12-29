@@ -8,6 +8,7 @@ import { shouldOnboard, openOnboarding } from './ui/onboarding.js';
 import { initReminders } from './ui/reminders.js';
 import { authView } from './views/auth.js';
 import { installLocalSdk } from './lib/local-sdk.js';
+import { canRegisterServiceWorker } from './lib/sw-origin.js';
 import { PURPLE } from './tokens/colors.js';
 
 /* The brand colour for the browser UI chrome is a token, so the meta gets
@@ -83,6 +84,7 @@ async function boot() {
  */
 function registerServiceWorker() {
   if (!import.meta.env?.PROD || !('serviceWorker' in navigator)) return;
+  if (!canRegisterServiceWorker()) return; // e.g. embedded resource:// origins
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch((err) => console.error(err));
   });

@@ -22,3 +22,6 @@ sea-config.json
 
 # office-api runtime state (decks store, outcomes sink)
 data/
+
+# staged app dists for the HarmonyOS HAP shell (scripts/build-hap.mjs)
+harmony/entry/src/main/resources/rawfile/apps/
