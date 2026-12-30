@@ -1801,6 +1801,10 @@
   .tool-row,
   .tool-command { min-height: 44px; }
   .editor .contextbar .text-btn { min-height: 44px; }
+  /* Reserving the row keeps the contextbar height constant when the center button
+     hides during text editing; otherwise the bar grows 9px on commit and the
+     toolbar and zoom controls shift mid-busy. */
+  .editor .contextbar .tool-options { min-height: 44px; }
   .editor .right-rail { width: 48px; }
   .editor .right-rail .sidebar-tab,
   .editor .right-rail > .icon-btn { width: 44px; min-width: 44px; min-height: 44px; }

@@ -156,11 +156,12 @@ for (const kind of ['signature', 'stamp'])
       const font = kind === 'signature' ? 'GreatVibes-Regular.ttf' : 'NotoSans-Regular.ttf';
       let release;
       const ready = new Promise((resolve) => (release = resolve));
-      let failed = false;
+      // The preparation retry loop sees the failure for as long as `fail` holds, so the
+      // error surfaces as an alert; `fail` clears before the recovery attempt.
+      let fail = true;
       await page.route(`**/fonts/${font}`, async (route) => {
-        if (route.request().resourceType() !== 'fetch' || failed) return route.continue();
+        if (route.request().resourceType() !== 'fetch' || !fail) return route.continue();
         await ready;
-        failed = true;
         await route.fulfill({ status: 503, body: 'Unavailable' });
       });
       await page.goto('/');
@@ -183,6 +184,7 @@ for (const kind of ['signature', 'stamp'])
       await expect(input).toBeEnabled();
       await expect(input).toHaveValue('Ada Lovelace');
       await expect(moved ? cancel : input).toBeFocused();
+      fail = false;
       await expect(page.locator('.save-status')).toHaveText('Local file');
       if (moved) {
         await page.keyboard.press('Enter');
