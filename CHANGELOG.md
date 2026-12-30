@@ -19,6 +19,17 @@ source_of_truth:
 All notable changes to fusion-office are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.64] - 2026-12-30
+
+### Fixed
+- Deck architecture flow edges are clipped to node boundaries and routed
+  through a shared lane when a straight segment would cross an intermediate
+  node, so connectors no longer strike through node text or skip-layer boxes;
+  edge labels on lane routes are offset clear of the line (#170).
+- Comparison matrix header cells use `text_primary` font color on
+  non-highlighted columns instead of `bg` on a light surface fill, meeting
+  WCAG contrast in the `academic_clean` theme (#170).
+
 ## [0.1.63] - 2026-12-30
 
 ### Fixed
