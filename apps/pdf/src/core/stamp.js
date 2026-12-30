@@ -31,18 +31,35 @@ export const STAMP_PRESETS = [
 const FRAME = { padX: 170, padY: 40, thickness: 70, radius: 140, stroke: 16 };
 
 let textFontBytes;
-/** The app's text font, fetched once, for stamp lettering. */
+/**
+ * The app's text font, fetched once, for stamp lettering. A failed or non-ok
+ * fetch is retried a few times with a short backoff before the error surfaces,
+ * so a transient server hiccup does not wedge the stamp dialog. A response with
+ * invalid font data rejects on the first attempt: that failure is not transient.
+ */
 export function loadStampFont() {
-  textFontBytes ||= fetch(`${import.meta.env.BASE_URL}fonts/NotoSans-Regular.woff2`)
-    .then((r) => {
-      if (!r.ok) throw new Error('Could not load the stamp font. Please retry.');
-      return r.arrayBuffer();
-    })
-    .then((bytes) => checkedFontData(bytes, 'stamp'))
-    .catch((e) => {
-      textFontBytes = null;
-      throw e;
-    });
+  textFontBytes ||= (async () => {
+    let last;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      if (attempt > 1) await new Promise((r) => setTimeout(r, 200 * attempt));
+      let response;
+      try {
+        response = await fetch(`${import.meta.env.BASE_URL}fonts/NotoSans-Regular.ttf`);
+      } catch (error) {
+        last = error;
+        continue;
+      }
+      if (!response.ok) {
+        last = new Error('Could not load the stamp font. Please retry.');
+        continue;
+      }
+      return await checkedFontData(await response.arrayBuffer(), 'stamp');
+    }
+    throw last;
+  })().catch((e) => {
+    textFontBytes = null;
+    throw e;
+  });
   return textFontBytes;
 }
 

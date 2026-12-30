@@ -1,5 +1,5 @@
 import { C_0000ff, C_0088ee, C_00ccff, C_00ff00, C_1122cc, C_cc1a33, C_cc2200, C_dd2200, C_ff00ff, C_ff8800 } from './tokens/colors.js';
-import { HIGHLIGHT_YELLOW, REDACT_RED } from '../src/tokens/colors.js';
+import { HIGHLIGHT_YELLOW, REDACT_RED } from '../../src/tokens/colors.js';
 import { clickAway, pasteText } from './editing-helpers.js';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';

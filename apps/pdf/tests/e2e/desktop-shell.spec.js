@@ -1,4 +1,4 @@
-import { SHORT_WHITE } from '../src/tokens/colors.js';
+import { SHORT_WHITE } from '../../src/tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';

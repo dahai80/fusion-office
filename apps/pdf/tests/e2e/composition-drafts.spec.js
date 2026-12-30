@@ -1,4 +1,4 @@
-import { HIGHLIGHT_YELLOW } from '../src/tokens/colors.js';
+import { HIGHLIGHT_YELLOW } from '../../src/tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';

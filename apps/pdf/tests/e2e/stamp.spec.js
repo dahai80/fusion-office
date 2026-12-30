@@ -1,5 +1,5 @@
 import { C_2255aa } from './tokens/colors.js';
-import { SHORT_WHITE, STAMP_BLUE, STAMP_RED } from '../src/tokens/colors.js';
+import { SHORT_WHITE, STAMP_BLUE, STAMP_RED } from '../../src/tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { PDFDocument } from 'pdf-lib';
@@ -53,7 +53,7 @@ async function exported(page) {
 const settled = (page) => expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'false');
 
 async function normalizedInk(canvas) {
-  return canvas.evaluate((source) => {
+  return canvas.evaluate((source, white) => {
     const ctx = source.getContext('2d');
     const pixels = ctx.getImageData(0, 0, source.width, source.height).data;
     let left = source.width,
@@ -76,7 +76,7 @@ async function normalizedInk(canvas) {
     normalized.height = 96;
     const paint = normalized.getContext('2d');
     paint.imageSmoothingQuality = 'high';
-    paint.fillStyle = SHORT_WHITE;
+    paint.fillStyle = white;
     paint.fillRect(0, 0, 240, 96);
     paint.drawImage(source, left, top, right - left + 1, bottom - top + 1, 0, 0, 240, 96);
     const data = paint.getImageData(0, 0, 240, 96).data;
@@ -87,7 +87,7 @@ async function normalizedInk(canvas) {
         Math.min(data[4 * i], data[4 * i + 1], data[4 * i + 2]),
       ),
     };
-  });
+  }, SHORT_WHITE);
 }
 
 for (const label of ['APPROVED', 'Paid in full', 'AbCd '.repeat(6).trim(), 'B\u0308\u0301'])

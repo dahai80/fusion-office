@@ -7,6 +7,7 @@ import { indexPageText, searchQuery } from './core/search.js';
 import { inspectText, matrix, textColor } from './core/text-edit.js';
 import { groupTextRuns, replaceTextGroup } from './core/text-group.js';
 import { textLineInput } from './text-line-input.js';
+import { onDoubleTap } from './lib/double-tap.js';
 import { groupTextParagraphs } from './core/text-paragraph.js';
 import { textPositionControls } from './text-position.js';
 import { placeTextCaret } from './text-caret.js';
@@ -4910,6 +4911,10 @@ export function createEditor({
     edit.positionControl.handle.addEventListener('click', (e) => {
       if (e.detail > 1) editOnDoubleClick(e);
     });
+    // Touch double-tap: browsers may not synthesize dblclick over a drag handle.
+    onDoubleTap(edit.positionControl.handle, (e) => {
+      if (!edit.editing) editOnDoubleClick(e);
+    });
     paper.append(input, edit.handles);
     properties.show('text', 'Text', panel);
     startTextPreview(edit);
@@ -9236,6 +9241,11 @@ export function createEditor({
     if (tool === 'measure' && measurePath.length && !gesture) drawMeasurePath(screenPoint(e));
   });
   overlay.addEventListener('dblclick', () => {
+    if (tool === 'measure' && measurePath.length) safe(finishMeasure)();
+  });
+  // Touch double-tap ends a measurement; the length check keeps a synthesized dblclick
+  // that follows from finishing twice.
+  onDoubleTap(overlay, () => {
     if (tool === 'measure' && measurePath.length) safe(finishMeasure)();
   });
   /** Turn the clicked corners into a measured comment: a path or an area with its label. */
