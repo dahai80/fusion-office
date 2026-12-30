@@ -57,6 +57,10 @@ async function openAssistant(page) {
 }
 
 async function start(page) {
+    // The panel fails an empty-model request closed before anything is sent
+    // (issue #28), so a fresh browser context needs a picked model like a real
+    // user has; the mock answers any model id.
+    await page.addInitScript(() => localStorage.setItem('fusion-office.ai-model', 'assistant-test-model'));
     await mockPuter(page);
     await page.goto('/#library');
     await openPdf(page);

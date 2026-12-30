@@ -2887,3 +2887,30 @@ kbd {
     display: block !important;
   }
 }
+
+/* Touch targets: on touch screens and phone-width viewports every control meets the
+   44px minimum, overriding the desktop density rules above (including the 380px shrink). */
+@media (pointer: coarse), (max-width: 760px) {
+  .icon-btn,
+  .toolbar .icon-btn,
+  .editor-topbar .icon-btn,
+  .find-bar .icon-btn {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .tool-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .menu-btn {
+    min-height: 44px;
+  }
+  .menu-item {
+    min-height: 44px;
+  }
+  .file-row,
+  .file-table-head {
+    grid-template-columns: minmax(0, 1fr) 60px 44px;
+  }
+}

@@ -95,8 +95,19 @@ for (const kind of ['image', 'typed signature', 'drawn signature', 'uploaded sig
             exact: true,
           })
           .click();
-      await expect.poll(() => page.evaluate(() => !!window.releaseInsert)).toBe(true);
-      await expect(page.locator('.editor')).toHaveAttribute('aria-busy', 'true');
+      // Under a loaded suite the insert's save commit can exceed the default poll
+      // window; require the release hook and the busy flag together so a slow or
+      // interleaved save cannot slip between the two checks.
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => ({
+              release: !!window.releaseInsert,
+              busy: document.querySelector('.editor')?.getAttribute('aria-busy'),
+            })),
+          { timeout: 30000 },
+        )
+        .toEqual({ release: true, busy: 'true' });
       const settings = page.getByRole('button', { name: 'Settings', exact: true });
       if (moved) {
         await settings.focus();

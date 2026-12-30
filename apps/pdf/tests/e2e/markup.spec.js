@@ -1,5 +1,5 @@
 import { C_0000ff, C_00aa00, C_1144cc } from './tokens/colors.js';
-import { REDACT_RED, STAMP_RED } from '../src/tokens/colors.js';
+import { REDACT_RED, STAMP_RED } from '../../src/tokens/colors.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, PDFName, PDFNumber, PDFString } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';

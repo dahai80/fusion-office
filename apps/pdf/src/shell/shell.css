@@ -1789,3 +1789,19 @@
 .editor .page-controls .page-navigation > span {
   white-space: nowrap;
 }
+
+/* Touch targets: on touch screens and phone-width viewports panels, rails and the
+   contextbar meet the 44px minimum, overriding the desktop density rules above. The
+   quick tools stay at their compact one-row size (widening them wraps the bar on a
+   phone and moves the page under a tap); the right rail widens to keep its 44px tabs. */
+@media (pointer: coarse), (max-width: 760px) {
+  .top-tab { min-width: 44px; min-height: 44px; }
+  .tools-panel .icon-btn { width: 44px; min-width: 44px; min-height: 44px; }
+  .organize-tile-actions .icon-btn { width: 44px; min-width: 44px; min-height: 44px; }
+  .tool-row,
+  .tool-command { min-height: 44px; }
+  .editor .contextbar .text-btn { min-height: 44px; }
+  .editor .right-rail { width: 48px; }
+  .editor .right-rail .sidebar-tab,
+  .editor .right-rail > .icon-btn { width: 44px; min-width: 44px; min-height: 44px; }
+}

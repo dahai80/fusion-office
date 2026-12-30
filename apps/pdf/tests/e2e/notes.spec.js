@@ -1,5 +1,5 @@
 import { C_0000ff, C_1144cc } from './tokens/colors.js';
-import { HIGHLIGHT_YELLOW, REDACT_RED } from '../src/tokens/colors.js';
+import { HIGHLIGHT_YELLOW, REDACT_RED } from '../../src/tokens/colors.js';
 import { clickAway } from './editing-helpers.js';
 import { test, expect } from '@playwright/test';
 import { PDFDocument, PDFHexString, PDFName, PDFNumber, PDFString } from 'pdf-lib';

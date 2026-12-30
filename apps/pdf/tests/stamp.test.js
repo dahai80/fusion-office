@@ -113,4 +113,35 @@ describe('stamps', () => {
       'not ready',
     );
   });
+  it('retries a transient font fetch and resets the cache when it keeps failing', async () => {
+    const saved = globalThis.fetch;
+    try {
+      // Fresh module instance: loadStampFont caches its promise after the first call.
+      vi.resetModules();
+      const fetchMock = vi
+        .fn()
+        .mockRejectedValueOnce(new Error('dev server hiccup'))
+        .mockResolvedValueOnce(new Response(fontBytes));
+      globalThis.fetch = fetchMock;
+      const fresh = await import('../src/core/stamp.js');
+      await expect(fresh.loadStampFont()).resolves.toBeInstanceOf(ArrayBuffer);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      // A successful load is cached: no further fetches.
+      await expect(fresh.loadStampFont()).resolves.toBeInstanceOf(ArrayBuffer);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      // A persistent failure surfaces after the bounded retries and clears the
+      // cache, so a later call tries again instead of replaying the error.
+      vi.resetModules();
+      const failing = vi.fn().mockRejectedValue(new Error('server down'));
+      globalThis.fetch = failing;
+      const retrying = await import('../src/core/stamp.js');
+      await expect(retrying.loadStampFont()).rejects.toThrow('server down');
+      expect(failing).toHaveBeenCalledTimes(3);
+      failing.mockResolvedValue(new Response(fontBytes));
+      await expect(retrying.loadStampFont()).resolves.toBeInstanceOf(ArrayBuffer);
+      expect(failing).toHaveBeenCalledTimes(4);
+    } finally {
+      globalThis.fetch = saved;
+    }
+  });
 });

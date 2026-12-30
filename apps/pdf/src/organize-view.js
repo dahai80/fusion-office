@@ -1,4 +1,5 @@
 import { el, icon, iconButton, button } from './lib/ui.js';
+import { onDoubleTap } from './lib/double-tap.js';
 import { openMenu } from './lib/menu.js';
 
 /**
@@ -307,6 +308,10 @@ export function createOrganizeView({ getPdf, getRevision, currentIndex, can, isB
       ),
       el('span', { class: 'organize-label' }, String(i + 1)),
     );
+    // Touch double-tap opens the page, matching the desktop dblclick.
+    onDoubleTap(node, (e) => {
+      if (!e.target.closest('button')) actions.open(i);
+    });
     return node;
   }
 

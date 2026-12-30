@@ -1,4 +1,5 @@
 import { el } from './lib/ui.js';
+import { onDoubleTap } from './lib/double-tap.js';
 
 /**
  * The page overlay of Prepare a form: every field on the page as a labelled box that can be
@@ -150,6 +151,8 @@ export function createFormDesigner({ onMove, onOpen, onDelete, onSelect }) {
             onpointerdown: (e) => startDrag(e, field, node, 'resize'),
           }),
         );
+        // Touch double-tap opens properties, matching the desktop dblclick.
+        onDoubleTap(node, () => onOpen(field));
         place(node, screenBox(field));
         if (keyOf(field) === selected) node.classList.add('is-selected');
         return node;
