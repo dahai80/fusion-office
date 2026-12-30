@@ -174,9 +174,18 @@ def _render_kpi_grid(slide, body, slide_node: SlideNode, tok: ThemeTokens, meta,
 def _render_comparison_matrix(slide, body, slide_node: SlideNode, tok: ThemeTokens, meta, tracker: SlideBBoxTracker) -> None:
     n_rows = len(body.rows) + 1
     n_cols = len(body.columns)
-    table_h = 0.52 + 0.5 * len(body.rows)
+    # Fit the table plus its footnote inside the safe content area: a dense
+    # matrix (run_edfd8b21480c had 8 rows + footnote) used to reach 6.37in
+    # and trip the E_FONT_BELOW_FLOOR boundary error.
+    footnote_h = 0.40 if body.footnote else 0.0
+    avail_h = CONTENT_BOTTOM - CONTENT_TOP - footnote_h
+    table_h = min(0.52 + 0.5 * len(body.rows), avail_h)
     gfx = slide.shapes.add_table(n_rows, n_cols, Inches(MARGIN_X), Inches(CONTENT_TOP), Inches(CONTENT_W), Inches(table_h))
     table = gfx.table
+    row_h = max((table_h - 0.52) / max(len(body.rows), 1), 0.26)
+    table.rows[0].height = Inches(0.52)
+    for ri in range(1, n_rows):
+        table.rows[ri].height = Inches(row_h)
     for ci, col in enumerate(body.columns):
         cell = table.cell(0, ci)
         cell.text = col.header
