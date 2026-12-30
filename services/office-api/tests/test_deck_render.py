@@ -348,3 +348,27 @@ def test_all_zero_chart_is_not_rendered_as_real_measurements() -> None:
     deck = _deck([_slide("chart_callout", body)])
     diagnostics = lint_deck(deck)
     assert any(d["code"] == "E_MISSING_EVIDENCE" for d in diagnostics)
+
+
+def test_dense_matrix_with_footnote_stays_inside_content_area():
+    # 8 rows + footnote previously reached y=6.37in, past the 6.10in safe
+    # boundary, producing an E_FONT_BELOW_FLOOR render error that blocked
+    # the static gate and failed the pipeline (run_edfd8b21480c).
+    body = _matrix()
+    body["columns"] = [
+        {"key": "m", "header": "代表工作"},
+        {"key": "v", "header": "验证机制", "highlight": True},
+        {"key": "e", "header": "核验依据"},
+    ]
+    body["rows"] = [
+        {"m": f"工作 {i}", "v": "外部验证器回归", "e": "公开仓库评审记录"} for i in range(1, 9)
+    ]
+    body["footnote"] = "引自公开论文与可核验原始数据"
+    deck = _deck([_slide("comparison_matrix", body)])
+    _data, diagnostics = render_deck(deck)
+    boundary = [
+        d for d in diagnostics
+        if d["code"] == "E_FONT_BELOW_FLOOR" and d["severity"] == "error"
+        and "below safe boundary" in d.get("message", "")
+    ]
+    assert boundary == []
