@@ -37,6 +37,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - PPTX layout inventory endpoint for uploaded template masters, powering
   layout-aware deck compilation.
+- Shared mobile foundation for the HarmonyOS ArkWeb shell (Phase 1 of #165): a
+  service-worker origin guard for the pm app, `npm run harmony:build` staging
+  built apps into the HAP rawfile layout, and a resizes-content viewport fix.
+- Pdf mobile pass (Phase 2 of #165, #167): 44px touch targets on coarse
+  pointers and phone widths, touch double-tap equivalents for the text drag
+  handle, measure overlay, form designer, and organize tiles, and a
+  transient-retry stamp font fetch that serves the WOFF2 face.
+- Repaired committed-but-dead pdf e2e specs: the missing
+  `tests/e2e/tokens/colors.js` fixture (imported since #81), ten unresolvable
+  token import paths, a browser-context color reference, stale font stubs, and
+  a fail-closed model seed in the pdf and pm assistant specs.
 
 ## [0.1.62] - 2026-12-27
 
