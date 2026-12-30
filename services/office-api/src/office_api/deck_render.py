@@ -185,7 +185,7 @@ def _render_comparison_matrix(slide, body, slide_node: SlideNode, tok: ThemeToke
             p.runs[0].font.size = Pt(13)
             p.runs[0].font.bold = True
             p.runs[0].font.name = DEFAULT_FONT_ZH
-            p.runs[0].font.color.rgb = _rgb(tok.bg)
+            p.runs[0].font.color.rgb = _rgb(tok.bg if col.highlight else tok.text_primary)
         cell.fill.solid()
         cell.fill.fore_color.rgb = _rgb(tok.accent if col.highlight else tok.surface)
     for ri, row in enumerate(body.rows, start=1):
@@ -280,10 +280,62 @@ def _render_card_grid(slide, body, slide_node: SlideNode, tok: ThemeTokens, meta
         tracker.register(BBox(x, y, w, h), 12)
 
 
+def _box_exit_point(p: tuple, q: tuple, box: tuple) -> tuple:
+    # Segment p->q with p inside box: return where it leaves the box boundary.
+    x, y, w, h = box
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    t_far = 1.0
+    if dx > 0:
+        t_far = min(t_far, (x + w - p[0]) / dx)
+    elif dx < 0:
+        t_far = min(t_far, (x - p[0]) / dx)
+    if dy > 0:
+        t_far = min(t_far, (y + h - p[1]) / dy)
+    elif dy < 0:
+        t_far = min(t_far, (y - p[1]) / dy)
+    return (p[0] + dx * t_far, p[1] + dy * t_far)
+
+
+def _segment_hits_box(p: tuple, q: tuple, box: tuple, eps: float = 0.03) -> bool:
+    # Liang-Barsky interior intersection test.
+    x, y, w, h = box[0] + eps, box[1] + eps, box[2] - 2 * eps, box[3] - 2 * eps
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    t0, t1 = 0.0, 1.0
+    for denom, num in ((-dx, p[0] - x), (dx, x + w - p[0]), (-dy, p[1] - y), (dy, y + h - p[1])):
+        if denom == 0:
+            if num < 0:
+                return False
+            continue
+        t = num / denom
+        if denom < 0:
+            t0 = max(t0, t)
+        else:
+            t1 = min(t1, t)
+        if t0 > t1:
+            return False
+    return True
+
+
+def _draw_edge_polyline(slide, pts: list[tuple], tok: ThemeTokens, dashed: bool) -> None:
+    for si in range(len(pts) - 1):
+        p, q = pts[si], pts[si + 1]
+        conn = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(p[0]), Inches(p[1]), Inches(q[0]), Inches(q[1]))
+        conn.line.color.rgb = _rgb(tok.accent)
+        conn.line.width = Pt(1.5)
+        ln = conn.line._get_or_add_ln()
+        if si == len(pts) - 2:
+            tail = ln.makeelement(qn("a:tailEnd"), {"type": "triangle", "w": "med", "len": "med"})
+            ln.append(tail)
+        if dashed:
+            dash = ln.makeelement(qn("a:prstDash"), {"val": "dash"})
+            ln.append(dash)
+
+
 def _render_architecture(slide, body, slide_node: SlideNode, tok: ThemeTokens, meta, tracker: SlideBBoxTracker) -> None:
     layers = body.layers
     n = len(layers)
     centers: dict[str, tuple] = {}
+    bboxes: dict[str, tuple] = {}
     if body.direction == "LR":
         gap_x = 0.36
         w = (CONTENT_W - (n - 1) * gap_x) / n
@@ -325,6 +377,7 @@ def _render_architecture(slide, body, slide_node: SlideNode, tok: ThemeTokens, m
                 if node.sublabel:
                     _add_text(slide, x + 0.12, ny + 0.5, w - 0.24, max(node_h - 0.58, 0.04), node.sublabel, 10, txt)
                 centers[node.id] = (x + w / 2, ny + node_h / 2)
+                bboxes[node.id] = (x, ny, w, node_h)
                 tracker.register(BBox(x, ny, w, node_h), 13)
                 if node.sublabel:
                     tracker.register_text(BBox(x + 0.12, ny + 0.5, w - 0.24, max(node_h - 0.58, 0.04)), 10, node.sublabel)
@@ -349,25 +402,46 @@ def _render_architecture(slide, body, slide_node: SlideNode, tok: ThemeTokens, m
                     sublabel_h = fit_font_pt(node.sublabel, nw - 0.20, nh - 0.52, 10, 10, True)[1]
                     _add_text(slide, nx + 0.10, y + (h - nh) / 2 + 0.44, nw - 0.20, sublabel_h, node.sublabel, 10, txt)
                 centers[node.id] = (nx + nw / 2, y + h / 2)
+                bboxes[node.id] = (nx, y + (h - nh) / 2, nw, nh)
                 tracker.register(BBox(nx, y + (h - nh) / 2, nw, nh), 13)
                 nx += nw + ngap
+    lane_y = CONTENT_TOP + 0.42
+    lane_x = MARGIN_X + 1.80
     for edge in body.edges:
         a, b = centers.get(edge.from_node), centers.get(edge.to_node)
-        if not a or not b:
+        a_box, b_box = bboxes.get(edge.from_node), bboxes.get(edge.to_node)
+        if not a or not b or not a_box or not b_box:
             continue
-        conn = slide.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, Inches(a[0]), Inches(a[1]), Inches(b[0]), Inches(b[1]))
-        conn.line.color.rgb = _rgb(tok.accent)
-        conn.line.width = Pt(1.5)
-        ln = conn.line._get_or_add_ln()
-        from pptx.oxml.ns import qn
-        tail = ln.makeelement(qn("a:tailEnd"), {"type": "triangle", "w": "med", "len": "med"})
-        ln.append(tail)
-        if edge.style == "dashed":
-            dash = ln.makeelement(qn("a:prstDash"), {"val": "dash"})
-            ln.append(dash)
+        dashed = edge.style == "dashed"
+        start = _box_exit_point(a, b, a_box)
+        end = _box_exit_point(b, a, b_box)
+        others = [box for nid, box in bboxes.items() if nid not in (edge.from_node, edge.to_node)]
+        if any(_segment_hits_box(start, end, box) for box in others):
+            # Straight segment would strike a node: reroute around the nodes
+            # through the lane between the layer labels and the content area.
+            if body.direction == "LR":
+                pts = [(a[0], a_box[1]), (a[0], lane_y), (b[0], lane_y), (b[0], b_box[1])]
+            else:
+                pts = [(a_box[0], a[1]), (lane_x, a[1]), (lane_x, b[1]), (b_box[0], b[1])]
+            _draw_edge_polyline(slide, pts, tok, dashed)
+            if edge.label:
+                if body.direction == "LR":
+                    mx, my = (a[0] + b[0]) / 2, lane_y - 0.16
+                else:
+                    mx, my = lane_x - 0.45, (a[1] + b[1]) / 2 - 0.13
+                _add_text(slide, mx, my, 0.90, 0.26, edge.label, 11, tok.text_secondary)
+            continue
+        _draw_edge_polyline(slide, [start, end], tok, dashed)
         if edge.label:
-            mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-            _add_text(slide, mx - 0.45, my - 0.16, 0.90, 0.26, edge.label, 11, tok.text_secondary)
+            if abs(end[0] - start[0]) >= abs(end[1] - start[1]):
+                lw = min(0.90, max(0.40, abs(end[0] - start[0])))
+                lx = (start[0] + end[0]) / 2 - lw / 2
+                ly = min(start[1], end[1]) - 0.30
+            else:
+                lw = 0.90
+                lx = max(start[0], end[0]) + 0.05
+                ly = (start[1] + end[1]) / 2 - 0.13
+            _add_text(slide, lx, ly, lw, 0.26, edge.label, 11, tok.text_secondary)
 
 
 def _render_chart_callout(slide, body, slide_node: SlideNode, tok: ThemeTokens, meta, tracker: SlideBBoxTracker) -> None:
