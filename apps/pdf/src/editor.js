@@ -35,6 +35,7 @@ import { createOutlinePanel, destinationPage } from './outline.js';
 import { createCommentsPanel } from './comments.js';
 import { createAttachmentsPanel, createLayersPanel } from './side-panels.js';
 import { createAiPanel } from './ai-panel.js';
+import { createReadingPopup } from './reading-popup.js';
 import { createSignaturesPanel, createSignatureBar } from './signatures-panel.js';
 import { chooseDigitalId, signatureDetailsDialog } from './digital-id-dialog.js';
 import { addAttachment, attachmentBytes, removeAttachment } from './core/attachments.js';
@@ -879,6 +880,11 @@ export function createEditor({
   aiPanel.el.setAttribute('role', 'tabpanel');
   aiPanel.el.setAttribute('aria-labelledby', 'sidebar-tab-ai');
   aiPanel.el.hidden = true;
+  // While reading, a selection over the pages offers AI actions next to the words.
+  const readingPopup = createReadingPopup({
+    inScope: () =>
+      editorRoot.classList.contains('read-mode') && workspace.contains(window.getSelection()?.anchorNode),
+  });
   // A file that claims PDF/A says so in a bar above the pages, as desktop editors do.
   const standardsText = el('span', { class: 'signature-bar-text' });
   const standardsBar = el(
@@ -2161,6 +2167,7 @@ export function createEditor({
     ),
   );
   root.replaceChildren(editorRoot);
+  editorRoot.append(readingPopup.root);
   const printNotice = el('p', { class: 'print-permissions-message' });
   document.body.append(printNotice);
   const restrictCopy = (event) => {
@@ -2925,6 +2932,8 @@ export function createEditor({
   // Scrolling through every page or one page (or spread) at a time, single pages or two side
   // by side; remembered on this device.
   const PAGE_DISPLAY_KEY = 'pdf-editor:page-display';
+  // The page layout a reader had before read mode, restored on exit.
+  let readModeDisplay = null;
   const PAGE_DISPLAYS = {
     continuous: { continuous: true, twoUp: false },
     single: { continuous: false, twoUp: false },
@@ -2962,6 +2971,16 @@ export function createEditor({
   }
   /** Read mode keeps only the pages and their controls on screen. */
   function setReadMode(on) {
+    if (on) {
+      readModeDisplay = pageDisplay();
+      readingPopup?.hide();
+      // Wide screens read best with a book-like spread; phones keep one column.
+      const wide = window.matchMedia('(min-width: 1000px)').matches;
+      setPageDisplay(wide ? 'two-continuous' : 'continuous', { remember: false });
+    } else {
+      readingPopup?.hide();
+      setPageDisplay(readModeDisplay || 'continuous', { remember: false });
+    }
     editorRoot.classList.toggle('read-mode', on);
     if (on) toast('Read mode. Press Escape to show the tools again.');
     setTimeout(refitPage, 0);
@@ -11659,6 +11678,7 @@ export function createEditor({
     window.removeEventListener('keydown', updateDrawingModifier);
     window.removeEventListener('keyup', updateDrawingModifier);
     document.removeEventListener('selectionchange', captureHighlightSelection);
+    readingPopup.destroy();
     document.removeEventListener('pointermove', followTextDrag, true);
     document.removeEventListener('pointerup', endTextDrag, true);
     document.removeEventListener('pointercancel', endTextDrag, true);

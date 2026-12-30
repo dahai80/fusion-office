@@ -895,11 +895,10 @@
   user-select: none;
 }
 
-/* Read mode and full screen keep only the pages and their controls. */
+/* Read mode keeps only the pages and their controls. The side panel and its
+   tabs stay reachable, so the outline can still steer the reading. */
 .editor.read-mode .tools-pane,
 .editor.read-mode .properties-sidebar,
-.editor.read-mode .page-sidebar,
-.editor.read-mode .right-rail,
 .editor.read-mode .quick-tools,
 .editor.read-mode .contextbar,
 .editor.read-mode .appbar {
@@ -1160,6 +1159,50 @@
 }
 .ai-status {
   min-height: 1.4em;
+}
+/* AI actions offered next to a selection while in read mode. */
+.reading-popup {
+  position: fixed;
+  z-index: 13;
+  max-width: min(360px, calc(100vw - 16px));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+  padding: 6px;
+}
+.reading-popup[hidden] {
+  display: none;
+}
+.reading-popup-actions {
+  display: flex;
+  gap: 6px;
+}
+.reading-popup-btn {
+  min-height: 44px;
+  padding: 6px 14px;
+}
+.reading-popup-status {
+  margin: 6px 2px 2px;
+  font-size: 13px;
+  min-height: 1.3em;
+}
+.reading-popup-status:not(:empty) {
+  margin: 6px 2px 2px;
+}
+.reading-popup-answer {
+  margin: 6px 2px 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  max-height: 40vh;
+  overflow: auto;
+}
+.reading-popup-answer:empty {
+  display: none;
 }
 .ai-steps:not(:empty) {
   margin-bottom: 6px;

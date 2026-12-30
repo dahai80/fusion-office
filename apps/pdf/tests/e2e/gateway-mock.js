@@ -37,6 +37,15 @@ export async function mockGateway(page, { tool = '', args = {}, answer = 'Done.'
         const body = route.request().postDataJSON();
         requests.push(body);
         const last = body.messages?.[body.messages.length - 1];
+        // Non-streaming callers (reading popup) get a plain JSON completion.
+        if (body.stream === false) {
+            await route.fulfill({
+                status: 200,
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ choices: [{ message: { content: answer } }] }),
+            });
+            return;
+        }
         const bodyText =
             tool && last?.role !== 'tool' ? toolReply(tool, args) : textReply(answer);
         await route.fulfill({

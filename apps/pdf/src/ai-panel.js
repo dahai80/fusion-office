@@ -3,7 +3,7 @@ import * as AI from '@fusion-office/ai-client';
 import { createAgent, createOutcomeReporter } from '@fusion-office/ai-client';
 import { TOOLS, SYSTEM_PROMPT, PROMPT_VERSION, SKILL_ID, changesDocument, describeCall, pdfSnapshot, runTool } from './ai-tools.js';
 
-function aiError(error) {
+export function aiError(error) {
     const message = String(error?.message || error || '');
     if (/401|unauthori[sz]ed|invalid api key/i.test(message))
         return 'The AI service rejected this request. Sign in again; if it keeps failing, ask your administrator to check the AI service settings.';
