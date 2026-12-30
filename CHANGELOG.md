@@ -19,6 +19,15 @@ source_of_truth:
 All notable changes to fusion-office are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.65] - 2026-12-30
+
+### Fixed
+- Comparison matrix tables clamp their height inside the safe content area,
+  reserving room for the footnote, instead of overflowing past the 6.10in
+  boundary on dense decks; the overflow used to trip E_FONT_BELOW_FLOOR every
+  patch round and force the pipeline to FAILED_SAFE with
+  L4_NO_VALID_ARTIFACT (#171).
+
 ## [0.1.64] - 2026-12-30
 
 ### Fixed
