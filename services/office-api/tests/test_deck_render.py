@@ -234,6 +234,111 @@ def test_architecture_overflow_is_an_explicit_error() -> None:
     assert any(d["code"] == "E_FONT_BELOW_FLOOR" for d in diagnostics)
 
 
+def test_matrix_header_cells_meet_wcag_contrast() -> None:
+    # Prod defect (run_395ab72b9928 p04): non-highlight header cells rendered
+    # white text on a light surface fill — unreadable. Every header cell must
+    # hold WCAG large-text contrast between its font color and its fill.
+    import io
+
+    from pptx import Presentation
+
+    from office_api.deck_tokens import THEME_REGISTRY, wcag_contrast
+
+    body = _matrix()
+    body["columns"] = [
+        {"key": "m", "header": "论文编号"},
+        {"key": "v", "header": "撤稿原因", "highlight": True},
+        {"key": "e", "header": "核验依据"},
+    ]
+    body["rows"] = [
+        {"m": "R1 arXiv:1005.0280", "v": "重复发表", "e": "行政撤稿 [R1]"},
+        {"m": "R2 arXiv:1304.1836", "v": "内容虚构", "e": "撤稿声明 [R2]"},
+    ]
+    deck = _deck([_slide("comparison_matrix", body)])
+    deck = deck.model_copy(update={"theme": deck.theme.model_copy(update={"theme_id": "academic_clean"})})
+    data, _diags = render_deck(deck)
+    prs = Presentation(io.BytesIO(data))
+    table = next(s for s in prs.slides[0].shapes if s.has_table).table
+    tok = THEME_REGISTRY["academic_clean"]
+    for ci in range(3):
+        cell = table.cell(0, ci)
+        fill_hex = str(cell.fill.fore_color.rgb)
+        run = cell.text_frame.paragraphs[0].runs[0]
+        font_hex = str(run.font.color.rgb)
+        assert wcag_contrast(font_hex, fill_hex) >= 3.0, f"header col {ci}: {font_hex} on {fill_hex}"
+        if ci != 1:
+            assert font_hex.upper() == tok.text_primary.upper()
+
+
+def _seg_hits_rect(p: tuple, q: tuple, rect: tuple, eps: float = 0.03) -> bool:
+    # Liang-Barsky: does segment p->q cross the interior of rect (x, y, w, h)?
+    x, y, w, h = rect[0] + eps, rect[1] + eps, rect[2] - 2 * eps, rect[3] - 2 * eps
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    t0, t1 = 0.0, 1.0
+    for pval, qval in ((-dx, p[0] - x), (dx, x + w - p[0]), (-dy, p[1] - y), (dy, y + h - p[1])):
+        if pval == 0:
+            if qval < 0:
+                return False
+            continue
+        t = qval / pval
+        if pval < 0:
+            t0 = max(t0, t)
+        else:
+            t1 = min(t1, t)
+        if t0 > t1:
+            return False
+    return True
+
+
+def test_architecture_edges_never_cross_node_boxes() -> None:
+    # Prod defect (run_395ab72b9928 p09): connectors drawn center-to-center
+    # strike through node text and cross intermediate boxes on skip-layer
+    # edges. No connector segment may pass through any node box interior.
+    import io
+
+    from pptx import Presentation
+    from pptx.shapes.connector import Connector
+
+    body = _arch()
+    body["layers"] = [
+        {"layer_id": "L1", "label": "来源采集", "nodes": [
+            {"id": "n1", "label": "arXiv 来源池", "sublabel": "8 篇论文"},
+            {"id": "n1b", "label": "百科词条", "sublabel": "仅限背景", "tone": "warn"},
+        ]},
+        {"layer_id": "L2", "label": "准入门槛", "nodes": [
+            {"id": "n2", "label": "调研方案先行", "sublabel": "先定核验标准", "tone": "primary"},
+            {"id": "n2b", "label": "官方渠道优先", "sublabel": "权威源优先", "tone": "primary"},
+        ]},
+        {"layer_id": "L3", "label": "逐条核验", "nodes": [
+            {"id": "n3", "label": "撤稿状态核查", "sublabel": "7/8 已撤稿", "tone": "warn"},
+            {"id": "n3b", "label": "主题相关性匹配", "sublabel": "防主题错配", "tone": "primary"},
+        ]},
+    ]
+    body["edges"] = [
+        {"from": "n1", "to": "n3", "label": "入池"},
+        {"from": "n1b", "to": "n2b", "style": "dashed", "label": "降级"},
+        {"from": "n2b", "to": "n3b"},
+    ]
+    data, diagnostics = render_deck(_deck([_slide("architecture_flow", body)]))
+    assert not [d for d in diagnostics if d["severity"] == "error"]
+    prs = Presentation(io.BytesIO(data))
+    shapes = list(prs.slides[0].shapes)
+    node_boxes = []
+    for s in shapes:
+        if s.shape_type == 1 and not (s.has_text_frame and s.text_frame.text) and s.top / 914400 < 5.0 and s.height / 914400 > 0.1:
+            node_boxes.append((s.left / 914400, s.top / 914400, s.width / 914400, s.height / 914400))
+    assert len(node_boxes) == 6
+    connectors = [s for s in shapes if isinstance(s, Connector)]
+    assert len(connectors) >= 3
+    for conn in connectors:
+        x0, y0 = conn.left / 914400, conn.top / 914400
+        x1, y1 = x0 + conn.width / 914400, y0 + conn.height / 914400
+        for rect in node_boxes:
+            assert not _seg_hits_rect((x0, y0), (x1, y1), rect), (
+                f"connector ({x0:.2f},{y0:.2f})->({x1:.2f},{y1:.2f}) crosses node box {rect}"
+            )
+
+
 def test_all_zero_chart_is_not_rendered_as_real_measurements() -> None:
     body = _chart()
     body["chart"] = {"chart_type": "bar", "categories": ["tokens/s", "TTFT", "P99 延迟", "显存占用"],
