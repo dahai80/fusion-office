@@ -19,6 +19,25 @@ source_of_truth:
 All notable changes to fusion-office are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.63] - 2026-12-30
+
+### Fixed
+- Render memory floor reads `MemAvailable` from `/proc/meminfo` instead of
+  `SC_AVPHYS_PAGES` (#168): on Linux `SC_AVPHYS_PAGES` approximates MemFree and
+  excludes reclaimable page cache, so healthy hosts (MemAvailable ~2GB) were
+  rejected with `E_RENDER_POOL_UNAVAILABLE` and deck renders degraded with
+  `L2_RENDER_POOL_BYPASSED`. `MemAvailable` wins, then `MemFree+Buffers+Cached`,
+  then the sysconf fallback for non-Linux hosts.
+- Deck architecture text fits its render budget and unsupported chart bodies are
+  rejected at compile with an explicit diagnostic instead of a silent overflow
+  (#164).
+- Preview renders materialize their blob artifact so the artifact store keeps
+  the rendered output.
+
+### Added
+- PPTX layout inventory endpoint for uploaded template masters, powering
+  layout-aware deck compilation.
+
 ## [0.1.62] - 2026-12-27
 
 ### Fixed
