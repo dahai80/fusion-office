@@ -372,3 +372,46 @@ def test_dense_matrix_with_footnote_stays_inside_content_area():
         and "below safe boundary" in d.get("message", "")
     ]
     assert boundary == []
+
+
+def _long_citation_label() -> str:
+    return (
+        "Zhihai Wang, Zijie Geng, Zhaojie Tu, Jie Wang, Yuxi Qian, Zhexuan Xu, "
+        "Ziyan Liu, Siyuan Xu, Zhentao Tang, Shixiong Kai, Mingxuan Yuan, Jianye Hao, Bin Li, Yongdong Zhang"
+    )
+
+
+def test_citation_footer_short_form_never_clips():
+    # fusion-office#175: _chrome joined up to 4 full author-list labels into a
+    # one-line footer box (CITATION_H = 0.24in at 11pt), so long labels clipped
+    # mid-word at the slide edge; the visual QA gate flags that as critical
+    # text_truncated and the deck pipeline burned its patch budget on the body.
+    import io
+
+    from pptx import Presentation
+
+    slide = _slide(
+        "two_column_split",
+        {
+            "kind": "two_column_split",
+            "left": {"heading": "量化数据不可用", "items": [{"label": "文献缺口", "detail": "无成对数值"}]},
+            "right": {"heading": "定性结论仍成立", "items": [{"label": "端到端校验", "detail": "以PPA为标准"}]},
+        },
+        sid="s1",
+        citations=[
+            {"ref_id": "R1", "label": _long_citation_label(), "url": "https://arxiv.org/abs/2407.15026"},
+            {"ref_id": "R8", "label": _long_citation_label(), "url": "https://arxiv.org/abs/2505.09343"},
+        ],
+    )
+    data, _diags = render_deck(_deck([slide]))
+    prs = Presentation(io.BytesIO(data))
+    footers = [
+        sh.text_frame.text
+        for sh in prs.slides[0].shapes
+        if sh.has_text_frame and sh.text_frame.text.startswith("Sources:")
+    ]
+    assert len(footers) == 1
+    footer = footers[0]
+    assert "et al." in footer, f"long labels must render short-form, got: {footer!r}"
+    assert _long_citation_label() not in footer
+    assert len(footer) <= 160, f"footer exceeds one-line budget ({len(footer)} chars): {footer!r}"

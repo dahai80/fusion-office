@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import io
 import logging
+import re
 from dataclasses import dataclass
 
 from pptx import Presentation
@@ -102,6 +103,42 @@ def _add_rect(slide, x, y, w, h, fill: str, line: str | None = None, rounded: bo
     return shp
 
 
+def _citation_short_label(label: str, url: str) -> str:
+    # fusion-office#175: full author-list labels (up to 160 chars) overflow the
+    # one-line citation footer and clip mid-word at the slide edge, which the
+    # visual QA gate flags as critical text_truncated. Render a deterministic
+    # short form instead: first author segment + "et al." + arXiv id. The full
+    # label stays in the AST and speaker notes.
+    text = (label or "").strip()
+    if len(text) > 40:
+        head = re.split(r"[,:;]", text, maxsplit=1)[0].strip()
+        if head:
+            text = f"{head} et al."
+    arxiv = ""
+    m = re.search(r"arxiv\.org/abs/([A-Za-z0-9.\-]+)", url or "")
+    if m and m.group(1) not in text:
+        arxiv = f" · arXiv:{m.group(1)}"
+    return f"{text}{arxiv}"
+
+
+def _citation_footer_text(citations: list) -> str:
+    budget = 150
+    parts: list[str] = []
+    refs_dropped: list[str] = []
+    used = 0
+    for c in citations:
+        part = f"[{c.ref_id}] {_citation_short_label(c.label, str(c.url or ''))}"
+        add = len(part) + (2 if parts else 0)
+        if parts and used + add > budget:
+            refs_dropped.append(f"[{c.ref_id}]")
+            continue
+        parts.append(part)
+        used += add
+    if refs_dropped:
+        parts.append(" ".join(refs_dropped))
+    return "  ".join(parts)
+
+
 def _chrome(slide, slide_node: SlideNode, tok: ThemeTokens, tracker: SlideBBoxTracker, title_pt: float) -> None:
     # Shared page chrome per spec: kicker 11pt accent bold, 24pt action title,
     # divider rule, accent takeaway bar, up to 4 citations, page number.
@@ -118,7 +155,7 @@ def _chrome(slide, slide_node: SlideNode, tok: ThemeTokens, tracker: SlideBBoxTr
                   12.5, tok.accent, bold=True)
         tracker.register(BBox(MARGIN_X, TAKEAWAY_TOP, CONTENT_W, TAKEAWAY_H), 12.5)
     if slide_node.citations:
-        labels = "  ".join(f"[{c.ref_id}] {c.label}" for c in slide_node.citations[:4])
+        labels = _citation_footer_text(slide_node.citations[:4])
         _add_text(slide, MARGIN_X, CITATION_TOP, CONTENT_W - 0.7, CITATION_H, f"Sources: {labels}", 11, tok.text_muted)
         tracker.register(BBox(MARGIN_X, CITATION_TOP, CONTENT_W - 0.7, CITATION_H), 11)
     page_no = str(tracker.page_index)
