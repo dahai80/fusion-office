@@ -362,6 +362,69 @@ def _segment_hits_box(p: tuple, q: tuple, box: tuple, eps: float = 0.03) -> bool
     return True
 
 
+def _route_elbow(a, b, a_box, b_box, bboxes, direction: str, lane: float) -> list[tuple]:
+    # issue #181: the old lane reroute ran its final horizontal/vertical
+    # segment at the target row/column center, crossing every intermediate
+    # node box (visual defect element_occluded). Search collision-free
+    # corridors instead: the direct gap between the two nodes first, then
+    # every gap between node bands sorted by distance, then the outer lane
+    # as the last resort.
+    others = [bb for bb in bboxes.values() if bb != a_box and bb != b_box]
+    all_boxes = list(bboxes.values())
+
+    def free(segs: list[tuple]) -> bool:
+        return not any(_segment_hits_box(p, q, bb) for p, q in segs for bb in others)
+
+    if direction == "TB":
+        def segs(y: float) -> list[tuple]:
+            a_exit = a_box[1] + a_box[3] if y > a[1] else a_box[1]
+            b_enter = b_box[1] if y < b[1] else b_box[1] + b_box[3]
+            return [((a[0], a_exit), (a[0], y)), ((a[0], y), (b[0], y)), ((b[0], y), (b[0], b_enter))]
+
+        if b_box[1] - (a_box[1] + a_box[3]) >= 0.10:
+            center = (a_box[1] + a_box[3] + b_box[1]) / 2
+        else:
+            center = (a[1] + b[1]) / 2
+        gaps = sorted({
+            (lo[1] + lo[3] + hi[1]) / 2
+            for lo in all_boxes for hi in all_boxes
+            if hi[1] - (lo[1] + lo[3]) >= 0.10
+        }, key=lambda y: abs(y - center))
+        candidates = [center] + [y for y in gaps if abs(y - center) > 0.05]
+        candidates += [min(bb[1] for bb in all_boxes) - 0.15, max(bb[1] + bb[3] for bb in all_boxes) + 0.15]
+        for y in candidates:
+            if y <= 0.25:
+                continue
+            ss = segs(y)
+            if free(ss):
+                return [ss[0][0], ss[1][0], ss[1][1], ss[2][1]]
+        return [(a_box[0], a[1]), (lane, a[1]), (lane, b[1]), (b_box[0], b[1])]
+
+    def segs(x: float) -> list[tuple]:
+        a_exit = a_box[0] + a_box[2] if x > a[0] else a_box[0]
+        b_enter = b_box[0] if x < b[0] else b_box[0] + b_box[2]
+        return [((a_exit, a[1]), (x, a[1])), ((x, a[1]), (x, b[1])), ((x, b[1]), (b_enter, b[1]))]
+
+    if b_box[0] - (a_box[0] + a_box[2]) >= 0.10:
+        center = (a_box[0] + a_box[2] + b_box[0]) / 2
+    else:
+        center = (a[0] + b[0]) / 2
+    gaps = sorted({
+        (lo[0] + lo[2] + hi[0]) / 2
+        for lo in all_boxes for hi in all_boxes
+        if hi[0] - (lo[0] + lo[2]) >= 0.10
+    }, key=lambda x: abs(x - center))
+    candidates = [center] + [x for x in gaps if abs(x - center) > 0.05]
+    candidates += [min(bb[0] for bb in all_boxes) - 0.15, max(bb[0] + bb[2] for bb in all_boxes) + 0.15]
+    for x in candidates:
+        if x <= 0.25:
+            continue
+        ss = segs(x)
+        if free(ss):
+            return [ss[0][0], ss[1][0], ss[1][1], ss[2][1]]
+    return [(a[0], a_box[1]), (a[0], lane), (b[0], lane), (b[0], b_box[1])]
+
+
 def _draw_edge_polyline(slide, pts: list[tuple], tok: ThemeTokens, dashed: bool) -> None:
     for si in range(len(pts) - 1):
         p, q = pts[si], pts[si + 1]
@@ -488,19 +551,26 @@ def _render_architecture(slide, body, slide_node: SlideNode, tok: ThemeTokens, m
         end = _box_exit_point(b, a, b_box)
         others = [box for nid, box in bboxes.items() if nid not in (edge.from_node, edge.to_node)]
         if any(_segment_hits_box(start, end, box) for box in others):
-            # Straight segment would strike a node: reroute around the nodes
-            # through the lane between the layer labels and the content area.
-            if body.direction == "LR":
-                pts = [(a[0], a_box[1]), (a[0], lane_y), (b[0], lane_y), (b[0], b_box[1])]
-            else:
-                pts = [(a_box[0], a[1]), (lane_x, a[1]), (lane_x, b[1]), (b_box[0], b[1])]
+            # Straight segment would strike a node: reroute through a
+            # collision-free corridor between the node bands (issue #181);
+            # the outer lane is the last resort.
+            lane = lane_y if body.direction == "LR" else lane_x
+            pts = _route_elbow(a, b, a_box, b_box, bboxes, body.direction, lane)
             _draw_edge_polyline(slide, pts, tok, dashed)
             if edge.label:
-                if body.direction == "LR":
-                    mx, my = (a[0] + b[0]) / 2, lane_y - 0.16
+                hi = max(range(len(pts) - 1), key=lambda i: abs(pts[i + 1][0] - pts[i][0]) + abs(pts[i + 1][1] - pts[i][1]))
+                p, q = pts[hi], pts[hi + 1]
+                if body.direction == "TB" and abs(q[1] - p[1]) < 1e-9:
+                    lw = min(0.90, max(0.40, abs(q[0] - p[0])))
+                    lx, ly = (p[0] + q[0]) / 2 - lw / 2, p[1] - 0.30
+                elif body.direction == "LR" and abs(q[0] - p[0]) < 1e-9:
+                    lw = 0.90
+                    lx, ly = q[0] + 0.05, (p[1] + q[1]) / 2 - 0.13
                 else:
-                    mx, my = lane_x - 0.45, (a[1] + b[1]) / 2 - 0.13
-                _add_text(slide, mx, my, 0.90, 0.26, edge.label, 11, tok.text_secondary)
+                    lw = min(0.90, max(0.40, abs(q[0] - p[0])))
+                    lx, ly = (p[0] + q[0]) / 2 - lw / 2, min(p[1], q[1]) - 0.30
+                lx, ly = _place_edge_label(lx, ly, lw, 0.26, a_box, b_box, bboxes)
+                _add_text(slide, lx, ly, lw, 0.26, edge.label, 11, tok.text_secondary)
             continue
         _draw_edge_polyline(slide, [start, end], tok, dashed)
         if edge.label:
