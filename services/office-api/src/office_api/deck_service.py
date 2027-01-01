@@ -483,6 +483,14 @@ class DeckCompilerService:
     def load_state(self, deck_id: str) -> dict:
         return self._load_state(deck_id)
 
+    def deck_title(self, deck_id: str, caller: CallerContext) -> str:
+        # Friendly artifact filename source (user feedback 2027-01-01). Same
+        # tenant authorization as read_artifact; never raises on a missing or
+        # malformed title — the caller falls back to the deck id.
+        state = self._load_state_for(deck_id, caller, "read_artifact")
+        title = state.get("ast", {}).get("meta", {}).get("title", "")
+        return str(title).strip()
+
     def read_artifact(self, deck_id: str, revision: int | None = None, caller: CallerContext | None = None) -> bytes:
         if caller is None:
             raise DeckAccessError("caller identity required", "E_CALLER_IDENTITY_REQUIRED")

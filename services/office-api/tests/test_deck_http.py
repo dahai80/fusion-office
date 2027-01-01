@@ -107,3 +107,26 @@ def test_artifact_download_streaming(client) -> None:
     assert r.status_code == 200
     assert r.content[:2] == b"PK"
     assert "attachment" in r.headers["content-disposition"]
+
+
+def test_artifact_filename_uses_deck_title(client) -> None:
+    # User feedback 2027-01-01: dk_… filenames are unreadable in the
+    # download folder — the AST meta.title names the file instead.
+    import urllib.parse
+
+    deck_id = client.post("/v1/decks/compile", json={"ast": _matrix_deck()}).json()["deck_id"]
+    r = client.get(f"/v1/decks/{deck_id}/artifact")
+    assert r.status_code == 200
+    cd = r.headers["content-disposition"]
+    assert "filename*=UTF-8''" in cd
+    assert urllib.parse.quote("RSI 洞察报告.pptx", safe="") in cd
+
+
+def test_artifact_filename_revision_keeps_title(client) -> None:
+    import urllib.parse
+
+    deck_id = client.post("/v1/decks/compile", json={"ast": _matrix_deck()}).json()["deck_id"]
+    r = client.get(f"/v1/decks/{deck_id}/artifact", params={"revision": 1})
+    assert r.status_code == 200
+    assert urllib.parse.quote("RSI 洞察报告_r1.pptx", safe="") in r.headers["content-disposition"]
+
