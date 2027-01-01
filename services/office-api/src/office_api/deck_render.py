@@ -530,6 +530,11 @@ def _render_chart_callout(slide, body, slide_node: SlideNode, tok: ThemeTokens, 
         data.add_series(s.name, s.values)
     gfx = slide.shapes.add_chart(ctype, Inches(MARGIN_X), Inches(CONTENT_TOP), Inches(chart_w), Inches(CONTENT_H), data)
     chart = gfx.chart
+    # issue #179: python-pptx leaves autoTitleDeleted=0, so single-series
+    # charts get an auto title generated from the series name, painted with
+    # the default near-black font — unreadable on dark themes. The slide
+    # headline already covers titling, so delete the auto title.
+    chart.has_title = False
     chart.has_legend = len(spec.series) > 1
     if chart.has_legend:
         chart.legend.position = XL_LEGEND_POSITION.BOTTOM
