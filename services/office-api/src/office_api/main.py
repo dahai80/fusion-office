@@ -437,8 +437,15 @@ def artifact_blob(artifact_id: str, request: Request) -> Response:
 
 @app.get("/v1/decks/{deck_id}/artifact")
 def deck_artifact(deck_id: str, request: Request, revision: Annotated[int | None, Query()] = None) -> Response:
-    data = deck_service.read_artifact(deck_id, revision, authenticate(request.headers))
+    caller = authenticate(request.headers)
+    data = deck_service.read_artifact(deck_id, revision, caller)
     filename = f"{deck_id}_r{revision}.pptx" if revision else f"{deck_id}.pptx"
+    # Friendly filename (user feedback 2027-01-01): the AST meta.title names
+    # the download; path-unsafe characters are stripped and the deck id stays
+    # as the fallback when the title is empty.
+    title = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "", deck_service.deck_title(deck_id, caller)).strip()[:48].strip()
+    if title:
+        filename = f"{title}_r{revision}.pptx" if revision else f"{title}.pptx"
     headers = {
         "X-Office-Doc-SHA256": hashlib.sha256(data).hexdigest(),
         "Content-Disposition": _content_disposition(filename),
