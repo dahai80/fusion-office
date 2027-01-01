@@ -377,6 +377,31 @@ def _draw_edge_polyline(slide, pts: list[tuple], tok: ThemeTokens, dashed: bool)
             ln.append(dash)
 
 
+def _place_edge_label(lx, ly, lw, lh, a_box, b_box, bboxes):
+    # issue #183: the default label slot can land inside a node rect (same-row
+    # horizontal edges are the common case); move it to the nearest free band
+    # above or below the edge's own nodes instead of drawing text over a box.
+    def hit_area(x, y):
+        total = 0.0
+        for bx, by, bw, bh in bboxes.values():
+            ox = min(x + lw, bx + bw) - max(x, bx)
+            oy = min(y + lh, by + bh) - max(y, by)
+            if ox > 0.02 and oy > 0.02:
+                total += ox * oy
+        return total
+
+    if hit_area(lx, ly) <= 0:
+        return lx, ly
+    candidates = [
+        (lx, min(a_box[1], b_box[1]) - lh - 0.02),
+        (lx, max(a_box[1] + a_box[3], b_box[1] + b_box[3]) + 0.02),
+    ]
+    scored = sorted((hit_area(x, y), x, y) for x, y in candidates)
+    if scored[0][0] > 0:
+        log.warning("deck edge label stays overlapped at (%.2f,%.2f): no free band found", lx, ly)
+    return scored[0][1], scored[0][2]
+
+
 def _render_architecture(slide, body, slide_node: SlideNode, tok: ThemeTokens, meta, tracker: SlideBBoxTracker) -> None:
     layers = body.layers
     n = len(layers)
@@ -487,6 +512,7 @@ def _render_architecture(slide, body, slide_node: SlideNode, tok: ThemeTokens, m
                 lw = 0.90
                 lx = max(start[0], end[0]) + 0.05
                 ly = (start[1] + end[1]) / 2 - 0.13
+            lx, ly = _place_edge_label(lx, ly, lw, 0.26, a_box, b_box, bboxes)
             _add_text(slide, lx, ly, lw, 0.26, edge.label, 11, tok.text_secondary)
 
 
@@ -511,6 +537,14 @@ def _render_chart_callout(slide, body, slide_node: SlideNode, tok: ThemeTokens, 
         chart.legend.font.size = Pt(11)
     if spec.unit:
         chart.category_axis.axis_title.text_frame.text = spec.unit
+        # issue #183: default axis fonts are near-black, unreadable on dark
+        # themes (visual QA defect unreadable_contrast).
+        for run in chart.category_axis.axis_title.text_frame.paragraphs[0].runs:
+            run.font.size = Pt(11)
+            run.font.color.rgb = _rgb(tok.text_secondary)
+    for axis in (chart.value_axis, chart.category_axis):
+        axis.tick_labels.font.size = Pt(11)
+        axis.tick_labels.font.color.rgb = _rgb(tok.text_secondary)
     tracker.register(BBox(MARGIN_X, CONTENT_TOP, chart_w, CONTENT_H), 11)
     x = MARGIN_X + chart_w + 0.28
     w = SLIDE_W_IN - MARGIN_X - x

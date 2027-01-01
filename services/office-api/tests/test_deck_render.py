@@ -415,3 +415,83 @@ def test_citation_footer_short_form_never_clips():
     assert "et al." in footer, f"long labels must render short-form, got: {footer!r}"
     assert _long_citation_label() not in footer
     assert len(footer) <= 160, f"footer exceeds one-line budget ({len(footer)} chars): {footer!r}"
+
+
+def test_architecture_edge_label_never_overlaps_node_boxes() -> None:
+    # fusion-office#177 (run_773f60caea96 p06): a TB architecture with a
+    # labeled same-row horizontal edge placed the 0.90in-wide label inside
+    # the node rects (VLM defect element_occluded). The label placement must
+    # resolve to a box that does not intersect any node box.
+    import io
+
+    from pptx import Presentation
+
+    body = {
+        "kind": "architecture_flow", "direction": "TB",
+        "layers": [
+            {"layer_id": "L1", "label": "硬件约束", "nodes": [
+                {"id": "n1", "label": "内存容量", "tone": "warn"},
+                {"id": "n2", "label": "计算效率", "tone": "warn"},
+            ]},
+            {"layer_id": "L2", "label": "协同设计", "nodes": [
+                {"id": "n4", "label": "MLA 压缩注意力", "sublabel": "压缩注意力状态", "tone": "primary"},
+                {"id": "n5", "label": "硬件感知模型设计", "sublabel": "面向架构约束", "tone": "primary"},
+            ]},
+            {"layer_id": "L3", "label": "验证结果", "nodes": [
+                {"id": "n6", "label": "大规模训练", "sublabel": "2048卡H800", "tone": "primary"},
+                {"id": "n7", "label": "成本高效推理", "sublabel": "端到端验证", "tone": "primary"},
+            ]},
+        ],
+        "edges": [
+            {"from": "n1", "to": "n4", "label": "缓解"},
+            {"from": "n2", "to": "n5"},
+            {"from": "n4", "to": "n6"},
+            {"from": "n5", "to": "n6"},
+            {"from": "n6", "to": "n7", "label": "端到端", "style": "dashed"},
+        ],
+    }
+    data, diagnostics = render_deck(_deck([_slide("architecture_flow", body)]))
+    assert not [d for d in diagnostics if d["severity"] == "error"]
+    prs = Presentation(io.BytesIO(data))
+    shapes = list(prs.slides[0].shapes)
+    node_boxes = [
+        (s.left / 914400, s.top / 914400, s.width / 914400, s.height / 914400)
+        for s in shapes
+        if s.shape_type == 1 and not (s.has_text_frame and s.text_frame.text)
+        and s.top / 914400 < 5.95 and s.height / 914400 > 0.1
+    ]
+    assert len(node_boxes) == 6, f"expected 6 node rects, got {len(node_boxes)}"
+    labels = [
+        (s.left / 914400, s.top / 914400, s.width / 914400, s.height / 914400)
+        for s in shapes
+        if s.has_text_frame and s.text_frame.text in ("缓解", "端到端")
+    ]
+    assert len(labels) == 2, f"expected 2 edge labels, got {len(labels)}"
+    for lx, ly, lw, lh in labels:
+        for rx, ry, rw, rh in node_boxes:
+            ox = min(lx + lw, rx + rw) - max(lx, rx)
+            oy = min(ly + lh, ry + rh) - max(ly, ry)
+            assert ox <= 0.02 or oy <= 0.02, (
+                f"edge label at ({lx:.2f},{ly:.2f},{lw:.2f}x{lh:.2f}) overlaps node box ({rx:.2f},{ry:.2f},{rw:.2f}x{rh:.2f})"
+            )
+
+
+def test_chart_tick_labels_meet_dark_theme_contrast() -> None:
+    # fusion-office#177 (run_773f60caea96 p07): axis tick labels and the axis
+    # title kept the python-pptx default near-black font on tech_dark
+    # (bg 0F172A); the visual QA gate flagged the page unreadable_contrast.
+    import io
+
+    from pptx import Presentation
+
+    data, _diags = render_deck(_deck([_slide("chart_callout", _chart())]))
+    prs = Presentation(io.BytesIO(data))
+    chart = next(s.chart for s in prs.slides[0].shapes if s.has_chart)
+    for axis in (chart.value_axis, chart.category_axis):
+        assert str(axis.tick_labels.font.color.rgb) == "CBD5E1", (
+            f"tick label color {axis.tick_labels.font.color.rgb} is not the tech_dark text_secondary"
+        )
+    title_run = chart.category_axis.axis_title.text_frame.paragraphs[0].runs[0]
+    assert str(title_run.font.color.rgb) == "CBD5E1", (
+        f"axis title color {title_run.font.color.rgb} is not the tech_dark text_secondary"
+    )
