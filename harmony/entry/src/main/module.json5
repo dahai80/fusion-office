@@ -1,0 +1,35 @@
+{
+  module: {
+    name: 'entry',
+    type: 'entry',
+    description: 'Fusion Office main entry',
+    mainElement: 'EntryAbility',
+    deviceTypes: ['phone', 'tablet', '2in1'],
+    deliveryWithInstall: true,
+    installationFree: false,
+    pages: '$profile:main_pages',
+    requestPermissions: [
+      {
+        name: 'ohos.permission.INTERNET',
+      },
+    ],
+    abilities: [
+      {
+        name: 'EntryAbility',
+        srcEntry: './ets/entryability/EntryAbility.ets',
+        description: 'Fusion Office apps hosted in ArkWeb',
+        icon: '$media:icon',
+        label: '$string:app_name',
+        startWindowIcon: '$media:icon',
+        startWindowBackground: '$color:start_window_background',
+        exported: true,
+        skills: [
+          {
+            entities: ['entity.system.home'],
+            actions: ['action.system.home'],
+          },
+        ],
+      },
+    ],
+  },
+}

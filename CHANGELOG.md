@@ -19,6 +19,30 @@ source_of_truth:
 All notable changes to fusion-office are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.66] - 2027-01-02
+
+### Added
+- HarmonyOS HAP shell (`harmony/`, issue #165 Phase 3): native home page plus
+  one ArkWeb `Web` component per app, backed by a loopback HTTP server bound
+  to `127.0.0.1` (ports 18480-18489) that serves the five staged app dists
+  from rawfile. Staging is `npm run harmony:build`; the HAP builds unsigned
+  via hvigorw and is signed outside hvigor by `harmony/sign_hap.sh` (this
+  hvigor only accepts DevEco-encrypted password ciphertext, errors
+  00303116/00303117). Verified on emulator: all five apps load with HTTP 200
+  from loopback, and the app survives force-stop + relaunch.
+- Documents knowledge-base authoring (issue #174): markdown import converts
+  the supported LaTeX subset to native OMML math runs and renders fenced
+  mermaid blocks to SVG through the shared `@fusion-office/markdown`
+  package; markdown/HTML export writes math and diagrams back so documents
+  round-trip. pm consumes the same renderer for live markdown assistant
+  replies.
+
+### Fixed
+- pdf: a resting mouse cursor over a freshly opened menu no longer steals
+  focus from keyboard activation — Enter on a folded phone menu item could
+  trigger the item that happened to sit under the cursor instead of the
+  focused one (issue #173).
+
 ## [0.1.65] - 2026-12-30
 
 ### Fixed

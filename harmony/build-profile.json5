@@ -1,0 +1,52 @@
+{
+  app: {
+    // Signing is done outside hvigor: this hvigor version routes all
+    // signingConfigs passwords through DecipherUtil.decryptPwd, which only
+    // accepts DevEco-encrypted even-length hex ciphertext (plain text is
+    // rejected with 00303116/00303117). Instead, assembleHap produces the
+    // unsigned HAP and harmony/sign_hap.sh signs it with hap-sign-tool.
+    // Material lives in ~/.ohos/config/fusion-office/.
+    // signingConfigs: [
+    //   {
+    //     name: 'default',
+    //     type: 'HarmonyOS',
+    //     material: {
+    //       certpath: '/Users/dahai/.ohos/config/fusion-office/officeApp.cer',
+    //       keyAlias: 'debugKey',
+    //       keyPassword: '<DevEco-encrypted>',
+    //       profile: '/Users/dahai/.ohos/config/fusion-office/officeProfile.p7b',
+    //       signAlg: 'SHA256withECDSA',
+    //       storeFile: '/Users/dahai/.ohos/config/fusion-office/officeKey.p12',
+    //       storePassword: '<DevEco-encrypted>',
+    //     },
+    //   },
+    // ],
+    products: [
+      {
+        name: 'default',
+        compatibleSdkVersion: '5.0.0(12)',
+        runtimeOS: 'HarmonyOS',
+      },
+    ],
+    buildModeSet: [
+      {
+        name: 'debug',
+      },
+      {
+        name: 'release',
+      },
+    ],
+  },
+  modules: [
+    {
+      name: 'entry',
+      srcPath: './entry',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: ['default'],
+        },
+      ],
+    },
+  ],
+}
