@@ -20,6 +20,20 @@ let chain = []; // the open menus, the outermost first
 let closingPress = null; // Listeners for the click from a press that just closed a menu.
 let hoverTimer = null;
 let listening = false;
+// Where the mouse rests. A menu that opens under a cursor that has not moved since
+// before it opened must not treat the cursor as hovering (see onpointerenter). Guarded
+// because the module is also imported in non-DOM test environments.
+const pointer = { x: -1, y: -1 };
+let openPointer = { x: -1, y: -2 };
+if (typeof document !== 'undefined')
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    },
+    { capture: true, passive: true },
+  );
 
 const panelAt = (node) =>
   node instanceof Node ? chain.findIndex((entry) => entry.panel.contains(node)) : -1;
@@ -96,6 +110,7 @@ export function openMenu({
   focusFirst = true,
 }) {
   // An anchor inside an open menu makes this a submenu of it; anything else starts again.
+  openPointer = { x: pointer.x, y: pointer.y };
   const parent = panelAt(anchor);
   if (parent === -1) {
     closeMenu();
@@ -158,9 +173,15 @@ export function openMenu({
           item.onSelect?.();
         },
         // Focus follows the mouse so the keyboard carries on from wherever it is, and so
-        // an item with a submenu can show it without being clicked.
+        // an item with a submenu can show it without being clicked. A cursor that has not
+        // moved since the menu opened carries no intent: the browser synthesizes
+        // pointerenter for whichever item happens to sit under the resting pointer, and
+        // letting it steal focus would put a keyboard Enter on the wrong item. Such a
+        // synthetic enter reports the very spot the menu opened at; a real hover reports
+        // new coordinates.
         onpointerenter: (e) => {
           if (e.pointerType && e.pointerType !== 'mouse') return;
+          if (e.clientX === openPointer.x && e.clientY === openPointer.y) return;
           const at = depth();
           if (at === -1) return;
           clearTimeout(hoverTimer);
