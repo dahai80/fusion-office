@@ -21601,6 +21601,28 @@ quotations are not indented and pictures are omitted. Loading adds no undo step;
 the document autosaves like other imports. Browser regressions cover Markdown and
 HTML structure, links, script removal, autosave, export and reopen.
 
+### Markdown equations and diagrams (2026-12-30)
+
+Imported Markdown (open and Insert → Text from file) now turns `$…$` and
+`$$…$$` spans into real Office Math objects (§22.1) before the text lands: the
+span's LaTeX/UnicodeMath mix goes through the same `linearToOmml` conversion as
+the Equation dialog, and display spans take their own paragraph. A span whose
+content begins or ends with a space or holds a line break stays currency text,
+so `$5 and $6` is not an equation; spans that cannot convert keep their dollar
+signs and the import stops there rather than corrupting the document.
+```mermaid fenced blocks are swapped for plain-text markers before the Markdown
+is pasted, then each marker becomes a rendered SVG picture through the Insert
+image path (mermaid 13, `securityLevel: strict`, scriptable SVG attributes and
+CSS `var()` references resolved or dropped so the SVG paints inert on a
+canvas). The diagram's source rides in the picture's alt text (capped at 2000
+characters), so Markdown export writes the fence back and re-importing the
+export re-renders the diagram. A diagram that cannot render keeps its fenced
+source as text instead of failing the import. No OOXML change: equations are
+the existing `m:oMath`/`m:oMathPara` objects and diagrams are ordinary inline
+SVG pictures. Unit regressions cover fence marker swap and limits, SVG
+sanitisation, math span conversion and currency guards, and the Markdown
+export round trip (`tests/import-knowledge.test.js`).
+
 ### Link appearance (2026-10-05)
 
 Links created with Insert link (Ctrl/Cmd+K) looked exactly like the text around
@@ -22054,7 +22076,9 @@ Clause: §22.1 Office Math. `m:oMath` and `m:oMathPara` no longer make a documen
 equation is one atomic object whose XML is saved unchanged; it is displayed in a linear form
 (fractions as `(a)/(b)`, scripts with `^`/`_`, radicals with `√`, delimiters, n-ary operators,
 functions, matrices) rather than a two-dimensional layout, and cannot be edited yet.
-Tests: `tests/office-math.test.js`.
+Tests: `tests/office-math.test.js`. Imported Markdown `$…$`/`$$…$$` spans become
+the same objects through the same conversion (`tests/import-knowledge.test.js`),
+and export writes each equation's linear form back as a `$…$`/`$$…$$` span.
 
 ### Home tab editing commands (2026-10-09)
 
@@ -23596,6 +23620,12 @@ claim of full OOXML conformance or of layout fidelity with other consumers.
   `m:eqArr`, with child elements in schema order. Equations are atomic objects: the canvas shows
   their linear text; the editor dialog previews them as MathML. Gaps: alignment points in equation
   arrays, delimiter separators, nested superscripts, two-dimensional canvas rendering.
+  Imported Markdown `$…$`/`$$…$$` spans convert through the same `linearToOmml` path
+  (a span starting or ending with a space, or holding a line break, stays text);
+  Markdown export writes the linear form back as a `$…$`/`$$…$$` span, plain-text
+  and HTML export write the linear text. Diagram pictures from imported ```mermaid
+  blocks keep their source in the picture's alt text (capped at 2000 characters;
+  longer sources lose their fence on export).
 
 ### Symbols
 

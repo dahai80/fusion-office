@@ -79,6 +79,7 @@ import { createKeymap, displayChord, chordOf } from './keymap.js';
 import { openCustomizeKeyboard } from './customize-keyboard.js';
 import { MARKUP_VIEWS } from './review.js';
 import { documentHtml, documentMarkdown, documentPlainText } from '../lib/document-export.js';
+import { fenceMermaid } from '../lib/import-mermaid.js';
 import { recentFiles } from '../lib/recent.js';
 import { listVersions } from '../lib/versions.js';
 import { publishPage, findSite, unpublishPage } from '../lib/publish.js';
@@ -1528,7 +1529,10 @@ export function editorView({ doc, goHome, newDoc, importFile, openPath, newFromT
     // Plain text becomes one paragraph per line, without the file's final line ending.
     const imported = doc.pendingImport, importedText = imported?.type === 'text' ? imported.value.replace(/\n+$/, '') : null;
     // Markdown and HTML become headings, lists, paragraphs and character formatting.
-    const importedHtml = imported?.type === 'markdown' ? (await import('../lib/markdown-html.js')).markdownHtml(imported.value) : imported?.type === 'html' ? imported.value : null;
+    // Mermaid fences are swapped for plain text markers first so they survive the paste.
+    const importedMarkdown = imported?.type === 'markdown' ? imported.value : null;
+    const fenced = importedMarkdown !== null ? fenceMermaid(importedMarkdown) : null;
+    const importedHtml = importedMarkdown !== null ? (await import('../lib/markdown-html.js')).markdownHtml(fenced.text) : imported?.type === 'html' ? imported.value : null;
     if (imported && importedText === null && importedHtml === null) throw new Error('This file type cannot be opened here. Open a .docx, Markdown, HTML or plain-text file.');
     const template = !doc.blob && doc.template ? templateById(doc.template) : null;
     const blank = () => createDocx([paragraph()], defaultPageSettings(), undefined, undefined, [], {}, WRITING_STYLES);
@@ -1552,6 +1556,16 @@ export function editorView({ doc, goHome, newDoc, importFile, openPath, newFromT
         engine.session.run(() => { pasteFragment(engine.model, fragment); engine.model.select(0); }, () => engine.validateStory(), { record: false });
         engine.relayout();
       }
+    }
+    if (imported?.type === 'markdown') {
+      // Math spans and mermaid markers left in the pasted text become equations and diagram pictures.
+      const { importMath } = await import('../lib/import-math.js');
+      importMath(engine.model);
+      if (fenced.diagrams.length) {
+        const { importMermaid } = await import('../lib/import-mermaid.js');
+        await importMermaid(engine, fenced.diagrams);
+      }
+      engine.relayout();
     }
     if (doc.pendingImport) doc.pendingImport = null;
     if (template) {
