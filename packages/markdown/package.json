@@ -1,0 +1,42 @@
+{
+    "name": "@fusion-office/markdown",
+    "version": "0.1.0",
+    "description": "GFM markdown parsing and DOM rendering for fusion-office apps, plus lazy mermaid diagram rendering. Never uses innerHTML.",
+    "license": "MIT",
+    "type": "module",
+    "main": "src/index.js",
+    "exports": {
+        ".": "./src/index.js"
+    },
+    "files": [
+        "src",
+        "README.md"
+    ],
+    "engines": {
+        "node": ">=22.18"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/dahai80/fusion-office.git",
+        "directory": "packages/markdown"
+    },
+    "scripts": {
+        "test": "vitest run"
+    },
+    "dependencies": {
+        "mdast-util-from-markdown": "^2.0.3",
+        "mdast-util-gfm": "^3.1.0",
+        "micromark-extension-gfm": "^3.0.0"
+    },
+    "peerDependencies": {
+        "mermaid": "^13.0.0"
+    },
+    "peerDependenciesMeta": {
+        "mermaid": {
+            "optional": true
+        }
+    },
+    "devDependencies": {
+        "vitest": "^4.1.10"
+    }
+}

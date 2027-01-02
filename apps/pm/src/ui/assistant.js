@@ -8,6 +8,8 @@ import { openModal } from './modal.js';
 import { store } from '../lib/store.js';
 import * as AI from '@fusion-office/ai-client';
 import { createAgent, parseMarkdownTableParts, createOutcomeReporter } from '@fusion-office/ai-client';
+import { upgradeMermaidFences } from '@fusion-office/markdown';
+import { markdownFragment } from './markdown.js';
 import { TOOLS, SYSTEM_PROMPT, PROMPT_VERSION, SKILL_ID, changesProject, describeCall, projectSnapshot, runTool } from '../lib/ai-tools.js';
 
 const STATUS_TEXT = { running: 'Working…', done: 'Done', error: 'Failed', declined: 'Skipped', skipped: 'Stopped' };
@@ -159,6 +161,15 @@ export function openProjectAssistant(projectId) {
         turn = message('assistant', el('div', { class: 'pm-as-answer' }));
         const answer = turn.querySelector('.pm-as-answer');
         let said = '';
+        let renderQueued = false;
+        // Stream the reply as live markdown; mermaid fences stay as code
+        // blocks until the send completes, so half-fenced diagrams never draw.
+        const renderAnswer = () => {
+            renderQueued = false;
+            const wrap = el('div.md');
+            wrap.append(markdownFragment(said));
+            answer.replaceChildren(wrap);
+        };
         const rows = new Map();
         const changed = [];
         setBusy(true);
@@ -167,7 +178,7 @@ export function openProjectAssistant(projectId) {
             const result = await agent.send(text, event => {
                 if (event.type === 'text') {
                     said += event.text;
-                    answer.replaceChildren(...said.split(/\n{2,}/).map(part => part.trim()).filter(Boolean).map(part => el('p', {}, part.replace(/\n/g, ' '))));
+                    if (!renderQueued) { renderQueued = true; requestAnimationFrame(renderAnswer); }
                     status.textContent = '';
                 } else if (event.type === 'step') {
                     const step = event.step, known = rows.get(step.id);
@@ -179,9 +190,14 @@ export function openProjectAssistant(projectId) {
                     }
                 }
             });
+            renderAnswer();
             if (result.error) status.textContent = aiError(result.error);
             else if (!said.trim() && !rows.size) status.textContent = 'The assistant returned nothing. Try again.';
-            else if (!changed.length) offerTasks(turn, said);
+            else {
+                try { await upgradeMermaidFences(answer); }
+                catch (error) { console.warn('pm assistant: mermaid render failed', error); }
+                if (!changed.length) offerTasks(turn, said);
+            }
         } catch (error) {
             console.warn('pm assistant: send failed', error);
             status.textContent = aiError(error);

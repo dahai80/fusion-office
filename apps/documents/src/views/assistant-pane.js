@@ -11,6 +11,7 @@ import { el, isComposing, MOD_KEY, shortcutCode } from '../ui/dom.js';
 import { toast } from '../ui/toast.js';
 import * as P from '../lib/puter.js';
 import { createAgent, createModelPicker, parseMarkdownTable, createOutcomeReporter, newRolloutId } from '@fusion-office/ai-client';
+import { renderMarkdownDom, upgradeMermaidFences } from '@fusion-office/markdown';
 import { SUGGESTIONS } from '../lib/assistant.js';
 import { TOOLS, SYSTEM_PROMPT, PROMPT_VERSION, SKILL_ID, changesDocument, describeCallFor, documentSnapshot, runTool } from '../lib/assistant-tools.js';
 import { isNoopEdit, readGroupKey } from '../lib/assistant-steps.js';
@@ -134,6 +135,15 @@ export function createAssistantPane({ editor, pkg, error, available = () => P.ca
     currentTurn = message('assistant', el('div.as-answer'));
     const answer = currentTurn.querySelector('.as-answer');
     let said = '';
+    let renderQueued = false;
+    // Stream the reply as live markdown; mermaid fences stay as code blocks
+    // until the send completes, so half-fenced diagrams never draw.
+    const renderAnswer = () => {
+      renderQueued = false;
+      const wrap = el('div.md');
+      wrap.append(renderMarkdownDom(said));
+      answer.replaceChildren(wrap);
+    };
     const steps = [];
     const rows = new Map();
     const readCounts = new Map();
@@ -143,7 +153,7 @@ export function createAssistantPane({ editor, pkg, error, available = () => P.ca
       const result = await agent.send(request, event => {
         if (event.type === 'text') {
           said += event.text;
-          answer.replaceChildren(...paragraphs(said));
+          if (!renderQueued) { renderQueued = true; requestAnimationFrame(renderAnswer); }
         } else if (event.type === 'step') {
           const known = steps.findIndex(s => s.id === event.step.id);
           if (known < 0) steps.push(event.step);
@@ -177,8 +187,13 @@ export function createAssistantPane({ editor, pkg, error, available = () => P.ca
           }
         }
       });
+      renderAnswer();
       if (result.error) failure(answer, result.error);
       else if (!said.trim() && !steps.length) failure(answer, 'The assistant did not answer.');
+      else {
+        try { await upgradeMermaidFences(answer); }
+        catch (e) { console.warn('assistant: mermaid render failed', e); }
+      }
       if (steps.some(s => s.changed)) currentTurn.append(undoRow());
       else offerApply(currentTurn, said);
     } catch (e) {
@@ -201,10 +216,6 @@ export function createAssistantPane({ editor, pkg, error, available = () => P.ca
     log.replaceChildren();
     renderEmpty();
     input.focus();
-  }
-
-  function paragraphs(text) {
-    return String(text).split(/\n{2,}/).map(part => part.trim()).filter(Boolean).map(part => el('p', {}, part.replace(/\n/g, ' ')));
   }
 
   function failure(answer, reason) {

@@ -30,6 +30,7 @@ import { ommlToMathml } from '../engine/omml-mathml.js';
 import { dropCapState, setDropCap } from '../engine/drop-caps.js';
 import { iconSvg } from '../lib/icon-library.js';
 import { chartCommands } from './insert-chart.js';
+import { fenceMermaid, importMermaid } from '../lib/import-mermaid.js';
 
 const OBJECT = '\uFFFC';
 const TWIP_EMU = 635;
@@ -521,7 +522,7 @@ export function createInsert({ editor, pkg, error, base = {}, docName = () => ''
       engine.finishComposition();
       const { htmlFragment, pasteFragment, copyFragment, carriesFormatting } = await import('../engine/clipboard-fragment.js');
       const formatted = carriesFormatting(engine.model) && !engine.model.tableContext;
-      let fragment = null, text = '';
+      let fragment = null, text = '', diagrams = [], markdown = false;
       if (/\.(docx|dotx|docm)$/i.test(file.name)) {
         const [{ DocxPackage }, { TextDocument }] = await Promise.all([import('../engine/docx.js'), import('../engine/model.js')]);
         const opened = await DocxPackage.open(new Uint8Array(await file.arrayBuffer()), { bestEffort: true });
@@ -532,11 +533,25 @@ export function createInsert({ editor, pkg, error, base = {}, docName = () => ''
         if (!fragment) toast('Pictures, tables and fields in that file were inserted as text.', { icon: 'info' });
       } else {
         const raw = await file.text();
-        if (/\.(md|markdown)$/i.test(file.name)) { const { markdownHtml } = await import('../lib/markdown-html.js'); fragment = formatted ? htmlFragment(markdownHtml(raw)) : null; text = raw; }
+        if (/\.(md|markdown)$/i.test(file.name)) {
+          // Mermaid fences are swapped for plain text markers first so they survive the paste.
+          markdown = true;
+          const fenced = fenceMermaid(raw);
+          const { markdownHtml } = await import('../lib/markdown-html.js');
+          fragment = formatted ? htmlFragment(markdownHtml(fenced.text)) : null;
+          text = fenced.text; diagrams = fenced.diagrams;
+        }
         else if (/\.html?$/i.test(file.name)) { fragment = formatted ? htmlFragment(raw) : null; text = new DOMParser().parseFromString(raw, 'text/html').body.textContent || ''; }
         else text = raw.replace(/\r\n?/g, '\n').replace(/\n+$/, '');
       }
       run(engine, () => fragment ? pasteFragment(engine.model, fragment) : engine.model.replace(text));
+      if (markdown) {
+        // Math spans and mermaid markers left in the pasted text become equations and diagram pictures.
+        const { importMath } = await import('../lib/import-math.js');
+        importMath(engine.model);
+        if (diagrams.length) await importMermaid(engine, diagrams);
+        onChange();
+      }
     } catch (e) { fail(e); }
   }
   const textFileInput = el('input', { type: 'file', accept: '.docx,.dotx,.docm,.md,.markdown,.txt,.html,.htm', hidden: true, 'aria-label': 'Insert text from file',

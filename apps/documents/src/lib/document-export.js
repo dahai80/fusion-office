@@ -2,15 +2,27 @@ import { C_1f1f1f, C_e8e8e8, C_8ab4f8, C_fff, C_ccc } from '../tokens/values.js'
 /**
  * Export the body of a document model as a web page, Markdown or plain text — the File > Export
  * formats besides .docx and PDF. These are readable approximations: headings, paragraphs, lists,
- * tables, links and bold/italic/underline/strike/super/subscript survive; page layout, pictures,
- * fields, headers and footers, notes and comments do not.
+ * tables, links, equations and bold/italic/underline/strike/super/subscript survive; page layout,
+ * ordinary pictures, fields, headers and footers, notes and comments do not. Markdown also writes
+ * imported mermaid diagrams back as fenced blocks (the source rides in the picture's alt text).
  */
 import { documentBlocks } from '../engine/tables.js';
 import { listKind, listMarkers } from '../engine/numbering.js';
+import { ommlToLinear } from '../engine/math-linear.js';
 
 const OBJECT = '￼';
 const escapeHtml = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const runText = run => String(run.text || '').replace(new RegExp(OBJECT, 'g'), '');
+// An equation's editable linear form; DOMParser may be absent in plain-node callers.
+const mathLinear = run => {
+  try { return ommlToLinear(run.math.xml) || run.math.text || ''; }
+  catch { return run.math.text || ''; }
+};
+// The mermaid source of a diagram picture, or null for any other image.
+const mermaidSource = run => {
+  const alt = run.image?.alt;
+  return typeof alt === 'string' && alt.startsWith('mermaid\n') ? alt.slice(8) : null;
+};
 
 /** A heading level 1–6 from a paragraph's style, or 0. */
 export function headingLevel(p, styles) {
@@ -63,6 +75,7 @@ const cellText = (cell, paragraphText, cellBreak, lineBreak) => cell.content.map
 
 /* ---- HTML ---- */
 function runHtml(run, heading = false) {
+  if (run.math) { const linear = mathLinear(run); return linear ? `<span>${escapeHtml(linear)}</span>` : ''; }
   // Line, page and column breaks all start a new line: a web page has no pages or columns to break.
   let html = escapeHtml(runText(run)).replace(/[\v\f\u000e]/g, '<br>');
   if (!html) return '';
@@ -146,6 +159,14 @@ const escapeLineStart = line => line.replace(/^(?: {4,}|\t)/, space => `&#${spac
 // Breaks stand as NUL (which document text cannot hold) until the paragraph knows how its lines break.
 const BREAK = '\0';
 function runMarkdown(run, heading = false) {
+  // Equations come back as $…$ spans, and diagram pictures as fenced mermaid blocks.
+  if (run.math) {
+    const linear = mathLinear(run);
+    if (!linear) return '';
+    return run.math.xml.includes('oMathPara') ? `$$${linear}$$` : `$${linear}$`;
+  }
+  const diagram = run.image ? mermaidSource(run) : null;
+  if (diagram !== null) return '```mermaid\n' + diagram + '\n```';
   let text = mdEscape(runText(run)).replace(/[\v\f\u000e]/g, BREAK);
   if (!text.trim()) return text;
   // Breaks at a run's edges stay outside its emphasis markers, as spaces do.
@@ -214,8 +235,9 @@ export function documentPlainText(model) {
   const lines = [];
   const walk = blocks => {
     for (const block of blocks) {
-      if (block.type === 'table') { for (const row of tableRows(block, cell => cellText(cell, p => p.runs.map(runText).join('').replace(/[\v\f\u000e]/g, ' '), ' ', ' '))) lines.push(row.join('\t')); continue; }
-      lines.push(block.paragraph.runs.map(runText).join('').replace(/[\v\f\u000e]/g, '\n'));
+      const plainRun = run => run.math ? mathLinear(run) : runText(run);
+      if (block.type === 'table') { for (const row of tableRows(block, cell => cellText(cell, p => p.runs.map(plainRun).join('').replace(/[\v\f\u000e]/g, ' '), ' ', ' '))) lines.push(row.join('\t')); continue; }
+      lines.push(block.paragraph.runs.map(plainRun).join('').replace(/[\v\f\u000e]/g, '\n'));
     }
   };
   walk(blocksOf(model));
