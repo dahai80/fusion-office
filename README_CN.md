@@ -369,6 +369,26 @@ python -m pytest tests -q
 ./start.sh stop
 ```
 
+## 鸿蒙应用（HarmonyOS HAP）
+
+`harmony/` 目录内是原生 HAP 工程（issue #165 第三阶段）：首页列出五个应用，
+每个应用由一个 ArkWeb `Web` 组件打开，数据来自仅绑定 `127.0.0.1` 的回环
+HTTP 服务器（端口 18480-18489），从 rawfile 提供打包进去的静态构建产物，
+不访问云端，也没有任何外部网络请求。
+
+```bash
+npm run harmony:build    # 把五个应用构建产物暂存到 harmony rawfile
+cd harmony
+DEVECO_SDK_HOME=/Applications/DevEco-Studio.app/Contents/sdk \
+  /Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw \
+  assembleHap --mode module -p product=default --no-daemon
+./sign_hap.sh            # 用本地调试签名材料在 hvigor 外完成签名
+```
+
+签名放在 hvigor 外执行，因为该版本 hvigor 的 `signingConfigs` 只接受
+DevEco 加密后的密文口令；完整构建/签名/安装流程与材料布局见
+`harmony/README.md`。
+
 ## 文档能力服务
 
 `services/office-api` 是一个 FastAPI 小服务，向其他 Fusion 项目提供文件能力（首个

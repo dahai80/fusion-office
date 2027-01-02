@@ -25,3 +25,6 @@ data/
 
 # staged app dists for the HarmonyOS HAP shell (scripts/build-hap.mjs)
 harmony/entry/src/main/resources/rawfile/apps/
+# hvigor build cache and outputs
+harmony/.hvigor/
+harmony/entry/build/

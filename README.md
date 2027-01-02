@@ -437,6 +437,27 @@ python -m pytest tests -q
 ./start.sh stop
 ```
 
+## HarmonyOS app
+
+`harmony/` holds a native HAP (issue #165 Phase 3): a home page listing the
+five apps, each opened in one ArkWeb `Web` component fed by a loopback HTTP
+server bound to `127.0.0.1` (ports 18480-18489) that serves the staged app
+dists from rawfile — no cloud, no external network access.
+
+```bash
+npm run harmony:build    # stage the five dists into harmony rawfile
+cd harmony
+DEVECO_SDK_HOME=/Applications/DevEco-Studio.app/Contents/sdk \
+  /Applications/DevEco-Studio.app/Contents/tools/hvigor/bin/hvigorw \
+  assembleHap --mode module -p product=default --no-daemon
+./sign_hap.sh            # sign outside hvigor with local debug material
+```
+
+Signing runs outside hvigor because this hvigor version only accepts
+DevEco-encrypted password ciphertext in `signingConfigs`; see
+`harmony/README.md` for the full build/sign/install flow and material
+layout.
+
 ## Document-capability service
 
 `services/office-api` is a small FastAPI service that exposes file operations to
